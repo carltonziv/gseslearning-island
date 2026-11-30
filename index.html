@@ -8108,10 +8108,7 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
     const BUBBLE_POOL_SIZE = 28;
     const bubblePool = [];
 
-    // 🐟 三種魚群實例化渲染器與資料陣列
-    let fishSpeciesMeshes = [];
-    let allUnderwaterFish = [];
-    const _fishDummy = new THREE.Object3D();
+    
 
     function initBubblePool() {
       for (let i = 0; i < BUBBLE_POOL_SIZE; i++) {
@@ -8123,75 +8120,97 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       }
     }
 
+// 🐟 三種魚群實例化渲染器（魚身與獨立擺動魚尾分層批次渲染，極致流暢）
+    let fishBodyMeshes = [];
+    let fishTailMeshes = [];
+    let allUnderwaterFish = [];
+    const _fishDummy = new THREE.Object3D();
+    const _tailDummy = new THREE.Object3D();
+
     function createUnderwaterFishSystem() {
       const fishGroup = new THREE.Group();
-      fishSpeciesMeshes = [];
+      fishBodyMeshes = [];
+      fishTailMeshes = [];
       allUnderwaterFish = [];
 
-      // 輔助函式：合併魚身（菱形紡錘）與魚尾（三角尾鰭）為單一 BufferGeometry
-      function buildMergedFishGeo(bodyR, bodyLen, tailW, tailLen) {
-        const body = new THREE.ConeGeometry(bodyR, bodyLen, 5);
-        body.rotateX(Math.PI / 2); // 朝 +Z 方向前進
+      // 輔助函式：建立流線型魚身（縮放橢圓球體 + 背鰭）與獨立尾鰭幾何體
+      function buildStreamlinedFishGeos(len, height, width) {
+        // 1. 流線魚身（沿 Z 軸朝 +Z 前進）
+        const body = new THREE.SphereGeometry(0.5, 12, 10);
+        body.scale(width, height, len);
 
-        const tail = new THREE.ConeGeometry(tailW, tailLen, 3);
-        tail.rotateX(-Math.PI / 2);
-        tail.translate(0, 0, -(bodyLen * 0.45 + tailLen * 0.4));
+        // 2. 背鰭（三角片狀，微向後傾）
+        const dorsal = new THREE.ConeGeometry(height * 0.36, height * 0.55, 3);
+        dorsal.rotateX(-0.35);
+        dorsal.translate(0, height * 0.48, -len * 0.05);
 
-        // 手動合併兩個幾何體頂點以達成單一 Draw Call
-        const g1 = body.toNonIndexed();
-        const g2 = tail.toNonIndexed();
-        const pos1 = g1.attributes.position.array;
-        const pos2 = g2.attributes.position.array;
-        const mergedPos = new Float32Array(pos1.length + pos2.length);
-        mergedPos.set(pos1, 0);
-        mergedPos.set(pos2, pos1.length);
+        // 合併魚身與背鰭為單一魚身幾何體
+        const gBody = body.toNonIndexed();
+        const gDorsal = dorsal.toNonIndexed();
+        const pos1 = gBody.attributes.position.array;
+        const pos2 = gDorsal.attributes.position.array;
+        const mergedBodyPos = new Float32Array(pos1.length + pos2.length);
+        mergedBodyPos.set(pos1, 0);
+        mergedBodyPos.set(pos2, pos1.length);
 
-        const mergedGeo = new THREE.BufferGeometry();
-        mergedGeo.setAttribute('position', new THREE.BufferAttribute(mergedPos, 3));
-        mergedGeo.computeVertexNormals();
-        body.dispose(); tail.dispose(); g1.dispose(); g2.dispose();
-        return mergedGeo;
+        const bodyGeo = new THREE.BufferGeometry();
+        bodyGeo.setAttribute('position', new THREE.BufferAttribute(mergedBodyPos, 3));
+        bodyGeo.computeVertexNormals();
+
+        // 3. 獨立尾鰭（扁平扇形三角尾，樞軸點設在尾柄連接處 z = 0，方便左右擺動）
+        const tailGeo = new THREE.ConeGeometry(height * 0.52, len * 0.42, 4);
+        tailGeo.rotateX(-Math.PI / 2); // 尖端朝 +Z（接魚尾柄），寬底朝 -Z（尾鰭末端）
+        tailGeo.scale(0.32, 1.0, 1.0); // 壓扁成片狀尾鰭
+        tailGeo.translate(0, 0, -len * 0.21); // 將旋轉中心移至尾鰭根部
+
+        body.dispose(); dorsal.dispose(); gBody.dispose(); gDorsal.dispose();
+        return { bodyGeo, tailGeo, tailOffsetZ: -len * 0.44 };
       }
 
-      // 定義水底三種原生魚類
+      // 定義三種不同體型與顏色的魚類
       const speciesConfigs = [
         {
           name: '金黃鯉魚',
-          color: 0xf59e0b,
+          color: 0xff6b35, // 亮橘紅錦鯉色
           count: 10,
-          geo: buildMergedFishGeo(0.16, 0.55, 0.14, 0.24),
+          geos: buildStreamlinedFishGeos(0.68, 0.32, 0.18),
           yMin: -2.9, yMax: -1.6,
-          speedRange: [0.35, 0.55]
+          speedRange: [0.38, 0.58]
         },
         {
           name: '翡翠溪哥（群游小魚）',
-          color: 0x34d399,
+          color: 0x34d399, // 翠綠溪哥
           count: 18,
-          geo: buildMergedFishGeo(0.08, 0.30, 0.08, 0.14),
+          geos: buildStreamlinedFishGeos(0.38, 0.17, 0.10),
           yMin: -2.3, yMax: -1.0,
-          speedRange: [0.55, 0.85]
+          speedRange: [0.58, 0.88]
         },
         {
           name: '深藍大鯰魚（底棲大魚）',
-          color: 0x38bdf8,
+          color: 0x38bdf8, // 湛藍大魚
           count: 8,
-          geo: buildMergedFishGeo(0.24, 0.85, 0.20, 0.32),
+          geos: buildStreamlinedFishGeos(1.05, 0.44, 0.28),
           yMin: -3.6, yMax: -2.4,
-          speedRange: [0.22, 0.38]
+          speedRange: [0.24, 0.40]
         }
       ];
 
       speciesConfigs.forEach((cfg, sIdx) => {
         const mat = new THREE.MeshStandardMaterial({
           color: cfg.color,
-          roughness: 0.4,
-          metalness: 0.15,
-          flatShading: true
+          roughness: 0.38,
+          metalness: 0.12
         });
-        const instMesh = new THREE.InstancedMesh(cfg.geo, mat, cfg.count);
-        instMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-        fishGroup.add(instMesh);
-        fishSpeciesMeshes.push(instMesh);
+
+        const bodyInst = new THREE.InstancedMesh(cfg.geos.bodyGeo, mat, cfg.count);
+        bodyInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        fishGroup.add(bodyInst);
+        fishBodyMeshes.push(bodyInst);
+
+        const tailInst = new THREE.InstancedMesh(cfg.geos.tailGeo, mat, cfg.count);
+        tailInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        fishGroup.add(tailInst);
+        fishTailMeshes.push(tailInst);
 
         for (let i = 0; i < cfg.count; i++) {
           const radius = 14.0 + Math.random() * 22.0;
@@ -8203,13 +8222,14 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
           allUnderwaterFish.push({
             speciesIdx: sIdx,
             instanceIdx: i,
+            tailOffsetZ: cfg.geos.tailOffsetZ,
             radius: radius,
             angle: angle,
             dir: dir,
             angularSpeed: speed * dir,
             baseY: baseY,
             swimPhase: Math.random() * Math.PI * 2,
-            wiggleSpeed: 7.0 + Math.random() * 4.0,
+            wiggleSpeed: 8.5 + Math.random() * 3.5,
             scale: 0.85 + Math.random() * 0.35
           });
         }
@@ -10464,28 +10484,45 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
           }
         }
 
-        // 🐟 更新水下三種魚群游動與擺尾動畫（單一迴圈批次更新矩陣）
-        if (allUnderwaterFish.length > 0 && fishSpeciesMeshes.length > 0) {
+// 🐟 更新水下三種魚群游動與獨立尾鰭擺動動畫
+        if (allUnderwaterFish.length > 0 && fishBodyMeshes.length > 0) {
           for (let i = 0; i < allUnderwaterFish.length; i++) {
             const f = allUnderwaterFish[i];
             f.angle += f.angularSpeed * delta;
 
             const fx = Math.cos(f.angle) * f.radius;
             const fz = Math.sin(f.angle) * f.radius;
-            const fy = f.baseY + Math.sin(time * 1.6 + f.swimPhase) * 0.14;
+            const fy = f.baseY + Math.sin(time * 2.0 + f.swimPhase) * 0.15; // 整體微微上下游動
 
-            _fishDummy.position.set(fx, fy, fz);
-            // 計算切線游動方向 + 魚身左右擺尾律動
+            // 切線前進方向 + 魚頭微幅左右轉向
             const tangentYaw = -f.angle + (f.dir > 0 ? 0 : Math.PI);
-            const wiggle = Math.sin(time * f.wiggleSpeed + f.swimPhase) * 0.18;
-            _fishDummy.rotation.set(0, tangentYaw + wiggle, 0);
+            const headSway = Math.sin(time * (f.wiggleSpeed * 0.5) + f.swimPhase) * 0.12;
+            const fishYaw = tangentYaw + headSway;
+
+            // 1. 更新魚身變換矩陣
+            _fishDummy.position.set(fx, fy, fz);
+            _fishDummy.rotation.set(0, fishYaw, 0);
             _fishDummy.scale.setScalar(f.scale);
             _fishDummy.updateMatrix();
+            fishBodyMeshes[f.speciesIdx].setMatrixAt(f.instanceIdx, _fishDummy.matrix);
 
-            fishSpeciesMeshes[f.speciesIdx].setMatrixAt(f.instanceIdx, _fishDummy.matrix);
+            // 2. 更新獨立魚尾變換矩陣（精準銜接在魚尾柄處並左右擺動）
+            const tailDist = f.tailOffsetZ * f.scale;
+            _tailDummy.position.set(
+              fx + Math.sin(fishYaw) * tailDist,
+              fy,
+              fz + Math.cos(fishYaw) * tailDist
+            );
+            const tailWag = Math.sin(time * f.wiggleSpeed + f.swimPhase) * 0.45; // 尾巴大幅度左右擺動
+            _tailDummy.rotation.set(0, fishYaw + tailWag, 0);
+            _tailDummy.scale.setScalar(f.scale);
+            _tailDummy.updateMatrix();
+            fishTailMeshes[f.speciesIdx].setMatrixAt(f.instanceIdx, _tailDummy.matrix);
           }
-          for (let s = 0; s < fishSpeciesMeshes.length; s++) {
-            fishSpeciesMeshes[s].instanceMatrix.needsUpdate = true;
+
+          for (let s = 0; s < fishBodyMeshes.length; s++) {
+            fishBodyMeshes[s].instanceMatrix.needsUpdate = true;
+            fishTailMeshes[s].instanceMatrix.needsUpdate = true;
           }
         }
 
