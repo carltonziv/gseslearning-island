@@ -8676,52 +8676,69 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       return new THREE.CanvasTexture(canvas);
     }
 
+    // ==========================================
+    // 🐋 深海模糊巨鯨系統（同 NPC 魚流線造型・超大尺寸・深水低能見度模糊化）
+    // ==========================================
     function createSeaMonster() {
       const monsterGroup = new THREE.Group();
       monsterFins = [];
-      const softTex = createSoftShadowTexture();
-      const shadowMat = new THREE.MeshBasicMaterial({ map: softTex, transparent: true, opacity: 0.0, depthWrite: false });
 
-      const bodyGeo = new THREE.PlaneGeometry(8.0, 18.0);
-      bodyGeo.rotateX(-Math.PI / 2);
-      monsterBodyMesh = new THREE.Mesh(bodyGeo, shadowMat);
-      monsterBodyMesh.position.set(0, 0, 3.5);
-      monsterGroup.add(monsterBodyMesh);
-
-      [-1, 1].forEach(side => {
-        const finGeo = new THREE.PlaneGeometry(3.2, 7.5);
-        finGeo.rotateX(-Math.PI / 2);
-        finGeo.translate(side * 0.6, 0, -2.5);
-        const fin = new THREE.Mesh(finGeo, shadowMat);
-        fin.position.set(side * 3.8, 0, 2.0);
-        fin.rotation.y = -side * 0.62;
-        monsterGroup.add(fin);
-        monsterFins.push({ mesh: fin, side: side, baseRotY: -side * 0.62 });
+      // 1. 深海低能見度模糊材質：融入深湖墨綠色、關閉高光反光、低不透明度營造深水朦朧感
+      const fuzzyWhaleMat = new THREE.MeshBasicMaterial({
+        color: 0x052826,       // 與深水湖底融合的暗墨綠藍
+        transparent: true,
+        opacity: 0.0,          // 由動畫淡入淡出控制（最高 0.24，若隱若現）
+        depthWrite: false,     // 避免遮擋水體層次，產生如霧氣般的半透明模糊輪廓
+        fog: true              // 受水下濃霧影響，越遠越模糊
       });
 
+      // 2. 超大流線型魚身（與 NPC 魚同比例放大：長 18m、高 7.2m、寬 4.6m）
+      const bodyGeo = new THREE.SphereGeometry(0.5, 16, 12);
+      bodyGeo.scale(4.6, 7.2, 18.0);
+      monsterBodyMesh = new THREE.Mesh(bodyGeo, fuzzyWhaleMat);
+      monsterBodyMesh.position.set(0, 0, 2.0);
+      monsterGroup.add(monsterBodyMesh);
+
+      // 3. 背鰭（與 NPC 魚同款向後微傾三角背鰭）
+      const dorsalGeo = new THREE.ConeGeometry(2.4, 3.8, 4);
+      dorsalGeo.rotateX(-0.35);
+      const dorsalMesh = new THREE.Mesh(dorsalGeo, fuzzyWhaleMat);
+      dorsalMesh.position.set(0, 3.4, 1.2);
+      monsterGroup.add(dorsalMesh);
+
+      // 4. 左右胸鰭（增加巨鯨沉穩滑行感）
+      [-1, 1].forEach(side => {
+        const finGeo = new THREE.ConeGeometry(1.6, 4.2, 4);
+        finGeo.rotateZ(side * 1.15);
+        finGeo.rotateY(side * -0.4);
+        finGeo.scale(1.0, 1.0, 0.35);
+        const fin = new THREE.Mesh(finGeo, fuzzyWhaleMat);
+        fin.position.set(side * 2.6, -0.8, 4.5);
+        monsterGroup.add(fin);
+        monsterFins.push({ mesh: fin, side: side, baseRotY: side * -0.4 });
+      });
+
+      // 5. 獨立擺動尾鰭（尖端朝 +Z 接魚尾柄，寬扇形朝 -Z 展開，與 NPC 魚完全一致）
       monsterTailPivot = new THREE.Group();
-      monsterTailPivot.position.set(0, 0, -2.5);
+      monsterTailPivot.position.set(0, 0, -6.5); // 接在魚身尾端
 
-      const tailGeo = new THREE.PlaneGeometry(5.5, 14.0);
-      tailGeo.rotateX(-Math.PI / 2);
-      tailGeo.translate(0, 0, -5.5);
-      const monsterTailMesh = new THREE.Mesh(tailGeo, shadowMat);
+      const tailGeo = new THREE.ConeGeometry(3.8, 6.8, 4);
+      tailGeo.rotateX(Math.PI / 2);  // 尖端接尾柄，寬扇朝後
+      tailGeo.scale(0.32, 1.0, 1.0); // 壓扁成片狀尾鰭
+      tailGeo.translate(0, 0, -3.4); // 旋轉軸心在尾柄連接處
+
+      const monsterTailMesh = new THREE.Mesh(tailGeo, fuzzyWhaleMat);
       monsterTailPivot.add(monsterTailMesh);
-
-      const flukeGeo = new THREE.PlaneGeometry(8.5, 3.8);
-      flukeGeo.rotateX(-Math.PI / 2);
-      flukeGeo.translate(0, 0, -11.5);
-      const flukeMesh = new THREE.Mesh(flukeGeo, shadowMat);
-      monsterTailPivot.add(flukeMesh);
-
       monsterGroup.add(monsterTailPivot);
-      monsterGroup.position.set(0, -4.5, 0);
+
+      // 初始放置於較深處（Y = -9.5 公尺深水區）
+      monsterGroup.position.set(0, -9.5, 0);
       monsterGroup.renderOrder = 0;
       monsterGroup.visible = false;
 
       scene.add(monsterGroup);
       seaMonster = monsterGroup;
-      seaMonster.userData.mat = shadowMat;
+      seaMonster.userData.mat = fuzzyWhaleMat;
     }
 
     function triggerSeaMonsterEncounter() {
