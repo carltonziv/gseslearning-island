@@ -10529,17 +10529,20 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
           }
         }
 
+        // 🎥 搭上潛水艇：純淨第一人稱水下視角（越過船頭不遮擋，並大幅朝向島嶼群側看）
         if (isRidingSubmarine && submarine && subCurve) {
           const subWorldPos = new THREE.Vector3();
           submarine.getWorldPosition(subWorldPos);
 
           const sTan = subCurve.getTangentAt(subProgress).normalize();
-          camera.position.copy(subWorldPos).add(new THREE.Vector3(0, 0.35, 0)).addScaledVector(sTan, 1.35);
+          // 1. 沿前進方向前推 2.35 單位（完全越過船頭最前端 2.06，畫面零遮擋）
+          camera.position.copy(subWorldPos).add(new THREE.Vector3(0, 0.25, 0)).addScaledVector(sTan, 2.35);
 
-          const subLook = camera.position.clone().addScaledVector(sTan, 12.0);
-          const centerDir = new THREE.Vector3(0, -2.1, 0).sub(camera.position).normalize();
-          subLook.addScaledVector(centerDir, 7.5);
-          subLook.y = -2.1;
+          // 2. 視線目標：前方 10.0 單位 + 大幅往中心島嶼群偏移 13.5 單位
+          const subLook = camera.position.clone().addScaledVector(sTan, 10.0);
+          const centerDir = new THREE.Vector3(0, -1.8, 0).sub(camera.position).normalize();
+          subLook.addScaledVector(centerDir, 13.5);
+          subLook.y = -1.8;
 
           camera.lookAt(subLook);
         }
