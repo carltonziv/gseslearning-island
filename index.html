@@ -9865,7 +9865,11 @@ document.addEventListener('visibilitychange', () => {
               }
             });
 
-            let currentOpacity = (p < 0.25) ? (p / 0.25) * 0.42 : (p > 0.75 ? ((1.0 - p) / 0.25) * 0.42 : 0.42);
+            // 最高不透明度降至 0.24，營造深水模糊若隱若現的視覺
+            const maxFuzzyOpacity = 0.24;
+            let currentOpacity = (p < 0.25)
+              ? (p / 0.25) * maxFuzzyOpacity
+              : (p > 0.75 ? ((1.0 - p) / 0.25) * maxFuzzyOpacity : maxFuzzyOpacity);
             seaMonster.userData.mat.opacity = currentOpacity;
 
             if (p >= 1.0) {
