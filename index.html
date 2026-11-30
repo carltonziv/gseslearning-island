@@ -8260,25 +8260,38 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
    searchLight.target = targetObj;
    patrolBoat.add(searchLight);
 
-   // ⬇️ 【新增 1】穿透水面的探照燈立體光錐（讓水下潛水艇能看見頭燈光柱劃破湖水） ⬇️
-   const beamLength = 7.5;
-   const beamGeo = new THREE.CylinderGeometry(0.16, 1.45, beamLength, 16, 1, true);
-   // 將圓錐頂點移至原點 (0,0,0) 並朝 +Z 前下方傾斜射入水中
-   beamGeo.translate(0, -beamLength / 2, 0);
-   beamGeo.rotateX(-Math.PI / 2 + 0.32);
+   // ⬇️ 【改良】柔和漸層消散的探照燈水下光暈（徹底消除生硬圓錐切面） ⬇️
+      const beamCanvas = document.createElement('canvas');
+      beamCanvas.width = 64;
+      beamCanvas.height = 128;
+      const bCtx = beamCanvas.getContext('2d');
+      // 垂直漸層：頂端（燈頭處）柔和明亮，越往末端越透明，到最尾端完全歸零消散
+      const bGrad = bCtx.createLinearGradient(0, 0, 0, 128);
+      bGrad.addColorStop(0.0, 'rgba(254, 240, 138, 0.55)');
+      bGrad.addColorStop(0.35, 'rgba(254, 240, 138, 0.22)');
+      bGrad.addColorStop(0.75, 'rgba(254, 240, 138, 0.05)');
+      bGrad.addColorStop(1.0, 'rgba(254, 240, 138, 0.0)');
+      bCtx.fillStyle = bGrad;
+      bCtx.fillRect(0, 0, 64, 128);
+      const beamFadeTex = new THREE.CanvasTexture(beamCanvas);
 
-   const beamMat = new THREE.MeshBasicMaterial({
-     color: 0xfef08a,
-     transparent: true,
-     opacity: 0.22,
-     blending: THREE.AdditiveBlending,
-     depthWrite: false,
-     side: THREE.DoubleSide
-   });
-   const underwaterLightBeam = new THREE.Mesh(beamGeo, beamMat);
-   underwaterLightBeam.position.set(0, 0.14, 1.30);
-   patrolBoat.add(underwaterLightBeam);
-   patrolBoat.userData.lightBeam = underwaterLightBeam;
+      const beamLength = 7.0;
+      const beamGeo = new THREE.CylinderGeometry(0.14, 1.35, beamLength, 20, 1, true);
+      beamGeo.translate(0, -beamLength / 2, 0);
+      beamGeo.rotateX(-Math.PI / 2 + 0.32);
+
+      const beamMat = new THREE.MeshBasicMaterial({
+        map: beamFadeTex,
+        transparent: true,
+        opacity: 0.45,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      const underwaterLightBeam = new THREE.Mesh(beamGeo, beamMat);
+      underwaterLightBeam.position.set(0, 0.14, 1.30);
+      patrolBoat.add(underwaterLightBeam);
+      patrolBoat.userData.lightBeam = underwaterLightBeam;
 
    patrolBoat.scale.setScalar(1.2);
    patrolBoat.traverse(child => { child.userData.isBoat = true; });
