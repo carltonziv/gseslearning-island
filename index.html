@@ -7503,18 +7503,27 @@ function revertToLocalWeather() {
       }
     }
 
-    function selectViewMode(mode) {
+function selectViewMode(mode) {
       toggleViewMenu(false);
 
       const menuText = document.getElementById('view-menu-current-text');
       const cartBtn = document.getElementById('sub-btn-cart');
       const boatBtn = document.getElementById('sub-btn-boat');
       const balloonBtn = document.getElementById('sub-btn-balloon');
-      const subBtn = document.getElementById('sub-btn-submarine'); // ⬅️ 【新增】
+      const subBtn = document.getElementById('sub-btn-submarine');
 
       if (typeof stopCustomAudio === 'function') {
         stopCustomAudio('cart');
         stopCustomAudio('boat');
+      }
+
+      // ⬇️ 【新增位置 1-A】每次切換視角前，先將背景與迷霧還原為當前時段的天空色彩與正常能見度 ⬇️
+      const curPhaseRestore = getTimePhase();
+      if (scene && scene.fog) {
+        scene.background.set(curPhaseRestore.bg);
+        scene.fog.color.set(curPhaseRestore.bg);
+        scene.fog.near = 40;
+        scene.fog.far = 160;
       }
 
       if (mode === 'panoramic') {
@@ -7606,11 +7615,19 @@ function revertToLocalWeather() {
 
         if (subBtn) subBtn.classList.add('active-mode');
         if (cartBtn) cartBtn.classList.remove('active-mode');
-        if (boatBtn) boatBtn.classList.remove('active-mode');
+        if (boatBtn) cartBtn.classList.remove('active-mode');
         if (balloonBtn) balloonBtn.classList.remove('active-mode');
         if (menuText) menuText.textContent = '潛水艇潛航中';
 
-        showLiveBanner("🤿 已搭上深海潛水艇！正在水面下探索群島岩盤～");
+        // ⬇️ 【新增位置 1-B】切換為湖水藍綠低能見度水下迷霧 ⬇️
+        if (scene && scene.fog) {
+          scene.background.setHex(0x0b4c47);
+          scene.fog.color.setHex(0x0b4c47);
+          scene.fog.near = 1.5;
+          scene.fog.far = 26.0;
+        }
+
+        showLiveBanner("🤿 已搭上深海潛水艇！正在水面下探索湖底生態～");
       }
     }
 
@@ -8486,8 +8503,8 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       oceanGeo.rotateX(-Math.PI / 2);
       const oceanPos = oceanGeo.attributes.position;
       const oceanColors = [];
-      const colorShallow = new THREE.Color(0x14b8a6);
-      const colorDeep = new THREE.Color(0x042f46);
+      const colorShallow = new THREE.Color(0x0d7a6f); // 淺水湖綠
+      const colorDeep = new THREE.Color(0x063836);    // 深水墨綠藍
 
       for (let i = 0; i < oceanPos.count; i++) {
         const x = oceanPos.getX(i);
@@ -8508,14 +8525,15 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
 
       oceanGeo.setAttribute('color', new THREE.Float32BufferAttribute(oceanColors, 3));
 
+      // 2. 調整海面材質：微降光澤、提高不透明度營造微濁湖水感
       const oceanMat = new THREE.MeshStandardMaterial({
         vertexColors: true,
-        roughness: 0.08,
-        metalness: 0.12,
+        roughness: 0.18,
+        metalness: 0.08,
         transparent: true,
-        opacity: 0.78, // ⬅️ 原本 0.92，調降至 0.78 讓水下潛水艇更清晰
-        emissive: 0x011b24,
-        emissiveIntensity: 0.45,
+        opacity: 0.86,
+        emissive: 0x042b29,
+        emissiveIntensity: 0.5,
         depthWrite: false
       });
 
@@ -10803,6 +10821,13 @@ if (typeof stopCustomAudio === 'function') {
       if (boatBtn) boatBtn.classList.remove('active-mode');
       if (balloonBtn) balloonBtn.classList.remove('active-mode');
       if (subBtn) subBtn.classList.remove('active-mode');
+      const curPhaseReset = getTimePhase();
+      if (scene && scene.fog) {
+        scene.background.set(curPhaseReset.bg);
+        scene.fog.color.set(curPhaseReset.bg);
+        scene.fog.near = 40;
+        scene.fog.far = 160;
+      }
 
       if (typeof closeDrawer === 'function') {
         document.getElementById('side-drawer').classList.remove('open');
