@@ -897,6 +897,12 @@
         <span id="sub-icon-balloon">🎈</span>
         <span id="sub-text-balloon">搭上熱氣球</span>
       </div>
+
+      <div class="hud-view-sub-btn" id="sub-btn-submarine" onclick="selectViewMode('submarine')">
+        <span id="sub-icon-submarine">🤿</span>
+        <span id="sub-text-submarine">搭上潛水艇</span>
+      </div>
+      
     </div>
   </div>
 
@@ -7478,6 +7484,7 @@ function revertToLocalWeather() {
     let isRidingCart = false;
     let isRidingBoat = false;
     let isRidingBalloon = false;
+    let isRidingSubmarine = false; // ⬅️ 【新增】潛水艇搭乘狀態
     let isViewMenuOpen = false;
 
     function toggleViewMenu(forceState) {
@@ -7496,42 +7503,42 @@ function revertToLocalWeather() {
       }
     }
 
-function selectViewMode(mode) {
+    function selectViewMode(mode) {
       toggleViewMenu(false);
 
       const menuText = document.getElementById('view-menu-current-text');
       const cartBtn = document.getElementById('sub-btn-cart');
       const boatBtn = document.getElementById('sub-btn-boat');
       const balloonBtn = document.getElementById('sub-btn-balloon');
+      const subBtn = document.getElementById('sub-btn-submarine'); // ⬅️ 【新增】
 
       if (typeof stopCustomAudio === 'function') {
         stopCustomAudio('cart');
         stopCustomAudio('boat');
       }
 
-if (mode === 'panoramic') {
+      if (mode === 'panoramic') {
         isRidingCart = false;
         isRidingBoat = false;
         isRidingBalloon = false;
+        isRidingSubmarine = false;
         controls.enabled = true;
 
         if (cartBtn) cartBtn.classList.remove('active-mode');
         if (boatBtn) boatBtn.classList.remove('active-mode');
         if (balloonBtn) balloonBtn.classList.remove('active-mode');
+        if (subBtn) subBtn.classList.remove('active-mode');
         if (menuText) menuText.textContent = '全景視角';
 
         resetToDefaultCamera();
-
         showLiveBanner("🧭 已切換為全景鳥瞰視角");
       }
       else if (mode === 'cart') {
-        if (isRidingCart) {
-          selectViewMode('panoramic');
-          return;
-        }
+        if (isRidingCart) { selectViewMode('panoramic'); return; }
 
         isRidingBoat = false;
-        isRidingBalloon = false; // 🌟 補上這行：確保關閉熱氣球
+        isRidingBalloon = false;
+        isRidingSubmarine = false;
         isRidingCart = true;
         controls.enabled = false;
         isFocusing = false;
@@ -7539,20 +7546,19 @@ if (mode === 'panoramic') {
 
         if (cartBtn) cartBtn.classList.add('active-mode');
         if (boatBtn) boatBtn.classList.remove('active-mode');
-        if (balloonBtn) balloonBtn.classList.remove('active-mode'); // 🌟 補上這行：移除熱氣球高亮
+        if (balloonBtn) balloonBtn.classList.remove('active-mode');
+        if (subBtn) subBtn.classList.remove('active-mode');
         if (menuText) menuText.textContent = '輕便車巡航中';
 
         if (typeof playCustomAudio === 'function') playCustomAudio('cart');
         showLiveBanner("🚋 已搭上龜山輕便車！正在環島欣賞沿途景色～");
       } 
       else if (mode === 'boat') {
-        if (isRidingBoat) {
-          selectViewMode('panoramic');
-          return;
-        }
+        if (isRidingBoat) { selectViewMode('panoramic'); return; }
 
         isRidingCart = false;
-        isRidingBalloon = false; // 🌟 補上這行：確保關閉熱氣球
+        isRidingBalloon = false;
+        isRidingSubmarine = false;
         isRidingBoat = true;
         controls.enabled = false;
         isFocusing = false;
@@ -7561,7 +7567,8 @@ if (mode === 'panoramic') {
 
         if (boatBtn) boatBtn.classList.add('active-mode');
         if (cartBtn) cartBtn.classList.remove('active-mode');
-        if (balloonBtn) balloonBtn.classList.remove('active-mode'); // 🌟 補上這行：移除熱氣球高亮
+        if (balloonBtn) balloonBtn.classList.remove('active-mode');
+        if (subBtn) subBtn.classList.remove('active-mode');
         if (menuText) menuText.textContent = '巡邏艇破浪中';
 
         if (typeof playCustomAudio === 'function') playCustomAudio('boat');
@@ -7572,6 +7579,7 @@ if (mode === 'panoramic') {
 
         isRidingCart = false;
         isRidingBoat = false;
+        isRidingSubmarine = false;
         isRidingBalloon = true;
         controls.enabled = false;
         isFocusing = false;
@@ -7580,9 +7588,29 @@ if (mode === 'panoramic') {
         if (balloonBtn) balloonBtn.classList.add('active-mode');
         if (cartBtn) cartBtn.classList.remove('active-mode');
         if (boatBtn) boatBtn.classList.remove('active-mode');
+        if (subBtn) subBtn.classList.remove('active-mode');
         if (menuText) menuText.textContent = '熱氣球鳥瞰中';
 
         showLiveBanner("🎈 已搭上古代熱氣球！正在空中俯瞰全島風景～");
+      }
+      else if (mode === 'submarine') {
+        if (isRidingSubmarine) { selectViewMode('panoramic'); return; }
+
+        isRidingCart = false;
+        isRidingBoat = false;
+        isRidingBalloon = false;
+        isRidingSubmarine = true;
+        controls.enabled = false;
+        isFocusing = false;
+        if (typeof closeDrawer === 'function') closeDrawer();
+
+        if (subBtn) subBtn.classList.add('active-mode');
+        if (cartBtn) cartBtn.classList.remove('active-mode');
+        if (boatBtn) boatBtn.classList.remove('active-mode');
+        if (balloonBtn) balloonBtn.classList.remove('active-mode');
+        if (menuText) menuText.textContent = '潛水艇潛航中';
+
+        showLiveBanner("🤿 已搭上深海潛水艇！正在水面下探索群島岩盤～");
       }
     }
 
@@ -8055,10 +8083,147 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       return boatSystem;
     }
 
+    // ==========================================
+    // 🤿 水下潛水艇系統（環島水下巡航 + 氣泡軌跡 + 第一人稱視角）
+    // ==========================================
+    let submarine = null, subProgress = 0.25, subCurve = null, subPropeller = null;
+    const BUBBLE_GEO = new THREE.SphereGeometry(0.11, 6, 6);
+    const BUBBLE_POOL_SIZE = 28;
+    const bubblePool = [];
+
+    function initBubblePool() {
+      for (let i = 0; i < BUBBLE_POOL_SIZE; i++) {
+        const mat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0, depthWrite: false });
+        const mesh = new THREE.Mesh(BUBBLE_GEO, mat);
+        mesh.visible = false;
+        scene.add(mesh);
+        bubblePool.push({ mesh: mesh, active: false, life: 0, vy: 0.015 });
+      }
+    }
+
+    function createSubmarineSystem() {
+      const subSystem = new THREE.Group();
+      const SUB_Y = -1.65; // 位於海面 (-0.52) 下方的水下深度
+
+      // 環繞群島外圍的水下巡航路徑（略大於巡邏艇航線，避開島嶼底部岩盤）
+      const subWaypoints = [
+        new THREE.Vector3(0, SUB_Y, -29.5),
+        new THREE.Vector3(22.0, SUB_Y, -24.5),
+        new THREE.Vector3(31.5, SUB_Y, -10.0),
+        new THREE.Vector3(31.5, SUB_Y, 10.0),
+        new THREE.Vector3(22.0, SUB_Y, 24.5),
+        new THREE.Vector3(0, SUB_Y, 29.5),
+        new THREE.Vector3(-22.0, SUB_Y, 24.5),
+        new THREE.Vector3(-31.5, SUB_Y, 10.0),
+        new THREE.Vector3(-31.5, SUB_Y, -10.0),
+        new THREE.Vector3(-22.0, SUB_Y, -24.5)
+      ];
+      subCurve = new THREE.CatmullRomCurve3(subWaypoints, true, 'centripetal', 0.3);
+
+      submarine = new THREE.Group();
+
+      const yellowHullMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFACC15, roughness: 0.35, metalness: 0.2 });
+      const orangeTrimMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xEA580C, roughness: 0.4 });
+      const darkMetalMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x1E293B, metalness: 0.75, roughness: 0.3 });
+      const glassWindowMat = SharedPool.getMaterial('MeshBasicMaterial', { color: 0x7DD3FC });
+
+      // 1. 潛艇流線主艇身（沿 Z 軸朝前）
+      const bodyGeo = new THREE.CylinderGeometry(0.55, 0.55, 2.2, 16);
+      bodyGeo.rotateX(Math.PI / 2);
+      const bodyMesh = new THREE.Mesh(bodyGeo, yellowHullMat);
+      submarine.add(bodyMesh);
+
+      // 前後半球艇首與艇尾
+      const noseSphere = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), yellowHullMat);
+      noseSphere.position.z = 1.1;
+      submarine.add(noseSphere);
+
+      const tailCone = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.95, 16), orangeTrimMat);
+      tailCone.rotation.x = -Math.PI / 2;
+      tailCone.position.z = -1.55;
+      submarine.add(tailCone);
+
+      // 2. 艇身橘色飾環與左右觀景舷窗
+      const stripeRing = new THREE.Mesh(new THREE.CylinderGeometry(0.57, 0.57, 0.28, 16), orangeTrimMat);
+      stripeRing.rotation.x = Math.PI / 2;
+      stripeRing.position.z = 0.55;
+      submarine.add(stripeRing);
+
+      [-0.54, 0.54].forEach(wx => {
+        [-0.3, 0.2].forEach(wz => {
+          const port = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.06, 12), glassWindowMat);
+          port.rotation.z = Math.PI / 2;
+          port.position.set(wx, 0.08, wz);
+          submarine.add(port);
+        });
+      });
+
+      // 3. 指揮塔與潛望鏡（潛望鏡頂端剛好微微探出水面）
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.55, 0.85), yellowHullMat);
+      tower.position.set(0, 0.68, 0.15);
+      submarine.add(tower);
+
+      const periscopeV = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.68, 8), darkMetalMat);
+      periscopeV.position.set(0, 1.25, 0.25);
+      submarine.add(periscopeV);
+
+      const periscopeH = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.24, 8), darkMetalMat);
+      periscopeH.rotation.x = Math.PI / 2;
+      periscopeH.position.set(0, 1.56, 0.34);
+      submarine.add(periscopeH);
+
+      // 4. 水平尾翼與旋轉螺旋槳
+      const tailFinH = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.06, 0.35), darkMetalMat);
+      tailFinH.position.set(0, 0, -1.65);
+      submarine.add(tailFinH);
+
+      subPropeller = new THREE.Group();
+      subPropeller.position.set(0, 0, -2.06);
+      for (let b = 0; b < 3; b++) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 0.03), darkMetalMat);
+        blade.rotation.z = (b * Math.PI * 2) / 3;
+        subPropeller.add(blade);
+      }
+      submarine.add(subPropeller);
+
+      // 5. 艇首水下探照燈（照射水下深海）
+      const subHeadlight = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), glassWindowMat);
+      subHeadlight.position.set(0, -0.05, 1.62);
+      submarine.add(subHeadlight);
+
+      const subSpot = new THREE.SpotLight(0x38BDF8, 5.5, 22, Math.PI / 4, 0.5, 1.1);
+      subSpot.position.set(0, -0.05, 1.68);
+      const subTarget = new THREE.Object3D();
+      subTarget.position.set(0, -0.5, 8.0);
+      submarine.add(subTarget);
+      subSpot.target = subTarget;
+      submarine.add(subSpot);
+
+      // 氣泡發射器
+      submarine.userData.emitBubble = function() {
+        const slot = bubblePool.find(item => !item.active);
+        if (!slot) return;
+        slot.active = true;
+        slot.life = 1.0;
+        slot.mesh.scale.setScalar(0.6 + Math.random() * 0.7);
+        slot.mesh.material.opacity = 0.75;
+        slot.mesh.position.set((Math.random() - 0.5) * 0.3, 0, -2.0);
+        submarine.localToWorld(slot.mesh.position);
+        slot.mesh.visible = true;
+      };
+
+      submarine.scale.setScalar(1.25);
+      subSystem.add(submarine);
+      return subSystem;
+    }
+
+    
     let hotAirBalloon = null;
     let balloonEnergyBeam = null;
     let balloonEnergyCore = null;
 
+    
+    
     function createHotAirBalloon() {
       const balloonGroup = new THREE.Group();
 
@@ -8312,6 +8477,8 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       scene.add(createOuterLoopTrackAndCart());
       scene.add(createPatrolBoatSystem());
       initWakePool();
+      scene.add(createSubmarineSystem());
+      initBubblePool();
       hotAirBalloon = createHotAirBalloon();
       scene.add(hotAirBalloon);
 
@@ -8346,7 +8513,7 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
         roughness: 0.08,
         metalness: 0.12,
         transparent: true,
-        opacity: 0.92,
+        opacity: 0.78, // ⬅️ 原本 0.92，調降至 0.78 讓水下潛水艇更清晰
         emissive: 0x011b24,
         emissiveIntensity: 0.45,
         depthWrite: false
@@ -10157,6 +10324,50 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
           camera.lookAt(balloonTargetLook);
         }
 
+        if (submarine && subCurve) {
+          subProgress = (subProgress + 0.0038 * delta) % 1.0;
+          const sPos = subCurve.getPointAt(subProgress);
+          const sTan = subCurve.getTangentAt(subProgress).normalize();
+
+          submarine.position.copy(sPos);
+          submarine.position.y += Math.sin(time * 2.0) * 0.12;
+          submarine.lookAt(sPos.clone().add(sTan));
+          submarine.rotation.z += Math.sin(time * 1.8) * 0.04;
+
+          if (subPropeller) subPropeller.rotation.z += 0.35;
+          if (Math.random() > 0.55 && typeof submarine.userData.emitBubble === 'function') {
+            submarine.userData.emitBubble();
+          }
+        }
+
+        for (let i = 0; i < BUBBLE_POOL_SIZE; i++) {
+          const b = bubblePool[i];
+          if (!b.active) continue;
+          b.life -= 0.022;
+          b.mesh.position.y += b.vy;
+          if (b.life <= 0 || b.mesh.position.y >= -0.52) {
+            b.active = false;
+            b.mesh.visible = false;
+          } else {
+            b.mesh.material.opacity = b.life * 0.7;
+          }
+        }
+
+        if (isRidingSubmarine && submarine && subCurve) {
+          const subWorldPos = new THREE.Vector3();
+          submarine.getWorldPosition(subWorldPos);
+
+          const sTan = subCurve.getTangentAt(subProgress).normalize();
+          camera.position.copy(subWorldPos).add(new THREE.Vector3(0, 0.35, 0)).addScaledVector(sTan, 1.35);
+
+          const subLook = camera.position.clone().addScaledVector(sTan, 12.0);
+          const centerDir = new THREE.Vector3(0, -1.2, 0).sub(camera.position).normalize();
+          subLook.addScaledVector(centerDir, 7.5);
+          subLook.y = -1.2;
+
+          camera.lookAt(subLook);
+        }
+
 // 🎈 熱氣球巡航、極緩降落、停泊歇息與超平穩垂直起飛系統（極緩速沉浸版）
         if (hotAirBalloon) {
           const isHelipadOpen = (northIslandProgress >= 50 && northIslandProgress < 75);
@@ -10360,7 +10571,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       if (iframe) iframe.src = 'about:blank'; // 釋放記憶體與 Firebase 連線
 
       // 恢復鏡頭與 3D 主渲染迴圈
-      if (controls && !isRidingCart && !isRidingBoat && !isRidingBalloon) {
+      if (controls && !isRidingCart && !isRidingBoat && !isRidingBalloon && !isRidingSubmarine) {
         controls.enabled = true;
       }
       if (typeof resumeMainLoopFn === 'function') {
@@ -10574,6 +10785,7 @@ if (isEventActive) {
       isRidingCart = false;
       isRidingBoat = false;
       isRidingBalloon = false;
+      isRidingSubmarine = false;
       controls.enabled = true;
 
 if (typeof stopCustomAudio === 'function') {
@@ -10585,10 +10797,12 @@ if (typeof stopCustomAudio === 'function') {
       const cartBtn = document.getElementById('sub-btn-cart');
       const boatBtn = document.getElementById('sub-btn-boat');
       const balloonBtn = document.getElementById('sub-btn-balloon');
+      const subBtn = document.getElementById('sub-btn-submarine');
       if (menuText) menuText.textContent = '切換視角';
       if (cartBtn) cartBtn.classList.remove('active-mode');
       if (boatBtn) boatBtn.classList.remove('active-mode');
       if (balloonBtn) balloonBtn.classList.remove('active-mode');
+      if (subBtn) subBtn.classList.remove('active-mode');
 
       if (typeof closeDrawer === 'function') {
         document.getElementById('side-drawer').classList.remove('open');
