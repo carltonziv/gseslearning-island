@@ -6729,32 +6729,53 @@ function createWoodCabinLandmark() {
       const pickedId = fishableIslandIds[Math.floor(Math.random() * fishableIslandIds.length)];
       const islandCfg = ISLAND_CONFIG.find(c => c.id === pickedId) || ISLAND_CONFIG[1];
 
-      // 2. 隨機挑選面向外海的岸邊角度（避開中央戰鬥陀螺島方向）
+      // 2. 嚴格篩選「真正面向開闊水域」的岸邊角度（確保前方 6.5 公尺內絕對沒有其他島嶼）
       const outwardAngles = [];
-      for (let step = 0; step < 12; step++) {
-        const ang = (step / 12) * Math.PI * 2;
-        const testX = islandCfg.pos[0] + Math.cos(ang) * (islandCfg.radius + 1.5);
-        const testZ = islandCfg.pos[2] + Math.sin(ang) * (islandCfg.radius + 1.5);
-        // 距離中心大於 10.5 代表朝向外圍開放水域
-        if (Math.hypot(testX, testZ) > 10.5) {
+      for (let step = 0; step < 24; step++) {
+        const ang = (step / 24) * Math.PI * 2;
+        const dirX = Math.cos(ang);
+        const dirZ = Math.sin(ang);
+
+        // 檢查釣客前方 2.5m、4.5m、6.5m 三個點，確認全部都在純水中（不靠近任何其他島嶼）
+        let isPureWater = true;
+        for (const checkDist of [2.5, 4.5, 6.5]) {
+          const wx = islandCfg.pos[0] + dirX * (islandCfg.radius + checkDist);
+          const wz = islandCfg.pos[2] + dirZ * (islandCfg.radius + checkDist);
+
+          for (const otherIsland of ISLAND_CONFIG) {
+            if (otherIsland.id === islandCfg.id) continue;
+            const distToOther = Math.hypot(wx - otherIsland.pos[0], wz - otherIsland.pos[2]);
+            if (distToOther < otherIsland.radius + 1.5) {
+              isPureWater = false;
+              break;
+            }
+          }
+          if (!isPureWater) break;
+        }
+
+        if (isPureWater) {
           outwardAngles.push(ang);
         }
       }
-      const shoreAngle = outwardAngles[Math.floor(Math.random() * outwardAngles.length)] || 0;
 
-      // 精準計算島嶼沙灘最外緣靠水座標（sandRadius = radius + 0.55）
-      const edgeDist = islandCfg.radius + 0.25;
-      const worldX = islandCfg.pos[0] + Math.cos(shoreAngle) * edgeDist;
-      const worldZ = islandCfg.pos[2] + Math.sin(shoreAngle) * edgeDist;
+      const shoreAngle = outwardAngles[Math.floor(Math.random() * outwardAngles.length)] || 0;
+      const dirX = Math.cos(shoreAngle);
+      const dirZ = Math.sin(shoreAngle);
+
+      // 精準計算島嶼六角形沙灘外緣座標，讓釣客剛好坐在水邊（雙腿懸空在水面上）
+      const edgeDist = islandCfg.radius + 0.15;
+      const worldX = islandCfg.pos[0] + dirX * edgeDist;
+      const worldZ = islandCfg.pos[2] + dirZ * edgeDist;
 
       // 註冊碰撞半徑，避免其他散步村民撞到釣客
       registerGlobalObstacle(worldX, worldZ, 0.85);
-      registerObstacle(islandCfg.id, Math.cos(shoreAngle) * edgeDist, Math.sin(shoreAngle) * edgeDist, 0.85);
+      registerObstacle(islandCfg.id, dirX * edgeDist, dirZ * edgeDist, 0.85);
 
       const fishingGroup = new THREE.Group();
       fishingGroup.position.set(worldX, 0, worldZ);
-      // 朝向水域方向（Math.atan2(sin, cos) 即為 +Z 軸對準 shoreAngle 方向）
-      fishingGroup.rotation.y = Math.atan2(Math.sin(shoreAngle), Math.cos(shoreAngle));
+
+      // 🌟【關鍵修正】：讓釣客的 +Z 正面 100% 精準朝向 (dirX, 0, dirZ) 開闊水域方向
+      fishingGroup.lookAt(worldX + dirX * 5.0, 0, worldZ + dirZ * 5.0);
 
       // 3. 建立坐著釣魚的 NPC（草帽漁夫配色）
       const fisherNPC = createCharacterMesh(false, 0xF5D0A9, 0x0284C7);
