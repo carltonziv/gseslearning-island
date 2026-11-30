@@ -8100,17 +8100,22 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       return boatSystem;
     }
 
-    // ==========================================
-    // 🤿 水下潛水艇系統（環島水下巡航 + 氣泡軌跡 + 第一人稱視角）
+// ==========================================
+    // 🤿 水下潛水艇與三種水下魚群系統 (InstancedMesh 極致效能版)
     // ==========================================
     let submarine = null, subProgress = 0.25, subCurve = null, subPropeller = null;
     const BUBBLE_GEO = new THREE.SphereGeometry(0.11, 6, 6);
     const BUBBLE_POOL_SIZE = 28;
     const bubblePool = [];
 
+    // 🐟 三種魚群實例化渲染器與資料陣列
+    let fishSpeciesMeshes = [];
+    let allUnderwaterFish = [];
+    const _fishDummy = new THREE.Object3D();
+
     function initBubblePool() {
       for (let i = 0; i < BUBBLE_POOL_SIZE; i++) {
-        const mat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0, depthWrite: false });
+        const mat = new THREE.MeshBasicMaterial({ color: 0xccfbf1, transparent: true, opacity: 0, depthWrite: false });
         const mesh = new THREE.Mesh(BUBBLE_GEO, mat);
         mesh.visible = false;
         scene.add(mesh);
@@ -8118,11 +8123,105 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       }
     }
 
+    function createUnderwaterFishSystem() {
+      const fishGroup = new THREE.Group();
+      fishSpeciesMeshes = [];
+      allUnderwaterFish = [];
+
+      // 輔助函式：合併魚身（菱形紡錘）與魚尾（三角尾鰭）為單一 BufferGeometry
+      function buildMergedFishGeo(bodyR, bodyLen, tailW, tailLen) {
+        const body = new THREE.ConeGeometry(bodyR, bodyLen, 5);
+        body.rotateX(Math.PI / 2); // 朝 +Z 方向前進
+
+        const tail = new THREE.ConeGeometry(tailW, tailLen, 3);
+        tail.rotateX(-Math.PI / 2);
+        tail.translate(0, 0, -(bodyLen * 0.45 + tailLen * 0.4));
+
+        // 手動合併兩個幾何體頂點以達成單一 Draw Call
+        const g1 = body.toNonIndexed();
+        const g2 = tail.toNonIndexed();
+        const pos1 = g1.attributes.position.array;
+        const pos2 = g2.attributes.position.array;
+        const mergedPos = new Float32Array(pos1.length + pos2.length);
+        mergedPos.set(pos1, 0);
+        mergedPos.set(pos2, pos1.length);
+
+        const mergedGeo = new THREE.BufferGeometry();
+        mergedGeo.setAttribute('position', new THREE.BufferAttribute(mergedPos, 3));
+        mergedGeo.computeVertexNormals();
+        body.dispose(); tail.dispose(); g1.dispose(); g2.dispose();
+        return mergedGeo;
+      }
+
+      // 定義水底三種原生魚類
+      const speciesConfigs = [
+        {
+          name: '金黃鯉魚',
+          color: 0xf59e0b,
+          count: 10,
+          geo: buildMergedFishGeo(0.16, 0.55, 0.14, 0.24),
+          yMin: -2.9, yMax: -1.6,
+          speedRange: [0.35, 0.55]
+        },
+        {
+          name: '翡翠溪哥（群游小魚）',
+          color: 0x34d399,
+          count: 18,
+          geo: buildMergedFishGeo(0.08, 0.30, 0.08, 0.14),
+          yMin: -2.3, yMax: -1.0,
+          speedRange: [0.55, 0.85]
+        },
+        {
+          name: '深藍大鯰魚（底棲大魚）',
+          color: 0x38bdf8,
+          count: 8,
+          geo: buildMergedFishGeo(0.24, 0.85, 0.20, 0.32),
+          yMin: -3.6, yMax: -2.4,
+          speedRange: [0.22, 0.38]
+        }
+      ];
+
+      speciesConfigs.forEach((cfg, sIdx) => {
+        const mat = new THREE.MeshStandardMaterial({
+          color: cfg.color,
+          roughness: 0.4,
+          metalness: 0.15,
+          flatShading: true
+        });
+        const instMesh = new THREE.InstancedMesh(cfg.geo, mat, cfg.count);
+        instMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        fishGroup.add(instMesh);
+        fishSpeciesMeshes.push(instMesh);
+
+        for (let i = 0; i < cfg.count; i++) {
+          const radius = 14.0 + Math.random() * 22.0;
+          const angle = Math.random() * Math.PI * 2;
+          const dir = Math.random() > 0.5 ? 1 : -1;
+          const speed = (cfg.speedRange[0] + Math.random() * (cfg.speedRange[1] - cfg.speedRange[0])) / radius;
+          const baseY = cfg.yMin + Math.random() * (cfg.yMax - cfg.yMin);
+
+          allUnderwaterFish.push({
+            speciesIdx: sIdx,
+            instanceIdx: i,
+            radius: radius,
+            angle: angle,
+            dir: dir,
+            angularSpeed: speed * dir,
+            baseY: baseY,
+            swimPhase: Math.random() * Math.PI * 2,
+            wiggleSpeed: 7.0 + Math.random() * 4.0,
+            scale: 0.85 + Math.random() * 0.35
+          });
+        }
+      });
+
+      return fishGroup;
+    }
+
     function createSubmarineSystem() {
       const subSystem = new THREE.Group();
-      const SUB_Y = -1.65; // 位於海面 (-0.52) 下方的水下深度
+      const SUB_Y = -2.45; // ⬅️ 加深下潛深度（海面為 -0.52，深入水下近 2 公尺）
 
-      // 環繞群島外圍的水下巡航路徑（略大於巡邏艇航線，避開島嶼底部岩盤）
       const subWaypoints = [
         new THREE.Vector3(0, SUB_Y, -29.5),
         new THREE.Vector3(22.0, SUB_Y, -24.5),
@@ -8144,13 +8243,10 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       const darkMetalMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x1E293B, metalness: 0.75, roughness: 0.3 });
       const glassWindowMat = SharedPool.getMaterial('MeshBasicMaterial', { color: 0x7DD3FC });
 
-      // 1. 潛艇流線主艇身（沿 Z 軸朝前）
       const bodyGeo = new THREE.CylinderGeometry(0.55, 0.55, 2.2, 16);
       bodyGeo.rotateX(Math.PI / 2);
-      const bodyMesh = new THREE.Mesh(bodyGeo, yellowHullMat);
-      submarine.add(bodyMesh);
+      submarine.add(new THREE.Mesh(bodyGeo, yellowHullMat));
 
-      // 前後半球艇首與艇尾
       const noseSphere = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), yellowHullMat);
       noseSphere.position.z = 1.1;
       submarine.add(noseSphere);
@@ -8160,7 +8256,6 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       tailCone.position.z = -1.55;
       submarine.add(tailCone);
 
-      // 2. 艇身橘色飾環與左右觀景舷窗
       const stripeRing = new THREE.Mesh(new THREE.CylinderGeometry(0.57, 0.57, 0.28, 16), orangeTrimMat);
       stripeRing.rotation.x = Math.PI / 2;
       stripeRing.position.z = 0.55;
@@ -8175,7 +8270,6 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
         });
       });
 
-      // 3. 指揮塔與潛望鏡（潛望鏡頂端剛好微微探出水面）
       const tower = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.55, 0.85), yellowHullMat);
       tower.position.set(0, 0.68, 0.15);
       submarine.add(tower);
@@ -8189,7 +8283,6 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       periscopeH.position.set(0, 1.56, 0.34);
       submarine.add(periscopeH);
 
-      // 4. 水平尾翼與旋轉螺旋槳
       const tailFinH = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.06, 0.35), darkMetalMat);
       tailFinH.position.set(0, 0, -1.65);
       submarine.add(tailFinH);
@@ -8203,20 +8296,19 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       }
       submarine.add(subPropeller);
 
-      // 5. 艇首水下探照燈（照射水下深海）
+      // 艇首水下探照燈（強化穿透湖水迷霧的照明效果）
       const subHeadlight = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), glassWindowMat);
       subHeadlight.position.set(0, -0.05, 1.62);
       submarine.add(subHeadlight);
 
-      const subSpot = new THREE.SpotLight(0x38BDF8, 5.5, 22, Math.PI / 4, 0.5, 1.1);
+      const subSpot = new THREE.SpotLight(0x5eead4, 7.5, 28, Math.PI / 3.5, 0.45, 1.0);
       subSpot.position.set(0, -0.05, 1.68);
       const subTarget = new THREE.Object3D();
-      subTarget.position.set(0, -0.5, 8.0);
+      subTarget.position.set(0, -0.6, 10.0);
       submarine.add(subTarget);
       subSpot.target = subTarget;
       submarine.add(subSpot);
 
-      // 氣泡發射器
       submarine.userData.emitBubble = function() {
         const slot = bubblePool.find(item => !item.active);
         if (!slot) return;
@@ -8496,6 +8588,7 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       initWakePool();
       scene.add(createSubmarineSystem());
       initBubblePool();
+      scene.add(createUnderwaterFishSystem());
       hotAirBalloon = createHotAirBalloon();
       scene.add(hotAirBalloon);
 
@@ -10371,6 +10464,31 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
           }
         }
 
+        // 🐟 更新水下三種魚群游動與擺尾動畫（單一迴圈批次更新矩陣）
+        if (allUnderwaterFish.length > 0 && fishSpeciesMeshes.length > 0) {
+          for (let i = 0; i < allUnderwaterFish.length; i++) {
+            const f = allUnderwaterFish[i];
+            f.angle += f.angularSpeed * delta;
+
+            const fx = Math.cos(f.angle) * f.radius;
+            const fz = Math.sin(f.angle) * f.radius;
+            const fy = f.baseY + Math.sin(time * 1.6 + f.swimPhase) * 0.14;
+
+            _fishDummy.position.set(fx, fy, fz);
+            // 計算切線游動方向 + 魚身左右擺尾律動
+            const tangentYaw = -f.angle + (f.dir > 0 ? 0 : Math.PI);
+            const wiggle = Math.sin(time * f.wiggleSpeed + f.swimPhase) * 0.18;
+            _fishDummy.rotation.set(0, tangentYaw + wiggle, 0);
+            _fishDummy.scale.setScalar(f.scale);
+            _fishDummy.updateMatrix();
+
+            fishSpeciesMeshes[f.speciesIdx].setMatrixAt(f.instanceIdx, _fishDummy.matrix);
+          }
+          for (let s = 0; s < fishSpeciesMeshes.length; s++) {
+            fishSpeciesMeshes[s].instanceMatrix.needsUpdate = true;
+          }
+        }
+
         if (isRidingSubmarine && submarine && subCurve) {
           const subWorldPos = new THREE.Vector3();
           submarine.getWorldPosition(subWorldPos);
@@ -10379,9 +10497,9 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
           camera.position.copy(subWorldPos).add(new THREE.Vector3(0, 0.35, 0)).addScaledVector(sTan, 1.35);
 
           const subLook = camera.position.clone().addScaledVector(sTan, 12.0);
-          const centerDir = new THREE.Vector3(0, -1.2, 0).sub(camera.position).normalize();
+          const centerDir = new THREE.Vector3(0, -2.1, 0).sub(camera.position).normalize();
           subLook.addScaledVector(centerDir, 7.5);
-          subLook.y = -1.2;
+          subLook.y = -2.1;
 
           camera.lookAt(subLook);
         }
