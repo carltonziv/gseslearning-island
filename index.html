@@ -1994,12 +1994,14 @@ const ISLAND_AUDIO_MAP = {
       wasteland_nw: new Audio('./sounds/wasteland_nw.mp3'),
       cart: new Audio('./sounds/cart.mp3'),
       boat: new Audio('./sounds/boat.mp3'),
+      submarine: new Audio('./sounds/submarine.mp3'),
       wood_cabin: new Audio('./sounds/wood.mp3')
     };
 
     Object.values(ISLAND_AUDIO_MAP).forEach(audio => { audio.volume = 0.3; });
     if (ISLAND_AUDIO_MAP.cart) { ISLAND_AUDIO_MAP.cart.loop = true; ISLAND_AUDIO_MAP.cart.volume = 0.3; }
     if (ISLAND_AUDIO_MAP.boat) { ISLAND_AUDIO_MAP.boat.loop = true; ISLAND_AUDIO_MAP.boat.volume = 0.3; }
+    if (ISLAND_AUDIO_MAP.submarine) { ISLAND_AUDIO_MAP.submarine.loop = true; ISLAND_AUDIO_MAP.submarine.volume = 0.3; }
 
     function playCustomAudio(islandId) {
       let playKey = islandId;
@@ -7515,6 +7517,7 @@ function selectViewMode(mode) {
       if (typeof stopCustomAudio === 'function') {
         stopCustomAudio('cart');
         stopCustomAudio('boat');
+        stopCustomAudio('submarine');
       }
 
       // ⬇️ 【新增位置 1-A】每次切換視角前，先將背景與迷霧還原為當前時段的天空色彩與正常能見度 ⬇️
@@ -7602,7 +7605,7 @@ function selectViewMode(mode) {
 
         showLiveBanner("🎈 已搭上古代熱氣球！正在空中俯瞰全島風景～");
       }
-      else if (mode === 'submarine') {
+else if (mode === 'submarine') {
         if (isRidingSubmarine) { selectViewMode('panoramic'); return; }
 
         isRidingCart = false;
@@ -7615,11 +7618,10 @@ function selectViewMode(mode) {
 
         if (subBtn) subBtn.classList.add('active-mode');
         if (cartBtn) cartBtn.classList.remove('active-mode');
-        if (boatBtn) cartBtn.classList.remove('active-mode');
+        if (boatBtn) boatBtn.classList.remove('active-mode');
         if (balloonBtn) balloonBtn.classList.remove('active-mode');
         if (menuText) menuText.textContent = '潛水艇潛航中';
 
-        // ⬇️ 【新增位置 1-B】切換為湖水藍綠低能見度水下迷霧 ⬇️
         if (scene && scene.fog) {
           scene.background.setHex(0x0b4c47);
           scene.fog.color.setHex(0x0b4c47);
@@ -7627,6 +7629,7 @@ function selectViewMode(mode) {
           scene.fog.far = 26.0;
         }
 
+        if (typeof playCustomAudio === 'function') playCustomAudio('submarine'); // ⬅️ 【新增】開啟潛水艇音效
         showLiveBanner("🤿 已搭上深海潛水艇！正在水面下探索湖底生態～");
       }
     }
@@ -9242,7 +9245,6 @@ document.addEventListener('visibilitychange', () => {
         const isMonopolyOpen = monopolyModal && !monopolyModal.classList.contains('hidden');
 
         if (document.hidden) {
-          // 分頁退到背景：徹底取消當前的動畫幀，防止背景殘留
           isMainLoopPaused = true;
           if (mainLoopRafId !== null) {
             cancelAnimationFrame(mainLoopRafId);
@@ -9251,12 +9253,13 @@ document.addEventListener('visibilitychange', () => {
           if (isBgmPlaying) bgmAudio.pause();
           stopCustomAudio('cart');
           stopCustomAudio('boat');
+          stopCustomAudio('submarine'); // ⬅️ 【新增】
         } else if (!isMonopolyOpen) {
-          // 切回學習島分頁：只有在沒有迴圈運作時才啟動
           lastFrameTime = performance.now();
           if (isBgmPlaying) bgmAudio.play().catch(() => {});
           if (isRidingCart) playCustomAudio('cart');
           if (isRidingBoat) playCustomAudio('boat');
+          if (isRidingSubmarine) playCustomAudio('submarine'); // ⬅️ 【新增】
           if (isMainLoopPaused && mainLoopRafId === null) {
             isMainLoopPaused = false;
             animate();
