@@ -1836,6 +1836,7 @@
             if (typeof payload.energy === 'number') GameState.personalEnergy = payload.energy;
             if (typeof payload.readCount === 'number') GameState.readChallengeCount = payload.readCount;
             if (typeof payload.fitCount === 'number') GameState.fitnessQuestCount = payload.fitCount;
+            if (typeof payload.coins === 'number') GameState.coins = payload.coins;
             this.updatePlayerNameDisplay();
             this.recalculateInitialDice();
           } else if (type === 'MONOPOLY_PAUSE') {
