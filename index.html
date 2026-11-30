@@ -8676,69 +8676,100 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       return new THREE.CanvasTexture(canvas);
     }
 
-    // ==========================================
-    // 🐋 深海模糊巨鯨系統（同 NPC 魚流線造型・超大尺寸・深水低能見度模糊化）
+// ==========================================
+    // 🐋 深海超模糊巨鯨系統（雙層柔邊霧化外殼 + 極低對比深水融合）
     // ==========================================
     function createSeaMonster() {
       const monsterGroup = new THREE.Group();
       monsterFins = [];
 
-      // 1. 深海低能見度模糊材質：融入深湖墨綠色、關閉高光反光、低不透明度營造深水朦朧感
-      const fuzzyWhaleMat = new THREE.MeshBasicMaterial({
-        color: 0x052826,       // 與深水湖底融合的暗墨綠藍
+      // 1. 內層核心暗影材質（高度融入深湖水色 0x083b38，降低邊緣銳利度）
+      const coreFuzzyMat = new THREE.MeshBasicMaterial({
+        color: 0x083b38,
         transparent: true,
-        opacity: 0.0,          // 由動畫淡入淡出控制（最高 0.24，若隱若現）
-        depthWrite: false,     // 避免遮擋水體層次，產生如霧氣般的半透明模糊輪廓
-        fog: true              // 受水下濃霧影響，越遠越模糊
+        opacity: 0.0,
+        depthWrite: false,
+        fog: true
       });
 
-      // 2. 超大流線型魚身（與 NPC 魚同比例放大：長 18m、高 7.2m、寬 4.6m）
+      // 2. 外層擴散光暈材質（模擬高斯模糊外擴邊界）
+      const outerHaloMat = new THREE.MeshBasicMaterial({
+        color: 0x09423e,
+        transparent: true,
+        opacity: 0.0,
+        depthWrite: false,
+        fog: true
+      });
+
+      // --- 魚身（內層核心 + 外層擴大 1.28 倍柔邊外殼） ---
       const bodyGeo = new THREE.SphereGeometry(0.5, 16, 12);
       bodyGeo.scale(4.6, 7.2, 18.0);
-      monsterBodyMesh = new THREE.Mesh(bodyGeo, fuzzyWhaleMat);
+      monsterBodyMesh = new THREE.Mesh(bodyGeo, coreFuzzyMat);
       monsterBodyMesh.position.set(0, 0, 2.0);
       monsterGroup.add(monsterBodyMesh);
 
-      // 3. 背鰭（與 NPC 魚同款向後微傾三角背鰭）
+      const bodyHalo = new THREE.Mesh(bodyGeo, outerHaloMat);
+      bodyHalo.scale.set(1.32, 1.32, 1.22); // 外擴一圈形成模糊邊界
+      bodyHalo.position.set(0, 0, 2.0);
+      monsterGroup.add(bodyHalo);
+
+      // --- 背鰭（核心 + 柔邊外殼） ---
       const dorsalGeo = new THREE.ConeGeometry(2.4, 3.8, 4);
       dorsalGeo.rotateX(-0.35);
-      const dorsalMesh = new THREE.Mesh(dorsalGeo, fuzzyWhaleMat);
+      const dorsalMesh = new THREE.Mesh(dorsalGeo, coreFuzzyMat);
       dorsalMesh.position.set(0, 3.4, 1.2);
       monsterGroup.add(dorsalMesh);
 
-      // 4. 左右胸鰭（增加巨鯨沉穩滑行感）
+      const dorsalHalo = new THREE.Mesh(dorsalGeo, outerHaloMat);
+      dorsalHalo.scale.set(1.3, 1.25, 1.3);
+      dorsalHalo.position.set(0, 3.4, 1.2);
+      monsterGroup.add(dorsalHalo);
+
+      // --- 左右胸鰭 ---
       [-1, 1].forEach(side => {
         const finGeo = new THREE.ConeGeometry(1.6, 4.2, 4);
         finGeo.rotateZ(side * 1.15);
         finGeo.rotateY(side * -0.4);
         finGeo.scale(1.0, 1.0, 0.35);
-        const fin = new THREE.Mesh(finGeo, fuzzyWhaleMat);
+
+        const fin = new THREE.Mesh(finGeo, coreFuzzyMat);
         fin.position.set(side * 2.6, -0.8, 4.5);
         monsterGroup.add(fin);
+
+        const finHalo = new THREE.Mesh(finGeo, outerHaloMat);
+        finHalo.scale.set(1.35, 1.25, 1.4);
+        fin.add(finHalo); // 綁定在胸鰭上同步擺動
+
         monsterFins.push({ mesh: fin, side: side, baseRotY: side * -0.4 });
       });
 
-      // 5. 獨立擺動尾鰭（尖端朝 +Z 接魚尾柄，寬扇形朝 -Z 展開，與 NPC 魚完全一致）
+      // --- 獨立擺動尾鰭（核心 + 柔邊外殼） ---
       monsterTailPivot = new THREE.Group();
-      monsterTailPivot.position.set(0, 0, -6.5); // 接在魚身尾端
+      monsterTailPivot.position.set(0, 0, -6.5);
 
       const tailGeo = new THREE.ConeGeometry(3.8, 6.8, 4);
-      tailGeo.rotateX(Math.PI / 2);  // 尖端接尾柄，寬扇朝後
-      tailGeo.scale(0.32, 1.0, 1.0); // 壓扁成片狀尾鰭
-      tailGeo.translate(0, 0, -3.4); // 旋轉軸心在尾柄連接處
+      tailGeo.rotateX(Math.PI / 2);
+      tailGeo.scale(0.32, 1.0, 1.0);
+      tailGeo.translate(0, 0, -3.4);
 
-      const monsterTailMesh = new THREE.Mesh(tailGeo, fuzzyWhaleMat);
+      const monsterTailMesh = new THREE.Mesh(tailGeo, coreFuzzyMat);
       monsterTailPivot.add(monsterTailMesh);
+
+      const tailHalo = new THREE.Mesh(tailGeo, outerHaloMat);
+      tailHalo.scale.set(1.5, 1.25, 1.18);
+      monsterTailPivot.add(tailHalo);
+
       monsterGroup.add(monsterTailPivot);
 
-      // 初始放置於較深處（Y = -9.5 公尺深水區）
-      monsterGroup.position.set(0, -9.5, 0);
+      // 放置於更深處（Y = -11.5 公尺深水區）
+      monsterGroup.position.set(0, -11.5, 0);
       monsterGroup.renderOrder = 0;
       monsterGroup.visible = false;
 
       scene.add(monsterGroup);
       seaMonster = monsterGroup;
-      seaMonster.userData.mat = fuzzyWhaleMat;
+      seaMonster.userData.mat = coreFuzzyMat;
+      seaMonster.userData.haloMat = outerHaloMat;
     }
 
     function triggerSeaMonsterEncounter() {
@@ -8747,9 +8778,9 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       const endAng = startAng + Math.PI + (Math.random() - 0.5) * 0.8;
       const radius = 34;
 
-      // ⬇️ 【修改】調深至 -9.0 ~ -10.5 公尺深水處，在潛水艇與魚群下方緩緩游過 ⬇️
-      monsterState.startPos.set(Math.cos(startAng) * radius, -9.0, Math.sin(startAng) * radius);
-      monsterState.endPos.set(Math.cos(endAng) * radius, -10.5, Math.sin(endAng) * radius);
+      // ⬇️ 【修改】調深至 -10.5 ~ --12.0 公尺深水處，在潛水艇與魚群下方緩緩游過 ⬇️
+      monsterState.startPos.set(Math.cos(startAng) * radius, -10.5, Math.sin(startAng) * radius);
+      monsterState.endPos.set(Math.cos(endAng) * radius, -12.0, Math.sin(endAng) * radius);
       monsterState.currentAngle = Math.atan2(
         monsterState.endPos.x - monsterState.startPos.x,
         monsterState.endPos.z - monsterState.startPos.z
@@ -9865,12 +9896,16 @@ document.addEventListener('visibilitychange', () => {
               }
             });
 
-            // 最高不透明度降至 0.24，營造深水模糊若隱若現的視覺
-            const maxFuzzyOpacity = 0.24;
-            let currentOpacity = (p < 0.25)
-              ? (p / 0.25) * maxFuzzyOpacity
-              : (p > 0.75 ? ((1.0 - p) / 0.25) * maxFuzzyOpacity : maxFuzzyOpacity);
-            seaMonster.userData.mat.opacity = currentOpacity;
+            // 核心最高 0.09、外層霧化光暈最高 0.045，呈現極度模糊的深海黑影
+            const maxCoreOpacity = 0.09;
+            const fadeFactor = (p < 0.25)
+              ? (p / 0.25)
+              : (p > 0.75 ? ((1.0 - p) / 0.25) : 1.0);
+
+            seaMonster.userData.mat.opacity = fadeFactor * maxCoreOpacity;
+            if (seaMonster.userData.haloMat) {
+              seaMonster.userData.haloMat.opacity = fadeFactor * (maxCoreOpacity * 0.5);
+            }
 
             if (p >= 1.0) {
               monsterState.active = false;
