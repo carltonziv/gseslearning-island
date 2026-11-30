@@ -4619,7 +4619,7 @@
         ctx.restore();
       },
 
-      drawDynamicPropsAndHighlights(ctx, now) {
+drawDynamicPropsAndHighlights(ctx, now) {
         BOARD_TILES.forEach(tile => {
           if (tile.type !== 'FATE' && tile.type !== 'CHANCE' && tile.type !== 'ITEM') return;
           const { sx, sy } = this.gridToIso(tile.gx, tile.gy);
@@ -4639,30 +4639,20 @@
             ctx.drawImage(voxelObj.canvas, sx - voxelObj.anchorX, topY - 13 - voxelObj.anchorY - floatOffset);
           }
 
-          if (tile.type === 'ITEM') {
-            ctx.save();
-            ctx.translate(sx, topY + 3);
-            ctx.fillStyle = 'rgba(0, 77, 64, 0.92)';
-            ctx.beginPath(); ctx.roundRect(-27, -36, 54, 22, 5); ctx.fill();
-            ctx.strokeStyle = '#80cbc4'; ctx.lineWidth = 1; ctx.stroke();
-            ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('🎒道具', 0, -29);
-            ctx.fillStyle = '#e0f2f1'; ctx.font = 'bold 8px sans-serif';
-            ctx.fillText(tile.shortBadge || '神秘道具', 0, -19.5);
-            ctx.restore();
-          } else if (this.stationaryTileSet?.has(tile.id)) {
+          // 僅繪製命運與機會的功能標籤（道具格已移除常駐標籤）
+          if (tile.type === 'FATE' || tile.type === 'CHANCE') {
             ctx.save();
             ctx.translate(sx, topY + 3);
             if (tile.type === 'FATE') {
               const subText = tile.fateType === 'SKIP_TURN' ? '暫停一次' : (tile.fateType === 'BACK_3' ? '後退3格' : '前進5格');
-              ctx.fillStyle = 'rgba(74, 20, 140, 0.9)';
+              ctx.fillStyle = 'rgba(74, 20, 140, 0.92)';
               ctx.beginPath(); ctx.roundRect(-25, -36, 50, 22, 5); ctx.fill();
               ctx.strokeStyle = '#e1bee7'; ctx.lineWidth = 1; ctx.stroke();
               ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
               ctx.fillText('🔮命運', 0, -29);
               ctx.fillStyle = '#f3e5f5'; ctx.font = 'bold 8px sans-serif';
               ctx.fillText(subText, 0, -19.5);
-            } else {
+            } else if (tile.type === 'CHANCE') {
               ctx.fillStyle = 'rgba(180, 75, 10, 0.92)';
               ctx.beginPath(); ctx.roundRect(-26, -36, 52, 22, 5); ctx.fill();
               ctx.strokeStyle = '#ffe082'; ctx.lineWidth = 1; ctx.stroke();
