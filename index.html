@@ -7806,7 +7806,7 @@ else if (mode === 'submarine') {
           scene.background.setHex(0x0b4c47);
           scene.fog.color.setHex(0x0b4c47);
           scene.fog.near = 1.5;
-          scene.fog.far = 26.0;
+          scene.fog.far = 32.0;
         }
 
         if (typeof playCustomAudio === 'function') playCustomAudio('submarine'); // ⬅️ 【新增】開啟潛水艇音效
@@ -8253,35 +8253,69 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       patrolBoat.add(lampFace);
 
       const searchLight = new THREE.SpotLight(0xfef08a, 4.2, 14, Math.PI / 5, 0.45, 1.3);
-      searchLight.position.set(0, 0.16, 1.30);
-      const targetObj = new THREE.Object3D();
-      targetObj.position.set(0, -0.6, 6.5);
-      patrolBoat.add(targetObj);
-      searchLight.target = targetObj;
-      patrolBoat.add(searchLight);
+   searchLight.position.set(0, 0.16, 1.30);
+   const targetObj = new THREE.Object3D();
+   targetObj.position.set(0, -0.6, 6.5);
+   patrolBoat.add(targetObj);
+   searchLight.target = targetObj;
+   patrolBoat.add(searchLight);
 
-      patrolBoat.scale.setScalar(1.2);
-      patrolBoat.traverse(child => { child.userData.isBoat = true; });
+   // ⬇️ 【新增 1】穿透水面的探照燈立體光錐（讓水下潛水艇能看見頭燈光柱劃破湖水） ⬇️
+   const beamLength = 7.5;
+   const beamGeo = new THREE.CylinderGeometry(0.16, 1.45, beamLength, 16, 1, true);
+   // 將圓錐頂點移至原點 (0,0,0) 並朝 +Z 前下方傾斜射入水中
+   beamGeo.translate(0, -beamLength / 2, 0);
+   beamGeo.rotateX(-Math.PI / 2 + 0.32);
 
-      patrolBoat.userData.emitWake = function() {
-        [-0.32, 0.32].forEach(sideOffset => {
-          // 從池子裡找一個閒置 (!active) 的浪花出來用，不建立新物件
-          const slot = wakePool.find(item => !item.active);
-          if (!slot) return; // 池子滿了就跳過，保護硬體效能
+   const beamMat = new THREE.MeshBasicMaterial({
+     color: 0xfef08a,
+     transparent: true,
+     opacity: 0.22,
+     blending: THREE.AdditiveBlending,
+     depthWrite: false,
+     side: THREE.DoubleSide
+   });
+   const underwaterLightBeam = new THREE.Mesh(beamGeo, beamMat);
+   underwaterLightBeam.position.set(0, 0.14, 1.30);
+   patrolBoat.add(underwaterLightBeam);
+   patrolBoat.userData.lightBeam = underwaterLightBeam;
 
-          slot.active = true;
-          slot.life = 1.0;
-          slot.mesh.scale.set(1, 1, 1);
-          slot.mesh.material.opacity = 0.75;
-          slot.mesh.position.set(sideOffset + (Math.random() - 0.5) * 0.15, -0.05, -1.15);
-          patrolBoat.localToWorld(slot.mesh.position);
-          slot.mesh.visible = true;
-        });
-      };
+   patrolBoat.scale.setScalar(1.2);
+   patrolBoat.traverse(child => { child.userData.isBoat = true; });
 
-      boatSystem.add(patrolBoat);
-      return boatSystem;
-    }
+   patrolBoat.userData.emitWake = function() {
+     [-0.32, 0.32].forEach(sideOffset => {
+       // 1. 水面 2D 白色浪花
+       const slot = wakePool.find(item => !item.active);
+       if (slot) {
+         slot.active = true;
+         slot.life = 1.0;
+         slot.mesh.scale.set(1, 1, 1);
+         slot.mesh.material.opacity = 0.75;
+         slot.mesh.position.set(sideOffset + (Math.random() - 0.5) * 0.15, -0.05, -1.15);
+         patrolBoat.localToWorld(slot.mesh.position);
+         slot.mesh.visible = true;
+       }
+
+       // ⬇️ 【新增 2】船尾水下螺旋槳翻湧氣泡（共用 bubblePool，零額外記憶體開銷） ⬇️
+       if (typeof bubblePool !== 'undefined' && Math.random() > 0.35) {
+         const bSlot = bubblePool.find(item => !item.active);
+         if (bSlot) {
+           bSlot.active = true;
+           bSlot.life = 0.85;
+           bSlot.mesh.scale.setScalar(0.55 + Math.random() * 0.65);
+           bSlot.mesh.material.opacity = 0.8;
+           // 從船尾螺旋槳下方 (y = -0.22, z = -1.25) 釋放氣泡
+           bSlot.mesh.position.set(sideOffset * 0.8 + (Math.random() - 0.5) * 0.2, -0.22, -1.25);
+           patrolBoat.localToWorld(bSlot.mesh.position);
+           bSlot.mesh.visible = true;
+         }
+       }
+     });
+   };
+
+   boatSystem.add(patrolBoat);
+   return boatSystem;
 
 // ==========================================
     // 🤿 水下潛水艇與三種水下魚群系統 (InstancedMesh 極致效能版)
@@ -8884,17 +8918,17 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
 
       oceanGeo.setAttribute('color', new THREE.Float32BufferAttribute(oceanColors, 3));
 
-      // 2. 調整海面材質：微降光澤、提高不透明度營造微濁湖水感
       const oceanMat = new THREE.MeshStandardMaterial({
-        vertexColors: true,
-        roughness: 0.18,
-        metalness: 0.08,
-        transparent: true,
-        opacity: 0.86,
-        emissive: 0x042b29,
-        emissiveIntensity: 0.5,
-        depthWrite: false
-      });
+     vertexColors: true,
+     roughness: 0.18,
+     metalness: 0.08,
+     transparent: true,
+     opacity: 0.86,
+     emissive: 0x042b29,
+     emissiveIntensity: 0.5,
+     depthWrite: false,
+     side: THREE.DoubleSide // ⬅️ 【新增】讓潛水艇從水下往上看時，依然能看見波光粼粼的水面層
+   });
 
       oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
       oceanMesh.position.y = -0.52;
@@ -10885,9 +10919,9 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
 
           // 2. 視線目標：前方 10.0 單位 + 大幅往中心島嶼群偏移 13.5 單位
           const subLook = camera.position.clone().addScaledVector(sTan, 10.0);
-          const centerDir = new THREE.Vector3(0, -1.8, 0).sub(camera.position).normalize();
+          const centerDir = new THREE.Vector3(0, -1.55, 0).sub(camera.position).normalize();
           subLook.addScaledVector(centerDir, 13.5);
-          subLook.y = -1.8;
+          subLook.y = -1.55;
 
           camera.lookAt(subLook);
         }
