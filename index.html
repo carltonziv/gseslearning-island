@@ -833,9 +833,10 @@
         <span class="personal-energy-val" id="my-energy-text">0 EXP</span>
       </div>
 
-      <div class="personal-energy-card" style="border-color: #d97706; background: rgba(255, 251, 235, 0.92);">
+      <div class="personal-energy-card" id="btn-open-coin-drawer" onclick="toggleCoinBankSidebar(true)" title="點擊開啟金幣銀行・用能量兌換通用遊戲金幣" style="border-color: #d97706; background: rgba(255, 251, 235, 0.95); cursor: pointer; transition: transform 0.15s;" onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">
         <span class="personal-energy-label" style="color: #b45309;">🪙 遊戲金幣：</span>
         <span class="personal-energy-val" id="my-coins-text" style="color: #b45309;">0 枚</span>
+        <span style="font-size: 0.72rem; background: #f59e0b; color: #fff; padding: 2px 6px; border-radius: 8px; font-weight: 800; margin-left: 2px;">兌換 ▸</span>
       </div>
       
 
@@ -949,6 +950,66 @@
       <button class="drawer-close" style="background:#334155; color:#fff;" onclick="toggleBracketSidebar(false)">×</button>
     </div>
     <div id="bracket-tree-root" class="bracket-tree-container"></div>
+  </div>
+
+  <!-- 🪙 左側通用遊戲金幣與能量兌換抽屜 -->
+  <div id="coin-bank-sidebar" class="bracket-sidebar-container" style="width: 390px; background: rgba(30, 20, 12, 0.96); border-right: 3px solid #f59e0b; z-index: 1060;">
+    <div class="bracket-header" style="border-bottom-color: rgba(245, 158, 11, 0.35);">
+      <div class="bracket-header-title" style="color: #fbbf24;">
+        <span>🪙</span>
+        <span>通用遊戲金幣銀行</span>
+      </div>
+      <button class="drawer-close" style="background:#451a03; color:#fde68a;" onclick="toggleCoinBankSidebar(false)">×</button>
+    </div>
+
+    <!-- 目前資產總覽卡片 -->
+    <div style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(180, 83, 9, 0.25)); border: 2px solid #f59e0b; border-radius: 16px; padding: 16px; margin-bottom: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed rgba(251, 191, 36, 0.35);">
+        <span style="color: #fde68a; font-size: 0.92rem; font-weight: 700;">🪙 目前持有通用金幣</span>
+        <span id="coin-drawer-balance" style="color: #fbbf24; font-size: 1.45rem; font-weight: 900;">0 枚</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="color: #bae6fd; font-size: 0.92rem; font-weight: 700;">⚡ 可用個人累積能量</span>
+        <span id="coin-drawer-energy" style="color: #38bdf8; font-size: 1.25rem; font-weight: 900;">0 EXP</span>
+      </div>
+    </div>
+
+    <!-- 能量兌換金幣填寫區 -->
+    <div style="background: rgba(15, 23, 42, 0.75); border: 1.5px solid #475569; border-radius: 16px; padding: 16px; margin-bottom: 14px;">
+      <div style="font-weight: 900; color: #f8fafc; font-size: 1rem; margin-bottom: 6px;">
+        ⚡ 個人能量兌換遊戲金幣
+      </div>
+      <p style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 12px;">
+        兌換匯率：<strong style="color: #fbbf24;">1 單位個人能量 ＝ 10 枚通用金幣</strong><br>
+        <span style="color: #94a3b8; font-size: 0.76rem;">※ 僅扣除個人累積能量，不會影響全班共創總能量。</span>
+      </p>
+
+      <div class="form-group" style="margin-bottom: 10px;">
+        <label style="color: #fde68a; font-size: 0.85rem;">請填寫要投入的「個人能量」數量：</label>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <input type="number" id="coin-exchange-input" min="1" step="1" placeholder="輸入能量數 (如 10)" oninput="previewCoinExchange()" style="flex: 1; background: #1e293b; color: #fff; border: 2px solid #f59e0b; font-size: 1.05rem; font-weight: 800;">
+          <button type="button" onclick="setQuickExchangeEnergy(10)" style="background: #334155; color: #fde68a; border: 1px solid #f59e0b; border-radius: 10px; padding: 10px 10px; font-weight: 800; font-size: 0.8rem; cursor: pointer;">+10</button>
+          <button type="button" onclick="setMaxExchangeEnergy()" style="background: #334155; color: #38bdf8; border: 1px solid #38bdf8; border-radius: 10px; padding: 10px 10px; font-weight: 800; font-size: 0.8rem; cursor: pointer;">全部</button>
+        </div>
+      </div>
+
+      <!-- 即時試算預覽框 -->
+      <div style="background: rgba(245, 158, 11, 0.12); border: 1px dashed #fbbf24; border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.85rem; color: #fde68a; font-weight: 700;">預計可獲得金幣：</span>
+        <span id="coin-exchange-preview" style="font-size: 1.15rem; font-weight: 900; color: #fbbf24;">+0 枚</span>
+      </div>
+
+      <button type="button" class="btn-action" style="background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 0 #92400e; color: #fff;" onclick="confirmExchangeEnergyToCoins()">
+        ✨ 確認兌換通用金幣
+      </button>
+    </div>
+
+    <!-- 通用金幣用途說明 -->
+    <div style="background: rgba(255, 255, 255, 0.05); border-radius: 14px; padding: 12px 14px; font-size: 0.8rem; color: #cbd5e1; line-height: 1.6;">
+      <strong style="color: #fbbf24; display: block; margin-bottom: 4px;">🎮 通用金幣使用範圍：</strong>
+      • 兌換後的金幣會安全保存在你的專屬雲端錢包中。<br>
+      • 可直接帶入 <strong style="color: #86efac;">🐢 龜山探險島（2.5D 大富翁）</strong> 購買地產，以及未來所有新增的島嶼小遊戲！
+    </div>
   </div>
 
   <!-- 🌟 五向度學習雷達圖檔案彈窗 -->
@@ -2358,6 +2419,7 @@ function applyRosterData(data) {
           currentStudentCoins = snap.val() || 0;
           const coinText = document.getElementById('my-coins-text');
           if (coinText) coinText.textContent = `${currentStudentCoins} 枚`;
+          if (typeof refreshCoinBankDrawerUI === 'function') refreshCoinBankDrawerUI();
         });
       }
       fetchCurrentWeatherAfterLogin();
@@ -4023,6 +4085,127 @@ async function adminGrantGameCoins() {
     alert('發放失敗：' + err.message);
   }
 }
+
+    // ==========================================
+    // 🪙 左側通用遊戲金幣銀行與能量兌換邏輯
+    // ==========================================
+    function toggleCoinBankSidebar(forceOpen) {
+      const sb = document.getElementById('coin-bank-sidebar');
+      if (!sb) return;
+
+      const willOpen = (typeof forceOpen === 'boolean') ? forceOpen : !sb.classList.contains('open');
+      if (willOpen) {
+        // 開啟前先關閉左側賽程表避免重疊
+        if (typeof toggleBracketSidebar === 'function') toggleBracketSidebar(false);
+        refreshCoinBankDrawerUI();
+        sb.classList.add('open');
+      } else {
+        sb.classList.remove('open');
+      }
+    }
+
+    function refreshCoinBankDrawerUI() {
+      const balEl = document.getElementById('coin-drawer-balance');
+      const engEl = document.getElementById('coin-drawer-energy');
+      if (balEl) balEl.textContent = `${currentStudentCoins || 0} 枚`;
+      if (engEl) engEl.textContent = `${currentStudent.myPoints || 0} EXP`;
+      previewCoinExchange();
+    }
+
+    function previewCoinExchange() {
+      const input = document.getElementById('coin-exchange-input');
+      const previewEl = document.getElementById('coin-exchange-preview');
+      if (!input || !previewEl) return;
+
+      const spend = Math.max(0, Math.floor(Number(input.value) || 0));
+      previewEl.textContent = `+${spend * 10} 枚`;
+    }
+
+    function setQuickExchangeEnergy(addVal) {
+      const input = document.getElementById('coin-exchange-input');
+      if (!input) return;
+      const maxAvail = currentStudent.myPoints || 0;
+      const cur = Math.max(0, Math.floor(Number(input.value) || 0));
+      input.value = Math.min(maxAvail, cur + addVal);
+      previewCoinExchange();
+    }
+
+    function setMaxExchangeEnergy() {
+      const input = document.getElementById('coin-exchange-input');
+      if (!input) return;
+      input.value = Math.max(0, Math.floor(currentStudent.myPoints || 0));
+      previewCoinExchange();
+    }
+
+    async function confirmExchangeEnergyToCoins() {
+      if (!currentStudent || !currentStudent.seatNumber || currentStudent.seatNumber === '訪客') {
+        alert('🎒 訪客探險家無法使用雲端金幣銀行，請先以 301 班級座號登入喔！');
+        return;
+      }
+
+      const input = document.getElementById('coin-exchange-input');
+      const spendEnergy = Math.floor(Number(input.value) || 0);
+      const availEnergy = currentStudent.myPoints || 0;
+
+      if (spendEnergy <= 0) {
+        alert('請輸入大於 0 的個人能量數量！');
+        return;
+      }
+      if (spendEnergy > availEnergy) {
+        alert(`⚡ 你的個人累積能量不足（目前僅有 ${availEnergy} EXP）！`);
+        return;
+      }
+      if (!db) {
+        alert('資料庫尚未連線，請稍後再試！');
+        return;
+      }
+
+      const gainedCoins = spendEnergy * 10;
+      if (!confirm(`確定要花費【${spendEnergy} 點個人能量】兌換【${gainedCoins} 枚通用遊戲金幣】嗎？\n（僅扣除個人能量，不影響全班能量）`)) {
+        return;
+      }
+
+      try {
+        // 1. 扣除個人累積能量並更新快取與頂部 HUD
+        currentStudent.myPoints = availEnergy - spendEnergy;
+        sessionStorage.setItem('island_student_data_session', JSON.stringify(currentStudent));
+        if (Array.isArray(rosterList)) {
+          const matched = rosterList.find(s => String(s.seatNumber) === String(currentStudent.seatNumber));
+          if (matched) matched.points = currentStudent.myPoints;
+        }
+        updateHudProfile();
+
+        // 2. 寫入 Firebase 通用錢包（大富翁與未來所有遊戲皆共用此節點）
+        const walletRef = db.ref(`game_wallets/seat_${currentStudent.seatNumber}`);
+        await walletRef.transaction(curr => (curr || 0) + gainedCoins);
+
+        // 3. 寫入異動紀錄與 GAS 紀錄
+        db.ref('game_coin_logs').push({
+          target: currentStudent.seatNumber,
+          amount: gainedCoins,
+          reason: `學生自主以 ${spendEnergy} EXP 兌換`,
+          timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+
+        sendToGAS({
+          type: 'task_complete',
+          seatNumber: currentStudent.seatNumber,
+          studentName: `${currentStudent.avatar} ${currentStudent.name}`,
+          islandTitle: '通用金幣銀行',
+          taskTitle: '個人能量兌換金幣',
+          points: -spendEnergy,
+          detail1: `花費 ${spendEnergy} EXP 兌換 ${gainedCoins} 枚通用金幣`,
+          verifier: '系統自動兌換'
+        });
+
+        input.value = '';
+        refreshCoinBankDrawerUI();
+        confetti({ particleCount: 65, spread: 70, origin: { x: 0.15, y: 0.5 } });
+        showLiveBanner(`🪙 兌換成功！獲得 ${gainedCoins} 枚通用遊戲金幣！`);
+      } catch (err) {
+        alert('兌換失敗，請檢查網路：' + err.message);
+      }
+    }
 
     // 🌟【補上】：教師後台發動劇情事件，重置神廟進度至荒地或廢墟
     function adminDamageTemple(targetProgress = 0) {
@@ -10120,6 +10303,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       const uid = currentStudent.guestId || `seat_${currentStudent.seatNumber}`;
       const name = currentStudent.name || '探險者';
       const energy = currentStudent.myPoints || 0;
+      const coins = currentStudentCoins || 0;             // ⬅️ 【新增 1】讀取最新通用金幣
       const readCount = getDailyCount('reading_daily');   // 今日讀報挑戰次數
       const fitCount = getDailyCount('sport_exercise');   // 增肌減脂任務次數
 
@@ -10127,6 +10311,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         uid,
         name,
         energy: String(energy),
+        coins: String(coins),                             // ⬅️ 【新增 2】加入網址參數
         readCount: String(readCount),
         fitCount: String(fitCount)
       });
@@ -10139,7 +10324,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         if (iframe.contentWindow) {
           iframe.contentWindow.postMessage({
             type: 'MONOPOLY_INIT',
-            payload: { uid, name, energy, readCount, fitCount }
+            payload: { uid, name, energy, coins, readCount, fitCount } // ⬅️ 【新增 3】加入 coins
           }, window.location.origin);
         }
       };
