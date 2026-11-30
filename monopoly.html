@@ -410,6 +410,12 @@
       border: 1px solid #ffe0b2;
     }
 
+    .btn-item {
+      background: linear-gradient(135deg, #00897b 0%, #00695c 100%);
+      color: #fff;
+      border: 1px solid #80cbc4;
+    }
+
     .btn-exit {
       background: linear-gradient(135deg, #d96b38 0%, #b54822 100%);
       color: #fff8f0;
@@ -477,6 +483,16 @@
       margin-left: 3px;
     }
 
+    .invis-tag {
+      background: rgba(0, 131, 143, 0.9);
+      color: #e0f7fa;
+      font-size: 0.66rem;
+      padding: 1px 5px;
+      border-radius: 6px;
+      border: 1px solid #80deea;
+      margin-left: 3px;
+    }
+
     .player-dot {
       width: 12px;
       height: 12px;
@@ -484,6 +500,7 @@
       flex-shrink: 0;
     }
 
+    /* ================= 左側背包與地契雙區塊側邊欄 ================= */
     .left-deed-trigger {
       position: fixed;
       left: 16px;
@@ -514,11 +531,16 @@
     .left-deed-trigger .badge {
       background: #e06d34;
       color: #fff;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 800;
       padding: 2px 7px;
       border-radius: 999px;
       border: 1px solid #ffd5b8;
+    }
+
+    .left-deed-trigger .badge.item-badge {
+      background: #00897b;
+      border-color: #80cbc4;
     }
 
     .deed-drawer-backdrop {
@@ -542,7 +564,7 @@
       top: 0;
       left: 0;
       bottom: 0;
-      width: min(360px, 86vw);
+      width: min(390px, 90vw);
       background: #2c1c12;
       border-right: 2px solid #c9965b;
       box-shadow: 12px 0 32px rgba(0, 0, 0, 0.6);
@@ -559,7 +581,7 @@
     }
 
     .drawer-header {
-      padding: 16px 18px;
+      padding: 15px 18px;
       border-bottom: 1px solid rgba(235, 185, 115, 0.25);
       display: flex;
       justify-content: space-between;
@@ -578,13 +600,55 @@
       cursor: pointer;
     }
 
-    .drawer-body {
+    .drawer-scroll-container {
       flex: 1;
       overflow-y: auto;
       padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-section {
+      background: rgba(20, 12, 7, 0.55);
+      border: 1.5px solid rgba(235, 185, 115, 0.25);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer-section.items-section {
+      border-color: rgba(128, 203, 196, 0.45);
+      background: rgba(14, 34, 32, 0.52);
+    }
+
+    .section-title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #ffd17a;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 7px;
+    }
+
+    .items-section .section-title-bar {
+      color: #80cbc4;
+    }
+
+    .section-hint {
+      font-size: 0.72rem;
+      color: #b2dfdb;
+      font-weight: 500;
+    }
+
+    .drawer-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 10px;
       align-content: start;
     }
 
@@ -592,9 +656,56 @@
       grid-column: 1 / -1;
       text-align: center;
       color: #b89b7e;
-      padding: 40px 16px;
-      font-size: 0.88rem;
-      line-height: 1.6;
+      padding: 20px 10px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    .item-card {
+      background: linear-gradient(180deg, #e0f2f1 0%, #b2dfdb 100%);
+      border: 2px solid #00897b;
+      border-radius: 12px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      color: #00332c;
+    }
+
+    .item-card-title {
+      font-size: 0.82rem;
+      font-weight: 900;
+      text-align: center;
+      color: #004d40;
+    }
+
+    .item-card-desc {
+      font-size: 0.7rem;
+      color: #00695c;
+      text-align: center;
+      line-height: 1.32;
+      flex: 1;
+    }
+
+    .btn-use-item {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, #00897b 0%, #004d40 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-use-item:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: #607d8b;
     }
 
     .deed-card {
@@ -622,8 +733,8 @@
     }
 
     .pixel-art-frame {
-      width: 82px;
-      height: 82px;
+      width: 74px;
+      height: 74px;
       background: #2b211a;
       border: 2px solid #6e4823;
       border-radius: 10px;
@@ -783,6 +894,11 @@
       background: linear-gradient(180deg, #472e14 0%, #261608 100%);
     }
 
+    .modal-card.item-alert {
+      border-color: #80cbc4;
+      background: linear-gradient(180deg, #133b37 0%, #0b2421 100%);
+    }
+
     .modal-card.summary-card {
       width: min(500px, 95vw);
       border-color: #ffd54f;
@@ -809,6 +925,36 @@
       flex: 1;
       justify-content: center;
       padding: 11px 14px;
+    }
+
+    .target-select-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .target-option-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(128, 203, 196, 0.5);
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: #e0f2f1;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .target-option-btn:hover {
+      background: rgba(0, 137, 123, 0.45);
+      transform: translateY(-1px);
     }
 
     .exchange-control {
@@ -996,20 +1142,40 @@
   <!-- ================= 階段二：2.5D 遊戲主畫布與介面 ================= -->
   <canvas id="game-canvas"></canvas>
 
-  <button id="btn-open-deeds" class="left-deed-trigger" title="檢視已購買的所有權地契">
-    <span style="font-size:1.4rem;">📜</span>
-    <span class="label">已購地契</span>
+  <button id="btn-open-deeds" class="left-deed-trigger" title="檢視道具背包與已購買地契">
+    <span style="font-size:1.3rem;">🎒</span>
+    <span class="badge item-badge" id="ui-item-count">0</span>
+    <span class="label">道具與地契</span>
     <span class="badge" id="ui-deed-count">0</span>
   </button>
 
   <div id="deed-backdrop" class="deed-drawer-backdrop"></div>
   <aside id="deed-drawer" class="deed-drawer">
     <div class="drawer-header">
-      <h2>📜 我的領地卡片（<span id="drawer-count">0</span>/<span id="drawer-total-count">30</span>）</h2>
+      <h2>🎒 探險背包與領地</h2>
       <button id="btn-close-deeds" class="btn-close-drawer">✕</button>
     </div>
-    <div class="drawer-body" id="deed-card-list">
-      <div class="empty-deeds">尚未購買任何地點。<br>兌換金幣並移動到地點上即可買下所有權！</div>
+    <div class="drawer-scroll-container">
+      <!-- 區塊一：持有道具 -->
+      <section class="drawer-section items-section">
+        <div class="section-title-bar">
+          <span>🎒 持有道具（<span id="drawer-item-count">0</span>/5）</span>
+          <span class="section-hint">甩骰前可使用・每種限1個</span>
+        </div>
+        <div class="drawer-grid" id="item-card-list">
+          <div class="empty-deeds">尚未獲得任何道具。<br>踩到地圖上的道具格即可拾獲！</div>
+        </div>
+      </section>
+
+      <!-- 區塊二：已購地契 -->
+      <section class="drawer-section">
+        <div class="section-title-bar">
+          <span>📜 我的領地卡片（<span id="drawer-count">0</span>/<span id="drawer-total-count">25</span>）</span>
+        </div>
+        <div class="drawer-grid" id="deed-card-list">
+          <div class="empty-deeds">尚未購買任何地點。<br>兌換金幣並移動到地點上即可買下所有權！</div>
+        </div>
+      </section>
     </div>
   </aside>
 
@@ -1158,7 +1324,33 @@
     </div>
   </div>
 
-  <!-- 彈窗 7：經過起點（完成一圈） -->
+  <!-- 彈窗 6：踩到道具格獲得道具 -->
+  <div id="modal-item-pickup" class="modal-overlay">
+    <div class="modal-card item-alert">
+      <div class="pixel-art-frame" style="border-color:#80cbc4;">
+        <canvas id="item-pickup-preview" width="68" height="68"></canvas>
+      </div>
+      <h3 id="item-pickup-title" style="color:#80cbc4;">🎒 發現道具！</h3>
+      <p class="modal-desc" id="item-pickup-desc"></p>
+      <div class="modal-actions">
+        <button class="btn btn-item" id="item-pickup-confirm-btn">✨ 收下並結束回合</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 7：使用道具選擇目標（定身石指定玩家 / 筋斗雲指定格子） -->
+  <div id="modal-item-target" class="modal-overlay">
+    <div class="modal-card item-alert">
+      <h3 id="item-target-title" style="color:#80cbc4;">🎯 選擇道具目標</h3>
+      <p class="modal-desc" id="item-target-desc"></p>
+      <div class="target-select-list" id="item-target-list"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="item-target-cancel-btn">取消使用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 8：經過起點（完成一圈） -->
   <div id="modal-pass-start" class="modal-overlay">
     <div class="modal-card" style="border-color:#81c784; background: linear-gradient(180deg, #1b3a1d 0%, #102411 100%);">
       <div class="pixel-art-frame" style="border-color:#a5d6a7; width:92px; height:92px; overflow:hidden; position:relative;">
@@ -1172,7 +1364,7 @@
     </div>
   </div>
   
-  <!-- 彈窗 6：全場骰子耗盡總結算排行榜 -->
+  <!-- 彈窗 9：全場骰子耗盡總結算排行榜 -->
   <div id="modal-summary" class="modal-overlay">
     <div class="modal-card summary-card">
       <h3>🏆 龜山探險總結算</h3>
@@ -1189,19 +1381,18 @@
   </div>
 
   <script>
-
     function syncMonopolyCashToCloud(currentTotalCash) {
-  if (window.parent && window.parent !== window) {
-    window.parent.postMessage({
-      type: 'UPDATE_GAME_COINS',
-      setExactCoins: currentTotalCash // 直接將雲端錢包更新為最新總額
-    }, '*');
-  }
-}
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'UPDATE_GAME_COINS',
+          setExactCoins: currentTotalCash
+        }, '*');
+      }
+    }
     
     /**
      * ============================================================================
-     * 0. FIREBASE 設定區
+     * 0. FIREBASE 與常數設定區
      * ============================================================================
      */
     const FIREBASE_CONFIG = {
@@ -1219,6 +1410,46 @@
     const BASE_DICE = 15;
     const QUEST_BONUS_DICE = 2;
     const START_PASS_REWARD = 50;
+
+    // 🎒 五大專屬道具定義
+    const ITEM_CATALOG = {
+      STAR_SUCK: {
+        id: 'STAR_SUCK',
+        name: '吸星大法秘笈',
+        pixelType: 'item_scroll',
+        pickupPrefix: '獲得',
+        desc: '吸收每一位其他玩家 10 個金幣到自己身上。'
+      },
+      FREEZE_STONE: {
+        id: 'FREEZE_STONE',
+        name: '定身石',
+        pixelType: 'item_stone',
+        pickupPrefix: '拾獲',
+        desc: '指定一位其他玩家暫停一回合（不包含自己）。'
+      },
+      SOMERSAULT_CLOUD: {
+        id: 'SOMERSAULT_CLOUD',
+        name: '筋斗雲',
+        pixelType: 'item_cloud',
+        pickupPrefix: '遇到',
+        desc: '載著自己飛往地圖上的任意指定格子。'
+      },
+      INVISIBILITY_TALISMAN: {
+        id: 'INVISIBILITY_TALISMAN',
+        name: '隱身符',
+        pixelType: 'item_talisman',
+        pickupPrefix: '發現',
+        desc: '啟動隱身，下次走到他人領地免付過路費後失效。'
+      },
+      LAND_EXPROPRIATION: {
+        id: 'LAND_EXPROPRIATION',
+        name: '土地徵收證明',
+        pixelType: 'item_deed_cert',
+        pickupPrefix: '持有',
+        desc: '無償徵收當下所在格子的他人所有權（無主地不可用）。'
+      }
+    };
+
     // 🎵 龜山探險島背景音樂控制（預設關閉）
     const BgmManager = {
       audio: new Audio('./monopoly_assets/yonhonnorecorder.mp3'),
@@ -1233,9 +1464,7 @@
           this.audio.play().then(() => {
             this.isPlaying = true;
             this.updateUI();
-          }).catch(err => {
-            console.warn('背景音樂播放受阻:', err);
-          });
+          }).catch(err => console.warn('背景音樂播放受阻:', err));
         } else {
           this.audio.pause();
           this.isPlaying = false;
@@ -1259,6 +1488,7 @@
         });
       }
     };
+
     // 🔊 龜山探險島跳躍音效控制（預設關閉）
     const SfxManager = {
       jumpAudio: new Audio('./monopoly_assets/jump.mp3'),
@@ -1269,17 +1499,13 @@
       },
       toggle() {
         this.isEnabled = !this.isEnabled;
-        if (this.isEnabled) {
-          this.playJump();
-        }
+        if (this.isEnabled) this.playJump();
         this.updateUI();
       },
       playJump() {
         if (!this.isEnabled) return;
         this.jumpAudio.currentTime = 0;
-        this.jumpAudio.play().catch(err => {
-          console.warn('跳躍音效播放受阻:', err);
-        });
+        this.jumpAudio.play().catch(err => console.warn('跳躍音效播放受阻:', err));
       },
       updateUI() {
         const label = this.isEnabled ? '🔊 音效：開' : '🔇 音效：關';
@@ -1351,9 +1577,7 @@
       let randomVal = Math.random() * totalWeight;
       for (const item of weights) {
         randomVal -= item.weight;
-        if (randomVal <= 0) {
-          return item.steps;
-        }
+        if (randomVal <= 0) return item.steps;
       }
       return Math.floor(Math.random() * 6) + 1;
     }
@@ -1488,7 +1712,6 @@
       'R': '#d32f2f', 'Y': '#fbc02d', 'O': '#f57c00', 'C': '#37474f'
     };
 
-    // 精準計算非空白像素邊界，讓角色頭像在框內放大並完美水平／垂直置中
     function drawNpcAvatarToCanvas(canvas, npcId) {
       if (!canvas) return;
       const npc = NPC_ROSTER.find(n => n.id === npcId) || NPC_ROSTER[0];
@@ -1561,6 +1784,8 @@
       reflectionTurns: 0,
       reflectionReturnTile: 0,
       isOnReflectionIsland: false,
+      isInvisible: false,        // 👻 隱身符啟動狀態
+      ownedItems: [],            // 🎒 持有道具陣列（每樣最多 1 個）
       ownedTileIds: [],
       phase: 'LOBBY',
       roomId: null,
@@ -1570,7 +1795,8 @@
       currentTurnUid: null,
       pendingSummaryAfterAction: false,
       handlingSkipTurn: false,
-      processedTollIds: new Set()
+      processedTollIds: new Set(),
+      processedItemEventIds: new Set()
     };
 
     function getMyShortName() {
@@ -1616,11 +1842,9 @@
             Engine.stopLoop();
           } else if (type === 'MONOPOLY_RESUME') {
             Engine.startLoop();
-            } else if (type === 'MONOPOLY_FORCE_SETTLE') {
-            // 收到主網頁外框 × 點擊訊號，立即執行正式結算扣分
+          } else if (type === 'MONOPOLY_FORCE_SETTLE') {
             this.closeAndReturn();
           } else if (type === 'SYNC_PLAYER_WALLET') {
-            // 👇 貼在這裡：接收主舞台傳來的教師發放通用金幣 👇
             if (typeof event.data.coins === 'number') {
               GameState.coins = event.data.coins;
               HUD.update();
@@ -1632,7 +1856,6 @@
           }
         });
 
-        // 大富翁載入完成後，主動向主舞台索取最新通用金幣
         if (window.parent && window.parent !== window) {
           window.parent.postMessage({ type: 'REQUEST_PLAYER_WALLET' }, '*');
         }
@@ -1666,15 +1889,13 @@
           joinBtn.textContent = '🔍 隨機配對加入';
         }
         HUD.update();
-        
       },
-closeAndReturn() {
+      closeAndReturn() {
         Engine.stopLoop();
         MultiplayerManager.leaveRoomCleanly();
         const finalRemainingCoins = Math.max(0, Math.floor(GameState.coins));
         const ownedNames = GameState.ownedTileIds.map(id => BOARD_TILES[id].name);
 
-        // 1. 將剩餘的通用遊戲金幣即時寫回主舞台的 Firebase 錢包
         if (window.parent && window.parent !== window) {
           window.parent.postMessage({
             type: 'UPDATE_GAME_COINS',
@@ -1682,7 +1903,6 @@ closeAndReturn() {
           }, '*');
         }
 
-        // 2. 通知主舞台關閉大富翁視窗並更新個人能量
         const message = {
           type: 'MONOPOLY_CLOSE',
           payload: {
@@ -1699,7 +1919,7 @@ closeAndReturn() {
         if (window.parent && window.parent !== window) {
           window.parent.postMessage(message, window.location.origin);
         } else {
-          alert(`已結算並準備返回主島嶼！\n• 玩家：${getMyShortName()}\n• 剩餘通用遊戲金幣：${finalRemainingCoins} 🪙（已自動存入錢包供下次遊戲使用）\n• 剩餘個人能量：${GameState.personalEnergy} ⚡\n• 購得地點：${ownedNames.length > 0 ? ownedNames.join('、') : '無'}`);
+          alert(`已結算並準備返回主島嶼！\n• 玩家：${getMyShortName()}\n• 剩餘通用遊戲金幣：${finalRemainingCoins} 🪙\n• 剩餘個人能量：${GameState.personalEnergy} ⚡\n• 購得地點：${ownedNames.length > 0 ? ownedNames.join('、') : '無'}`);
         }
       }
     };
@@ -1774,6 +1994,8 @@ closeAndReturn() {
               reflectionTurns: 0,
               reflectionReturnTile: 0,
               isOnReflectionIsland: false,
+              isInvisible: false,
+              ownedItems: [],
               isBot: false
             },
             {
@@ -1789,6 +2011,8 @@ closeAndReturn() {
               reflectionTurns: 0,
               reflectionReturnTile: 0,
               isOnReflectionIsland: false,
+              isInvisible: false,
+              ownedItems: [],
               isBot: true
             }
           ];
@@ -1843,6 +2067,7 @@ closeAndReturn() {
             skipTurns: 0,
             reflectionTurns: 0,
             isOnReflectionIsland: false,
+            isInvisible: false,
             isBot: false
           });
           myPlayerRef.onDisconnect().remove();
@@ -1858,6 +2083,38 @@ closeAndReturn() {
               HUD.update();
               const myPawn = PawnManager.pawns[GameState.uid];
               if (myPawn) FloatingTexts.spawn(myPawn.gx, myPawn.gy, `收到 ${evt.fromName} 過路費 +${evt.amount} 🪙!`, '#81c784');
+            }
+          });
+
+          this.roomRef.child('itemEvents').limitToLast(15).on('child_added', (snap) => {
+            const evt = snap.val();
+            const evtId = snap.key;
+            if (!evt || GameState.processedItemEventIds.has(evtId)) return;
+            GameState.processedItemEventIds.add(evtId);
+
+            if (evt.fromUid === GameState.uid) return;
+
+            if (evt.type === 'STAR_SUCK') {
+              const drained = Math.min(GameState.coins, evt.amount || 10);
+              if (drained > 0) {
+                GameState.coins -= drained;
+                this.syncMyPlayerStats();
+                HUD.update();
+                HUD.updateTurnPanel();
+                const myPawn = PawnManager.pawns[GameState.uid];
+                if (myPawn) {
+                  FloatingTexts.spawn(myPawn.gx, myPawn.gy, `🌀 遭 ${evt.fromName} 吸星大法吸走 -${drained} 🪙！`, '#ff8a65');
+                }
+              }
+            } else if (evt.type === 'FREEZE_STONE' && evt.targetUid === GameState.uid) {
+              GameState.skipTurns = (GameState.skipTurns || 0) + 1;
+              this.syncMyPlayerStats();
+              HUD.update();
+              HUD.updateTurnPanel();
+              const myPawn = PawnManager.pawns[GameState.uid];
+              if (myPawn) {
+                FloatingTexts.spawn(myPawn.gx, myPawn.gy, `🪨 遭 ${evt.fromName} 使用定身石！暫停一回合`, '#80cbc4');
+              }
             }
           });
 
@@ -1883,14 +2140,29 @@ closeAndReturn() {
             }
 
             Object.keys(PawnManager.pawns).forEach((pUid) => { if (!activeUids.has(pUid)) delete PawnManager.pawns[pUid]; });
+
+            let territoryChanged = false;
             BOARD_TILES.forEach((tile) => {
               const tInfo = roomData.tiles ? roomData.tiles[tile.id] : null;
-              if (tInfo && activeUids.has(tInfo.ownerUid)) {
-                tile.ownerUid = tInfo.ownerUid; tile.ownerName = tInfo.ownerName; tile.ownerNpcId = tInfo.ownerNpcId;
-              } else {
-                tile.ownerUid = null; tile.ownerName = ''; tile.ownerNpcId = null;
+              const nextOwnerUid = (tInfo && activeUids.has(tInfo.ownerUid)) ? tInfo.ownerUid : null;
+              const nextOwnerName = nextOwnerUid ? tInfo.ownerName : '';
+              const nextOwnerNpcId = nextOwnerUid ? tInfo.ownerNpcId : null;
+
+              if (tile.ownerUid !== nextOwnerUid || tile.ownerNpcId !== nextOwnerNpcId) {
+                territoryChanged = true;
               }
+              tile.ownerUid = nextOwnerUid;
+              tile.ownerName = nextOwnerName;
+              tile.ownerNpcId = nextOwnerNpcId;
             });
+
+            const latestOwnedIds = BOARD_TILES.filter(t => t.ownerUid === GameState.uid).map(t => t.id);
+            if (JSON.stringify(latestOwnedIds) !== JSON.stringify(GameState.ownedTileIds)) {
+              GameState.ownedTileIds = latestOwnedIds;
+              HUD.renderDeedCards();
+            }
+            if (territoryChanged) Engine.markTerritoryDirty();
+
             GameState.players = sortedPlayers;
 
             let turnUid = roomData.currentTurnUid;
@@ -1948,7 +2220,6 @@ closeAndReturn() {
       checkIfMyTurnIsSkipped() {
         if (GameState.phase !== 'IDLE' || GameState.currentTurnUid !== GameState.uid) return;
 
-        // 1. 檢查是否在反省孤島（反省 3 回合）
         if (GameState.reflectionTurns > 0 && !GameState.handlingSkipTurn) {
           GameState.handlingSkipTurn = true;
           const myPawn = PawnManager.pawns[GameState.uid];
@@ -1988,14 +2259,13 @@ closeAndReturn() {
           return;
         }
 
-        // 2. 檢查一般命運【暫停一次】
         if (GameState.skipTurns > 0 && !GameState.handlingSkipTurn) {
           GameState.handlingSkipTurn = true;
           const myPawn = PawnManager.pawns[GameState.uid];
           if (myPawn) {
-            FloatingTexts.spawn(myPawn.gx, myPawn.gy, '💤 濃霧休息，暫停一次！', '#e1bee7');
+            FloatingTexts.spawn(myPawn.gx, myPawn.gy, '💤 定身休息中，暫停一回合！', '#e1bee7');
           }
-          document.getElementById('ui-tile-info').innerHTML = `💤 <strong>${getMyShortName()}</strong> 觸發命運【暫停一次】，本回合休息中...`;
+          document.getElementById('ui-tile-info').innerHTML = `💤 <strong>${getMyShortName()}</strong> 本回合暫停行動一次...`;
           setTimeout(() => {
             GameState.skipTurns = Math.max(0, GameState.skipTurns - 1);
             this.syncMyPlayerStats();
@@ -2039,19 +2309,19 @@ closeAndReturn() {
           this.roomRef.update({ status: 'playing', currentTurnUid: GameState.players[0].uid });
         }
       },
-enterGameBoard() {
-  if (GameState.phase !== 'LOBBY') return;
-  GameState.phase = 'IDLE';
-  document.getElementById('lobby-screen').classList.add('hidden');
-  GameState.players.forEach((p) => {
-    const displayLabel = p.shortName || p.name;
-    PawnManager.createOrUpdatePawn(p.uid, p.npcId, p.tileIndex || 0, displayLabel);
-  });
-  Engine.resetCamera();
-  Engine.startLoop(); // <-- 改在這裡啟動
-  HUD.updateTurnPanel();
-  HUD.update();
-},
+      enterGameBoard() {
+        if (GameState.phase !== 'LOBBY') return;
+        GameState.phase = 'IDLE';
+        document.getElementById('lobby-screen').classList.add('hidden');
+        GameState.players.forEach((p) => {
+          const displayLabel = p.shortName || p.name;
+          PawnManager.createOrUpdatePawn(p.uid, p.npcId, p.tileIndex || 0, displayLabel);
+        });
+        Engine.resetCamera();
+        Engine.startLoop();
+        HUD.updateTurnPanel();
+        HUD.update();
+      },
       syncMyPosition(tileIndex) {
         const me = GameState.players.find(p => p.uid === GameState.uid);
         if (me) me.tileIndex = tileIndex;
@@ -2066,6 +2336,7 @@ enterGameBoard() {
           me.reflectionTurns = GameState.reflectionTurns;
           me.reflectionReturnTile = GameState.reflectionReturnTile;
           me.isOnReflectionIsland = GameState.isOnReflectionIsland;
+          me.isInvisible = GameState.isInvisible;
         }
         if (!GameState.isSimulatedBotMode && this.roomRef) {
           this.roomRef.child(`players/${GameState.uid}`).update({
@@ -2073,10 +2344,10 @@ enterGameBoard() {
             diceLeft: GameState.diceLeft,
             skipTurns: GameState.skipTurns,
             reflectionTurns: GameState.reflectionTurns,
-            isOnReflectionIsland: GameState.isOnReflectionIsland
+            isOnReflectionIsland: GameState.isOnReflectionIsland,
+            isInvisible: GameState.isInvisible
           });
         }
-      // 🔒 即時將當前淨能量（剩餘能量 + 剩餘金幣換算）同步給主網頁存檔，防 F5 逃避扣分
         if (GameState.phase !== 'LOBBY' && window.parent && window.parent !== window) {
           const currentNetEnergy = GameState.personalEnergy + Math.floor(GameState.coins / EXCHANGE_RATE);
           window.parent.postMessage({
@@ -2090,9 +2361,18 @@ enterGameBoard() {
       },
       syncTilePurchase(tile) {
         const ownerDisplay = getMyShortName();
-        tile.ownerUid = GameState.uid; tile.ownerName = ownerDisplay; tile.ownerNpcId = GameState.selectedNpcId;
+        tile.ownerUid = GameState.uid;
+        tile.ownerName = ownerDisplay;
+        tile.ownerNpcId = GameState.selectedNpcId;
+        Engine.markTerritoryDirty();
         this.syncMyPlayerStats();
-        if (!GameState.isSimulatedBotMode && this.roomRef) this.roomRef.child(`tiles/${tile.id}`).set({ ownerUid: GameState.uid, ownerName: ownerDisplay, ownerNpcId: GameState.selectedNpcId });
+        if (!GameState.isSimulatedBotMode && this.roomRef) {
+          this.roomRef.child(`tiles/${tile.id}`).set({
+            ownerUid: GameState.uid,
+            ownerName: ownerDisplay,
+            ownerNpcId: GameState.selectedNpcId
+          });
+        }
       },
       sendTollPayment(tile, amount) {
         const payerDisplay = getMyShortName();
@@ -2102,6 +2382,16 @@ enterGameBoard() {
           if (bot) bot.coins = (bot.coins || 0) + amount;
         } else if (this.roomRef) {
           this.roomRef.child('tollEvents').push({ fromUid: GameState.uid, fromName: payerDisplay, toUid: tile.ownerUid, tileId: tile.id, tileName: tile.name, amount, timestamp: firebase.database.ServerValue.TIMESTAMP });
+        }
+      },
+      broadcastItemEffect(payload) {
+        if (!GameState.isSimulatedBotMode && this.roomRef) {
+          this.roomRef.child('itemEvents').push({
+            fromUid: GameState.uid,
+            fromName: getMyShortName(),
+            ...payload,
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+          });
         }
       },
       advanceNextTurn() {
@@ -2133,6 +2423,20 @@ enterGameBoard() {
         bot.tileIndex = finalTileIndex;
         const tile = BOARD_TILES[finalTileIndex];
         const botLabel = bot.shortName || bot.name;
+
+        if (tile.type === 'ITEM') {
+          const itemInfo = ITEM_CATALOG[tile.itemId];
+          if (!bot.ownedItems) bot.ownedItems = [];
+          if (itemInfo && !bot.ownedItems.includes(itemInfo.id)) {
+            bot.ownedItems.push(itemInfo.id);
+            FloatingTexts.spawn(tile.gx, tile.gy, `🎒 ${botLabel}${itemInfo.pickupPrefix}[${itemInfo.name}]`, '#80cbc4');
+          } else {
+            FloatingTexts.spawn(tile.gx, tile.gy, `🎒 ${botLabel}已有此道具`, '#b2dfdb');
+          }
+          HUD.updateTurnPanel();
+          setTimeout(() => this.advanceNextTurn(), 750);
+          return;
+        }
 
         if (tile.type === 'FATE') {
           if (tile.fateType === 'SKIP_TURN') {
@@ -2185,15 +2489,25 @@ enterGameBoard() {
 
         if (tile.type === 'PROPERTY') {
           if (!tile.ownerUid && (bot.coins || 0) >= tile.price && Math.random() > 0.35) {
-            bot.coins -= tile.price; tile.ownerUid = bot.uid; tile.ownerName = botLabel; tile.ownerNpcId = bot.npcId;
+            bot.coins -= tile.price;
+            tile.ownerUid = bot.uid;
+            tile.ownerName = botLabel;
+            tile.ownerNpcId = bot.npcId;
+            Engine.markTerritoryDirty();
             FloatingTexts.spawn(tile.gx, tile.gy, `${botLabel}買下${tile.name}`, '#81d4fa');
           } else if (tile.ownerUid && tile.ownerUid !== bot.uid) {
-            const fee = calcTollFee(tile.price);
-            const paid = Math.min(bot.coins || 0, fee);
-            bot.coins = Math.max(0, (bot.coins || 0) - paid);
-            if (tile.ownerUid === GameState.uid && paid > 0) {
-              GameState.coins += paid; HUD.update();
-              FloatingTexts.spawn(tile.gx, tile.gy, `${botLabel}付過路費 +${paid} 🪙!`, '#ffd54f');
+            if (bot.isInvisible) {
+              bot.isInvisible = false;
+              FloatingTexts.spawn(tile.gx, tile.gy, `👻 ${botLabel}隱身免付過路費！`, '#80deea');
+            } else {
+              const fee = calcTollFee(tile.price);
+              const paid = Math.min(bot.coins || 0, fee);
+              bot.coins = Math.max(0, (bot.coins || 0) - paid);
+              if (tile.ownerUid === GameState.uid && paid > 0) {
+                GameState.coins += paid;
+                HUD.update();
+                FloatingTexts.spawn(tile.gx, tile.gy, `${botLabel}付過路費 +${paid} 🪙!`, '#ffd54f');
+              }
             }
           }
         }
@@ -2231,10 +2545,10 @@ enterGameBoard() {
         }
 
         if ((bot.skipTurns ?? 0) > 0) {
-          bot.skipTurns = 0;
+          bot.skipTurns -= 1;
           const botPawn = PawnManager.pawns[bot.uid];
           if (botPawn) FloatingTexts.spawn(botPawn.gx, botPawn.gy, `💤 ${bot.shortName}暫停一次！`, '#e1bee7');
-          document.getElementById('ui-tile-info').innerHTML = `💤 隊友 <strong>${bot.name}</strong> 觸發命運暫停，跳過本回合！`;
+          document.getElementById('ui-tile-info').innerHTML = `💤 隊友 <strong>${bot.name}</strong> 本回合暫停行動！`;
           HUD.updateTurnPanel();
           setTimeout(() => this.advanceNextTurn(), 1000);
           return;
@@ -2249,7 +2563,7 @@ enterGameBoard() {
           this.resolveBotLanding(bot, finalTileIndex);
         });
       },
-        leaveRoomCleanly() {
+      leaveRoomCleanly() {
         GameState.isClosed = true;
         if (!GameState.isSimulatedBotMode && this.roomRef) {
           GameState.ownedTileIds.forEach((tid) => this.roomRef.child(`tiles/${tid}`).remove());
@@ -2260,19 +2574,18 @@ enterGameBoard() {
           }
           this.roomRef.child(`players/${GameState.uid}`).remove();
           this.roomRef.child('tollEvents').off();
+          this.roomRef.child('itemEvents').off();
           this.roomRef.off();
         }
       }
     };
-
     /**
      * ============================================================================
-     * 4. 9x9 蜿蜒探險地圖（44 格含 3 個命運格 + 5 個機會格）與獨立反省孤島
+     * 4. 9x9 蜿蜒探險地圖（44 格含 3 命運 + 5 機會 + 5 道具格）與獨立反省孤島
      * ============================================================================
      */
     const ISO_CONFIG = { GRID_SIZE: 9, TILE_W: 112, TILE_H: 60, BASE_Z: 24 };
 
-    // 獨立反省孤島座標（位於主要 9x9 方形地圖右下方之外，不與主地圖任何道路連接）
     const REFLECTION_ISLAND = {
       id: 'reflection_island',
       name: '反省孤島',
@@ -2283,27 +2596,27 @@ enterGameBoard() {
     const WINDING_PATH_COORDS = [
       { gx: 8, gy: 8 }, // 0  起點：探險營地
       { gx: 7, gy: 8 }, // 1
-      { gx: 6, gy: 8 }, // 2
+      { gx: 6, gy: 8 }, // 2  [道具 1：吸星大法秘笈]
       { gx: 6, gy: 7 }, // 3  [機會 1]
       { gx: 5, gy: 7 }, // 4
-      { gx: 4, gy: 7 }, // 5
+      { gx: 4, gy: 7 }, // 5  地標：上龜山橋
       { gx: 4, gy: 8 }, // 6
       { gx: 3, gy: 8 }, // 7
-      { gx: 2, gy: 8 }, // 8
+      { gx: 2, gy: 8 }, // 8  [道具 2：定身石]
       { gx: 1, gy: 8 }, // 9  [命運 1：暫停一次]
       { gx: 0, gy: 8 }, // 10
-      { gx: 0, gy: 7 }, // 11
+      { gx: 0, gy: 7 }, // 11 地標：下龜山橋
       { gx: 0, gy: 6 }, // 12
       { gx: 1, gy: 6 }, // 13 [機會 2]
       { gx: 2, gy: 6 }, // 14
-      { gx: 2, gy: 5 }, // 15
-      { gx: 2, gy: 4 }, // 16
+      { gx: 2, gy: 5 }, // 15 [道具 3：筋斗雲]
+      { gx: 2, gy: 4 }, // 16 地標：南勢溪
       { gx: 1, gy: 4 }, // 17
       { gx: 0, gy: 4 }, // 18
       { gx: 0, gy: 3 }, // 19 [機會 3]
       { gx: 0, gy: 2 }, // 20
-      { gx: 1, gy: 2 }, // 21
-      { gx: 1, gy: 1 }, // 22
+      { gx: 1, gy: 2 }, // 21 地標：燕子湖畔
+      { gx: 1, gy: 1 }, // 22 [道具 4：隱身符]
       { gx: 0, gy: 1 }, // 23 [命運 2：後退3格]
       { gx: 0, gy: 0 }, // 24
       { gx: 1, gy: 0 }, // 25
@@ -2311,11 +2624,11 @@ enterGameBoard() {
       { gx: 3, gy: 0 }, // 27
       { gx: 3, gy: 1 }, // 28 [機會 4]
       { gx: 4, gy: 1 }, // 29
-      { gx: 5, gy: 1 }, // 30
+      { gx: 5, gy: 1 }, // 30 [道具 5：土地徵收證明]
       { gx: 5, gy: 0 }, // 31
       { gx: 6, gy: 0 }, // 32
       { gx: 7, gy: 0 }, // 33
-      { gx: 8, gy: 0 }, // 34
+      { gx: 8, gy: 0 }, // 34 地標：溪谷吊橋
       { gx: 8, gy: 1 }, // 35
       { gx: 8, gy: 2 }, // 36 [命運 3：前進5格]
       { gx: 7, gy: 2 }, // 37
@@ -2328,9 +2641,9 @@ enterGameBoard() {
     ];
 
     const TILE_BLUEPRINTS = [
-      { type: 'START',    name: '探險營地',           price: 0,   pixelType: 'camp',      zoneLabel: '起點' },
-      { type: 'PROPERTY', name: '龜山國小',           price: 20,  pixelType: 'school',    zoneLabel: '龜山文教' },
-      { type: 'PROPERTY', name: '台灣銀行倉庫',       price: 30,  pixelType: 'warehouse', zoneLabel: '龜山文教' },
+      { type: 'START',    name: '探險營地',           price: 0,   pixelType: 'camp',        zoneLabel: '起點' },
+      { type: 'PROPERTY', name: '龜山國小',           price: 20,  pixelType: 'school',      zoneLabel: '龜山文教' },
+      { type: 'ITEM',     itemId: 'STAR_SUCK',        name: '道具格', shortBadge: '吸星秘笈', price: 0, pixelType: 'item_scroll', zoneLabel: '道具' },
       {
         type: 'CHANCE',
         chanceType: 'GAIN_COINS',
@@ -2344,11 +2657,11 @@ enterGameBoard() {
         pixelType: 'chance',
         zoneLabel: '機會'
       },
-      { type: 'PROPERTY', name: '桂山發電廠',         price: 50,  pixelType: 'power',     zoneLabel: '龜山文教' },
-      { type: 'LANDMARK', name: '上龜山橋',           price: 0,   pixelType: 'bridge',    zoneLabel: '地標' },
-      { type: 'PROPERTY', name: '桂山冰廠',           price: 70,  pixelType: 'ice',       zoneLabel: '水庫風光' },
-      { type: 'PROPERTY', name: '翡翠水庫',           price: 100, pixelType: 'dam',       zoneLabel: '水庫風光' },
-      { type: 'PROPERTY', name: '龜山水力發電廠遺址', price: 110, pixelType: 'ruin',      zoneLabel: '水庫風光' },
+      { type: 'PROPERTY', name: '桂山發電廠',         price: 50,  pixelType: 'power',       zoneLabel: '龜山文教' },
+      { type: 'LANDMARK', name: '上龜山橋',           price: 0,   pixelType: 'bridge',      zoneLabel: '地標' },
+      { type: 'PROPERTY', name: '桂山冰廠',           price: 70,  pixelType: 'ice',         zoneLabel: '水庫風光' },
+      { type: 'PROPERTY', name: '翡翠水庫',           price: 100, pixelType: 'dam',         zoneLabel: '水庫風光' },
+      { type: 'ITEM',     itemId: 'FREEZE_STONE',     name: '道具格', shortBadge: '定身石',   price: 0, pixelType: 'item_stone', zoneLabel: '道具' },
       {
         type: 'FATE',
         fateType: 'SKIP_TURN',
@@ -2359,9 +2672,9 @@ enterGameBoard() {
         pixelType: 'fate',
         zoneLabel: '命運'
       },
-      { type: 'PROPERTY', name: '龜山天主堂',         price: 80,  pixelType: 'church',    zoneLabel: '水庫風光' },
-      { type: 'LANDMARK', name: '下龜山橋',           price: 0,   pixelType: 'bridge',    zoneLabel: '地標' },
-      { type: 'PROPERTY', name: '龜山教會',           price: 90,  pixelType: 'chapel',    zoneLabel: '山林聚落' },
+      { type: 'PROPERTY', name: '龜山天主堂',         price: 80,  pixelType: 'church',      zoneLabel: '水庫風光' },
+      { type: 'LANDMARK', name: '下龜山橋',           price: 0,   pixelType: 'bridge',      zoneLabel: '地標' },
+      { type: 'PROPERTY', name: '龜山教會',           price: 90,  pixelType: 'chapel',      zoneLabel: '山林聚落' },
       {
         type: 'CHANCE',
         chanceType: 'GAIN_COINS',
@@ -2375,11 +2688,11 @@ enterGameBoard() {
         pixelType: 'chance',
         zoneLabel: '機會'
       },
-      { type: 'PROPERTY', name: '林務局',             price: 50,  pixelType: 'forest',    zoneLabel: '山林聚落' },
-      { type: 'PROPERTY', name: '童軍龜山營地',       price: 80,  pixelType: 'scout',     zoneLabel: '山林聚落' },
-      { type: 'LANDMARK', name: '南勢溪',             price: 0,   pixelType: 'river',     zoneLabel: '地標' },
-      { type: 'PROPERTY', name: '龜山土地公廟',       price: 110, pixelType: 'temple',    zoneLabel: '古道人文' },
-      { type: 'PROPERTY', name: '舊茶寮遺址',         price: 80,  pixelType: 'teahut',    zoneLabel: '古道人文' },
+      { type: 'PROPERTY', name: '林務局',             price: 50,  pixelType: 'forest',      zoneLabel: '山林聚落' },
+      { type: 'ITEM',     itemId: 'SOMERSAULT_CLOUD', name: '道具格', shortBadge: '筋斗雲',   price: 0, pixelType: 'item_cloud', zoneLabel: '道具' },
+      { type: 'LANDMARK', name: '南勢溪',             price: 0,   pixelType: 'river',       zoneLabel: '地標' },
+      { type: 'PROPERTY', name: '龜山土地公廟',       price: 110, pixelType: 'temple',      zoneLabel: '古道人文' },
+      { type: 'PROPERTY', name: '舊茶寮遺址',         price: 80,  pixelType: 'teahut',      zoneLabel: '古道人文' },
       {
         type: 'CHANCE',
         chanceType: 'GAIN_COINS',
@@ -2393,9 +2706,9 @@ enterGameBoard() {
         pixelType: 'chance',
         zoneLabel: '機會'
       },
-      { type: 'PROPERTY', name: '籃球場',             price: 50,  pixelType: 'court',     zoneLabel: '古道人文' },
-      { type: 'LANDMARK', name: '燕子湖畔',           price: 0,   pixelType: 'river',     zoneLabel: '地標' },
-      { type: 'PROPERTY', name: '屈尺古道',           price: 75,  pixelType: 'forest',    zoneLabel: '新烏秘境' },
+      { type: 'PROPERTY', name: '籃球場',             price: 50,  pixelType: 'court',       zoneLabel: '古道人文' },
+      { type: 'LANDMARK', name: '燕子湖畔',           price: 0,   pixelType: 'river',       zoneLabel: '地標' },
+      { type: 'ITEM',     itemId: 'INVISIBILITY_TALISMAN', name: '道具格', shortBadge: '隱身符', price: 0, pixelType: 'item_talisman', zoneLabel: '道具' },
       {
         type: 'FATE',
         fateType: 'BACK_3',
@@ -2406,10 +2719,10 @@ enterGameBoard() {
         pixelType: 'fate',
         zoneLabel: '命運'
       },
-      { type: 'PROPERTY', name: '廣興河濱公園',       price: 85,  pixelType: 'scout',     zoneLabel: '新烏秘境' },
-      { type: 'PROPERTY', name: '濛濛谷秘境',         price: 95,  pixelType: 'dam',       zoneLabel: '新烏秘境' },
-      { type: 'PROPERTY', name: '紅河谷越嶺道',       price: 90,  pixelType: 'teahut',    zoneLabel: '新烏秘境' },
-      { type: 'PROPERTY', name: '龜山老街',           price: 60,  pixelType: 'store',     zoneLabel: '溪畔風情' },
+      { type: 'PROPERTY', name: '廣興河濱公園',       price: 85,  pixelType: 'scout',       zoneLabel: '新烏秘境' },
+      { type: 'PROPERTY', name: '濛濛谷秘境',         price: 95,  pixelType: 'dam',         zoneLabel: '新烏秘境' },
+      { type: 'PROPERTY', name: '紅河谷越嶺道',       price: 90,  pixelType: 'teahut',      zoneLabel: '新烏秘境' },
+      { type: 'PROPERTY', name: '龜山老街',           price: 60,  pixelType: 'store',       zoneLabel: '溪畔風情' },
       {
         type: 'CHANCE',
         chanceType: 'LOSE_COINS',
@@ -2423,13 +2736,13 @@ enterGameBoard() {
         pixelType: 'chance',
         zoneLabel: '機會'
       },
-      { type: 'PROPERTY', name: '烏來台車驛站',       price: 95,  pixelType: 'warehouse', zoneLabel: '溪畔風情' },
-      { type: 'PROPERTY', name: '桂山冰棒小舖',       price: 65,  pixelType: 'ice',       zoneLabel: '溪畔風情' },
-      { type: 'PROPERTY', name: '新店溪畔公園',       price: 85,  pixelType: 'scout',     zoneLabel: '山野秘境' },
-      { type: 'PROPERTY', name: '翡翠觀景台',         price: 115, pixelType: 'dam',       zoneLabel: '山野秘境' },
-      { type: 'PROPERTY', name: '烏來瀑布',           price: 120, pixelType: 'dam',       zoneLabel: '新烏秘境' },
-      { type: 'LANDMARK', name: '溪谷吊橋',           price: 0,   pixelType: 'bridge',    zoneLabel: '地標' },
-      { type: 'PROPERTY', name: '內洞森林遊樂區',     price: 110, pixelType: 'forest',    zoneLabel: '新烏秘境' },
+      { type: 'PROPERTY', name: '烏來台車驛站',       price: 95,  pixelType: 'warehouse',   zoneLabel: '溪畔風情' },
+      { type: 'ITEM',     itemId: 'LAND_EXPROPRIATION', name: '道具格', shortBadge: '徵收證明', price: 0, pixelType: 'item_deed_cert', zoneLabel: '道具' },
+      { type: 'PROPERTY', name: '新店溪畔公園',       price: 85,  pixelType: 'scout',       zoneLabel: '山野秘境' },
+      { type: 'PROPERTY', name: '翡翠觀景台',         price: 115, pixelType: 'dam',         zoneLabel: '山野秘境' },
+      { type: 'PROPERTY', name: '烏來瀑布',           price: 120, pixelType: 'dam',         zoneLabel: '新烏秘境' },
+      { type: 'LANDMARK', name: '溪谷吊橋',           price: 0,   pixelType: 'bridge',      zoneLabel: '地標' },
+      { type: 'PROPERTY', name: '內洞森林遊樂區',     price: 110, pixelType: 'forest',      zoneLabel: '新烏秘境' },
       {
         type: 'FATE',
         fateType: 'FORWARD_5',
@@ -2440,9 +2753,9 @@ enterGameBoard() {
         pixelType: 'fate',
         zoneLabel: '命運'
       },
-      { type: 'PROPERTY', name: '信賢吊橋步道',       price: 85,  pixelType: 'teahut',    zoneLabel: '新烏秘境' },
-      { type: 'PROPERTY', name: '龜山古道入口',       price: 70,  pixelType: 'teahut',    zoneLabel: '山野秘境' },
-      { type: 'PROPERTY', name: '生態賞鳥亭',         price: 80,  pixelType: 'forest',    zoneLabel: '生態綠廊' },
+      { type: 'PROPERTY', name: '信賢吊橋步道',       price: 85,  pixelType: 'teahut',      zoneLabel: '新烏秘境' },
+      { type: 'PROPERTY', name: '龜山古道入口',       price: 70,  pixelType: 'teahut',      zoneLabel: '山野秘境' },
+      { type: 'PROPERTY', name: '生態賞鳥亭',         price: 80,  pixelType: 'forest',      zoneLabel: '生態綠廊' },
       {
         type: 'CHANCE',
         chanceType: 'REFLECTION_ISLAND',
@@ -2456,9 +2769,9 @@ enterGameBoard() {
         pixelType: 'chance',
         zoneLabel: '機會'
       },
-      { type: 'PROPERTY', name: '森林教室',           price: 60,  pixelType: 'school',    zoneLabel: '生態綠廊' },
-      { type: 'PROPERTY', name: '百年水圳遺址',       price: 105, pixelType: 'ruin',      zoneLabel: '生態綠廊' },
-      { type: 'PROPERTY', name: '探險補給站',         price: 45,  pixelType: 'training',  zoneLabel: '生態綠廊' }
+      { type: 'PROPERTY', name: '森林教室',           price: 60,  pixelType: 'school',      zoneLabel: '生態綠廊' },
+      { type: 'PROPERTY', name: '百年水圳遺址',       price: 105, pixelType: 'ruin',        zoneLabel: '生態綠廊' },
+      { type: 'PROPERTY', name: '探險補給站',         price: 45,  pixelType: 'training',    zoneLabel: '生態綠廊' }
     ];
 
     const BOARD_TILES = WINDING_PATH_COORDS.map((pos, index) => {
@@ -2470,7 +2783,7 @@ enterGameBoard() {
     const drawerTotalEl = document.getElementById('drawer-total-count');
     if (drawerTotalEl) drawerTotalEl.textContent = totalPurchasableCount;
 
-function createWorldMapGrid() {
+    function createWorldMapGrid() {
       const N = ISO_CONFIG.GRID_SIZE;
       const pathLookup = new Map();
       BOARD_TILES.forEach(t => pathLookup.set(`${t.gx},${t.gy}`, t));
@@ -2478,7 +2791,6 @@ function createWorldMapGrid() {
       const pondCoords = new Set(['4,4', '5,4', '4,5', '5,5', '4,6', '2,2', '3,2']);
       const dirtCoords = new Set(['3,4', '3,5', '6,4', '6,5', '4,3', '5,3', '5,8', '0,5', '6,1', '7,1', '8,3', '7,7']);
 
-      // 蒐集所有非玩家道路、非水域的可配置陸地格（共 30 格）
       const availableLandKeys = [];
       for (let gx = 0; gx < N; gx++) {
         for (let gy = 0; gy < N; gy++) {
@@ -2489,7 +2801,6 @@ function createWorldMapGrid() {
         }
       }
 
-      // 隨機洗牌（Fisher-Yates Shuffle）
       for (let i = availableLandKeys.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [availableLandKeys[i], availableLandKeys[j]] = [availableLandKeys[j], availableLandKeys[i]];
@@ -2498,38 +2809,24 @@ function createWorldMapGrid() {
       const propMap = new Map();
       let cursor = 0;
 
-      // 1. 隨機配置：房子 3 幢
       const houseTypes = ['decor_house_blue', 'decor_house_orange', 'decor_house_red'];
       houseTypes.forEach((type) => {
-        if (cursor < availableLandKeys.length) {
-          propMap.set(availableLandKeys[cursor++], type);
-        }
+        if (cursor < availableLandKeys.length) propMap.set(availableLandKeys[cursor++], type);
       });
 
-      // 2. 隨機配置：菜園 5 畦
       const farmTypes = ['farm_plot_veg', 'farm_plot_sprout', 'farm_plot_veg', 'farm_plot_sprout', 'farm_plot_veg'];
       farmTypes.forEach((type) => {
-        if (cursor < availableLandKeys.length) {
-          propMap.set(availableLandKeys[cursor++], type);
-        }
+        if (cursor < availableLandKeys.length) propMap.set(availableLandKeys[cursor++], type);
       });
 
-      // 3. 隨機配置：石塊植物 6 組
       const rockPlantTypes = [
-        'rock_plant_moss',
-        'rock_plant_mushroom',
-        'rock_plant_flower',
-        'rock_plant_moss',
-        'rock_plant_mushroom',
-        'rock_plant_flower'
+        'rock_plant_moss', 'rock_plant_mushroom', 'rock_plant_flower',
+        'rock_plant_moss', 'rock_plant_mushroom', 'rock_plant_flower'
       ];
       rockPlantTypes.forEach((type) => {
-        if (cursor < availableLandKeys.length) {
-          propMap.set(availableLandKeys[cursor++], type);
-        }
+        if (cursor < availableLandKeys.length) propMap.set(availableLandKeys[cursor++], type);
       });
 
-      // 4. 剩餘空地隨機點綴部分樹木與灌木（保留適量草地留白）
       const treeTypes = ['tree_oak', 'tree_bush'];
       for (let i = 0; i < 10 && cursor < availableLandKeys.length; i++, cursor++) {
         propMap.set(availableLandKeys[cursor], treeTypes[i % treeTypes.length]);
@@ -2557,7 +2854,8 @@ function createWorldMapGrid() {
       colors: {
         '.': null, 'K': '#1c140e', 'W': '#fffdf7', 'S': '#87ceeb', 'B': '#2b7bb9',
         'G': '#4a9e48', 'D': '#286127', 'R': '#d9483b', 'Y': '#f5c242', 'O': '#e07a38',
-        'T': '#a66e38', 'L': '#d9b382', 'M': '#8c969e', 'C': '#545d66', 'P': '#9c27b0', 'V': '#e1bee7'
+        'T': '#a66e38', 'L': '#d9b382', 'M': '#8c969e', 'C': '#545d66', 'P': '#9c27b0',
+        'V': '#e1bee7', 'A': '#00acc1', 'E': '#b2ebf2'
       },
       sprites: {
         school: ['SSSSSSSSSSSSSSSS','SSSSSSSRRSSSSSSS','SSSSSSRRRRSSSSSS','SSSSSRRRRRRSSSSS','SSWWWWWWWWWWWWSS','SSWBBWWYYWWBBWSS','SSWBBWWYYWWBBWSS','SSWWWWWWWWWWWWSS','SSWBBWWRRWBBBWSS','SSWBBWWRRWBBBWSS','GGGGGGGGGGGGGGGG','GGGGGGGGGGGGGGGG','LLLLLLLLLLLLLLLL','LLLLLLLLLLLLLLLL','GGGGGGGGGGGGGGGG','GGGGGGGGGGGGGGGG'],
@@ -2577,7 +2875,13 @@ function createWorldMapGrid() {
         training: ['SSSSSSSSSSSSSSSS','SSSSSSSSSSSSSSSS','SSMMMMMMMMMMMMSS','SMMMMMMMMMMMMMMS','SMBBMMBBMMBBMMBS','SMMMMMMMMMMMMMMS','SMBBMMBBMMBBMMBS','SMMMMMMMMMMMMMMS','SMMMMMYYYYMMMMMS','SMMMMMYBBYMMMMMS','GGGGGGGGGGGGGGGG','LLLLLLLLLLLLLLLL','GGGGGGGGGGGGGGGG','DDDDDDDDDDDDDDDD','GGGGGGGGGGGGGGGG','DDDDDDDDDDDDDDDD'],
         court: ['SSSSSSSSSSSSSSSS','SSSSSSSSSSSSSSSS','SSSTTTTTTTTTTSSS','SSSTWWWWWWWWTSGG','SSSTWWRRRRWWTSGG','SSSTWWWWWWWWTSGG','SSSSSSSMMSSSSSSS','SSSSSSSMMSSSSSSS','OOOOOOOMMOOOOOOO','OWWWWWWWWWWWWWWO','OWWWWRRRRRRWWWWO','OWWWWWWWWWWWWWWO','OOOOOOOOOOOOOOOO','GGGGGGGGGGGGGGGG','DDDDDDDDDDDDDDDD','GGGGGGGGGGGGGGGG'],
         fate: ['PPPPPPPPPPPPPPPP','PVVVVVVVVVVVVVVP','PVPPPPPPPPPPPPVP','PVPPYYYYYYYYPPVP','PVPYYWWWWWWYYPVP','PVPYWWPPPPWWYPVP','PVPYWPPYYPPWYPVP','PVPYWPYYYYPWYPVP','PVPYWPPYYPPWYPVP','PVPYWWPPPPWWYPVP','PVPYYWWWWWWYYPVP','PVPPYYYYYYYYPPVP','PVPPPPPPPPPPPPVP','PVVVVVVVVVVVVVVP','PPPPPPPPPPPPPPPP','PPPPPPPPPPPPPPPP'],
-        chance: ['OOOOOOOOOOOOOOOO','OYYYYYYYYYYYYYYO','OYOOOOOOOOOOOOYO','OYOOYYYYYYYYOOYO','OYOYYWWWWWWYYOYO','OYOYWWOOOOWWYOYO','OYOYWOOYYOOWYOYO','OYOYWOOOOYYWYOYO','OYOYWOOOYYOWYOYO','OYOYWOOOYOOWYOYO','OYOYYOOOOOOYYOYO','OYOOYYYYYYYYOOYO','OYOOOOOOOOOOOOYO','OYYYYYYYYYYYYYYO','OOOOOOOOOOOOOOOO','OOOOOOOOOOOOOOOO']
+        chance: ['OOOOOOOOOOOOOOOO','OYYYYYYYYYYYYYYO','OYOOOOOOOOOOOOYO','OYOOYYYYYYYYOOYO','OYOYYWWWWWWYYOYO','OYOYWWOOOOWWYOYO','OYOYWOOYYOOWYOYO','OYOYWOOOOYYWYOYO','OYOYWOOOYYOWYOYO','OYOYWOOOYOOWYOYO','OYOYYOOOOOOYYOYO','OYOOYYYYYYYYOOYO','OYOOOOOOOOOOOOYO','OYYYYYYYYYYYYYYO','OOOOOOOOOOOOOOOO','OOOOOOOOOOOOOOOO'],
+        // 🎒 五大道具像素圖示
+        item_scroll: ['................','..TTTTTTTTTTTT..','..TYYYYYYYYYYT..','..TLLLLLLLLLLT..','..TLPPPPPPPPLT..','..TLPVVVVVVPLT..','..TLPVYYYYVPLT..','..TLPVYPPYVPLT..','..TLPVYYYYVPLT..','..TLPVVVVVVPLT..','..TLPPPPPPPPLT..','..TLLLLLLLLLLT..','..TYYYYYYYYYYT..','..TTTTTTTTTTTT..','................','................'],
+        item_stone: ['................','.....CCCCCC.....','....CMMMMMMC....','...CMAAAAAAAC...','..CMAEEEEEEAMC..','..CMAEWWWWAEAC..','..CMAEWAAWEAMC..','..CMAEWAAWEAMC..','..CMAEWWWWAEAC..','..CMAEEEEEEAMC..','...CMAAAAAAAC...','....CMMMMMMC....','.....CCCCCC.....','................','................','................'],
+        item_cloud: ['................','................','.....WWWWWW.....','...WWWWWWWWWW...','..WWWWEEEEWWWW..','.WWWWEEEEEEWWWW.','.WWWEEEEEEEEWWW.','WWWWYYYYYYYYWWWW','WWWWEEEEEEEEWWWW','.WWWWWWWWWWWWWW.','..WWWWWWWWWWWW..','................','................','................','................','................'],
+        item_talisman: ['.....YYYYYY.....','.....YRRRRR.....','.....YRWWWR.....','.....YRWRWR.....','.....YRWWWR.....','.....YRPPPR.....','.....YRWPWR.....','.....YRPPPR.....','.....YRWRWR.....','.....YRWWWR.....','.....YRPPPR.....','.....YRWWWR.....','.....YRRRRR.....','.....YYYYYY.....','................','................'],
+        item_deed_cert: ['................','..WWWWWWWWWWWW..','..WTTTTTTTTTTW..','..WTLLLLLLLLTW..','..WTLRRRRRRLTW..','..WTLRRRRRRLTW..','..WTLLLLLLLLTW..','..WTLCCCCCCLTW..','..WTLCCCCCCLTW..','..WTLLYYYYLLTW..','..WTLLYYYYLLTW..','..WTTTTTTTTTTW..','..WWWWWWWWWWWW..','................','................','................']
       },
       drawToCanvas(canvas, type, thickness = 6, offsetY = 1) {
         if (!canvas) return;
@@ -2669,7 +2973,7 @@ function createWorldMapGrid() {
           this.flyToReflectionIsland(uid);
         }
       },
-        syncRemotePawn(uid, npcId, targetTileIndex, displayName = '', onHopDone = null) {
+      syncRemotePawn(uid, npcId, targetTileIndex, displayName = '', onHopDone = null) {
         const pawn = this.createOrUpdatePawn(uid, npcId, targetTileIndex, displayName);
         if (Math.abs(pawn.gx - REFLECTION_ISLAND.gx) < 0.2 && Math.abs(pawn.gy - REFLECTION_ISLAND.gy) < 0.2) {
           this.flyToTile(uid, targetTileIndex, onHopDone);
@@ -2684,22 +2988,20 @@ function createWorldMapGrid() {
           } else if (backwardSteps > 0 && backwardSteps <= 6) {
             this.enqueueSteps(uid, -backwardSteps, onHopDone);
           } else {
-            const t = BOARD_TILES[targetTileIndex];
-            pawn.tileIndex = targetTileIndex; pawn.gx = t.gx; pawn.gy = t.gy;
-            if (onHopDone) onHopDone(targetTileIndex);
+            this.flyToTile(uid, targetTileIndex, onHopDone);
           }
         }
       },
-enqueueSteps(uid, steps, onComplete) {
+      enqueueSteps(uid, steps, onComplete) {
         const pawn = this.pawns[uid];
         if (!pawn) return;
         pawn.stepQueue = [];
         const total = BOARD_TILES.length;
         const dir = steps >= 0 ? 1 : -1;
         pawn.moveDir = dir; 
-        pawn.hasPassedStartThisTurn = false; // 紀錄這回合是否已經領過獎勵
+        pawn.hasPassedStartThisTurn = false;
         const count = Math.abs(steps);
-        pawn.initialStepCount = count; // 記錄總步數，用來確認不是剛出發的第一步
+        pawn.initialStepCount = count;
         pawn.hopDuration = 0.23;
         pawn.jumpPeak = count >= 5 ? 46 : (dir < 0 ? 38 : 34);
 
@@ -2711,7 +3013,7 @@ enqueueSteps(uid, steps, onComplete) {
         pawn.onComplete = onComplete;
         this.startNextHop(pawn);
       },
-        startNextHop(pawn) {
+      startNextHop(pawn) {
         if (pawn.stepQueue.length === 0) {
           pawn.isHopping = false;
           pawn.isPausedForModal = false;
@@ -2724,7 +3026,6 @@ enqueueSteps(uid, steps, onComplete) {
         if (pawn.moveDir > 0 && pawn.tileIndex === 0 && pawn.stepQueue.length > 0 && pawn.stepQueue.length < pawn.initialStepCount && !pawn.hasPassedStartThisTurn) {
           pawn.hasPassedStartThisTurn = true;
 
-          // 只有「自己」經過起點時才跳出彈窗並鎖定操作；隊友經過起點僅顯示飄字並繼續移動
           if (pawn.uid === GameState.uid) {
             pawn.isHopping = false;
             pawn.isPausedForModal = true;
@@ -2748,7 +3049,7 @@ enqueueSteps(uid, steps, onComplete) {
         SfxManager.playJump();
       },
       grantPassStartReward(pawn) {
-      const startTile = BOARD_TILES[0];
+        const startTile = BOARD_TILES[0];
         if (pawn.uid === GameState.uid) {
           GameState.coins += START_PASS_REWARD;
           MultiplayerManager.syncMyPlayerStats();
@@ -2793,7 +3094,7 @@ enqueueSteps(uid, steps, onComplete) {
       list: [],
       spawn(gx, gy, text, color = '#ffe082') {
         const { sx, sy } = Engine.gridToIso(gx, gy);
-        this.list.push({ sx, sy: sy - 74, text, color, age: 0, life: 1.75 });
+        this.list.push({ sx, sy: sy - 74, text, color, age: 0, life: 1.85 });
       },
       update(dt) {
         for (let i = this.list.length - 1; i >= 0; i--) {
@@ -2860,7 +3161,8 @@ enqueueSteps(uid, steps, onComplete) {
           const isMe = p.uid === GameState.uid;
           const refl = isMe ? GameState.reflectionTurns : (p.reflectionTurns ?? 0);
           const skip = isMe ? GameState.skipTurns : (p.skipTurns ?? 0);
-          return `${p.uid}:${p.name}:${p.npcId}:${p.diceLeft ?? 0}:${refl}:${skip}:${p.uid === GameState.currentTurnUid}`;
+          const invis = isMe ? GameState.isInvisible : Boolean(p.isInvisible);
+          return `${p.uid}:${p.name}:${p.npcId}:${p.diceLeft ?? 0}:${refl}:${skip}:${invis}:${p.uid === GameState.currentTurnUid}`;
         }).join('|');
 
         if (this._lastTurnSig === signature) return;
@@ -2874,13 +3176,12 @@ enqueueSteps(uid, steps, onComplete) {
           const dLeft = p.diceLeft ?? 0;
           const reflTurns = isMe ? GameState.reflectionTurns : (p.reflectionTurns ?? 0);
           const isSkipped = isMe ? (GameState.skipTurns > 0) : ((p.skipTurns ?? 0) > 0);
+          const isInvis = isMe ? GameState.isInvisible : Boolean(p.isInvisible);
 
           let statusBadge = '';
-          if (reflTurns > 0) {
-            statusBadge = `<span class="reflect-tag">🏝️反省${reflTurns}回</span>`;
-          } else if (isSkipped) {
-            statusBadge = '<span class="skip-tag">💤暫停</span>';
-          }
+          if (reflTurns > 0) statusBadge += `<span class="reflect-tag">🏝️反省${reflTurns}回</span>`;
+          else if (isSkipped) statusBadge += '<span class="skip-tag">💤暫停</span>';
+          if (isInvis) statusBadge += '<span class="invis-tag">👻隱身</span>';
 
           const row = document.createElement('div');
           row.className = 'turn-player-card' + (isTurn ? ' active-turn' : '') + (dLeft <= 0 ? ' out-of-dice' : '');
@@ -2892,6 +3193,8 @@ enqueueSteps(uid, steps, onComplete) {
         document.getElementById('ui-energy').textContent = GameState.personalEnergy;
         document.getElementById('ui-coins').textContent = GameState.coins;
         document.getElementById('ui-dice-left').textContent = GameState.diceLeft;
+        document.getElementById('ui-item-count').textContent = GameState.ownedItems.length;
+        document.getElementById('drawer-item-count').textContent = GameState.ownedItems.length;
         document.getElementById('ui-deed-count').textContent = GameState.ownedTileIds.length;
         document.getElementById('drawer-count').textContent = GameState.ownedTileIds.length;
 
@@ -2910,8 +3213,12 @@ enqueueSteps(uid, steps, onComplete) {
             statusTag = `（🔮 ${tile.fateTitle}）`;
           } else if (tile.type === 'CHANCE') {
             statusTag = `（❓ ${tile.chanceTitle}）`;
+          } else if (tile.type === 'ITEM') {
+            const it = ITEM_CATALOG[tile.itemId];
+            statusTag = it ? `（🎒 ${it.name}）` : '';
           }
-          document.getElementById('ui-tile-info').innerHTML = `📍 <strong>${getMyShortName()}</strong> 的位置：<strong>${tile.name}</strong>${statusTag}`;
+          const invisNote = GameState.isInvisible ? ' ｜ <span style="color:#80deea;">👻 隱身生效中</span>' : '';
+          document.getElementById('ui-tile-info').innerHTML = `📍 <strong>${getMyShortName()}</strong> 的位置：<strong>${tile.name}</strong>${statusTag}${invisNote}`;
         }
 
         const rollBtn = document.getElementById('btn-roll');
@@ -2932,6 +3239,10 @@ enqueueSteps(uid, steps, onComplete) {
         } else {
           rollBtn.disabled = GameState.phase !== 'IDLE';
           rollBtn.textContent = GameState.phase === 'IDLE' ? '🎲 輪到你！擲骰前進' : '探險移動中...';
+        }
+
+        if (document.getElementById('deed-drawer').classList.contains('open')) {
+          this.renderItemCards();
         }
       },
       triggerRoll() {
@@ -2958,26 +3269,356 @@ enqueueSteps(uid, steps, onComplete) {
           }
         }, 55);
       },
-        handleTileArrival(tileIndex) {
+      handleTileArrival(tileIndex) {
         const tile = BOARD_TILES[tileIndex];
-        if (tile.type === 'FATE') {
+        if (tile.type === 'ITEM') {
+          this.openItemPickupModal(tile);
+        } else if (tile.type === 'FATE') {
           this.openFateModal(tile);
         } else if (tile.type === 'CHANCE') {
           this.openChanceModal(tile);
         } else if (tile.type === 'PROPERTY') {
-          if (!tile.ownerUid) this.openBuyModal(tile);
-          else if (tile.ownerUid === GameState.uid) { FloatingTexts.spawn(tile.gx, tile.gy, '巡視自家領地!', '#a5d6a7'); GameState.phase = 'IDLE'; MultiplayerManager.advanceNextTurn(); }
-          else this.openTollModal(tile);
-        // 👇 從這裡開始覆蓋替換 👇
+          if (!tile.ownerUid) {
+            this.openBuyModal(tile);
+          } else if (tile.ownerUid === GameState.uid) {
+            FloatingTexts.spawn(tile.gx, tile.gy, '巡視自家領地!', '#a5d6a7');
+            GameState.phase = 'IDLE';
+            MultiplayerManager.advanceNextTurn();
+          } else if (GameState.isInvisible) {
+            GameState.isInvisible = false;
+            MultiplayerManager.syncMyPlayerStats();
+            this.updateTurnPanel();
+            this.update();
+            FloatingTexts.spawn(tile.gx, tile.gy, '👻 隱身符生效！免付過路費（已現形）', '#80deea');
+            GameState.phase = 'IDLE';
+            MultiplayerManager.advanceNextTurn();
+          } else {
+            this.openTollModal(tile);
+          }
         } else if (tile.type === 'START') {
           FloatingTexts.spawn(tile.gx, tile.gy, `剛好抵達${tile.name}（無經過獎勵）`, '#ffe082');
           GameState.phase = 'IDLE';
           MultiplayerManager.advanceNextTurn();
         } else {
-          FloatingTexts.spawn(tile.gx, tile.gy, `抵達 ${tile.name}`, '#ffe082'); GameState.phase = 'IDLE'; MultiplayerManager.advanceNextTurn();
+          FloatingTexts.spawn(tile.gx, tile.gy, `抵達 ${tile.name}`, '#ffe082');
+          GameState.phase = 'IDLE';
+          MultiplayerManager.advanceNextTurn();
         }
-        },
-      
+      },
+      openItemPickupModal(tile) {
+        GameState.phase = 'MODAL';
+        this.update();
+
+        const itemInfo = ITEM_CATALOG[tile.itemId];
+        const modal = document.getElementById('modal-item-pickup');
+        PixelArtRenderer.drawToCanvas(document.getElementById('item-pickup-preview'), itemInfo.pixelType, 5, 1.2);
+
+        const alreadyOwned = GameState.ownedItems.includes(itemInfo.id);
+        const btn = document.getElementById('item-pickup-confirm-btn');
+
+        if (alreadyOwned) {
+          document.getElementById('item-pickup-title').textContent = `🎒 發現【${itemInfo.name}】`;
+          document.getElementById('item-pickup-desc').innerHTML =
+            `你已經持有 <strong style="color:#80cbc4;">[${itemInfo.name}]</strong> 了！<br><span style="font-size:0.82rem;color:#b2dfdb;">（每樣道具最多只能持有 1 個，不會重複增加）</span>`;
+          btn.textContent = '確定（結束回合）';
+        } else {
+          document.getElementById('item-pickup-title').textContent = `✨ ${itemInfo.pickupPrefix} [${itemInfo.name}]！`;
+          document.getElementById('item-pickup-desc').innerHTML =
+            `<div style="color:#e0f2f1;font-weight:700;margin-bottom:6px;">${itemInfo.desc}</div>` +
+            `<div style="font-size:0.78rem;color:#80cbc4;">已放入左側背包，可在下次甩骰子前點擊使用！</div>`;
+          btn.textContent = '🎒 收下道具（結束回合）';
+        }
+
+        btn.onclick = () => {
+          modal.classList.remove('show');
+          if (!alreadyOwned) {
+            GameState.ownedItems.push(itemInfo.id);
+            FloatingTexts.spawn(tile.gx, tile.gy, `🎒 ${itemInfo.pickupPrefix}[${itemInfo.name}]！`, '#80cbc4');
+          } else {
+            FloatingTexts.spawn(tile.gx, tile.gy, `🎒 已持有[${itemInfo.name}]`, '#b2dfdb');
+          }
+          HUD.update();
+          GameState.phase = 'IDLE';
+          MultiplayerManager.advanceNextTurn();
+        };
+
+        modal.classList.add('show');
+      },
+      renderItemCards() {
+        const container = document.getElementById('item-card-list');
+        if (!container) return;
+        container.innerHTML = '';
+
+        if (GameState.ownedItems.length === 0) {
+          container.innerHTML = '<div class="empty-deeds">尚未獲得任何道具。<br>踩到地圖上的道具格即可拾獲！</div>';
+          return;
+        }
+
+        const isMyIdleTurn =
+          GameState.phase === 'IDLE' &&
+          GameState.currentTurnUid === GameState.uid &&
+          GameState.skipTurns <= 0 &&
+          GameState.reflectionTurns <= 0 &&
+          !GameState.isOnReflectionIsland;
+
+        const myPawn = PawnManager.pawns[GameState.uid];
+        const currentTile = BOARD_TILES[myPawn ? myPawn.tileIndex : 0];
+
+        GameState.ownedItems.forEach((itemId) => {
+          const item = ITEM_CATALOG[itemId];
+          if (!item) return;
+
+          const card = document.createElement('div');
+          card.className = 'item-card';
+
+          const frame = document.createElement('div');
+          frame.className = 'pixel-art-frame';
+          frame.style.borderColor = '#00695c';
+          const pCanvas = document.createElement('canvas');
+          pCanvas.width = 62;
+          pCanvas.height = 62;
+          PixelArtRenderer.drawToCanvas(pCanvas, item.pixelType, 4, 1.4);
+          frame.appendChild(pCanvas);
+
+          const title = document.createElement('div');
+          title.className = 'item-card-title';
+          title.textContent = item.name;
+
+          const desc = document.createElement('div');
+          desc.className = 'item-card-desc';
+          desc.textContent = item.desc;
+
+          const useBtn = document.createElement('button');
+          useBtn.className = 'btn-use-item';
+
+          let canUse = isMyIdleTurn;
+          let btnText = '⚡ 立即使用';
+
+          if (!isMyIdleTurn) {
+            btnText = '需在甩骰前使用';
+          } else if (item.id === 'FREEZE_STONE') {
+            const otherPlayers = GameState.players.filter(p => p.uid !== GameState.uid);
+            if (otherPlayers.length === 0) {
+              canUse = false;
+              btnText = '無其他玩家';
+            }
+          } else if (item.id === 'INVISIBILITY_TALISMAN') {
+            if (GameState.isInvisible) {
+              canUse = false;
+              btnText = '已處於隱身中';
+            }
+          } else if (item.id === 'LAND_EXPROPRIATION') {
+            const isForeignOwned =
+              currentTile &&
+              currentTile.type === 'PROPERTY' &&
+              Boolean(currentTile.ownerUid) &&
+              currentTile.ownerUid !== GameState.uid;
+            if (!isForeignOwned) {
+              canUse = false;
+              btnText = '無主地/非他地不可用';
+            }
+          }
+
+          useBtn.disabled = !canUse;
+          useBtn.textContent = btnText;
+          useBtn.onclick = () => {
+            if (useBtn.disabled) return;
+            this.useItem(item.id);
+          };
+
+          card.appendChild(frame);
+          card.appendChild(title);
+          card.appendChild(desc);
+          card.appendChild(useBtn);
+          container.appendChild(card);
+        });
+      },
+      useItem(itemId) {
+        if (GameState.phase !== 'IDLE' || GameState.currentTurnUid !== GameState.uid) return;
+        const myPawn = PawnManager.pawns[GameState.uid];
+        const currTile = BOARD_TILES[myPawn ? myPawn.tileIndex : 0];
+
+        const consumeItem = () => {
+          GameState.ownedItems = GameState.ownedItems.filter(id => id !== itemId);
+          this.renderItemCards();
+          this.update();
+        };
+
+        // 1. 吸星大法秘笈：吸收每一位玩家 10 個金幣到持有道具的玩家中
+        if (itemId === 'STAR_SUCK') {
+          let totalAbsorbed = 0;
+          GameState.players.forEach((p) => {
+            if (p.uid !== GameState.uid) {
+              const pCoins = p.coins || 0;
+              const take = Math.min(pCoins, 10);
+              totalAbsorbed += take;
+              if (GameState.isSimulatedBotMode) {
+                p.coins = Math.max(0, pCoins - take);
+              }
+            }
+          });
+          GameState.coins += totalAbsorbed;
+          consumeItem();
+          MultiplayerManager.syncMyPlayerStats();
+          MultiplayerManager.broadcastItemEffect({ type: 'STAR_SUCK', amount: 10 });
+          this.toggleDeedDrawer(false);
+          this.updateTurnPanel();
+          this.update();
+
+          if (myPawn) {
+            FloatingTexts.spawn(myPawn.gx, myPawn.gy, `🌀 發動吸星大法！吸收 +${totalAbsorbed} 🪙`, '#80cbc4');
+          }
+          document.getElementById('ui-tile-info').innerHTML =
+            `🌀 <strong>${getMyShortName()}</strong> 使用【吸星大法秘笈】，從每位玩家吸收 10 金幣，共獲得 <strong style="color:#ffd54f;">+${totalAbsorbed} 🪙</strong>！`;
+          return;
+        }
+
+        // 2. 定身石：指定一位玩家暫停一回合（不包含持有道具者）
+        if (itemId === 'FREEZE_STONE') {
+          const targets = GameState.players.filter(p => p.uid !== GameState.uid);
+          if (targets.length === 0) return;
+
+          this.toggleDeedDrawer(false);
+          GameState.phase = 'MODAL';
+          this.update();
+
+          const modal = document.getElementById('modal-item-target');
+          document.getElementById('item-target-title').textContent = '🪨 使用【定身石】';
+          document.getElementById('item-target-desc').textContent = '請選擇一位要指定「暫停一回合」的玩家：';
+
+          const listEl = document.getElementById('item-target-list');
+          listEl.innerHTML = '';
+
+          targets.forEach((t) => {
+            const btn = document.createElement('button');
+            btn.className = 'target-option-btn';
+            btn.innerHTML = `<span>🎯 ${t.name}</span><span style="font-size:0.78rem;color:#80cbc4;">指定定身</span>`;
+            btn.onclick = () => {
+              modal.classList.remove('show');
+              consumeItem();
+
+              if (GameState.isSimulatedBotMode) {
+                t.skipTurns = (t.skipTurns || 0) + 1;
+              } else {
+                MultiplayerManager.broadcastItemEffect({ type: 'FREEZE_STONE', targetUid: t.uid });
+              }
+
+              GameState.phase = 'IDLE';
+              this.updateTurnPanel();
+              this.update();
+
+              const targetPawn = PawnManager.pawns[t.uid];
+              if (targetPawn) {
+                FloatingTexts.spawn(targetPawn.gx, targetPawn.gy, `🪨 遭定身石鎖定！暫停一回合`, '#80cbc4');
+              }
+              document.getElementById('ui-tile-info').innerHTML =
+                `🪨 <strong>${getMyShortName()}</strong> 對 <strong>${t.name}</strong> 使用【定身石】，使其下回合暫停一次！`;
+            };
+            listEl.appendChild(btn);
+          });
+
+          document.getElementById('item-target-cancel-btn').onclick = () => {
+            modal.classList.remove('show');
+            GameState.phase = 'IDLE';
+            this.update();
+          };
+
+          modal.classList.add('show');
+          return;
+        }
+
+        // 3. 筋斗雲：載持有道具的玩家飛到指定格子
+        if (itemId === 'SOMERSAULT_CLOUD') {
+          this.toggleDeedDrawer(false);
+          GameState.phase = 'MODAL';
+          this.update();
+
+          const modal = document.getElementById('modal-item-target');
+          document.getElementById('item-target-title').textContent = '☁️ 召喚【筋斗雲】';
+          document.getElementById('item-target-desc').textContent = '請選擇要乘著筋斗雲飛往的目的地格子：';
+
+          const listEl = document.getElementById('item-target-list');
+          listEl.innerHTML = '';
+
+          BOARD_TILES.forEach((tile) => {
+            if (myPawn && tile.id === myPawn.tileIndex) return;
+
+            let subInfo = tile.zoneLabel;
+            if (tile.type === 'PROPERTY') {
+              subInfo = tile.ownerUid
+                ? (tile.ownerUid === GameState.uid ? '自家領地' : `${tile.ownerName}的領地`)
+                : `空地 $${tile.price}`;
+            } else if (tile.type === 'ITEM') {
+              const it = ITEM_CATALOG[tile.itemId];
+              subInfo = it ? `道具：${it.name}` : '道具格';
+            }
+
+            const btn = document.createElement('button');
+            btn.className = 'target-option-btn';
+            btn.innerHTML = `<span>#${tile.id} ${tile.name}</span><span style="font-size:0.75rem;color:#ffd54f;">${subInfo}</span>`;
+            btn.onclick = () => {
+              modal.classList.remove('show');
+              consumeItem();
+              GameState.phase = 'MOVING';
+              this.update();
+
+              if (myPawn) {
+                FloatingTexts.spawn(myPawn.gx, myPawn.gy, `☁️ 乘著筋斗雲飛往【${tile.name}】！`, '#80deea');
+              }
+
+              PawnManager.flyToTile(GameState.uid, tile.id, (arrivedIdx) => {
+                MultiplayerManager.syncMyPosition(arrivedIdx);
+                this.handleTileArrival(arrivedIdx);
+              });
+            };
+            listEl.appendChild(btn);
+          });
+
+          document.getElementById('item-target-cancel-btn').onclick = () => {
+            modal.classList.remove('show');
+            GameState.phase = 'IDLE';
+            this.update();
+          };
+
+          modal.classList.add('show');
+          return;
+        }
+
+        // 4. 隱身符：使用後走到其他玩家擁有的格子免付過路費，之後失效恢復原狀
+        if (itemId === 'INVISIBILITY_TALISMAN') {
+          GameState.isInvisible = true;
+          consumeItem();
+          MultiplayerManager.syncMyPlayerStats();
+          this.toggleDeedDrawer(false);
+          this.updateTurnPanel();
+          this.update();
+
+          if (myPawn) {
+            FloatingTexts.spawn(myPawn.gx, myPawn.gy, '👻 啟動隱身符！下次踩他地免過路費', '#80deea');
+          }
+          return;
+        }
+
+        // 5. 土地徵收證明：徵收當下所載格子的所有權，不必付費；若無所有權玩家則不可用
+        if (itemId === 'LAND_EXPROPRIATION') {
+          if (!currTile || currTile.type !== 'PROPERTY' || !currTile.ownerUid || currTile.ownerUid === GameState.uid) {
+            return;
+          }
+          const prevOwnerName = currTile.ownerName || '其他玩家';
+          if (!GameState.ownedTileIds.includes(currTile.id)) {
+            GameState.ownedTileIds.push(currTile.id);
+          }
+          consumeItem();
+          MultiplayerManager.syncTilePurchase(currTile);
+          this.renderDeedCards();
+          this.toggleDeedDrawer(false);
+          this.update();
+
+          FloatingTexts.spawn(currTile.gx, currTile.gy, `📜 徵收【${currTile.name}】所有權！`, '#ffd54f');
+          document.getElementById('ui-tile-info').innerHTML =
+            `📜 <strong>${getMyShortName()}</strong> 出示【土地徵收證明】，無償徵收了原屬 ${prevOwnerName} 的 <strong>${currTile.name}</strong>！`;
+        }
+      },
       openChanceModal(tile) {
         GameState.phase = 'MODAL';
         this.update();
@@ -3229,8 +3870,8 @@ enqueueSteps(uid, steps, onComplete) {
           const card = document.createElement('div'); card.className = 'deed-card';
           const tag = document.createElement('div'); tag.className = 'deed-card-tag'; tag.textContent = tile.zoneLabel;
           const frame = document.createElement('div'); frame.className = 'pixel-art-frame';
-          const pCanvas = document.createElement('canvas'); pCanvas.width = 68; pCanvas.height = 68;
-          PixelArtRenderer.drawToCanvas(pCanvas, tile.pixelType, 4, 1.5); frame.appendChild(pCanvas);
+          const pCanvas = document.createElement('canvas'); pCanvas.width = 62; pCanvas.height = 62;
+          PixelArtRenderer.drawToCanvas(pCanvas, tile.pixelType, 4, 1.4); frame.appendChild(pCanvas);
           const title = document.createElement('div'); title.className = 'deed-card-title'; title.textContent = tile.name;
           const val = document.createElement('div'); val.className = 'deed-card-val'; val.textContent = `價值 ${tile.price} ｜ 過路費 ${calcTollFee(tile.price)} 🪙`;
           card.appendChild(tag); card.appendChild(frame); card.appendChild(title); card.appendChild(val); container.appendChild(card);
@@ -3238,23 +3879,29 @@ enqueueSteps(uid, steps, onComplete) {
       },
       toggleDeedDrawer(open) {
         const drawer = document.getElementById('deed-drawer'); const backdrop = document.getElementById('deed-backdrop');
-        if (open) { this.renderDeedCards(); drawer.classList.add('open'); backdrop.classList.add('open'); }
-        else { drawer.classList.remove('open'); backdrop.classList.remove('open'); }
+        if (open) {
+          this.renderItemCards();
+          this.renderDeedCards();
+          drawer.classList.add('open');
+          backdrop.classList.add('open');
+        } else {
+          drawer.classList.remove('open');
+          backdrop.classList.remove('open');
+        }
       }
     };
-const Engine = {
+
+    const Engine = {
       canvas: document.getElementById('game-canvas'), ctx: null, rafId: null,
       isRunning: false, lastTime: 0, width: 0, height: 0, dpr: 1, hasInitializedView: false,
       camera: { x: 0, y: 0, scale: 1, minScale: 0.36, maxScale: 2.2, autoFollow: true },
       pointer: { isDragging: false, lastX: 0, lastY: 0, pinchDist: 0 },
       voxelCache: {},
       
-      // 🌟 三層烘焙快取系統
       bakedStaticCanvas: null,
       bakedTerritoryCanvas: null,
       isTerritoryDirty: true,
       
-      // 🌟 HD-2D 動態粒子與水域快取
       cachedBgGrad: null,
       cachedVignetteGrad: null,
       waterCells: [],
@@ -3274,7 +3921,6 @@ const Engine = {
       },
 
       initAtmosphereParticles() {
-        // 蒐集所有水域格座標（用於動態水面波光）
         this.waterCells = [];
         const N = ISO_CONFIG.GRID_SIZE;
         for (let gx = 0; gx < N; gx++) {
@@ -3286,7 +3932,6 @@ const Engine = {
           }
         }
 
-        // 初始化 28 顆 HD-2D 飄浮微光塵粒
         this.motes = [];
         for (let i = 0; i < 28; i++) {
           this.motes.push({
@@ -3319,7 +3964,6 @@ const Engine = {
             this.cachedBgGrad.addColorStop(0, '#332518');
             this.cachedBgGrad.addColorStop(1, '#120b06');
 
-            // HD-2D 微縮模型上下景深暗角漸層
             this.cachedVignetteGrad = this.ctx.createLinearGradient(0, 0, 0, h);
             this.cachedVignetteGrad.addColorStop(0, 'rgba(12, 7, 4, 0.58)');
             this.cachedVignetteGrad.addColorStop(0.14, 'rgba(12, 7, 4, 0)');
@@ -3396,7 +4040,6 @@ const Engine = {
         if (strokeStyle && lineWidth > 0) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = lineWidth; ctx.stroke(); }
       },
 
-      // 🧱 Sprite-Stacking 體素堆疊烘焙器（支援自動 HD-2D 外輪廓描邊）
       buildStackedSprite(key, layers, palette, unitW = 4, unitH = 2.2, layerStep = 2.4, withOutline = false) {
         if (this.voxelCache[key]) return this.voxelCache[key];
 
@@ -3419,15 +4062,12 @@ const Engine = {
               if (!baseColor) continue;
               const cx = originX + (vx - vy) * hw; const cy = originY + (vx + vy) * hh - liftY;
               
-              // 頂面（暖光源受光面）
               ctx.fillStyle = baseColor;
               ctx.beginPath(); ctx.moveTo(cx, cy - hh); ctx.lineTo(cx + hw, cy); ctx.lineTo(cx, cy + hh); ctx.lineTo(cx - hw, cy); ctx.closePath(); ctx.fill();
               
-              // 左側面（次受光面）
               ctx.fillStyle = this.darkenHex(baseColor, 0.22);
               ctx.beginPath(); ctx.moveTo(cx - hw, cy); ctx.lineTo(cx, cy + hh); ctx.lineTo(cx, cy + hh + layerStep); ctx.lineTo(cx - hw, cy + layerStep); ctx.closePath(); ctx.fill();
               
-              // 右側面（背光冷調陰影面）
               ctx.fillStyle = this.darkenHex(baseColor, 0.42);
               ctx.beginPath(); ctx.moveTo(cx, cy + hh); ctx.lineTo(cx + hw, cy); ctx.lineTo(cx + hw, cy + layerStep); ctx.lineTo(cx, cy + hh + layerStep); ctx.closePath(); ctx.fill();
             }
@@ -3511,7 +4151,7 @@ const Engine = {
         const connPosY = (prev.gx === tile.gx && prev.gy === tile.gy + 1) || (next.gx === tile.gx && next.gy === tile.gy + 1);
 
         const variant = tile.id % 4;
-        const specialKind = tile.type === 'START' ? 'START' : tile.type === 'FATE' ? 'FATE' : tile.type === 'CHANCE' ? 'CHANCE' : (tile.pixelType === 'bridge' ? 'BRIDGE' : (tile.pixelType === 'river' ? 'RIVER' : 'ROAD'));
+        const specialKind = tile.type === 'START' ? 'START' : tile.type === 'FATE' ? 'FATE' : tile.type === 'CHANCE' ? 'CHANCE' : tile.type === 'ITEM' ? 'ITEM' : (tile.pixelType === 'bridge' ? 'BRIDGE' : (tile.pixelType === 'river' ? 'RIVER' : 'ROAD'));
         const cacheKey = `path_${specialKind}_${variant}_${connNegX?1:0}${connPosX?1:0}${connNegY?1:0}${connPosY?1:0}`;
         if (this.voxelCache[cacheKey]) return this.voxelCache[cacheKey];
 
@@ -3519,13 +4159,14 @@ const Engine = {
           D: '#4a2e16', S: '#6b4222', B: '#7a5230', K: '#52341b', R: '#f0d8b0', r: '#dec090',
           P: '#9aa3ab', p: '#cfd8dc', W: '#4fc3f7', w: '#0288d1', M: '#795548', m: '#5d4037',
           G: '#ffd54f', g: '#ffb300', T: '#b87a3d', t: '#8c5826', C: '#29b6f6', c: '#81d4fa',
-          F: '#8e24aa', f: '#ce93d8', O: '#f57c00', o: '#ffe082'
+          F: '#8e24aa', f: '#ce93d8', O: '#f57c00', o: '#ffe082', A: '#00897b', a: '#80cbc4'
         };
 
         let inner4x4 = [['R','r','R','R'],['r','R','R','r'],['R','R','r','R'],['R','r','R','R']];
         if (specialKind === 'START') inner4x4 = [['G','g','g','G'],['g','R','R','g'],['g','R','R','g'],['G','g','g','G']];
         else if (specialKind === 'FATE') inner4x4 = [['f','F','F','f'],['F','G','G','F'],['F','G','G','F'],['f','F','F','f']];
         else if (specialKind === 'CHANCE') inner4x4 = [['o','O','O','o'],['O','G','G','O'],['O','G','G','O'],['o','O','O','o']];
+        else if (specialKind === 'ITEM') inner4x4 = [['a','A','A','a'],['A','G','G','A'],['A','G','G','A'],['a','A','A','a']];
         else if (specialKind === 'BRIDGE') inner4x4 = [['T','t','T','t'],['T','t','T','t'],['T','t','T','t'],['T','t','T','t']];
         else if (specialKind === 'RIVER') inner4x4 = [['C','c','C','P'],['c','C','C','c'],['C','C','c','C'],['P','c','C','C']];
         else if (variant === 1) inner4x4 = [['R','P','p','R'],['P','R','R','r'],['R','r','P','p'],['r','P','R','R']];
@@ -3684,6 +4325,17 @@ const Engine = {
           const layers = [['TTTT..','TTTT..','TTTT..','TTTT..','....LL','....FY'],['TTTT..','.TT...','.TT...','TTTT..','......','....Y.'],['.TT...','.TT...','.TT...','.TT...','......','......'],['.WW...','.WW...','.WW...','.WW...','......','......']];
           return this.buildStackedSprite('tile_start', layers, pal, 4.0, 2.1, 2.5, true);
         }
+        if (tile.type === 'ITEM') {
+          // 3D 青綠發光道具寶箱
+          const pal = { B: '#004d40', T: '#00897b', L: '#80cbc4', G: '#ffd54f', W: '#e0f2f1' };
+          const layers = [
+            ['.BBBB.','BTTTTB','BTTTTB','BTTTTB','BTTTTB','.BBBB.'],
+            ['.BBBB.','BTLLTB','TLGGWT','TLGGWT','BTLLTB','.BBBB.'],
+            ['.LLLL.','LWWWWL','LWGGWL','LWGGWL','LWWWWL','.LLLL.'],
+            ['......','..GG..','.GWWG.','.GWWG.','..GG..','......']
+          ];
+          return this.buildStackedSprite('tile_item_chest', layers, pal, 3.8, 2.0, 2.5, true);
+        }
         if (tile.type === 'FATE') {
           const pal = { T: '#8D6E63', D: '#5D4037', S: '#3E2723', W: '#F5F5DC' };
           const layers = [['......','......','..DD..','..DD..','......','......'],['......','......','..DD..','..DD..','......','......'],['......','.TTTTT','.TWWWT','.TTTTT','......','......'],['......','......','..DD..','..DD..','......','......'],['......','TTTTT.','TWWWT.','TTTTT.','......','......'],['......','......','..DD..','..DD..','......','......']];
@@ -3724,7 +4376,6 @@ const Engine = {
         ctx.restore();
       },
 
-      // 🌟 45度角微縮模型投影（增強 HD-2D 立體落地重量感）
       drawDioramaShadow(ctx, sx, sy, rx = 18, ry = 9) {
         ctx.save();
         ctx.translate(sx + 6, sy + 2);
@@ -3736,9 +4387,6 @@ const Engine = {
         ctx.restore();
       },
 
-      // =========================================================================
-      // 🏗️ 第一層：靜態棋盤全烘焙（開局僅執行一次，合併所有地形、路網、靜態裝飾、孤島）
-      // =========================================================================
       getBakedStaticBoard() {
         if (this.bakedStaticCanvas) return this.bakedStaticCanvas;
 
@@ -3760,7 +4408,6 @@ const Engine = {
           'rock_plant_moss', 'rock_plant_mushroom', 'rock_plant_flower'
         ]);
 
-        // 1. 烘焙 9x9 地表與道路路緣
         for (let sum = 0; sum <= (N - 1) * 2; sum++) {
           for (let gx = 0; gx < N; gx++) {
             const gy = sum - gx;
@@ -3770,7 +4417,6 @@ const Engine = {
             if (cell.terrain === 'road' && cell.roadTile) {
               const pathSprite = this.getStackedPathSprite(cell.roadTile);
               if (pathSprite) octx.drawImage(pathSprite.canvas, sx - pathSprite.anchorX, sy - pathSprite.anchorY);
-              // 道路格線框
               this.drawIsoDiamond(octx, sx, sy - 24, 0.97, 'rgba(62, 34, 12, 0.65)', 1.5, null);
             } else {
               const terrainSprite = this.getStackedTerrainTile(cell.terrain);
@@ -3779,7 +4425,6 @@ const Engine = {
           }
         }
 
-        // 2. 烘焙所有靜態環境裝飾（小屋、菜園、樹木、岩石）與不可購買的固定地標（起點、橋樑、溪流）
         for (let sum = 0; sum <= (N - 1) * 2; sum++) {
           for (let gx = 0; gx < N; gx++) {
             const gy = sum - gx;
@@ -3789,7 +4434,6 @@ const Engine = {
 
             if (cell.terrain === 'road' && cell.roadTile) {
               const tile = cell.roadTile;
-              // 僅烘焙固定不變的建築（起點、橋樑、溪流），動態的命運/機會/可買地產留給上層
               if (tile.type === 'START' || tile.pixelType === 'bridge' || tile.pixelType === 'river') {
                 const voxelObj = this.getTileVoxelSprite(tile);
                 if (voxelObj) {
@@ -3810,7 +4454,6 @@ const Engine = {
           }
         }
 
-        // 3. 烘焙獨立「反省孤島」靜態基底與告示牌
         const isl = this.gridToIso(REFLECTION_ISLAND.gx, REFLECTION_ISLAND.gy);
         const islTopY = isl.sy - 24;
         octx.save();
@@ -3841,9 +4484,6 @@ const Engine = {
         return this.bakedStaticCanvas;
       },
 
-      // =========================================================================
-      // 🏘️ 第二層：半靜態領地層（僅在有人買地或斷線時重繪一次，平時零消耗）
-      // =========================================================================
       getBakedTerritoryLayer() {
         if (this.bakedTerritoryCanvas && !this.isTerritoryDirty) {
           return this.bakedTerritoryCanvas;
@@ -3863,15 +4503,13 @@ const Engine = {
         octx.save();
         octx.translate(offsetX, offsetY);
 
-        // 依深度順序繪製所有地點名稱、價格與地主小屋
         const sortedTiles = [...BOARD_TILES].sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
         sortedTiles.forEach(tile => {
-          if (tile.type === 'FATE' || tile.type === 'CHANCE') return;
+          if (tile.type === 'FATE' || tile.type === 'CHANCE' || tile.type === 'ITEM') return;
           const { sx, sy } = this.gridToIso(tile.gx, tile.gy);
           const topY = sy - 24;
           let hasBuilding = (tile.type === 'START' || tile.pixelType === 'bridge' || tile.pixelType === 'river');
 
-          // 若已被購買，繪製領地彩框、頂角徽記與地主房屋
           if (tile.ownerUid) {
             hasBuilding = true;
             const ownerNpc = NPC_ROSTER.find(n => n.id === tile.ownerNpcId) || NPC_ROSTER[0];
@@ -3893,7 +4531,6 @@ const Engine = {
             }
           }
 
-          // 繪製地點名稱與價格標籤
           octx.save();
           octx.translate(sx, topY + (hasBuilding ? 3 : -4));
           octx.fillStyle = '#2e1808';
@@ -3941,9 +4578,6 @@ const Engine = {
         }
       },
 
-      // =========================================================================
-      // ✨ 第三層：純動態實體與 HD-2D 光影特效層（每幀 60fps 即時渲染）
-      // =========================================================================
       drawDynamicWaterShimmer(ctx, now) {
         ctx.save();
         this.waterCells.forEach(w => {
@@ -3961,13 +4595,12 @@ const Engine = {
       },
 
       drawDynamicPropsAndHighlights(ctx, now) {
-        // 1. 命運與機會懸浮道具 + 玩家停駐彈出名牌
         BOARD_TILES.forEach(tile => {
-          if (tile.type !== 'FATE' && tile.type !== 'CHANCE') return;
+          if (tile.type !== 'FATE' && tile.type !== 'CHANCE' && tile.type !== 'ITEM') return;
           const { sx, sy } = this.gridToIso(tile.gx, tile.gy);
           const topY = sy - 24;
           const voxelObj = this.getTileVoxelSprite(tile);
-          const floatOffset = Math.sin(now * 0.004) * 2.2 + 3.2;
+          const floatOffset = Math.sin(now * 0.004 + tile.id) * 2.2 + 3.2;
 
           if (voxelObj) {
             const shadowScale = 1 - (floatOffset / 28);
@@ -3981,7 +4614,18 @@ const Engine = {
             ctx.drawImage(voxelObj.canvas, sx - voxelObj.anchorX, topY - 13 - voxelObj.anchorY - floatOffset);
           }
 
-          if (this.stationaryTileSet?.has(tile.id)) {
+          if (tile.type === 'ITEM') {
+            ctx.save();
+            ctx.translate(sx, topY + 3);
+            ctx.fillStyle = 'rgba(0, 77, 64, 0.92)';
+            ctx.beginPath(); ctx.roundRect(-27, -36, 54, 22, 5); ctx.fill();
+            ctx.strokeStyle = '#80cbc4'; ctx.lineWidth = 1; ctx.stroke();
+            ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('🎒道具', 0, -29);
+            ctx.fillStyle = '#e0f2f1'; ctx.font = 'bold 8px sans-serif';
+            ctx.fillText(tile.shortBadge || '神秘道具', 0, -19.5);
+            ctx.restore();
+          } else if (this.stationaryTileSet?.has(tile.id)) {
             ctx.save();
             ctx.translate(sx, topY + 3);
             if (tile.type === 'FATE') {
@@ -4006,7 +4650,6 @@ const Engine = {
           }
         });
 
-        // 2. 玩家所在格呼吸發光方框（含反省孤島）
         this.tilePawnsMap?.forEach((pawnsOnTile, tileId) => {
           const tile = BOARD_TILES[tileId];
           const { sx, sy } = this.gridToIso(tile.gx, tile.gy);
@@ -4048,7 +4691,6 @@ const Engine = {
           scout: [['.DD..DD.','.DD..DD.','.DD..DD.','........'],['.DD..DD.','.DD..DD.','.DD..DD.','........'],['.DD..DD.','.DD..DD.','.DD..DD.','........'],['.DDDDDD.','.DDDDDD.','.DDDDDD.','........'],['FOOOOOOF','FOOOOOOF','FOOOOOOF','.OOOOOO.'],['FOOOOOOF','FOOOOOOF','FOOOOOOF','.OOOOOO.'],['OOOOOOOO','OOOOOOOO','OOOOOOOO','.ORRRRO.'],['OOOOOOOO','OOOOOOOO','OOOOOOOO','.OORROO.'],['.BBBBBB.','.BFFFFB.','.BFFFFB.','.FFPPFF.'],['.BBBBBB.','.BFFFFB.','.BFFFFB.','.FFNNFF.'],['.BBBBBB.','.BFFFFB.','.BFFFFB.','.FWFFWF.'],['.BBBBBB.','.BFFFFB.','.BFFFFB.','.FKFFKF.'],['.BBBBBB.','.BBBBBB.','.BFFFFB.','.FFFFFF.'],['.RRRRRR.','.RRRRRR.','.RRRRRR.','.rrrrrr.'],['.RRRRRR.','.RRRRRR.','.RRRRRR.','.RRRRRR.'],['..RRRR..','..RRRR..','..RRRR..','........']]
         };
         const layers = characterModels[npc.id] || characterModels.ranger;
-        // 啟用 withOutline = true，為角色加上銳利像素描邊
         return this.buildStackedSprite(key, layers, pal, 3.6, 1.9, 2.1, true);
       },
 
@@ -4066,6 +4708,11 @@ const Engine = {
           const jumpY = pawn.jumpHeight;
           const shadowScale = Math.max(0.45, 1 - jumpY / 65);
 
+          const pState = GameState.players.find(p => p.uid === pawn.uid);
+          const reflTurns = pawn.uid === GameState.uid ? GameState.reflectionTurns : (pState?.reflectionTurns ?? 0);
+          const isSkipped = pawn.uid === GameState.uid ? (GameState.skipTurns > 0) : ((pState?.skipTurns ?? 0) > 0);
+          const isInvis = pawn.uid === GameState.uid ? GameState.isInvisible : Boolean(pState?.isInvisible);
+
           ctx.save();
           ctx.beginPath();
           ctx.ellipse(sx, sy + 2, 12 * shadowScale, 6.5 * shadowScale, 0, 0, Math.PI * 2);
@@ -4075,11 +4722,10 @@ const Engine = {
           const pawnSprite = this.getStackedPawnSprite(npc);
           ctx.translate(sx, sy - jumpY);
           const sq = pawn.scaleSquash; ctx.scale(2 - sq, sq);
-          ctx.drawImage(pawnSprite.canvas, -pawnSprite.anchorX, -pawnSprite.anchorY);
 
-          const pState = GameState.players.find(p => p.uid === pawn.uid);
-          const reflTurns = pawn.uid === GameState.uid ? GameState.reflectionTurns : (pState?.reflectionTurns ?? 0);
-          const isSkipped = pawn.uid === GameState.uid ? (GameState.skipTurns > 0) : ((pState?.skipTurns ?? 0) > 0);
+          if (isInvis) ctx.globalAlpha = 0.45 + Math.sin(now * 0.008) * 0.12;
+          ctx.drawImage(pawnSprite.canvas, -pawnSprite.anchorX, -pawnSprite.anchorY);
+          ctx.globalAlpha = 1;
 
           if (reflTurns > 0) {
             const bob = Math.sin(now * 0.006) * 2;
@@ -4093,6 +4739,12 @@ const Engine = {
             ctx.beginPath(); ctx.roundRect(-22, -70 + bob, 44, 13, 5); ctx.fill();
             ctx.fillStyle = '#f3e5f5'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText('💤 暫停', 0, -63.5 + bob);
+          } else if (isInvis) {
+            const bob = Math.sin(now * 0.006) * 2;
+            ctx.fillStyle = 'rgba(0, 131, 143, 0.92)';
+            ctx.beginPath(); ctx.roundRect(-26, -70 + bob, 52, 13, 5); ctx.fill();
+            ctx.fillStyle = '#e0f7fa'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('👻 隱身中', 0, -63.5 + bob);
           }
 
           const nameLabel = pawn.displayName || npc.name;
@@ -4103,12 +4755,10 @@ const Engine = {
         });
       },
 
-      // 🌟 HD-2D 螢幕空間光影後製（斜射暖陽光束 + 飄浮光塵 + 微縮模型景深暗角）
       drawHD2DAtmosphere(ctx, dt, now) {
         const w = this.width;
         const h = this.height;
 
-        // 1. 左上方斜射的暖金色丁達爾光束 (God Rays)
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
         const rayGrad = ctx.createLinearGradient(0, 0, w * 0.65, h * 0.75);
@@ -4124,7 +4774,6 @@ const Engine = {
         ctx.closePath();
         ctx.fill();
 
-        // 2. 緩慢飄浮的金色微光塵粒 (Fireflies / Dust Motes)
         for (const m of this.motes) {
           m.ry -= m.speedY * dt;
           if (m.ry < -0.05) { m.ry = 1.05; m.rx = Math.random(); }
@@ -4137,7 +4786,6 @@ const Engine = {
         }
         ctx.restore();
 
-        // 3. 微縮模型景深暗角 (Tilt-Shift Vignette)
         if (this.cachedVignetteGrad) {
           ctx.fillStyle = this.cachedVignetteGrad;
           ctx.fillRect(0, 0, w, h);
@@ -4153,7 +4801,6 @@ const Engine = {
         ctx.save();
         ctx.scale(this.dpr, this.dpr);
 
-        // 背景深暖褐漸層
         if (!this.cachedBgGrad) {
           this.cachedBgGrad = ctx.createRadialGradient(this.width / 2, this.height / 2, 40, this.width / 2, this.height / 2, Math.max(this.width, this.height) * 0.78);
           this.cachedBgGrad.addColorStop(0, '#332518'); this.cachedBgGrad.addColorStop(1, '#120b06');
@@ -4161,29 +4808,23 @@ const Engine = {
         ctx.fillStyle = this.cachedBgGrad;
         ctx.fillRect(0, 0, this.width, this.height);
 
-        // 進入世界攝影機座標系
         ctx.save();
         ctx.translate(this.camera.x, this.camera.y);
         ctx.scale(this.camera.scale, this.camera.scale);
 
-        // 【圖層 1】靜態棋盤全烘焙畫布（單次 drawImage）
         const staticBoard = this.getBakedStaticBoard();
         ctx.drawImage(staticBoard.canvas, -staticBoard.offsetX, -staticBoard.offsetY);
 
-        // 【圖層 1.5】動態水面高光波紋
         this.drawDynamicWaterShimmer(ctx, now);
 
-        // 【圖層 2】半靜態領地層（買地時才重繪的房屋與地價標籤）
         const territoryLayer = this.getBakedTerritoryLayer();
         ctx.drawImage(territoryLayer.canvas, -territoryLayer.offsetX, -territoryLayer.offsetY);
 
-        // 【圖層 3】動態懸浮道具、呼吸框與角色棋子
         this.drawDynamicPropsAndHighlights(ctx, now);
         this.drawAllMinecraftPawns(ctx, now);
         FloatingTexts.draw(ctx);
         ctx.restore();
 
-        // 【圖層 4】螢幕空間 HD-2D 暖陽光束、微光塵粒與景深暗角
         this.drawHD2DAtmosphere(ctx, dt, now);
 
         ctx.restore();
@@ -4243,6 +4884,8 @@ const Engine = {
         document.getElementById('btn-roll').addEventListener('click', () => HUD.triggerRoll());
         document.getElementById('btn-bgm').addEventListener('click', () => BgmManager.toggle());
         document.getElementById('lobby-bgm-btn').addEventListener('click', () => BgmManager.toggle());
+        document.getElementById('btn-sfx').addEventListener('click', () => SfxManager.toggle());
+        document.getElementById('lobby-sfx-btn').addEventListener('click', () => SfxManager.toggle());
         document.getElementById('btn-follow').addEventListener('click', () => this.setAutoFollow(!this.camera.autoFollow));
         document.getElementById('btn-reset-view').addEventListener('click', () => this.resetCamera());
         document.getElementById('btn-exit').addEventListener('click', () => GameBridge.closeAndReturn());
