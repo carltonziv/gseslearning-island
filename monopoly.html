@@ -4337,14 +4337,39 @@
           return this.buildStackedSprite('tile_item_chest', layers, pal, 3.8, 2.0, 2.5, true);
         }
         if (tile.type === 'FATE') {
-          const pal = { T: '#8D6E63', D: '#5D4037', S: '#3E2723', W: '#F5F5DC' };
-          const layers = [['......','......','..DD..','..DD..','......','......'],['......','......','..DD..','..DD..','......','......'],['......','.TTTTT','.TWWWT','.TTTTT','......','......'],['......','......','..DD..','..DD..','......','......'],['......','TTTTT.','TWWWT.','TTTTT.','......','......'],['......','......','..DD..','..DD..','......','......']];
-          return this.buildStackedSprite('tile_fate_signpost', layers, pal, 3.8, 2.0, 2.5, true);
+          // 🔮 命運格：紫金底座 ＋ 發光紫晶預言球
+          const pal = {
+            B: '#4a148c', // 深紫底座
+            G: '#ffd54f', // 黃金鑲邊
+            P: '#9c27b0', // 水晶暗紫
+            L: '#ce93d8', // 水晶亮紫
+            W: '#ffffff'  // 星芒高光
+          };
+          const layers = [
+            ['.BBBB.','BGGGGB','BGGGGB','BGGGGB','BGGGGB','.BBBB.'],
+            ['......','..PP..','.PPPP.','.PPPP.','..PP..','......'],
+            ['......','.PPPP.','PPLLPP','PPLWLP','.PPPP.','......'],
+            ['......','.PPLP.','PLWWLP','PLLLLP','.PPPP.','......'],
+            ['......','..PP..','.PLLP.','.PPPP.','..PP..','......']
+          ];
+          return this.buildStackedSprite('tile_fate_crystal', layers, pal, 4.0, 2.1, 2.5, true);
         }
         if (tile.type === 'CHANCE') {
-          const pal = { D: '#3e2723', B: '#5d4037', W: '#8d6e63', L: '#a1887f' };
-          const layers = [['.DDDD.','DBBBBD','DBBBBD','DBBBBD','DBBBBD','.DDDD.'],['.DDDD.','DWBBWD','BWDWWB','BWDWWB','DWBBWD','.DDDD.'],['.DDDD.','DWWWWD','DWWWWD','DWWWWD','DWWWWD','.DDDD.'],['.DDDD.','DDDDDD','DDDDDD','DDDDDD','DDDDDD','.DDDD.']];
-          return this.buildStackedSprite('tile_chance_crate', layers, pal, 3.8, 2.0, 2.5, true);
+          // ❓ 機會格：黃金驚喜問號方塊（金黃外殼 + 紅框 + 亮白問號）
+          const pal = {
+            O: '#e65100', // 橘紅陰影邊框
+            Y: '#ffca28', // 亮黃金主體
+            L: '#fff59d', // 淺金高光
+            W: '#ffffff'  // 白色問號圖案
+          };
+          const layers = [
+            ['OOOOOO','OYYYYO','OYYYYO','OYYYYO','OYYYYO','OOOOOO'],
+            ['OYYYYO','YWWWWY','YWYYWY','YWWYWY','YWWWWY','OYYYYO'],
+            ['OYYYYO','YWWWWY','YWYYWY','YWWYWY','YWWWWY','OYYYYO'],
+            ['OYYYYO','YWWWWY','YWYYWY','YWWYWY','YWWWWY','OYYYYO'],
+            ['OOOOOO','OLLLLW','OLLWLO','OLWLLO','OLLWLO','OOOOOO']
+          ];
+          return this.buildStackedSprite('tile_chance_qblock', layers, pal, 4.0, 2.1, 2.5, true);
         }
         if (tile.pixelType === 'bridge') {
           const pal = { W: '#b45309', D: '#78350f', P: '#fde68a' };
