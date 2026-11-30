@@ -6762,8 +6762,8 @@ function createWoodCabinLandmark() {
       const dirX = Math.cos(shoreAngle);
       const dirZ = Math.sin(shoreAngle);
 
-      // 精準計算島嶼六角形沙灘外緣座標，讓釣客剛好坐在水邊（雙腿懸空在水面上）
-      const edgeDist = islandCfg.radius + 0.15;
+      // ⬇️ 【修改 1】內縮至六角形沙灘邊緣（radius * 0.86），確保臀部穩穩坐在地面上不懸空 ⬇️
+      const edgeDist = islandCfg.radius * 0.86;
       const worldX = islandCfg.pos[0] + dirX * edgeDist;
       const worldZ = islandCfg.pos[2] + dirZ * edgeDist;
 
@@ -6773,13 +6773,12 @@ function createWoodCabinLandmark() {
 
       const fishingGroup = new THREE.Group();
       fishingGroup.position.set(worldX, 0, worldZ);
-
-      // 🌟【關鍵修正】：讓釣客的 +Z 正面 100% 精準朝向 (dirX, 0, dirZ) 開闊水域方向
       fishingGroup.lookAt(worldX + dirX * 5.0, 0, worldZ + dirZ * 5.0);
 
       // 3. 建立坐著釣魚的 NPC（草帽漁夫配色）
       const fisherNPC = createCharacterMesh(false, 0xF5D0A9, 0x0284C7);
-      fisherNPC.position.set(0, -0.14, 0); // 坐在岸邊石階高度
+      // ⬇️ 【修改 2】將 Y 軸降至 -0.32，讓軀幹底部與大腿完全貼合地面 ⬇️
+      fisherNPC.position.set(0, -0.32, 0);
 
       // 加上一頂立體竹編漁夫帽
       const hatMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xEAB308, roughness: 0.75 });
@@ -6790,23 +6789,23 @@ function createWoodCabinLandmark() {
       hatCrown.position.set(0, 1.29, 0);
       fisherNPC.add(hatCrown);
 
-      // 調整四肢為「雙腿懸空垂在岸邊、雙手握釣竿」姿勢
+      // 調整四肢為「雙腿平貼地面、雙手握釣竿」坐姿
       const fLimbs = fisherNPC.userData.limbs;
       if (fLimbs) {
-        fLimbs.leftLeg.rotation.x = -Math.PI / 2.2;
-        fLimbs.rightLeg.rotation.x = -Math.PI / 2.2;
+        fLimbs.leftLeg.rotation.x = -Math.PI / 2;
+        fLimbs.rightLeg.rotation.x = -Math.PI / 2;
         fLimbs.leftArm.rotation.set(-0.95, 0, -0.25);
         fLimbs.rightArm.rotation.set(-1.05, 0, 0.25);
       }
       fishingGroup.add(fisherNPC);
 
-      // 4. 建立竹製釣竿（從雙手前方向斜上方伸出至水面上方）
+      // 4. 建立竹製釣竿（同步隨人物下移 0.18，精準握在雙手中）
       const rodPivot = new THREE.Group();
-      rodPivot.position.set(0, 0.55, 0.25);
-      rodPivot.rotation.x = -0.42; // 釣竿仰角
+      rodPivot.position.set(0, 0.37, 0.25);
+      rodPivot.rotation.x = -0.42;
 
       const rodMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x92400E, roughness: 0.6 });
-      const rodLength = 2.6;
+      const rodLength = 2.85; // 釣竿略加長至 2.85，確保竿尖與魚線依然伸出到開放水面上方
       const rodGeo = new THREE.CylinderGeometry(0.015, 0.038, rodLength, 8);
       rodGeo.rotateX(Math.PI / 2);
       const rodMesh = new THREE.Mesh(rodGeo, rodMat);
@@ -6816,8 +6815,8 @@ function createWoodCabinLandmark() {
       fishingGroup.add(rodPivot);
 
       // 計算釣竿尖端在 fishingGroup 區域座標系中的位置
-      const tipLocalY = 0.55 + Math.sin(0.42) * rodLength; // 約 1.61
-      const tipLocalZ = 0.25 + Math.cos(0.42) * rodLength; // 約 2.62
+      const tipLocalY = 0.37 + Math.sin(0.42) * rodLength;
+      const tipLocalZ = 0.25 + Math.cos(0.42) * rodLength;
 
       // 5. 水面紅白浮標（浮在海面 Y = -0.52 上）
       const bobberGroup = new THREE.Group();
@@ -8399,6 +8398,10 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
           const speed = (cfg.speedRange[0] + Math.random() * (cfg.speedRange[1] - cfg.speedRange[0])) / radius;
           const baseY = cfg.yMin + Math.random() * (cfg.yMax - cfg.yMin);
 
+          const initX = Math.cos(angle) * radius;
+          const initZ = Math.sin(angle) * radius;
+          const initYaw = -angle + (dir > 0 ? 0 : Math.PI);
+
           allUnderwaterFish.push({
             speciesIdx: sIdx,
             instanceIdx: i,
@@ -8408,6 +8411,14 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
             dir: dir,
             angularSpeed: speed * dir,
             baseY: baseY,
+            x: initX,
+            y: baseY,
+            z: initZ,
+            yaw: initYaw,
+            state: 'patrol',       // 'patrol' 正常巡游 | 'sniff' 靠近聞餌
+            sniffTimer: 0,         // 聞餌停留計時器（秒）
+            sniffCooldown: 0,      // 聞完後的冷卻時間，避免一直重複卡在餌旁
+            sniffAngle: Math.random() * Math.PI * 2, // 圍繞魚餌的隨機嗅聞角度
             swimPhase: Math.random() * Math.PI * 2,
             wiggleSpeed: 8.5 + Math.random() * 3.5,
             scale: 0.85 + Math.random() * 0.35
@@ -10665,37 +10676,97 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
           }
         }
 
-// 🐟 更新水下三種魚群游動與獨立尾鰭擺動動畫
+// 🐟 更新水下三種魚群游動、靠近魚餌嗅聞與獨立尾鰭擺動動畫
         if (allUnderwaterFish.length > 0 && fishBodyMeshes.length > 0) {
+          // 1. 若場上有釣魚 NPC，取得水下魚餌的世界座標
+          const hasBait = !!(fishingSceneData && fishingSceneData.hookPivot);
+          if (hasBait) {
+            fishingSceneData.hookPivot.getWorldPosition(_tempCamWorldPos); // 複用暫存向量避免記憶體配置
+          }
+          const baitX = _tempCamWorldPos.x;
+          const baitY = _tempCamWorldPos.y - 0.18; // 對準小蟲魚餌中心高度
+          const baitZ = _tempCamWorldPos.z;
+
           for (let i = 0; i < allUnderwaterFish.length; i++) {
             const f = allUnderwaterFish[i];
-            f.angle += f.angularSpeed * delta;
+            if (f.sniffCooldown > 0) f.sniffCooldown -= delta;
 
-            const fx = Math.cos(f.angle) * f.radius;
-            const fz = Math.sin(f.angle) * f.radius;
-            const fy = f.baseY + Math.sin(time * 2.0 + f.swimPhase) * 0.15; // 整體微微上下游動
+            let activeWiggleSpeed = f.wiggleSpeed;
+            let activeTailAmp = 0.45;
 
-            // 切線前進方向 + 魚頭微幅左右轉向
-            const tangentYaw = -f.angle + (f.dir > 0 ? 0 : Math.PI);
-            const headSway = Math.sin(time * (f.wiggleSpeed * 0.5) + f.swimPhase) * 0.12;
-            const fishYaw = tangentYaw + headSway;
+            // 檢查與魚餌的距離（含水平與垂直距離）
+            const distToBait = hasBait ? Math.hypot(baitX - f.x, baitZ - f.z) : 999;
+            const verticalDiff = hasBait ? Math.abs(baitY - f.y) : 999;
 
-            // 1. 更新魚身變換矩陣
-            _fishDummy.position.set(fx, fy, fz);
-            _fishDummy.rotation.set(0, fishYaw, 0);
+            // 2. 狀態切換：巡游中若靠近魚餌約 1.0 公尺（且不在冷卻期），立即被吸引過去聞！
+            if (f.state === 'patrol' && hasBait && f.sniffCooldown <= 0 && distToBait <= 1.15 && verticalDiff <= 1.2) {
+              f.state = 'sniff';
+              f.sniffTimer = 3.5 + Math.random() * 2.5; // 好奇聞 3.5 ~ 6 秒後離開
+              f.sniffAngle = Math.atan2(f.x - baitX, f.z - baitZ);
+            }
+
+            if (f.state === 'sniff' && hasBait) {
+              // --- 狀態 A：被吸引靠近魚餌嗅聞（保持安全距離不咬餌） ---
+              f.sniffTimer -= delta;
+
+              // 計算魚頭停在距離魚餌約 0.32 公尺處（留出魚頭長度，剛好湊近聞但不咬到）
+              const stopDist = 0.28 + 0.25 * f.scale;
+              const targetX = baitX + Math.sin(f.sniffAngle) * stopDist;
+              const targetZ = baitZ + Math.cos(f.sniffAngle) * stopDist;
+
+              // 平滑游向嗅聞點
+              f.x = THREE.MathUtils.lerp(f.x, targetX, Math.min(1, delta * 2.6));
+              f.y = THREE.MathUtils.lerp(f.y, baitY, Math.min(1, delta * 2.2));
+              f.z = THREE.MathUtils.lerp(f.z, targetZ, Math.min(1, delta * 2.6));
+
+              // 魚頭對準魚餌方向，並伴隨好奇的左右微幅嗅聞擺動
+              const lookBaitYaw = Math.atan2(baitX - f.x, baitZ - f.z);
+              const sniffNuzzle = Math.sin(time * 5.5 + f.swimPhase) * 0.16;
+              f.yaw = lookBaitYaw + sniffNuzzle;
+
+              // 懸停聞餌時尾巴輕柔慢擺維持平衡
+              activeWiggleSpeed = f.wiggleSpeed * 0.55;
+              activeTailAmp = 0.28;
+
+              // 聞夠了就轉身游走，並進入 12 秒冷卻避免立刻回頭
+              if (f.sniffTimer <= 0) {
+                f.state = 'patrol';
+                f.sniffCooldown = 12.0;
+                f.angle = Math.atan2(f.z, f.x);
+                f.radius = Math.max(13.0, Math.min(36.0, Math.hypot(f.x, f.z)));
+              }
+            } else {
+              // --- 狀態 B：正常環島巡游 ---
+              f.angle += f.angularSpeed * delta;
+              const patrolX = Math.cos(f.angle) * f.radius;
+              const patrolZ = Math.sin(f.angle) * f.radius;
+              const patrolY = f.baseY + Math.sin(time * 2.0 + f.swimPhase) * 0.15;
+
+              f.x = THREE.MathUtils.lerp(f.x, patrolX, Math.min(1, delta * 3.0));
+              f.y = THREE.MathUtils.lerp(f.y, patrolY, Math.min(1, delta * 2.5));
+              f.z = THREE.MathUtils.lerp(f.z, patrolZ, Math.min(1, delta * 3.0));
+
+              const tangentYaw = -f.angle + (f.dir > 0 ? 0 : Math.PI);
+              const headSway = Math.sin(time * (f.wiggleSpeed * 0.5) + f.swimPhase) * 0.12;
+              f.yaw = tangentYaw + headSway;
+            }
+
+            // 3. 更新魚身變換矩陣
+            _fishDummy.position.set(f.x, f.y, f.z);
+            _fishDummy.rotation.set(0, f.yaw, 0);
             _fishDummy.scale.setScalar(f.scale);
             _fishDummy.updateMatrix();
             fishBodyMeshes[f.speciesIdx].setMatrixAt(f.instanceIdx, _fishDummy.matrix);
 
-            // 2. 更新獨立魚尾變換矩陣（精準銜接在魚尾柄處並左右擺動）
+            // 4. 更新獨立魚尾變換矩陣
             const tailDist = f.tailOffsetZ * f.scale;
             _tailDummy.position.set(
-              fx + Math.sin(fishYaw) * tailDist,
-              fy,
-              fz + Math.cos(fishYaw) * tailDist
+              f.x + Math.sin(f.yaw) * tailDist,
+              f.y,
+              f.z + Math.cos(f.yaw) * tailDist
             );
-            const tailWag = Math.sin(time * f.wiggleSpeed + f.swimPhase) * 0.45; // 尾巴大幅度左右擺動
-            _tailDummy.rotation.set(0, fishYaw + tailWag, 0);
+            const tailWag = Math.sin(time * activeWiggleSpeed + f.swimPhase) * activeTailAmp;
+            _tailDummy.rotation.set(0, f.yaw + tailWag, 0);
             _tailDummy.scale.setScalar(f.scale);
             _tailDummy.updateMatrix();
             fishTailMeshes[f.speciesIdx].setMatrixAt(f.instanceIdx, _tailDummy.matrix);
