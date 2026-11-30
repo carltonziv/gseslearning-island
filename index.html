@@ -6789,34 +6789,38 @@ function createWoodCabinLandmark() {
       hatCrown.position.set(0, 1.29, 0);
       fisherNPC.add(hatCrown);
 
-      // 調整四肢為「雙腿平貼地面、雙手握釣竿」坐姿
+      // 調整四肢為「雙腿平貼地面、雙手前伸向內合攏握住釣竿」坐姿
       const fLimbs = fisherNPC.userData.limbs;
       if (fLimbs) {
         fLimbs.leftLeg.rotation.x = -Math.PI / 2;
         fLimbs.rightLeg.rotation.x = -Math.PI / 2;
-        fLimbs.leftArm.rotation.set(-0.95, 0, -0.25);
-        fLimbs.rightArm.rotation.set(-1.05, 0, 0.25);
+
+        // ⬇️ 【關鍵修正】左手 +0.42、右手 -0.42 往胸前中心合攏，並向前抬起 -1.08 弧度 ⬇️
+        fLimbs.leftArm.rotation.set(-1.08, 0, 0.42);
+        fLimbs.rightArm.rotation.set(-1.08, 0, -0.42);
       }
       fishingGroup.add(fisherNPC);
 
-      // 4. 建立竹製釣竿（同步隨人物下移 0.18，精準握在雙手中）
+      // 4. 建立竹製釣竿（握柄精準穿過雙手掌心交會點 y = 0.24, z = 0.36）
       const rodPivot = new THREE.Group();
-      rodPivot.position.set(0, 0.37, 0.25);
+      rodPivot.position.set(0, 0.24, 0.36);
       rodPivot.rotation.x = -0.42;
 
       const rodMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x92400E, roughness: 0.6 });
-      const rodLength = 2.85; // 釣竿略加長至 2.85，確保竿尖與魚線依然伸出到開放水面上方
+      const rodLength = 2.85;
       const rodGeo = new THREE.CylinderGeometry(0.015, 0.038, rodLength, 8);
       rodGeo.rotateX(Math.PI / 2);
       const rodMesh = new THREE.Mesh(rodGeo, rodMat);
-      rodMesh.position.z = rodLength / 2;
+      // 讓握柄尾端稍微向後延伸 0.18 公尺（從左手後方穿出到右手前方），視覺上就像雙手前後握持釣竿
+      rodMesh.position.z = rodLength / 2 - 0.18;
       rodMesh.castShadow = true;
       rodPivot.add(rodMesh);
       fishingGroup.add(rodPivot);
 
-      // 計算釣竿尖端在 fishingGroup 區域座標系中的位置
-      const tipLocalY = 0.37 + Math.sin(0.42) * rodLength;
-      const tipLocalZ = 0.25 + Math.cos(0.42) * rodLength;
+      // 同步更新釣竿尖端在 fishingGroup 區域座標系中的位置（確保魚線緊連竿尖）
+      const effectiveLen = rodLength - 0.18;
+      const tipLocalY = 0.24 + Math.sin(0.42) * effectiveLen;
+      const tipLocalZ = 0.36 + Math.cos(0.42) * effectiveLen;
 
       // 5. 水面紅白浮標（浮在海面 Y = -0.52 上）
       const bobberGroup = new THREE.Group();
