@@ -8340,9 +8340,10 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
         bodyGeo.setAttribute('position', new THREE.BufferAttribute(mergedBodyPos, 3));
         bodyGeo.computeVertexNormals();
 
+        
         // 3. 獨立尾鰭（扁平扇形三角尾，樞軸點設在尾柄連接處 z = 0，方便左右擺動）
         const tailGeo = new THREE.ConeGeometry(height * 0.52, len * 0.42, 4);
-        tailGeo.rotateX(-Math.PI / 2); // 尖端朝 +Z（接魚尾柄），寬底朝 -Z（尾鰭末端）
+        tailGeo.rotateX(Math.PI / 2);  // ⬅️ 【修正】改為正值，讓尖端朝 +Z 接魚尾柄，寬底朝 -Z 展開
         tailGeo.scale(0.32, 1.0, 1.0); // 壓扁成片狀尾鰭
         tailGeo.translate(0, 0, -len * 0.21); // 將旋轉中心移至尾鰭根部
 
