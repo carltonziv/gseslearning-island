@@ -1174,6 +1174,18 @@
         </div>
       </div>
 
+      <div class="form-group">
+  <label>選擇角色髮型</label>
+  <select id="select-hair-style">
+    <option value="short">👦 俐落短髮</option>
+    <option value="spiky">⚡ 陽光刺蝟頭</option>
+    <option value="bob">👩 可愛鮑伯頭</option>
+    <option value="ponytail">🎀 活力高馬尾</option>
+    <option value="pigtails">🌸 俏皮雙馬尾</option>
+    <option value="bun">🍡 造型丸子頭</option>
+  </select>
+</div>
+
       <div class="form-group" id="guest-name-group" style="display:none;">
         <label>訪客請輸入你的暱稱</label>
         <input type="text" id="input-guest-name" placeholder="例如: 訪客小探險家" maxlength="10">
@@ -2031,6 +2043,7 @@ const ISLAND_AUDIO_MAP = {
       name: '小探險家', 
       avatar: '🐺', 
       gender: 'boy',
+      hairStyle: 'short',
       myPoints: 0, 
       beybladeRank: '' 
     };
@@ -2403,6 +2416,8 @@ function applyRosterData(data) {
           currentStudent.beybladeRank = matched.rank || '';
         }
       }
+
+      currentStudent.hairStyle = document.getElementById('select-hair-style').value;
 
       sessionStorage.setItem('island_student_data_session', JSON.stringify(currentStudent));
       updateHudProfile();
@@ -4726,12 +4741,102 @@ async function adminGrantGameCoins() {
       return arr[Math.floor(Math.random() * arr.length)];
     }
 
+    // 髮型樣式清單
+const HAIR_STYLES = ['short', 'spiky', 'ponytail', 'bob', 'pigtails', 'bun'];
+
+function createHairMesh(style, hairColorHex) {
+  const hairGroup = new THREE.Group();
+  const hairMat = SharedPool.getMaterial('MeshStandardMaterial', { 
+    color: hairColorHex, 
+    roughness: 0.8 
+  });
+
+  // 1. 基礎頭頂髮蓋（所有髮型共用的頭頂與後腦勺基底）
+  const topCap = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.11, 0.38), hairMat);
+  topCap.position.set(0, 1.18, 0);
+  topCap.castShadow = true;
+  hairGroup.add(topCap);
+
+  const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 0.10), hairMat);
+  backHair.position.set(0, 1.04, -0.15);
+  backHair.castShadow = true;
+  hairGroup.add(backHair);
+
+  // 2. 根據不同髮型增加專屬造型
+  if (style === 'short') {
+    // 【俐落短髮 + 瀏海】
+    const bangs = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.07, 0.06), hairMat);
+    bangs.position.set(0, 1.13, 0.17);
+    hairGroup.add(bangs);
+
+  } else if (style === 'spiky') {
+    // 【陽光刺蝟頭】
+    [-0.10, 0, 0.10].forEach((sx, idx) => {
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.16, 4), hairMat);
+      spike.position.set(sx, 1.28, idx === 1 ? 0.04 : -0.02);
+      spike.rotation.x = idx === 1 ? 0.25 : -0.15;
+      hairGroup.add(spike);
+    });
+
+  } else if (style === 'ponytail') {
+    // 【活力高馬尾】
+    const tie = new THREE.Mesh(
+      new THREE.BoxGeometry(0.10, 0.10, 0.08),
+      SharedPool.getMaterial('MeshStandardMaterial', { color: 0xEF4444 }) // 紅色髮圈
+    );
+    tie.position.set(0, 1.10, -0.21);
+    hairGroup.add(tie);
+
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.12), hairMat);
+    tail.position.set(0, 0.96, -0.25);
+    tail.rotation.x = 0.22; // 微微向後翹
+    tail.castShadow = true;
+    hairGroup.add(tail);
+
+  } else if (style === 'bob') {
+    // 【可愛鮑伯頭 / 齊肩短髮】
+    [-0.19, 0.19].forEach(sideX => {
+      const sideHair = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.28, 0.34), hairMat);
+      sideHair.position.set(sideX, 1.02, 0.01);
+      sideHair.castShadow = true;
+      hairGroup.add(sideHair);
+    });
+    const bangs = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.05), hairMat);
+    bangs.position.set(0, 1.13, 0.18);
+    hairGroup.add(bangs);
+
+  } else if (style === 'pigtails') {
+    // 【俏皮雙馬尾】
+    [-0.22, 0.22].forEach(sideX => {
+      const puff = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.30, 0.11), hairMat);
+      puff.position.set(sideX, 1.00, -0.06);
+      puff.rotation.z = sideX > 0 ? -0.15 : 0.15;
+      puff.castShadow = true;
+      hairGroup.add(puff);
+    });
+
+  } else if (style === 'bun') {
+    // 【丸子頭 / 包包頭】
+    const bun = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.18), hairMat);
+    bun.position.set(0, 1.28, -0.06);
+    bun.castShadow = true;
+    hairGroup.add(bun);
+  }
+
+  return hairGroup;
+}
+
     function createCharacterMesh(isSkirt = false, customSkin, customClothes, customHair) {
       const person = new THREE.Group();
 
       const skinColor = customSkin !== undefined ? customSkin : getRandomItem(SKIN_COLORS);
       const cColor = customClothes !== undefined ? customClothes : getRandomItem(CLOTHES_PALETTE);
       const bColor = getRandomItem(BOTTOM_PALETTE);
+
+      // 決定髮色與髮型（若未指定，則依性別自動隨機挑選適合的髮型）
+      const hColor = customHair !== undefined ? customHair : getRandomItem(HAIR_COLORS);
+      const defaultPool = isSkirt ? ['ponytail', 'bob', 'pigtails', 'bun'] : ['short', 'spiky', 'bun'];
+      const hStyle = customHairStyle || getRandomItem(defaultPool);
 
       const skinMat = SharedPool.getMaterial('MeshStandardMaterial', { color: skinColor, roughness: 0.65 });
       const clothMat = SharedPool.getMaterial('MeshStandardMaterial', { color: cColor, roughness: 0.7 });
@@ -4757,6 +4862,10 @@ async function adminGrantGameCoins() {
       const rightEye = new THREE.Mesh(SharedPool.geometries.humanEye, eyeMat);
       rightEye.position.set(0.08, 1.03, 0.185);
       person.add(rightEye);
+
+      // 🌟 將立體頭髮掛載到人物頭部上
+      const hairMesh = createHairMesh(hStyle, hColor);
+      person.add(hairMesh);
 
       const leftArmPivot = new THREE.Group();
       leftArmPivot.position.set(-0.28, 0.82, 0);
@@ -11510,7 +11619,7 @@ if (typeof stopCustomAudio === 'function') {
     function spawnOtherPlayer(key, data) {
       if (otherPlayers[key]) return;
       const isGirl = (data.gender === 'girl');
-      const mesh = createCharacterMesh(isGirl);
+      const mesh = createCharacterMesh(isGirl, undefined, undefined, undefined, currentStudent.hairStyle);
       
       const displayName = data.seatNumber === '訪客' 
         ? `${data.avatar} ${data.name}` 
