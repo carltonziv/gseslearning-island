@@ -4826,7 +4826,7 @@ function createHairMesh(style, hairColorHex) {
   return hairGroup;
 }
 
-    function createCharacterMesh(isSkirt = false, customSkin, customClothes, customHair) {
+    function createCharacterMesh(isSkirt = false, customSkin, customClothes, customHair, customHairStyle) {
       const person = new THREE.Group();
 
       const skinColor = customSkin !== undefined ? customSkin : getRandomItem(SKIN_COLORS);
@@ -11561,6 +11561,7 @@ if (typeof stopCustomAudio === 'function') {
               name: currentStudent.name,
               avatar: currentStudent.avatar,
               gender: currentStudent.gender,
+              hairStyle: currentStudent.hairStyle,
               x: Number(currentX.toFixed(2)),
               z: Number(currentZ.toFixed(2)),
               lastSeen: firebase.database.ServerValue.TIMESTAMP
@@ -11619,7 +11620,7 @@ if (typeof stopCustomAudio === 'function') {
     function spawnOtherPlayer(key, data) {
       if (otherPlayers[key]) return;
       const isGirl = (data.gender === 'girl');
-      const mesh = createCharacterMesh(isGirl, undefined, undefined, undefined, currentStudent.hairStyle);
+      const mesh = createCharacterMesh(isGirl, undefined, undefined, undefined, data.hairStyle);
       
       const displayName = data.seatNumber === '訪客' 
         ? `${data.avatar} ${data.name}` 
