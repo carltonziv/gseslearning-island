@@ -47,7 +47,7 @@
       .shop-upper { flex-direction: column; padding: 12px; gap: 12px; overflow-y: auto; }
     }
 
-    /* 左側：熱血物語經典櫥窗與店長櫃台 */
+    /* 左側：熱血物語經典櫥窗與店長：櫃台 */
     .counter-column {
       width: 290px;
       flex-shrink: 0;
@@ -310,7 +310,7 @@
     <div class="shop-bg-decor"></div>
 
     <div class="shop-upper">
-      <!-- 左側：櫥窗與店長櫃台 -->
+      <!-- 左側：櫥窗與店長：櫃台 -->
       <div class="counter-column">
         <div class="counter-frame">
           <div class="showcase-row" id="showcase-row">
@@ -335,7 +335,7 @@
 
     <!-- 底部純黑對話框與指令列 -->
     <div class="dialog-footer">
-      <div class="dialog-text" id="dialog-text">店長「歡迎光臨森林雜貨店！今天想換點什麼呢♡」</div>
+      <div class="dialog-text" id="dialog-text">店長：「歡迎光臨森林雜貨店！今天想換點什麼呢♡」</div>
       <div class="command-bar">
         <button type="button" class="cmd-btn active" id="cmd-cards" onclick="switchMode('cards')">策略道具卡</button>
         <button type="button" class="cmd-btn" id="cmd-physical" onclick="switchMode('physical')">老師精選好物</button>
@@ -423,7 +423,7 @@
       }
     }
 
-    // 4. 繪製熱血物語風格「店長與顧客櫃台像素場景」
+    // 4. 繪製熱血物語風格「店長：與顧客櫃台像素場景」
     let animTick = 0;
     function drawCounterScene() {
       const cvs = document.getElementById('counter-canvas');
@@ -448,7 +448,7 @@
 
       const bob = Math.sin(animTick * 0.12) > 0 ? 0 : 2;
 
-      // 左側：雜貨店店長（遮陽帽 + 橘紅圍裙）
+      // 左側：雜貨店店長：（遮陽帽 + 橘紅圍裙）
       const cx = 64, cy = 44 + bob;
       ctx.fillStyle = '#78350f'; ctx.fillRect(cx - 12, cy, 24, 10); // 頭髮
       ctx.fillStyle = '#ef4444'; ctx.fillRect(cx - 10, cy - 4, 26, 6); // 遮陽帽
@@ -498,10 +498,10 @@
         buyBtn.style.display = 'none';
         if (myVouchers.length === 0) {
           listEl.innerHTML = '<div style="padding:24px; font-size:1.1rem; color:#cbd5e1;">目前還沒有任何兌換憑證喔！</div>';
-          setDialog('店長「你目前還沒有購買紀錄喔，快挑幾樣喜歡的寶物吧！」');
+          setDialog('店長：「你目前還沒有購買紀錄喔，快挑幾樣喜歡的寶物吧！」');
           return;
         }
-        setDialog('店長「這是你的兌換憑證清單！顯示『未領取』的實體物品，記得拿給老師領取喔！」');
+        setDialog('店長：「這是你的兌換憑證清單！顯示『未領取』的實體物品，記得拿給老師領取喔！」');
         const grid = document.createElement('div');
         grid.className = 'voucher-grid';
 
@@ -552,7 +552,7 @@
       if (activeItem) {
         const isSoldOut = (currentMode === 'physical' && activeItem.stock <= 0);
         buyBtn.disabled = isSoldOut || isPurchasing;
-        setDialog(`店長「【${activeItem.name}】${activeItem.desc}（需要 ${activeItem.price} 枚金幣）」`);
+        setDialog(`店長：「【${activeItem.name}】${activeItem.desc}（需要 ${activeItem.price} 枚金幣）」`);
       }
     }
 
@@ -572,7 +572,7 @@
     async function confirmPurchase() {
       if (isPurchasing || currentMode === 'vouchers') return;
       if (!playerInfo.seatNumber || playerInfo.seatNumber === '訪客') {
-        setDialog('店長「訪客探險家不能賒帳喔，請先用 301 班級座號登入再來買吧！」');
+        setDialog('店長：「訪客探險家不能賒帳喔，請先用 301 班級座號登入再來買吧！」');
         return;
       }
 
@@ -581,7 +581,7 @@
       if (!item) return;
 
       if (playerInfo.coins < item.price) {
-        setDialog(`店長「哎呀！你的金幣不夠買【${item.name}】耶（還差 ${item.price - playerInfo.coins} 枚）！」`);
+        setDialog(`店長：「哎呀！你的金幣不夠買【${item.name}】耶（還差 ${item.price - playerInfo.coins} 枚）！」`);
         return;
       }
 
@@ -593,7 +593,7 @@
         if (currentMode === 'cards') {
           const cardSnap = await db.ref(`player_cards/seat_${playerInfo.seatNumber}/${item.id}`).once('value');
           if (cardSnap.val()) {
-            setDialog(`店長「你的卡包裡已經有 1 張【${item.name}】囉，每種卡片限持 1 張！」`);
+            setDialog(`店長：「你的卡包裡已經有 1 張【${item.name}】囉，每種卡片限持 1 張！」`);
             isPurchasing = false;
             renderMenu();
             return;
@@ -606,7 +606,7 @@
             return val - 1;
           });
           if (!tx.committed) {
-            setDialog(`店長「手慢一步！架上的【${item.name}】剛剛被別人買光啦！」`);
+            setDialog(`店長：「手慢一步！架上的【${item.name}】剛剛被別人買光啦！」`);
             isPurchasing = false;
             renderMenu();
             return;
@@ -667,10 +667,10 @@
         });
 
         setDialog(currentMode === 'cards'
-          ? `店長「謝謝惠顧！【${item.name}】已經放進你的大富翁卡包囉♡」`
-          : `店長「謝謝惠顧！【${item.name} 1${item.unit}】已登記在你的兌換憑證，下課記得找老師領取喔♡」`);
+          ? `店長：「謝謝惠顧！【${item.name}】已經放進你的大富翁卡包囉♡」`
+          : `店長：「謝謝惠顧！【${item.name} 1${item.unit}】已登記在你的兌換憑證，下課記得找老師領取喔♡」`);
       } catch (err) {
-        setDialog('店長「結帳時訊號好像有點不穩，請再試一次看看！」');
+        setDialog('店長：「結帳時訊號好像有點不穩，請再試一次看看！」');
       } finally {
         isPurchasing = false;
         renderMenu();
