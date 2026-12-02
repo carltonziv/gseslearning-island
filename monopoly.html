@@ -1159,8 +1159,8 @@
       <!-- 區塊一：持有道具 -->
       <section class="drawer-section items-section">
         <div class="section-title-bar">
-          <span>🎒 持有道具（<span id="drawer-item-count">0</span>/5）</span>
-          <span class="section-hint">甩骰前可使用・每種限1個</span>
+          <span>🎒 持有道具與卡片（<span id="drawer-item-count">0</span>/11）</span>
+          <span class="section-hint">每種限 1 張・主動卡可於甩骰子前使用</span>
         </div>
         <div class="drawer-grid" id="item-card-list">
           <div class="empty-deeds">尚未獲得任何道具。<br>踩到地圖上的道具格即可拾獲！</div>
@@ -3588,6 +3588,36 @@
 
           let canUse = isMyIdleTurn;
           let btnText = '⚡ 立即使用';
+
+          // 🌟 被動觸發型學習卡片（不需手動點擊，符合條件自動發動）
+          const passiveCards = ['RANGER_PATROL_CARD', 'WISDOM_KEY_CARD', 'GOOD_CITIZEN_CARD'];
+          if (passiveCards.includes(item.id)) {
+            canUse = false;
+            btnText = '✨ 持有自動生效';
+          } else if (!isMyIdleTurn) {
+            btnText = '需在甩骰前使用';
+          } else if (item.id === 'FREEZE_STONE') {
+            const otherPlayers = GameState.players.filter(p => p.uid !== GameState.uid);
+            if (otherPlayers.length === 0) {
+              canUse = false;
+              btnText = '無其他玩家';
+            }
+          } else if (item.id === 'INVISIBILITY_TALISMAN') {
+            if (GameState.isInvisible) {
+              canUse = false;
+              btnText = '已處於隱身中';
+            }
+          } else if (item.id === 'LAND_EXPROPRIATION') {
+            const isForeignOwned =
+              currentTile &&
+              currentTile.type === 'PROPERTY' &&
+              Boolean(currentTile.ownerUid) &&
+              currentTile.ownerUid !== GameState.uid;
+            if (!isForeignOwned) {
+              canUse = false;
+              btnText = '無主地/非他地不可用';
+            }
+          }
 
           if (!isMyIdleTurn) {
             btnText = '需在甩骰前使用';
