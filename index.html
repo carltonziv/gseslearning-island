@@ -11503,8 +11503,13 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       if (type === 'SHOP_CLOSE') {
         closeShopModal();
       }
+      
 
       const { type, payload } = event.data || {};
+      if (type === 'SHOP_CLOSE') {
+        closeShopModal();
+        return;
+      }
 
       // 1. 遊戲進行中的即時能量同步（防止玩家按 F5 重新整理或強關瀏覽器逃避扣分）
       if (type === 'MONOPOLY_SYNC_ENERGY' && payload && typeof payload.personalEnergy === 'number') {
