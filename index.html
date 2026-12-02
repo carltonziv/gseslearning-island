@@ -1821,7 +1821,7 @@
       { id: 'wasteland_n', title: '荒地', subtitle: '龜山福德神廟島', color: 0xC2B280, pos: [0, 0, -9.0], radius: 4.8 },
       { id: 'wasteland_s', title: '龜山探險島', subtitle: '龜山探險・擲骰子享受龜山秘境', color: 0x76A652, pos: [0, 0, 9.0], radius: 4.8 },
       { id: 'wasteland_nw', title: '西北荒地', subtitle: '突然冒出的神祕荒地，似乎正在等待某種契機被喚醒...', color: 0xC2B280, pos: [-15.6, 0, -9.0], radius: 4.8 },
-      { id: 'wood_cabin', title: '島嶼建設中', subtitle: '協力建造工程', color: 0xD4A373, pos: [-7.8, 0, -13.5], radius: 4.8 }
+      { id: 'wood_cabin', title: '森林小木屋', subtitle: '山林雜貨小屋', color: 0xD4A373, pos: [-7.8, 0, -13.5], radius: 4.8 }
     ];
 
     // ==========================================
@@ -6039,190 +6039,163 @@ function createHairMesh(style, hairColorHex) {
       return group;
     }
 
-    let cabinBuilders = [];
+let cabinBuilders = [];
 
-function createWoodCabinLandmark() {
-  const group = new THREE.Group();
-  cabinBuilders = [];
+    function createWoodCabinLandmark() {
+      const group = new THREE.Group();
+      cabinBuilders = []; // 清空木工陣列，不再生成施工 NPC
 
-  const logDarkMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x6F4E37, roughness: 0.85 });
-  const logLightMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xC19A6B, roughness: 0.75 });
-  const plankMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xDEB887, roughness: 0.7 });
-  const roofShingleMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x9A3412, roughness: 0.8 });
-  const windowGlowMat = SharedPool.getMaterial('MeshStandardMaterial', {
-    color: 0xFEF08A,
-    emissive: 0xF59E0B,
-    emissiveIntensity: 0.35,
-    roughness: 0.2
-  });
-  const ironMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x475569, metalness: 0.7, roughness: 0.3 });
+      const logDarkMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x6F4E37, roughness: 0.85 });
+      const logLightMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xC19A6B, roughness: 0.75 });
+      const plankMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xDEB887, roughness: 0.7 });
+      const roofShingleMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x9A3412, roughness: 0.8 });
+      const windowGlowMat = SharedPool.getMaterial('MeshStandardMaterial', {
+        color: 0xFEF08A,
+        emissive: 0xF59E0B,
+        emissiveIntensity: 0.45,
+        roughness: 0.2
+      });
+      const ironMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x475569, metalness: 0.7, roughness: 0.3 });
+      const goldKnobMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFACC15, metalness: 0.85, roughness: 0.2 });
 
-  // 1. 木屋石木地基 + 門前小木階梯
-  const base = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.24, 2.4), logDarkMat);
-  base.position.y = 0.12;
-  base.receiveShadow = true;
-  group.add(base);
+      // 1. 木屋石木地基 + 門前原木階梯
+      const base = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.24, 2.4), logDarkMat);
+      base.position.y = 0.12;
+      base.receiveShadow = true;
+      group.add(base);
 
-  const porchStep = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 0.45), plankMat);
-  porchStep.position.set(-0.35, 0.07, 1.38);
-  porchStep.receiveShadow = true;
-  group.add(porchStep);
+      const porchStep = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 0.45), plankMat);
+      porchStep.position.set(-0.35, 0.07, 1.38);
+      porchStep.receiveShadow = true;
+      group.add(porchStep);
 
-  // 2. 四面原木牆體（堆疊至 6 層接近封頂，呈現 80% 完成度）
-  const logGeoLong = new THREE.CylinderGeometry(0.11, 0.11, 2.7, 8);
-  logGeoLong.rotateZ(Math.PI / 2);
-  const logGeoShort = new THREE.CylinderGeometry(0.11, 0.11, 2.3, 8);
-  logGeoShort.rotateX(Math.PI / 2);
-  const frontHalfLogGeo = new THREE.CylinderGeometry(0.11, 0.11, 1.15, 8);
-  frontHalfLogGeo.rotateZ(Math.PI / 2);
+      // 2. 四面原木牆體（完整 6 層）
+      const logGeoLong = new THREE.CylinderGeometry(0.11, 0.11, 2.7, 8);
+      logGeoLong.rotateZ(Math.PI / 2);
+      const logGeoShort = new THREE.CylinderGeometry(0.11, 0.11, 2.3, 8);
+      logGeoShort.rotateX(Math.PI / 2);
+      const frontHalfLogGeo = new THREE.CylinderGeometry(0.11, 0.11, 1.15, 8);
+      frontHalfLogGeo.rotateZ(Math.PI / 2);
 
-  for (let layer = 0; layer < 6; layer++) {
-    const ly = 0.34 + layer * 0.21;
+      for (let layer = 0; layer < 6; layer++) {
+        const ly = 0.34 + layer * 0.21;
 
-    // 後牆（完整 6 層）
-    const backLog = new THREE.Mesh(logGeoLong, layer % 2 === 0 ? logDarkMat : logLightMat);
-    backLog.position.set(0, ly, -1.05);
-    backLog.castShadow = true;
-    group.add(backLog);
+        const backLog = new THREE.Mesh(logGeoLong, layer % 2 === 0 ? logDarkMat : logLightMat);
+        backLog.position.set(0, ly, -1.05);
+        backLog.castShadow = true;
+        group.add(backLog);
 
-    // 左右側牆（完整 6 層）
-    [-1.25, 1.25].forEach(sx => {
-      const sideLog = new THREE.Mesh(logGeoShort, layer % 2 === 0 ? logLightMat : logDarkMat);
-      sideLog.position.set(sx, ly + 0.05, 0);
-      sideLog.castShadow = true;
-      group.add(sideLog);
-    });
+        [-1.25, 1.25].forEach(sx => {
+          const sideLog = new THREE.Mesh(logGeoShort, layer % 2 === 0 ? logLightMat : logDarkMat);
+          sideLog.position.set(sx, ly + 0.05, 0);
+          sideLog.castShadow = true;
+          group.add(sideLog);
+        });
 
-    // 前牆（左側留出大門框，右側補上牆體與窗框）
-    if (layer >= 5) {
-      // 門框上方橫樑原木
-      const topFrontLog = new THREE.Mesh(logGeoLong, logDarkMat);
-      topFrontLog.position.set(0, ly, 1.05);
-      topFrontLog.castShadow = true;
-      group.add(topFrontLog);
-    } else {
-      // 前牆右側實木段
-      const rightFrontLog = new THREE.Mesh(frontHalfLogGeo, logLightMat);
-      rightFrontLog.position.set(0.68, ly, 1.05);
-      rightFrontLog.castShadow = true;
-      group.add(rightFrontLog);
+        if (layer >= 5) {
+          const topFrontLog = new THREE.Mesh(logGeoLong, logDarkMat);
+          topFrontLog.position.set(0, ly, 1.05);
+          topFrontLog.castShadow = true;
+          group.add(topFrontLog);
+        } else {
+          const rightFrontLog = new THREE.Mesh(frontHalfLogGeo, logLightMat);
+          rightFrontLog.position.set(0.68, ly, 1.05);
+          rightFrontLog.castShadow = true;
+          group.add(rightFrontLog);
+        }
+      }
+
+      // 3. 完工木門框、平整閉合的原木大門與黃銅門把
+      const doorFrameTop = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.1, 0.22), logDarkMat);
+      doorFrameTop.position.set(-0.35, 1.32, 1.05);
+      group.add(doorFrameTop);
+
+      const woodenDoor = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.04, 0.08), plankMat);
+      woodenDoor.position.set(-0.35, 0.76, 1.06);
+      woodenDoor.castShadow = true;
+      group.add(woodenDoor);
+
+      const doorKnob = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), goldKnobMat);
+      doorKnob.position.set(-0.12, 0.74, 1.12);
+      group.add(doorKnob);
+
+      // 門前暖光小壁燈
+      const porchLamp = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.2, 0.14), windowGlowMat);
+      porchLamp.position.set(0.14, 1.18, 1.16);
+      group.add(porchLamp);
+
+      // 右側暖黃窗戶與十字窗櫺
+      const windowGlass = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.52, 0.14), windowGlowMat);
+      windowGlass.position.set(0.68, 0.92, 1.06);
+      group.add(windowGlass);
+
+      const winCrossV = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.54, 0.18), logDarkMat);
+      winCrossV.position.set(0.68, 0.92, 1.06);
+      group.add(winCrossV);
+
+      const winCrossH = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.05, 0.18), logDarkMat);
+      winCrossH.position.set(0.68, 0.92, 1.06);
+      group.add(winCrossH);
+
+      // 4. 四角立柱、屋頂斜樑與左右兩側「100% 完整鋪滿」的紅棕木瓦屋頂
+      [[-1.25, -1.05], [1.25, -1.05], [-1.25, 1.05], [1.25, 1.05]].forEach(([px, pz]) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.65, 0.16), logDarkMat);
+        post.position.set(px, 0.95, pz);
+        post.castShadow = true;
+        group.add(post);
+      });
+
+      const ridgeBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.85, 8), logDarkMat);
+      ridgeBeam.rotation.x = Math.PI / 2;
+      ridgeBeam.position.set(0, 2.52, 0);
+      ridgeBeam.castShadow = true;
+      group.add(ridgeBeam);
+
+      [-0.9, -0.3, 0.3, 0.9].forEach(rz => {
+        [-1, 1].forEach(side => {
+          const rafter = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.1, 0.1), plankMat);
+          rafter.position.set(side * 0.68, 2.12, rz);
+          rafter.rotation.z = side * -0.52;
+          rafter.castShadow = true;
+          group.add(rafter);
+        });
+      });
+
+      // 左側屋頂木瓦（100% 完整鋪滿）
+      const leftRoofPanel = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.09, 2.75), roofShingleMat);
+      leftRoofPanel.position.set(-0.70, 2.20, 0);
+      leftRoofPanel.rotation.z = 0.52;
+      leftRoofPanel.castShadow = true;
+      group.add(leftRoofPanel);
+
+      // 右側屋頂木瓦（補齊為 2.75 完整長度，100% 封頂完工）
+      const rightRoofPanel = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.09, 2.75), roofShingleMat);
+      rightRoofPanel.position.set(0.70, 2.20, 0);
+      rightRoofPanel.rotation.z = -0.52;
+      rightRoofPanel.castShadow = true;
+      group.add(rightRoofPanel);
+
+      // 磚石小煙囪
+      const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.85, 0.36), ironMat);
+      chimney.position.set(-0.65, 2.55, -0.55);
+      chimney.castShadow = true;
+      group.add(chimney);
+
+      // 門前花圃裝飾（取代原本的鋸木馬與木料堆）
+      const flowerBox = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.18, 0.24), logDarkMat);
+      flowerBox.position.set(0.68, 0.32, 1.24);
+      group.add(flowerBox);
+
+      [0.48, 0.68, 0.88].forEach((fx, idx) => {
+        const fl = createFlower();
+        fl.position.set(fx, 0.40, 1.24);
+        fl.scale.setScalar(0.75);
+        group.add(fl);
+      });
+
+      registerObstacle('wood_cabin', 0, 0, 2.3);
+      return group;
     }
-  }
-
-  // 3. 門框、半開木門與右側暖光木窗
-  const doorFrameTop = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.1, 0.22), logDarkMat);
-  doorFrameTop.position.set(-0.35, 1.32, 1.05);
-  group.add(doorFrameTop);
-
-  // 已裝上的半開木門板
-  const woodenDoor = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.02, 0.07), plankMat);
-  woodenDoor.position.set(-0.55, 0.76, 1.22);
-  woodenDoor.rotation.y = 0.55;
-  woodenDoor.castShadow = true;
-  group.add(woodenDoor);
-
-  // 右側暖黃窗戶與十字窗櫺
-  const windowGlass = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.52, 0.14), windowGlowMat);
-  windowGlass.position.set(0.68, 0.92, 1.06);
-  group.add(windowGlass);
-
-  const winCrossV = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.54, 0.18), logDarkMat);
-  winCrossV.position.set(0.68, 0.92, 1.06);
-  group.add(winCrossV);
-
-  const winCrossH = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.05, 0.18), logDarkMat);
-  winCrossH.position.set(0.68, 0.92, 1.06);
-  group.add(winCrossH);
-
-  // 4. 四角立柱、屋頂斜樑與鋪設約 80% 的紅棕木瓦屋頂（刻意留出右前角最後一塊收尾空隙）
-  [[-1.25, -1.05], [1.25, -1.05], [-1.25, 1.05], [1.25, 1.05]].forEach(([px, pz]) => {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.65, 0.16), logDarkMat);
-    post.position.set(px, 0.95, pz);
-    post.castShadow = true;
-    group.add(post);
-  });
-
-  // 屋脊橫樑
-  const ridgeBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.85, 8), logDarkMat);
-  ridgeBeam.rotation.x = Math.PI / 2;
-  ridgeBeam.position.set(0, 2.52, 0);
-  ridgeBeam.castShadow = true;
-  group.add(ridgeBeam);
-
-  // 屋頂斜桁架
-  [-0.9, -0.3, 0.3, 0.9].forEach(rz => {
-    [-1, 1].forEach(side => {
-      const rafter = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.1, 0.1), plankMat);
-      rafter.position.set(side * 0.68, 2.12, rz);
-      rafter.rotation.z = side * -0.52;
-      rafter.castShadow = true;
-      group.add(rafter);
-    });
-  });
-
-  // 左側屋頂木瓦（已 100% 鋪滿）
-  const leftRoofPanel = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.09, 2.75), roofShingleMat);
-  leftRoofPanel.position.set(-0.70, 2.20, 0);
-  leftRoofPanel.rotation.z = 0.52;
-  leftRoofPanel.castShadow = true;
-  group.add(leftRoofPanel);
-
-  // 右側屋頂木瓦（鋪設 65%，前方留空讓師傅釘最後幾片木瓦）
-  const rightRoofPanel = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.09, 1.85), roofShingleMat);
-  rightRoofPanel.position.set(0.70, 2.20, -0.45);
-  rightRoofPanel.rotation.z = -0.52;
-  rightRoofPanel.castShadow = true;
-  group.add(rightRoofPanel);
-
-  // 磚石小煙囪（已砌好伸出屋頂）
-  const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.85, 0.36), ironMat);
-  chimney.position.set(-0.65, 2.55, -0.55);
-  chimney.castShadow = true;
-  group.add(chimney);
-
-  // --- NPC 1：屋前揮鐵鎚釘製門框與收尾木板的師傅 ---
-  const npcHammer = createCharacterMesh(false, 0xF5D0A9, 0xD97706);
-  npcHammer.position.set(0.15, 0.24, 1.25);
-  npcHammer.rotation.y = Math.PI;
-  const hammerTool = new THREE.Group();
-  const hHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.36, 6), logLightMat);
-  hHandle.rotation.x = Math.PI / 2;
-  hHandle.position.z = 0.15;
-  const hHead = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.08), ironMat);
-  hHead.position.z = 0.32;
-  hammerTool.add(hHandle, hHead);
-  hammerTool.position.set(0, -0.4, 0.05);
-  npcHammer.userData.limbs.rightArm.add(hammerTool);
-  group.add(npcHammer);
-  cabinBuilders.push({ mesh: npcHammer, role: 'hammer', phase: 0 });
-
-  // --- NPC 2：右側鋸木馬前裁切最後幾片屋頂木板的師傅 ---
-  const sawHorseLog = new THREE.Mesh(logGeoShort, logLightMat);
-  sawHorseLog.scale.set(1, 1, 0.55);
-  sawHorseLog.position.set(2.05, 0.48, 0.6);
-  group.add(sawHorseLog);
-
-  const npcSaw = createCharacterMesh(true, 0xFFE0BD, 0x0284C7);
-  npcSaw.position.set(2.68, 0, 0.6);
-  npcSaw.rotation.y = -Math.PI / 2;
-  const sawBlade = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.1, 0.48), ironMat);
-  sawBlade.position.set(0, -0.4, 0.22);
-  npcSaw.userData.limbs.rightArm.add(sawBlade);
-  group.add(npcSaw);
-  cabinBuilders.push({ mesh: npcSaw, role: 'saw', phase: 1.5 });
-
-  // --- NPC 3：左側搬運最後一批屋頂木瓦的工匠 ---
-  const npcCarry = createCharacterMesh(false, 0x8D5524, 0x16A34A);
-  npcCarry.position.set(-2.1, 0, 1.4);
-  const carriedPlank = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 1.15), roofShingleMat);
-  carriedPlank.position.set(0, 0.72, 0.38);
-  npcCarry.add(carriedPlank);
-  group.add(npcCarry);
-  cabinBuilders.push({ mesh: npcCarry, role: 'carry', phase: 0 });
-
-  registerObstacle('wood_cabin', 0, 0, 2.3);
-  return group;
-}
 
     function createReclaimLandmarkStages(parentGroup) {
       const grassMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x65A30D, roughness: 0.8, flatShading: true });
@@ -9858,41 +9831,7 @@ document.addEventListener('visibilitychange', () => {
 
         windTurbineBlades.forEach(blade => { blade.rotation.z += 0.04; });
 
-        // 👇 「3 位木工 NPC 施工動作」 👇
-          for (let i = 0; i < cabinBuilders.length; i++) {
-          const b = cabinBuilders[i];
-          const limbs = b.mesh.userData.limbs;
-          if (!limbs) continue;
 
-          if (b.role === 'hammer') {
-            // 師傅 1：右手上下敲擊鐵鎚、身體隨節奏微傾
-            const strike = Math.sin(time * 7.5 + b.phase);
-            limbs.rightArm.rotation.x = -1.35 + strike * 0.65;
-            limbs.leftArm.rotation.x = -0.6;
-            b.mesh.rotation.x = Math.max(0, strike) * 0.08;
-            } else if (b.role === 'saw') {
-            // 師傅 2：垂直面對橫木頭，沿 X 軸前後推拉手鋸
-            const pushPull = Math.sin(time * 6.0 + b.phase);
-            limbs.rightArm.rotation.x = -1.1 + pushPull * 0.42;
-            limbs.leftArm.rotation.x = -0.9 + pushPull * 0.25;
-            b.mesh.rotation.x = 0.15 + pushPull * 0.08;
-            b.mesh.position.x = 2.68 + pushPull * 0.06; // 👈 改為沿 X 軸微幅前後推拉
-            } else if (b.role === 'carry') {
-            // 師傅 3：雙手托住木板，在木料堆與木屋間來回走動
-            const walkT = (Math.sin(time * 1.4) + 1) * 0.5;
-            b.mesh.position.x = THREE.MathUtils.lerp(-2.4, -1.35, walkT);
-            b.mesh.position.z = THREE.MathUtils.lerp(1.6, 0.85, walkT);
-            const dir = Math.cos(time * 1.4) >= 0 ? 1 : -1;
-            b.mesh.rotation.y = (dir > 0) ? Math.atan2(1.05, -0.75) : Math.atan2(-1.05, 0.75);
-
-            const step = Math.sin(time * 9.0) * 0.45;
-            limbs.leftLeg.rotation.x = step;
-            limbs.rightLeg.rotation.x = -step;
-            limbs.leftArm.rotation.x = -1.25;
-            limbs.rightArm.rotation.x = -1.25;
-            b.mesh.position.y = Math.abs(Math.sin(time * 9.0)) * 0.035;
-          }
-        }
 
         // 🛝 運動島溜滑梯：NPC 溜下 -> 繞回前側 -> 爬樓梯 -> 坐下再溜（12秒無縫循環）
         if (stageSportSlide && stageSportSlide.visible && slideNPC && slideNPC.userData.limbs) {
