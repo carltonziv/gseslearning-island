@@ -1686,6 +1686,20 @@
       <iframe id="monopoly-iframe" src="about:blank" style="flex: 1; width: 100%; height: 100%; border: none; border-radius: 12px; background: #1a100a;"></iframe>
     </div>
   </div>
+
+  <!-- 🛒 森林雜貨店：熱血物語風格交易子視窗 -->
+  <div id="modal-shop" class="modal-overlay hidden" style="z-index: 300000; padding: 12px;">
+    <div class="modal-card" style="width: 94vw; max-width: 980px; height: 84vh; max-height: 760px; display: flex; flex-direction: column; padding: 10px; background: #0b1640; border: 3px solid #facc15; overflow: hidden;">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1.5px solid rgba(250, 204, 21, 0.35);">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 1.3rem;">🛒</span>
+          <h2 style="color: #fde047; font-size: 1.1rem; font-weight: 900;">森林雜貨店</h2>
+        </div>
+        <button type="button" class="drawer-close" style="background: #dc2626; color: #fff; font-weight: bold;" onclick="closeShopModal()" title="離開商店">×</button>
+      </div>
+      <iframe id="shop-iframe" src="about:blank" style="flex: 1; width: 100%; height: 100%; border: none; border-radius: 8px; background: #0b1640;"></iframe>
+    </div>
+  </div>
   
   <!-- 教師控制台彈窗 -->
   <div id="modal-teacher" class="modal-overlay hidden">
@@ -1748,6 +1762,16 @@
     <button type="button" class="btn-action" style="width:auto; padding:0 18px; background: #d97706; box-shadow: 0 4px 0 #92400e;" onclick="adminGrantGameCoins()">
       💰 發放金幣
     </button>
+  </div>
+</div>
+
+        <hr style="margin:14px 0; border:0; border-top:1px solid #e2e8f0;">
+<div class="form-group" style="background: #f0fdf4; border: 2px solid #22c55e; border-radius: 14px; padding: 12px;">
+  <label style="color: #15803d; font-size: 0.95rem; font-weight: 900;">
+    🛒 雜貨店待發放實體禮物清單（<span id="pending-store-count">0</span> 筆未領取）
+  </label>
+  <div id="pending-store-list" style="max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+    <p style="color:#94a3b8; font-size:0.85rem; text-align:center;">目前無待發放的實體物品</p>
   </div>
 </div>
         
@@ -4136,6 +4160,54 @@ async function adminGrantGameCoins() {
     alert('發放失敗：' + err.message);
   }
 }
+
+    if (db) {
+      db.ref('store_vouchers').on('value', snap => {
+        const allSeats = snap.val() || {};
+        const unclaimedList = [];
+        Object.keys(allSeats).forEach(seatKey => {
+          const orders = allSeats[seatKey] || {};
+          Object.values(orders).forEach(ord => {
+            if (ord && ord.status === '未領取') {
+              unclaimedList.push(ord);
+            }
+          });
+        });
+        unclaimedList.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        renderAdminStoreVouchers(unclaimedList);
+      });
+    }
+
+    function renderAdminStoreVouchers(list) {
+      const container = document.getElementById('pending-store-list');
+      const countEl = document.getElementById('pending-store-count');
+      if (!container || !countEl) return;
+
+      countEl.textContent = list.length;
+      if (list.length === 0) {
+        container.innerHTML = '<p style="color:#94a3b8; font-size:0.85rem; text-align:center;">目前無待發放的實體物品</p>';
+        return;
+      }
+
+      container.innerHTML = list.map(v => `
+        <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="font-size:0.88rem; color:#1e293b;">
+            <strong>${escapeHTML(v.seatNumber)}號 ${escapeHTML(v.studentName)}</strong> 購買
+            <span style="color:#d97706; font-weight:900;">${escapeHTML(v.itemName)} ${v.qty}${escapeHTML(v.unit)}</span>
+          </div>
+          <button type="button" onclick="adminConfirmStoreDelivery('${escapeHTML(v.seatNumber)}', '${escapeHTML(v.orderId)}')" style="background:#16a34a; color:#fff; border:none; border-radius:8px; padding:5px 12px; font-weight:800; font-size:0.8rem; cursor:pointer;">
+            ✅ 確認發放
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function adminConfirmStoreDelivery(seatNumber, orderId) {
+      if (!db) return;
+      await db.ref(`store_vouchers/seat_${seatNumber}/${orderId}/status`).set('已領取');
+      sendToGAS({ type: 'redeem_store_order', orderId: orderId });
+      showLiveBanner(`✅ 已確認發放 ${seatNumber}號同學的雜貨店禮物！`);
+    }
 
     // ==========================================
     // 🪙 左側通用遊戲金幣銀行與能量兌換邏輯
@@ -11234,6 +11306,12 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         return;
       }
 
+      // 🛒 點擊「森林雜貨店」直接開啟 shop.html 子視窗並暫停主島運作
+      if (islandData.id === 'wood_cabin') {
+        openShopModal();
+        return;
+      }
+
       isFocusing = true;
 
       if (islandData.id === 'sport' || islandData.id === 'nature') {
@@ -11275,6 +11353,8 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         civics: getDailyCount('civics') > 0
       };
 
+      
+
       // 以當日雲端節點覆核確保最新（例如剛審核通過的閱讀心得）
       if (db && currentStudent.seatNumber !== '訪客') {
         try {
@@ -11289,6 +11369,20 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
           }
         } catch (e) {
           console.warn('讀取當日雲端打卡失敗:', e);
+        }
+      }
+
+      let boughtCards = [];
+      if (db && currentStudent.seatNumber !== '訪客') {
+        try {
+          const cSnap = await db.ref(`player_cards/seat_${currentStudent.seatNumber}`).once('value');
+          const cMap = cSnap.val() || {};
+          boughtCards = Object.keys(cMap).filter(k => cMap[k]);
+          if (boughtCards.length > 0) {
+            await db.ref(`player_cards/seat_${currentStudent.seatNumber}`).remove();
+          }
+        } catch (e) {
+          console.warn('讀取雜貨店已購卡片失敗:', e);
         }
       }
 
@@ -11307,6 +11401,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         qSport: dailyQuests.sport ? '1' : '0',
         qReading: dailyQuests.reading ? '1' : '0',
         qCivics: dailyQuests.civics ? '1' : '0',
+        boughtCards: boughtCards.join(','),
         weather: weatherType,
         weatherText: weatherText
       });
@@ -11318,7 +11413,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         if (iframe.contentWindow) {
           iframe.contentWindow.postMessage({
             type: 'MONOPOLY_INIT',
-            payload: { uid, name, energy, coins, readCount, fitCount, dailyQuests, weather: weatherType, weatherText }
+            payload: { uid, name, energy, coins, readCount, fitCount, dailyQuests, boughtCards, weather: weatherType, weatherText }
           }, window.location.origin);
         }
       };
@@ -11362,9 +11457,52 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       }
     }
 
+    function openShopModal() {
+      if (!currentStudent || !currentStudent.seatNumber) {
+        alert('🎒 請先選擇你的座號身分登入後，再進入森林雜貨店喔！');
+        return;
+      }
+
+      // ⏸️ 暫停主網頁 3D 渲染迴圈與鏡頭控制以節省資源
+      isMainLoopPaused = true;
+      if (controls) controls.enabled = false;
+      if (typeof closeDrawer === 'function') {
+        document.getElementById('side-drawer').classList.remove('open');
+      }
+
+      const query = new URLSearchParams({
+        seat: String(currentStudent.seatNumber),
+        name: String(currentStudent.name || '小探險家'),
+        coins: String(currentStudentCoins || 0)
+      });
+
+      const iframe = document.getElementById('shop-iframe');
+      const modal = document.getElementById('modal-shop');
+      iframe.src = `./shop.html?${query.toString()}`;
+      modal.classList.remove('hidden');
+    }
+
+    function closeShopModal() {
+      const modal = document.getElementById('modal-shop');
+      const iframe = document.getElementById('shop-iframe');
+      if (modal) modal.classList.add('hidden');
+      if (iframe) iframe.src = 'about:blank';
+
+      // ▶️ 恢復鏡頭與主網頁 3D 渲染迴圈
+      if (controls && !isRidingCart && !isRidingBoat && !isRidingBalloon && !isRidingSubmarine) {
+        controls.enabled = true;
+      }
+      if (typeof resumeMainLoopFn === 'function') {
+        resumeMainLoopFn();
+      }
+    }
+
     // 🐢 監聽來自 monopoly.html 的即時同步與結算返回訊息
     window.addEventListener('message', (event) => {
       if (event.origin !== window.location.origin && event.origin !== 'null') return;
+      if (type === 'SHOP_CLOSE') {
+        closeShopModal();
+      }
 
       const { type, payload } = event.data || {};
 
