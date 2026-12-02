@@ -11177,46 +11177,78 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       openDrawer(islandData);
     }
 
-    // 🐢 開啟 2.5D 大富翁內視窗，並傳遞玩家身分、個人能量與今日任務次數
-    function openMonopolyModal() {
+// 🐢 開啟 2.5D 大富翁內視窗，傳遞【當日】四島打卡成就與新店即時天氣
+    async function openMonopolyModal() {
       if (!currentStudent || !currentStudent.seatNumber) {
         alert('🎒 請先選擇你的座號身分登入後，再進入龜山探險島喔！');
         return;
       }
 
-      // 1. 暫停主網頁 3D 渲染迴圈與鏡頭控制
       isMainLoopPaused = true;
       if (controls) controls.enabled = false;
       if (typeof closeDrawer === 'function') {
         document.getElementById('side-drawer').classList.remove('open');
       }
 
-      // 2. 讀取目前學生的姓名、個人能量，以及今日讀報／運動打卡次數
       const uid = currentStudent.guestId || `seat_${currentStudent.seatNumber}`;
       const name = currentStudent.name || '探險者';
       const energy = currentStudent.myPoints || 0;
-      const coins = currentStudentCoins || 0;             // ⬅️ 【新增 1】讀取最新通用金幣
-      const readCount = getDailyCount('reading_daily');   // 今日讀報挑戰次數
-      const fitCount = getDailyCount('sport_exercise');   // 增肌減脂任務次數
+      const coins = currentStudentCoins || 0;
+      const readCount = getDailyCount('reading_daily');
+      const fitCount = getDailyCount('sport_exercise');
+
+      // 🌟 僅計算「當日」四座學習島打卡完成狀態
+      const dailyQuests = {
+        nature: getDailyCount('nature') > 0,
+        sport: (getDailyCount('sport_exercise') + getDailyCount('sport_health')) > 0,
+        reading: (getDailyCount('reading_daily') + getDailyCount('reading_free')) > 0,
+        civics: getDailyCount('civics') > 0
+      };
+
+      // 以當日雲端節點覆核確保最新（例如剛審核通過的閱讀心得）
+      if (db && currentStudent.seatNumber !== '訪客') {
+        try {
+          const today = getTodayKey();
+          const snap = await db.ref(`daily_checkins/${today}/seat_${currentStudent.seatNumber}`).once('value');
+          const r = snap.val();
+          if (r) {
+            if ((r.nature || 0) > 0) dailyQuests.nature = true;
+            if (((r.sport_exercise || 0) + (r.sport_health || 0)) > 0) dailyQuests.sport = true;
+            if (((r.reading_daily || 0) + (r.reading_free || 0)) > 0) dailyQuests.reading = true;
+            if ((r.civics || 0) > 0) dailyQuests.civics = true;
+          }
+        } catch (e) {
+          console.warn('讀取當日雲端打卡失敗:', e);
+        }
+      }
+
+      // 取得當前新店天氣狀態 ('sunny' | 'rainy' | 'storm')
+      const weatherType = (currentWeather && currentWeather.isRaining) ? 'rainy' : (currentWeather?.type || 'sunny');
+      const weatherText = currentWeather?.text || '新店 晴朗';
 
       const query = new URLSearchParams({
         uid,
         name,
         energy: String(energy),
-        coins: String(coins),                             // ⬅️ 【新增 2】加入網址參數
+        coins: String(coins),
         readCount: String(readCount),
-        fitCount: String(fitCount)
+        fitCount: String(fitCount),
+        qNature: dailyQuests.nature ? '1' : '0',
+        qSport: dailyQuests.sport ? '1' : '0',
+        qReading: dailyQuests.reading ? '1' : '0',
+        qCivics: dailyQuests.civics ? '1' : '0',
+        weather: weatherType,
+        weatherText: weatherText
       });
 
       const iframe = document.getElementById('monopoly-iframe');
       const modal = document.getElementById('modal-monopoly');
 
-      // 3. 雙重保險：除了網址參數外，載入完成後再透過 postMessage 傳送一次最新狀態
       iframe.onload = () => {
         if (iframe.contentWindow) {
           iframe.contentWindow.postMessage({
             type: 'MONOPOLY_INIT',
-            payload: { uid, name, energy, coins, readCount, fitCount } // ⬅️ 【新增 3】加入 coins
+            payload: { uid, name, energy, coins, readCount, fitCount, dailyQuests, weather: weatherType, weatherText }
           }, window.location.origin);
         }
       };
@@ -11280,6 +11312,35 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
           }
           updateHudProfile();
         }
+      }
+
+// 🤖 橋接大富翁「解題免除過路費」向 GAS + Groq 索取題目與批改
+      if (type === 'MONOPOLY_GROQ_ACTION' && payload) {
+        (async () => {
+          try {
+            const res = await fetch(GAS_API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload.gasBody)
+            });
+            const result = await res.json();
+            if (event.source) {
+              event.source.postMessage({
+                type: 'MONOPOLY_GROQ_RESULT',
+                reqId: payload.reqId,
+                result: result
+              }, '*');
+            }
+          } catch (err) {
+            if (event.source) {
+              event.source.postMessage({
+                type: 'MONOPOLY_GROQ_RESULT',
+                reqId: payload.reqId,
+                error: err.message
+              }, '*');
+            }
+          }
+        })();
       }
 
       // 2. 遊戲正式結算或按外框 × 強制結算關閉（MONOPOLY_CLOSE）
