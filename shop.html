@@ -1,1 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>森林雜貨店</title>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background-color: #0b1640;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace, sans-serif;
+      color: #ffffff;
+    }
 
+    /* ================= 熱血物語經典雙區塊排版 ================= */
+    .shop-wrapper {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      background: linear-gradient(180deg, #0d1b52 0%, #142878 65%, #091236 100%);
+      position: relative;
+    }
+
+    /* 背景微像素貨架紋理 */
+    .shop-bg-decor {
+      position: absolute; inset: 0; bottom: 165px;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.25) 50%, transparent 50%);
+      background-size: 16px 16px, 64px 64px;
+      pointer-events: none;
+    }
+
+    /* 上半部主舞台：左側櫃台視窗 + 右側商品清單 */
+    .shop-upper {
+      flex: 1;
+      display: flex;
+      padding: 20px 26px 12px;
+      gap: 26px;
+      z-index: 2;
+      min-height: 0;
+    }
+
+    @media (max-width: 720px) {
+      .shop-upper { flex-direction: column; padding: 12px; gap: 12px; overflow-y: auto; }
+    }
+
+    /* 左側：熱血物語經典櫥窗與店長櫃台 */
+    .counter-column {
+      width: 290px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .counter-column { width: 100%; flex-direction: row; justify-content: center; gap: 14px; }
+    }
+
+    .counter-frame {
+      width: 268px;
+      background: #000000;
+      border: 4px solid #3b5998;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 頂部 4 格像素商品櫥窗 */
+    .showcase-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #1a0f0a;
+      border-bottom: 4px solid #b91c1c;
+      height: 62px;
+    }
+
+    .showcase-slot {
+      border-right: 2px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, #3b2314 0%, #140b06 100%);
+    }
+    .showcase-slot:last-child { border-right: none; }
+    .showcase-slot.active-slot {
+      background: radial-gradient(circle, #fef08a 0%, #d97706 100%);
+    }
+    .showcase-slot canvas { image-rendering: pixelated; }
+
+    /* 中央櫃台像素動畫畫布 */
+    .counter-stage {
+      width: 100%;
+      height: 148px;
+      background: #27272a;
+      position: relative;
+    }
+    .counter-stage canvas {
+      width: 100%; height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .shop-sign-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #ffffff;
+      text-shadow: 3px 3px 0 #000000;
+      text-align: center;
+    }
+
+    .wallet-pill {
+      background: rgba(0, 0, 0, 0.72);
+      border: 2.5px solid #facc15;
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    /* 右側：熱血物語價目表與憑證清單 */
+    .menu-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .menu-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      font-size: 1.32rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      text-shadow: 2.5px 2.5px 0 #000000;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background-color 0.08s;
+    }
+
+    /* 熱血物語招牌橘紅色選取光棒 */
+    .menu-row.selected {
+      background-color: #e63900;
+      box-shadow: 0 0 0 2px #ff8a65 inset;
+    }
+
+    .menu-row.sold-out {
+      color: #94a3b8;
+      opacity: 0.65;
+    }
+
+    .menu-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .menu-item-stock {
+      font-size: 0.85rem;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 2px 8px;
+      border-radius: 6px;
+      color: #fde047;
+    }
+
+    .menu-item-price {
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* 🧾 我的兌換憑證清單樣式（清楚好閱讀像素圖文，無學生端核銷按鈕） */
+    .voucher-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .voucher-card {
+      background: rgba(10, 15, 36, 0.88);
+      border: 2.5px solid #f59e0b;
+      border-radius: 10px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .voucher-card.claimed {
+      border-color: #64748b;
+      opacity: 0.72;
+    }
+
+    .voucher-icon-box {
+      width: 48px; height: 48px;
+      background: #1c130d;
+      border: 2px solid #eab308;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .voucher-icon-box canvas { image-rendering: pixelated; }
+
+    .voucher-info {
+      flex: 1;
+      font-size: 1.1rem;
+      font-weight: 900;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .voucher-status {
+      font-size: 0.92rem;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 6px;
+      text-shadow: none;
+      flex-shrink: 0;
+    }
+
+    .voucher-status.unclaimed {
+      background: #dc2626;
+      color: #ffffff;
+      border: 1.5px solid #fecaca;
+    }
+
+    .voucher-status.claimed {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    /* ================= 底部：熱血物語純黑對話框與指令列 ================= */
+    .dialog-footer {
+      height: 165px;
+      flex-shrink: 0;
+      background: #000000;
+      border-top: 4px solid #ffffff;
+      padding: 14px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 5;
+    }
+
+    .dialog-text {
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.5;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+    }
+
+    .command-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .cmd-btn {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 900;
+      padding: 6px 14px;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+    }
+
+    .cmd-btn.active {
+      background-color: #e63900;
+      color: #ffffff;
+    }
+
+    .cmd-btn.buy-confirm {
+      background-color: #16a34a;
+      color: #ffffff;
+      margin-left: auto;
+    }
+
+    .cmd-btn.buy-confirm:disabled {
+      background-color: #334155;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="shop-wrapper">
+    <div class="shop-bg-decor"></div>
+
+    <div class="shop-upper">
+      <!-- 左側：櫥窗與店長櫃台 -->
+      <div class="counter-column">
+        <div class="counter-frame">
+          <div class="showcase-row" id="showcase-row">
+            <div class="showcase-slot active-slot"><canvas width="44" height="44"></canvas></div>
+            <div class="showcase-slot"><canvas width="44" height="44"></canvas></div>
+            <div class="showcase-slot"><canvas width="44" height="44"></canvas></div>
+            <div class="showcase-slot"><canvas width="44" height="44"></canvas></div>
+          </div>
+          <div class="counter-stage">
+            <canvas id="counter-canvas" width="260" height="148"></canvas>
+          </div>
+        </div>
+        <div class="shop-sign-title">森林雜貨店</div>
+        <div class="wallet-pill">🪙 持有金幣：<span id="shop-coins">0</span></div>
+      </div>
+
+      <!-- 右側：熱血物語價目表 / 我的兌換憑證 -->
+      <div class="menu-column" id="menu-column">
+        <div class="menu-list" id="menu-list"></div>
+      </div>
+    </div>
+
+    <!-- 底部純黑對話框與指令列 -->
+    <div class="dialog-footer">
+      <div class="dialog-text" id="dialog-text">店長「歡迎光臨森林雜貨店！今天想換點什麼呢♡」</div>
+      <div class="command-bar">
+        <button type="button" class="cmd-btn active" id="cmd-cards" onclick="switchMode('cards')">策略道具卡</button>
+        <button type="button" class="cmd-btn" id="cmd-physical" onclick="switchMode('physical')">教室實體好物</button>
+        <button type="button" class="cmd-btn" id="cmd-vouchers" onclick="switchMode('vouchers')">🧾 我的兌換憑證</button>
+        <button type="button" class="cmd-btn" onclick="exitShop()">離開雜貨店</button>
+        <button type="button" class="cmd-btn buy-confirm" id="cmd-buy" onclick="confirmPurchase()">🪙 確定購買</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Firebase 與 GAS 設定（與主島共用）
+    const firebaseConfig = {
+      apiKey: "AIzaSyAiQtbWb4ewd3322xfMo5eKQ3S-rG4Xfmg",
+      authDomain: "gseslearning-island.firebaseapp.com",
+      databaseURL: "https://gseslearning-island-default-rtdb.firebaseio.com",
+      projectId: "gseslearning-island",
+      storageBucket: "gseslearning-island.firebasestorage.app",
+      messagingSenderId: "47110742027",
+      appId: "1:47110742027:web:e3781ccb0d5d71b442270e"
+    };
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxpgYPXZQAyR2Qn1OLejnUMekxvOW1Bf9-U6DyBwFoaw-st0tkQT7K8yxsU3zyXhrGj/exec";
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // 2. 讀取主島傳入的玩家資訊
+    const params = new URLSearchParams(window.location.search);
+    const playerInfo = {
+      seatNumber: params.get('seat') || '訪客',
+      name: params.get('name') || '小探險家',
+      coins: Number(params.get('coins')) || 0
+    };
+
+    let currentMode = 'cards'; // 'cards' | 'physical' | 'vouchers'
+    let selectedIndex = 0;
+    let isPurchasing = false;
+
+    const CARD_ITEMS = [
+      { id: 'INVISIBILITY_TALISMAN', name: '隱身符',       pixelType: 'talisman', price: 120, unit: '張', desc: '下次踩到他人領地免付過路費！' },
+      { id: 'SOMERSAULT_CLOUD',      name: '筋斗雲',       pixelType: 'cloud',    price: 150, unit: '張', desc: '飛往大富翁地圖上任意指定格子！' },
+      { id: 'TRAFFIC_CONE_CARD',     name: '施工三角錐卡', pixelType: 'cone',     price: 100, unit: '張', desc: '放在身後一格強制攔停對手一回合！' },
+      { id: 'LIGHT_RAIL_CARD',       name: '輕便車卡',     pixelType: 'rail',     price: 100, unit: '張', desc: '下次擲骰前進點數 ×2 倍！' },
+      { id: 'STAR_SUCK',             name: '吸星大法秘笈', pixelType: 'scroll',   price: 180, unit: '張', desc: '吸收每位其他玩家 10 枚金幣！' }
+    ];
+
+    let PHYSICAL_ITEMS = [
+      { id: 'phys_wallet', name: '可愛小錢包', pixelType: 'wallet', price: 500, stock: 2, unit: '個', desc: '教室架上的限量可愛小錢包！' },
+      { id: 'phys_eraser', name: '造型橡皮擦', pixelType: 'gift',   price: 200, stock: 5, unit: '個', desc: '實用又可愛的造型橡皮擦！' },
+      { id: 'phys_pass',   name: '免寫生字券', pixelType: 'ticket', price: 350, stock: 3, unit: '張', desc: '可折抵一次生字作業的神奇兌換券！' }
+    ];
+
+    let myVouchers = [];
+
+    // 3. 16x16 像素圖案繪製
+    const PX_COLORS = {
+      '.': null, 'K': '#1c140e', 'W': '#ffffff', 'Y': '#facc15', 'O': '#f97316',
+      'R': '#ef4444', 'B': '#3b82f6', 'C': '#06b6d4', 'G': '#22c55e', 'T': '#a16207', 'P': '#a855f7'
+    };
+    const PX_SPRITES = {
+      talisman: ['.....YYYYYY.....','.....YRRRRR.....','.....YRWWWR.....','.....YRWRWR.....','.....YRWWWR.....','.....YRPPPR.....','.....YRWPWR.....','.....YRPPPR.....','.....YRWRWR.....','.....YRWWWR.....','.....YRPPPR.....','.....YRWWWR.....','.....YRRRRR.....','.....YYYYYY.....','................','................'],
+      cloud:    ['................','................','.....WWWWWW.....','...WWWWWWWWWW...','..WWWWCCCCWWWW..','.WWWWCCCCCCWWWW.','.WWWCCCCCCCCWWW.','WWWWYYYYYYYYWWWW','WWWWCCCCCCCCWWWW','.WWWWWWWWWWWWWW.','..WWWWWWWWWWWW..','................','................','................','................','................'],
+      cone:     ['................','.......OO.......','.......OO.......','......OOOO......','......WWWW......','.....OOOOOO.....','.....OOOOOO.....','....WWWWWWWW....','....OOOOOOOO....','...OOOOOOOOOO...','..OOOOOOOOOOOO..','.OOOOOOOOOOOOOO.','KKKKKKKKKKKKKKKK','................','................','................'],
+      rail:     ['................','................','....RRRRRRRR....','...RWWWWWWWWR...','...RWBBBBBBWR...','...RRRRRRRRRR...','..OOOOOOOOOOOO..','..OOOOOOOOOOOO..','...KK......KK...','...KK......KK...','KKKKKKKKKKKKKKKK','................','................','................','................','................'],
+      scroll:   ['................','..TTTTTTTTTTTT..','..TYYYYYYYYYYT..','..TWWWWWWWWWWT..','..TWPPPPPPPPWT..','..TWPYYYYYYPWT..','..TWPYWWWWYPWT..','..TWPYWPPWYPWT..','..TWPYWWWWYPWT..','..TWPYYYYYYPWT..','..TWPPPPPPPPWT..','..TWWWWWWWWWWT..','..TYYYYYYYYYYT..','..TTTTTTTTTTTT..','................','................'],
+      wallet:   ['................','................','...TTTTTTTTTT...','..TTTTTTTTTTTT..','.TTYYYYYYYYYYTT.','.TTYTTTTTTTTYTT.','.TTYTTTTTTTWWTT.','.TTYTTTTTTWWKTT.','.TTYTTTTTTTWWTT.','.TTYTTTTTTTTYTT.','.TTYYYYYYYYYYTT.','..TTTTTTTTTTTT..','...TTTTTTTTTT...','................','................','................'],
+      gift:     ['................','....RR....RR....','...RRRR..RRRR...','....RRRRRRRR....','..BBBBBBBBBBBB..','..BBBBYYYYBBBB..','..BBBBYYYYBBBB..','..YYYYYYYYYYYY..','..BBBBYYYYBBBB..','..BBBBYYYYBBBB..','..BBBBYYYYBBBB..','..BBBBBBBBBBBB..','................','................','................','................'],
+      ticket:   ['................','................','.YYYYYYYYYYYYYY.','.YWWWWWWWWWWWWY.','.YWBBBBBBBBBBWY.','.YWBYYYYYYYYBWY.','.YWBYYYYYYYYBWY.','.YWBBBBBBBBBBWY.','.YWWWWWWWWWWWWY.','.YYYYYYYYYYYYYY.','................','................','................','................','................']
+    };
+
+    function drawPixelIcon(canvas, type) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const grid = PX_SPRITES[type] || PX_SPRITES.gift;
+      const scale = Math.floor(canvas.width / 16);
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const col = PX_COLORS[grid[y][x]];
+          if (col) {
+            ctx.fillStyle = col;
+            ctx.fillRect(x * scale, y * scale, scale, scale);
+          }
+        }
+      }
+    }
+
+    // 4. 繪製熱血物語風格「店長與顧客櫃台像素場景」
+    let animTick = 0;
+    function drawCounterScene() {
+      const cvs = document.getElementById('counter-canvas');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      ctx.clearRect(0, 0, 260, 148);
+
+      // 背景貨架層板
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(0, 0, 260, 100);
+      ctx.fillStyle = '#3f3f46';
+      ctx.fillRect(8, 28, 244, 5);
+      ctx.fillRect(8, 60, 244, 5);
+
+      //貨架上的彩色罐子裝飾
+      const jarCols = ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f97316'];
+      for (let i = 0; i < 10; i++) {
+        ctx.fillStyle = jarCols[i % jarCols.length];
+        ctx.fillRect(16 + i * 23, 14, 12, 14);
+        ctx.fillRect(20 + i * 23, 46, 12, 14);
+      }
+
+      const bob = Math.sin(animTick * 0.12) > 0 ? 0 : 2;
+
+      // 左側：雜貨店店長（遮陽帽 + 橘紅圍裙）
+      const cx = 64, cy = 44 + bob;
+      ctx.fillStyle = '#78350f'; ctx.fillRect(cx - 12, cy, 24, 10); // 頭髮
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(cx - 10, cy - 4, 26, 6); // 遮陽帽
+      ctx.fillStyle = '#fed7aa'; ctx.fillRect(cx - 10, cy + 8, 22, 20); // 臉部
+      ctx.fillStyle = '#000000'; ctx.fillRect(cx + 4, cy + 14, 4, 5); // 眼睛
+      ctx.fillStyle = '#f97316'; ctx.fillRect(cx - 12, cy + 28, 26, 32); // 圍裙身體
+
+      // 右側：來買東西的 301 小探險家
+      const px = 178, py = 42 - bob;
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(px - 12, py, 24, 12); // 頭髮
+      ctx.fillStyle = '#fed7aa'; ctx.fillRect(px - 12, py + 10, 22, 20); // 臉部
+      ctx.fillStyle = '#000000'; ctx.fillRect(px - 8, py + 16, 4, 5); // 眼睛
+      ctx.fillStyle = '#2563eb'; ctx.fillRect(px - 12, py + 30, 26, 34); // 藍色校服
+
+      // 前方紅白雙層櫃台
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(0, 96, 260, 12);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 108, 260, 8);
+      ctx.fillStyle = '#991b1b';
+      ctx.fillRect(0, 116, 260, 32);
+
+      animTick++;
+      requestAnimationFrame(drawCounterScene);
+    }
+
+    function updateShowcaseSlots(items) {
+      const slots = document.querySelectorAll('#showcase-row .showcase-slot');
+      slots.forEach((slot, idx) => {
+        const item = items[idx];
+        const cvs = slot.querySelector('canvas');
+        slot.classList.toggle('active-slot', idx === (selectedIndex % 4));
+        if (item) {
+          drawPixelIcon(cvs, item.pixelType);
+        } else {
+          cvs.getContext('2d').clearRect(0, 0, cvs.width, cvs.height);
+        }
+      });
+    }
+
+    function renderMenu() {
+      const listEl = document.getElementById('menu-list');
+      const buyBtn = document.getElementById('cmd-buy');
+      listEl.innerHTML = '';
+
+      if (currentMode === 'vouchers') {
+        buyBtn.style.display = 'none';
+        if (myVouchers.length === 0) {
+          listEl.innerHTML = '<div style="padding:24px; font-size:1.1rem; color:#cbd5e1;">目前還沒有任何兌換憑證喔！</div>';
+          setDialog('店長「你目前還沒有購買紀錄喔，快挑幾樣喜歡的寶物吧！」');
+          return;
+        }
+        setDialog('店長「這是你的兌換憑證清單！顯示『未領取』的實體物品，記得拿給老師領取喔！」');
+        const grid = document.createElement('div');
+        grid.className = 'voucher-grid';
+
+        myVouchers.forEach(v => {
+          const isUnclaimed = v.status === '未領取';
+          const card = document.createElement('div');
+          card.className = 'voucher-card' + (isUnclaimed ? '' : ' claimed');
+          const statusLabel = isUnclaimed ? '未領取' : (v.status === '已自動入袋' ? '已入大富翁卡包' : '已領取');
+          card.innerHTML = `
+            <div class="voucher-icon-box"><canvas width="40" height="40"></canvas></div>
+            <div class="voucher-info">${v.itemName} ${v.qty}${v.unit}</div>
+            <div class="voucher-status ${isUnclaimed ? 'unclaimed' : 'claimed'}">${statusLabel}</div>
+          `;
+          grid.appendChild(card);
+          drawPixelIcon(card.querySelector('canvas'), v.pixelType);
+        });
+        listEl.appendChild(grid);
+        return;
+      }
+
+      buyBtn.style.display = 'inline-block';
+      const items = currentMode === 'cards' ? CARD_ITEMS : PHYSICAL_ITEMS;
+      if (selectedIndex >= items.length) selectedIndex = 0;
+      updateShowcaseSlots(items);
+
+      items.forEach((item, idx) => {
+        const isSoldOut = (currentMode === 'physical' && item.stock <= 0);
+        const row = document.createElement('div');
+        row.className = 'menu-row' + (idx === selectedIndex ? ' selected' : '') + (isSoldOut ? ' sold-out' : '');
+        const stockTag = currentMode === 'physical'
+          ? `<span class="menu-item-stock">${isSoldOut ? '已售完' : `剩 ${item.stock}${item.unit}`}</span>`
+          : '';
+        row.innerHTML = `
+          <div class="menu-item-left">
+            <span>${item.name}</span>
+            ${stockTag}
+          </div>
+          <div class="menu-item-price">${item.price}</div>
+        `;
+        row.onclick = () => {
+          selectedIndex = idx;
+          renderMenu();
+        };
+        listEl.appendChild(row);
+      });
+
+      const activeItem = items[selectedIndex];
+      if (activeItem) {
+        const isSoldOut = (currentMode === 'physical' && activeItem.stock <= 0);
+        buyBtn.disabled = isSoldOut || isPurchasing;
+        setDialog(`店長「【${activeItem.name}】${activeItem.desc}（需要 ${activeItem.price} 枚金幣）」`);
+      }
+    }
+
+    function setDialog(text) {
+      document.getElementById('dialog-text').textContent = text;
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      selectedIndex = 0;
+      document.getElementById('cmd-cards').classList.toggle('active', mode === 'cards');
+      document.getElementById('cmd-physical').classList.toggle('active', mode === 'physical');
+      document.getElementById('cmd-vouchers').classList.toggle('active', mode === 'vouchers');
+      renderMenu();
+    }
+
+    async function confirmPurchase() {
+      if (isPurchasing || currentMode === 'vouchers') return;
+      if (!playerInfo.seatNumber || playerInfo.seatNumber === '訪客') {
+        setDialog('店長「訪客探險家不能賒帳喔，請先用 301 班級座號登入再來買吧！」');
+        return;
+      }
+
+      const items = currentMode === 'cards' ? CARD_ITEMS : PHYSICAL_ITEMS;
+      const item = items[selectedIndex];
+      if (!item) return;
+
+      if (playerInfo.coins < item.price) {
+        setDialog(`店長「哎呀！你的金幣不夠買【${item.name}】耶（還差 ${item.price - playerInfo.coins} 枚）！」`);
+        return;
+      }
+
+      isPurchasing = true;
+      document.getElementById('cmd-buy').disabled = true;
+
+      try {
+        // 1. 檢查限制並扣減庫存
+        if (currentMode === 'cards') {
+          const cardSnap = await db.ref(`player_cards/seat_${playerInfo.seatNumber}/${item.id}`).once('value');
+          if (cardSnap.val()) {
+            setDialog(`店長「你的卡包裡已經有 1 張【${item.name}】囉，每種卡片限持 1 張！」`);
+            isPurchasing = false;
+            renderMenu();
+            return;
+          }
+        } else {
+          const stockRef = db.ref(`general_store/stocks/${item.id}`);
+          const tx = await stockRef.transaction(curr => {
+            const val = (curr === null || curr === undefined) ? item.stock : curr;
+            if (val <= 0) return;
+            return val - 1;
+          });
+          if (!tx.committed) {
+            setDialog(`店長「手慢一步！架上的【${item.name}】剛剛被別人買光啦！」`);
+            isPurchasing = false;
+            renderMenu();
+            return;
+          }
+          item.stock = tx.snapshot.val();
+        }
+
+        // 2. 扣除通用金幣
+        const walletRef = db.ref(`game_wallets/seat_${playerInfo.seatNumber}`);
+        await walletRef.transaction(curr => Math.max(0, (curr || 0) - item.price));
+
+        // 3. 策略卡寫入雲端卡包
+        if (currentMode === 'cards') {
+          await db.ref(`player_cards/seat_${playerInfo.seatNumber}/${item.id}`).set(true);
+        }
+
+        // 4. 建立兌換憑證並寫入 Google 試算表
+        const orderId = `ord_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+        const statusText = currentMode === 'cards' ? '已自動入袋' : '未領取';
+
+        await db.ref(`store_vouchers/seat_${playerInfo.seatNumber}/${orderId}`).set({
+          orderId,
+          seatNumber: playerInfo.seatNumber,
+          studentName: playerInfo.name,
+          category: currentMode,
+          itemName: item.name,
+          pixelType: item.pixelType,
+          qty: 1,
+          unit: item.unit,
+          cost: item.price,
+          status: statusText,
+          timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+
+        // 寫入試算表（例如：宇謙購買1個架上的可愛小錢包）
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            type: 'record_store_purchase',
+            orderId,
+            seatNumber: playerInfo.seatNumber,
+            studentName: playerInfo.name,
+            itemName: item.name,
+            qty: 1,
+            unit: item.unit,
+            cost: item.price,
+            status: statusText
+          })
+        }).catch(() => {});
+
+        // 推播通知全班
+        db.ref('island_stats/recent_activity').push({
+          student: `${playerInfo.seatNumber}號 ${playerInfo.name}`,
+          msg: `在森林雜貨店購買了 1 ${item.unit}【${item.name}】！`,
+          time: firebase.database.ServerValue.TIMESTAMP
+        });
+
+        setDialog(currentMode === 'cards'
+          ? `店長「謝謝惠顧！【${item.name}】已經放進你的大富翁卡包囉♡」`
+          : `店長「謝謝惠顧！【${item.name} 1${item.unit}】已登記在你的兌換憑證，下課記得找老師領取喔♡」`);
+      } catch (err) {
+        setDialog('店長「結帳時訊號好像有點不穩，請再試一次看看！」');
+      } finally {
+        isPurchasing = false;
+        renderMenu();
+      }
+    }
+
+    function exitShop() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'SHOP_CLOSE' }, window.location.origin);
+      }
+    }
+
+    // 支援鍵盤上下鍵與 Enter 鍵操作（還原 FC 經典手感）
+    window.addEventListener('keydown', (e) => {
+      if (currentMode === 'vouchers') return;
+      const items = currentMode === 'cards' ? CARD_ITEMS : PHYSICAL_ITEMS;
+      if (e.key === 'ArrowUp') {
+        selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+        renderMenu();
+      } else if (e.key === 'ArrowDown') {
+        selectedIndex = (selectedIndex + 1) % items.length;
+        renderMenu();
+      } else if (e.key === 'Enter') {
+        confirmPurchase();
+      }
+    });
+
+    // 初始化：監聽即時金幣、庫存、憑證與試算表商品清單
+    async function initShop() {
+      drawCounterScene();
+      document.getElementById('shop-coins').textContent = playerInfo.coins;
+
+      if (playerInfo.seatNumber && playerInfo.seatNumber !== '訪客') {
+        db.ref(`game_wallets/seat_${playerInfo.seatNumber}`).on('value', snap => {
+          playerInfo.coins = snap.val() || 0;
+          document.getElementById('shop-coins').textContent = playerInfo.coins;
+          renderMenu();
+        });
+
+        db.ref(`store_vouchers/seat_${playerInfo.seatNumber}`).on('value', snap => {
+          const val = snap.val() || {};
+          myVouchers = Object.values(val).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+          if (currentMode === 'vouchers') renderMenu();
+        });
+      }
+
+      // 讀取試算表「雜貨店商品設定」
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ type: 'get_store_items' })
+        });
+        const data = await res.json();
+        if (data && data.status === 'success' && Array.isArray(data.items) && data.items.length > 0) {
+          PHYSICAL_ITEMS = data.items;
+        }
+      } catch (e) {}
+
+      // 監聽 Firebase 實體庫存即時變動
+      db.ref('general_store/stocks').on('value', snap => {
+        const stockMap = snap.val() || {};
+        PHYSICAL_ITEMS.forEach(it => {
+          if (typeof stockMap[it.id] === 'number') it.stock = stockMap[it.id];
+        });
+        if (currentMode === 'physical') renderMenu();
+      });
+
+      renderMenu();
+    }
+
+    initShop();
+  </script>
+</body>
+</html>
