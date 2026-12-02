@@ -1448,6 +1448,50 @@
         pickupPrefix: '持有',
         desc: '無償徵收當下所在格子的他人所有權（無主地不可用）。'
       }
+      // 🌟【新增：四座學習島當日打卡專屬卡】
+      RANGER_PATROL_CARD: {
+        id: 'RANGER_PATROL_CARD',
+        name: '山林巡守隊卡',
+        pixelType: 'item_ranger',
+        pickupPrefix: '解鎖',
+        desc: '【生態島獎勵】踩到森林或公園類領地時，過路費直接全免！（自動觸發後消耗）'
+      },
+      DICE_MASTER_CARD: {
+        id: 'DICE_MASTER_CARD',
+        name: '骰子大師卡',
+        pixelType: 'item_dice_master',
+        pickupPrefix: '解鎖',
+        desc: '【運動島獎勵】指定前進 1～3 步，用來精準踩點或躲開對手昂貴地產！'
+      },
+      WISDOM_KEY_CARD: {
+        id: 'WISDOM_KEY_CARD',
+        name: '智慧之鑰卡',
+        pixelType: 'item_wisdom_key',
+        pickupPrefix: '解鎖',
+        desc: '【閱讀島獎勵】持有即可開啟地圖上的神秘寶箱（內含 100 枚金幣）！'
+      },
+      GOOD_CITIZEN_CARD: {
+        id: 'GOOD_CITIZEN_CARD',
+        name: '良民卡',
+        pixelType: 'item_citizen',
+        pickupPrefix: '解鎖',
+        desc: '【公民島獎勵】觸發「反省孤島」懲罰時自動抵銷免除一次！'
+      },
+      // 🚧【新增：經過探險補給站獲得的策略道具卡】
+      TRAFFIC_CONE_CARD: {
+        id: 'TRAFFIC_CONE_CARD',
+        name: '施工三角錐卡',
+        pixelType: 'item_cone',
+        pickupPrefix: '補給獲得',
+        desc: '在身後一格放置施工路障，強制讓經過或踩到的對手停下來一回合！'
+      },
+      LIGHT_RAIL_CARD: {
+        id: 'LIGHT_RAIL_CARD',
+        name: '輕便車卡',
+        pixelType: 'item_rail',
+        pickupPrefix: '補給獲得',
+        desc: '搭乘龜山輕便車！下一次擲骰前進點數 ×2 倍！'
+      }
     };
 
     // 🎵 龜山探險島背景音樂控制（預設關閉）
@@ -1519,10 +1563,25 @@
       }
     };
 
-    function calcTollFee(price) {
-      return Math.max(1, Math.ceil(price * TOLL_RATIO));
-    }
+    function calcTollFee(price, tile = null) {
+      let fee = Math.max(1, Math.ceil(price * TOLL_RATIO));
+      if (!tile) return fee;
 
+      if (GameState.weather === 'sunny') {
+        // ☀️ 晴朗天氣：觀光景點過路費額外 +20%
+        const scenicSpots = ['烏來瀑布', '翡翠觀景台', '濛濛谷秘境', '廣興河濱公園', '新店溪畔公園', '內洞森林遊樂區', '生態賞鳥亭'];
+        if (scenicSpots.includes(tile.name)) {
+          fee = Math.ceil(fee * 1.2);
+        }
+      } else if (GameState.weather === 'rainy') {
+        // 🌧️ 雨天：水庫與發電廠蓄水豐沛，過路費變成 2 倍
+        const hydroSpots = ['翡翠水庫', '桂山發電廠', '龜山水力發電廠遺址'];
+        if (hydroSpots.includes(tile.name)) {
+          fee = fee * 2;
+        }
+      }
+      return fee;
+    }
     function calcQuestDice(readCount, fitCount) {
       const hasCompletedAny = (Number(readCount) || 0) > 0 || (Number(fitCount) || 0) > 0;
       return BASE_DICE + (hasCompletedAny ? QUEST_BONUS_DICE : 0);
@@ -1786,6 +1845,12 @@
       isOnReflectionIsland: false,
       isInvisible: false,        // 👻 隱身符啟動狀態
       ownedItems: [],            // 🎒 持有道具陣列（每樣最多 1 個）
+      dailyQuests: { nature: false, sport: false, reading: false, civics: false },
+      weather: 'sunny',          // ☀️ 'sunny' 晴天 | 'rainy' 雨天
+      weatherText: '新店 晴朗',
+      doubleRollActive: false,   // 🚋 輕便車卡：下次擲骰點數 ×2
+      treasureTiles: [],         // 🎁 地圖上隨機放置的 2 個寶箱格 ID
+      coneTraps: {},             // 🚧 施工三角錐路障 { tileIndex: ownerUid }
       ownedTileIds: [],
       phase: 'LOBBY',
       roomId: null,
@@ -1819,6 +1884,18 @@
           const coinVal = Number(params.get('coins'));
           if (!Number.isNaN(coinVal) && coinVal >= 0) GameState.coins = coinVal;
         }
+        if (params.has('qNature')) {
+          GameState.dailyQuests = {
+            nature: params.get('qNature') === '1',
+            sport: params.get('qSport') === '1',
+            reading: params.get('qReading') === '1',
+            civics: params.get('qCivics') === '1'
+          };
+        }
+        if (params.has('weather')) {
+          GameState.weather = params.get('weather');
+          GameState.weatherText = params.get('weatherText') || '新店 晴朗';
+        }
         if (params.has('readCount') || params.has('fitCount')) {
           GameState.readChallengeCount = Math.max(0, Number(params.get('readCount')) || 0);
           GameState.fitnessQuestCount = Math.max(0, Number(params.get('fitCount')) || 0);
@@ -1833,6 +1910,9 @@
           if (type === 'MONOPOLY_INIT' && payload) {
             if (payload.uid) GameState.uid = payload.uid;
             if (payload.name) GameState.playerName = String(payload.name).trim();
+            if (payload.dailyQuests) GameState.dailyQuests = payload.dailyQuests;
+            if (payload.weather) GameState.weather = payload.weather;
+            if (payload.weatherText) GameState.weatherText = payload.weatherText;
             if (typeof payload.energy === 'number') GameState.personalEnergy = payload.energy;
             if (typeof payload.readCount === 'number') GameState.readChallengeCount = payload.readCount;
             if (typeof payload.fitCount === 'number') GameState.fitnessQuestCount = payload.fitCount;
@@ -1889,6 +1969,25 @@
           joinBtn.disabled = false;
           joinBtn.textContent = '🔍 隨機配對加入';
         }
+        const dq = GameState.dailyQuests || {};
+        const grantedCards = [];
+        const giveOnce = (cardId, label) => {
+          grantedCards.push(label);
+          if (!GameState.ownedItems.includes(cardId)) GameState.ownedItems.push(cardId);
+        };
+
+        if (dq.nature) giveOnce('RANGER_PATROL_CARD', '🌿山林巡守隊卡');
+        if (dq.sport) giveOnce('DICE_MASTER_CARD', '🎲骰子大師卡');
+        if (dq.reading) giveOnce('WISDOM_KEY_CARD', '🗝️智慧之鑰卡');
+        if (dq.civics) giveOnce('GOOD_CITIZEN_CARD', '🏛️良民卡');
+
+        const weatherTag = GameState.weather === 'rainy'
+          ? '🌧️ 雨天（山路25%滑行／水庫電廠過路費×2）'
+          : '☀️ 晴天（觀光景點過路費+20%）';
+
+        bonusChip.innerHTML = (grantedCards.length > 0
+          ? `✨ 今日打卡贈卡：<strong style="color:#ffd54f;">${grantedCards.join('、')}</strong> ｜ `
+          : '') + `<span style="color:#7ee8fa;">${weatherTag}</span>`;
         HUD.update();
       },
       closeAndReturn() {
@@ -2780,6 +2879,14 @@
       return { id: index, gx: pos.gx, gy: pos.gy, ...bp, ownerUid: null, ownerName: '', ownerNpcId: null };
     });
 
+    // 🎁 開局隨機在 2 個普通格子上放置神秘寶箱（需「智慧之鑰卡」才能開啟）
+    function initRandomTreasureChests() {
+      const candidates = BOARD_TILES.filter(t => t.id > 0 && t.type === 'PROPERTY').map(t => t.id);
+      candidates.sort(() => Math.random() - 0.5);
+      GameState.treasureTiles = candidates.slice(0, 2);
+    }
+    initRandomTreasureChests();
+
     const totalPurchasableCount = BOARD_TILES.filter(t => t.type === 'PROPERTY').length;
     const drawerTotalEl = document.getElementById('drawer-total-count');
     if (drawerTotalEl) drawerTotalEl.textContent = totalPurchasableCount;
@@ -2883,6 +2990,12 @@
         item_cloud: ['................','................','.....WWWWWW.....','...WWWWWWWWWW...','..WWWWEEEEWWWW..','.WWWWEEEEEEWWWW.','.WWWEEEEEEEEWWW.','WWWWYYYYYYYYWWWW','WWWWEEEEEEEEWWWW','.WWWWWWWWWWWWWW.','..WWWWWWWWWWWW..','................','................','................','................','................'],
         item_talisman: ['.....YYYYYY.....','.....YRRRRR.....','.....YRWWWR.....','.....YRWRWR.....','.....YRWWWR.....','.....YRPPPR.....','.....YRWPWR.....','.....YRPPPR.....','.....YRWRWR.....','.....YRWWWR.....','.....YRPPPR.....','.....YRWWWR.....','.....YRRRRR.....','.....YYYYYY.....','................','................'],
         item_deed_cert: ['................','..WWWWWWWWWWWW..','..WTTTTTTTTTTW..','..WTLLLLLLLLTW..','..WTLRRRRRRLTW..','..WTLRRRRRRLTW..','..WTLLLLLLLLTW..','..WTLCCCCCCLTW..','..WTLCCCCCCLTW..','..WTLLYYYYLLTW..','..WTLLYYYYLLTW..','..WTTTTTTTTTTW..','..WWWWWWWWWWWW..','................','................','................']
+        item_ranger: ['................','...GGGGGGGGGG...','..GGGGGGGGGGGG..','..GYYYYYYYYYYG..','..GYGGGGGGGGYG..','..GYGWWWWWWGYG..','..GYGWGGGGWGYG..','..GYGWGGGGWGYG..','..GYGWWWWWWGYG..','..GYGGGGGGGGYG..','..GYYYYYYYYYYG..','..GGGGGGGGGGGG..','...GGGGGGGGGG...','................','................','................'],
+        item_dice_master: ['................','..WWWWWWWWWWWW..','.WWWWWWWWWWWWWW.','.WWWRRWWWWWWWWW.','.WWWRRWWWWWWWWW.','.WWWWWWWWWWWWWW.','.WWWWWWWRRWWWWW.','.WWWWWWWRRWWWWW.','.WWWWWWWWWWWWWW.','.WWWWWWWWWWRRWW.','.WWWWWWWWWWRRWW.','.WWWWWWWWWWWWWW.','..WWWWWWWWWWWW..','................','................','................'],
+        item_wisdom_key: ['................','.....YYYYYY.....','....YYYYYYYY....','....YY....YY....','....YYYYYYYY....','.....YYYYYY.....','.......YY.......','.......YYYY.....','.......YY.......','.......YYYY.....','.......YY.......','................','................','................','................','................'],
+        item_citizen: ['................','..BBBBBBBBBBBB..','.BBBBBBBBBBBBBB.','.BBYYYYYYYYYYBB.','.BBYWWWWWWWWYBB.','.BBYWBBBBBBWYBB.','.BBYWBYYYYBWYBB.','.BBYWBYYYYBWYBB.','.BBYWBBBBBBWYBB.','.BBYWWWWWWWWYBB.','.BBYYYYYYYYYYBB.','.BBBBBBBBBBBBBB.','..BBBBBBBBBBBB..','................','................','................'],
+        item_cone: ['................','.......OO.......','.......OO.......','......OOOO......','......WWWW......','.....OOOOOO.....','.....OOOOOO.....','....WWWWWWWW....','....OOOOOOOO....','...OOOOOOOOOO...','..OOOOOOOOOOOO..','.OOOOOOOOOOOOOO.','CCCCCCCCCCCCCCCC','................','................','................'],
+        item_rail: ['................','................','....RRRRRRRR....','...RWWWWWWWWR...','...RWBBBBBBWR...','...RRRRRRRRRR...','..OOOOOOOOOOOO..','..OOOOOOOOOOOO..','...CC......CC...','...CC......CC...','CCCCCCCCCCCCCCCC','................','................','................','................','................']
       },
       drawToCanvas(canvas, type, thickness = 6, offsetY = 1) {
         if (!canvas) return;
@@ -3042,6 +3155,14 @@
         }
 
         const nextIdx = pawn.stepQueue.shift();
+        // 🚧 檢查該格是否有他人放置的「施工三角錐」路障
+        const trapOwner = GameState.coneTraps[nextIdx];
+        if (trapOwner && trapOwner !== pawn.uid) {
+          delete GameState.coneTraps[nextIdx]; // 觸發後移除三角錐
+          pawn.stepQueue = []; // 清空剩餘步數，強制停在這一格！
+          const trapT = BOARD_TILES[nextIdx];
+          FloatingTexts.spawn(trapT.gx, trapT.gy, '🚧 撞上施工三角錐！強制停下！', '#ff8a65');
+        }
         const currT = BOARD_TILES[pawn.tileIndex];
         const nextT = BOARD_TILES[nextIdx];
         pawn.startPos = { gx: currT.gx, gy: currT.gy };
@@ -3255,7 +3376,11 @@
         diceBox.classList.add('rolling');
         const myPawn = PawnManager.pawns[GameState.uid];
         const currentIdx = myPawn ? myPawn.tileIndex : 0;
-        const finalSteps = getSmartDiceRoll(currentIdx);
+        let finalSteps = getSmartDiceRoll(currentIdx);
+        if (GameState.doubleRollActive) {
+          finalSteps *= 2;
+          GameState.doubleRollActive = false;
+        }
         let ticks = 0;
         const rollInterval = setInterval(() => {
           renderDiceFace(Math.floor(Math.random() * 6) + 1);
@@ -3272,11 +3397,69 @@
       },
       handleTileArrival(tileIndex) {
         const tile = BOARD_TILES[tileIndex];
+
+        // 🎁 1. 檢查該格是否有未開啟的「神秘寶箱」（需智慧之鑰卡）
+        const chestIdx = GameState.treasureTiles.indexOf(tile.id);
+        if (chestIdx !== -1) {
+          const hasKey = GameState.ownedItems.includes('WISDOM_KEY_CARD');
+          if (hasKey) {
+            // 消耗智慧之鑰卡並開啟寶箱獲得 100 金幣
+            GameState.ownedItems = GameState.ownedItems.filter(id => id !== 'WISDOM_KEY_CARD');
+            GameState.treasureTiles.splice(chestIdx, 1);
+            GameState.coins += 100;
+            MultiplayerManager.syncMyPlayerStats();
+            this.update();
+            FloatingTexts.spawn(tile.gx, tile.gy, '🗝️ 智慧之鑰開啟寶箱！獲得 +100 🪙！', '#ffd54f');
+            alert(`🎉 恭喜！你使用【智慧之鑰卡】打開了藏在「${tile.name}」的神秘寶箱，獲得 100 枚金幣！`);
+          } else {
+            FloatingTexts.spawn(tile.gx, tile.gy, '🔒 發現神秘寶箱（需智慧之鑰卡才能開啟）', '#cbb094');
+          }
+        }
+
+        // 🌧️ 2. 雨天天氣：山區路段 25% 機率滑行 ±1 格
+        const mountainRoads = ['屈尺古道', '紅河谷越嶺道', '信賢吊橋步道', '龜山古道入口'];
+        if (GameState.weather === 'rainy' && mountainRoads.includes(tile.name) && Math.random() < 0.25) {
+          const slideDir = Math.random() < 0.5 ? 1 : -1;
+          FloatingTexts.spawn(tile.gx, tile.gy, `🌧️ 雨天山路濕滑！滑行 ${slideDir > 0 ? '+1' : '-1'} 格！`, '#81d4fa');
+          setTimeout(() => {
+            PawnManager.enqueueSteps(GameState.uid, slideDir, (slidIdx) => {
+              MultiplayerManager.syncMyPosition(slidIdx);
+              this.handleTileArrival(slidIdx);
+            });
+          }, 600);
+          return;
+        }
+
+        // 🏕️ 3. 經過或抵達「探險補給站」給予一次性策略道具（施工三角錐卡 或 輕便車卡）
+        if (tile.name === '探險補給站') {
+          const rewardCardId = Math.random() < 0.5 ? 'TRAFFIC_CONE_CARD' : 'LIGHT_RAIL_CARD';
+          const cardInfo = ITEM_CATALOG[rewardCardId];
+          if (!GameState.ownedItems.includes(rewardCardId)) {
+            GameState.ownedItems.push(rewardCardId);
+          }
+          this.update();
+          FloatingTexts.spawn(tile.gx, tile.gy, `🏕️ 補給站贈送【${cardInfo.name}】！`, '#80cbc4');
+          alert(`🏕️ 抵達探險補給站！獲得策略道具：【${cardInfo.name}】\n${cardInfo.desc}`);
+          GameState.phase = 'IDLE';
+          MultiplayerManager.advanceNextTurn();
+          return;
+        }
+
         if (tile.type === 'ITEM') {
           this.openItemPickupModal(tile);
         } else if (tile.type === 'FATE') {
           this.openFateModal(tile);
         } else if (tile.type === 'CHANCE') {
+          // 🏛️ 良民卡：若抽到「反省孤島」懲罰，自動消耗良民卡免除一次！
+          if (tile.chanceType === 'REFLECTION_ISLAND' && GameState.ownedItems.includes('GOOD_CITIZEN_CARD')) {
+            GameState.ownedItems = GameState.ownedItems.filter(id => id !== 'GOOD_CITIZEN_CARD');
+            this.update();
+            FloatingTexts.spawn(tile.gx, tile.gy, '🏛️ 良民卡發動！免除反省孤島懲罰！', '#81c784');
+            alert('🏛️ 觸發【良民卡】效果！因為你平時表現優良，成功免除本次「反省孤島」懲罰！');
+            GameState.phase = 'IDLE';
+            MultiplayerManager.advanceNextTurn();
+            return;
+          }
           this.openChanceModal(tile);
         } else if (tile.type === 'PROPERTY') {
           if (!tile.ownerUid) {
@@ -3294,6 +3477,17 @@
             GameState.phase = 'IDLE';
             MultiplayerManager.advanceNextTurn();
           } else {
+            // 🌿 山林巡守隊卡：踩到森林或公園類地產時過路費全免
+            const isForestOrPark = ['forest', 'scout', 'teahut'].includes(tile.pixelType);
+            if (isForestOrPark && GameState.ownedItems.includes('RANGER_PATROL_CARD')) {
+              GameState.ownedItems = GameState.ownedItems.filter(id => id !== 'RANGER_PATROL_CARD');
+              this.update();
+              FloatingTexts.spawn(tile.gx, tile.gy, '🌿 山林巡守隊卡生效！森林公園免過路費！', '#81c784');
+              alert(`🌿 使用【山林巡守隊卡】！進入「${tile.name}」免付過路費！`);
+              GameState.phase = 'IDLE';
+              MultiplayerManager.advanceNextTurn();
+              return;
+            }
             this.openTollModal(tile);
           }
         } else if (tile.type === 'START') {
@@ -3619,6 +3813,72 @@
           document.getElementById('ui-tile-info').innerHTML =
             `📜 <strong>${getMyShortName()}</strong> 出示【土地徵收證明】，無償徵收了原屬 ${prevOwnerName} 的 <strong>${currTile.name}</strong>！`;
         }
+        // 6. 骰子大師卡：指定前進 1～3 步
+        if (itemId === 'DICE_MASTER_CARD') {
+          this.toggleDeedDrawer(false);
+          GameState.phase = 'MODAL';
+          this.update();
+
+          const modal = document.getElementById('modal-item-target');
+          document.getElementById('item-target-title').textContent = '🎲 使用【骰子大師卡】';
+          document.getElementById('item-target-desc').textContent = '請選擇要精準前進的步數（1～3 步）：';
+          const listEl = document.getElementById('item-target-list');
+          listEl.innerHTML = '';
+
+          [1, 2, 3].forEach(stepNum => {
+            const targetIdx = ((myPawn ? myPawn.tileIndex : 0) + stepNum) % BOARD_TILES.length;
+            const targetTile = BOARD_TILES[targetIdx];
+            const btn = document.createElement('button');
+            btn.className = 'target-option-btn';
+            btn.innerHTML = `<span>🎲 前進 ${stepNum} 步</span><span style="font-size:0.78rem;color:#ffd54f;">抵達：${targetTile.name}</span>`;
+            btn.onclick = () => {
+              modal.classList.remove('show');
+              consumeItem();
+              GameState.phase = 'MOVING';
+              this.update();
+              FloatingTexts.spawn(myPawn.gx, myPawn.gy, `🎲 骰子大師指定前進 ${stepNum} 步！`, '#ffd54f');
+              PawnManager.enqueueSteps(GameState.uid, stepNum, (arrivedIdx) => {
+                MultiplayerManager.syncMyPosition(arrivedIdx);
+                this.handleTileArrival(arrivedIdx);
+              });
+            };
+            listEl.appendChild(btn);
+          });
+
+          document.getElementById('item-target-cancel-btn').onclick = () => {
+            modal.classList.remove('show');
+            GameState.phase = 'IDLE';
+            this.update();
+          };
+          modal.classList.add('show');
+          return;
+        }
+
+        // 7. 施工三角錐卡：放在身後一格強制攔截對手
+        if (itemId === 'TRAFFIC_CONE_CARD') {
+          const curIdx = myPawn ? myPawn.tileIndex : 0;
+          const behindIdx = (curIdx - 1 + BOARD_TILES.length) % BOARD_TILES.length;
+          const behindTile = BOARD_TILES[behindIdx];
+
+          GameState.coneTraps[behindIdx] = GameState.uid;
+          consumeItem();
+          this.toggleDeedDrawer(false);
+          this.update();
+          FloatingTexts.spawn(behindTile.gx, behindTile.gy, '🚧 放置施工三角錐路障！', '#ffb74d');
+          alert(`🚧 已在身後的「${behindTile.name}」放置施工三角錐！下一位經過或踩到的對手將被強制攔停！`);
+          return;
+        }
+
+        // 8. 輕便車卡：下一次擲骰點數 ×2
+        if (itemId === 'LIGHT_RAIL_CARD') {
+          GameState.doubleRollActive = true;
+          consumeItem();
+          this.toggleDeedDrawer(false);
+          this.update();
+          if (myPawn) FloatingTexts.spawn(myPawn.gx, myPawn.gy, '🚋 輕便車啟動！下次擲骰點數 ×2！', '#80deea');
+          alert('🚋 已啟動【輕便車卡】！你這回合擲出的骰子點數將會 ×2 倍！');
+          return;
+        }
       },
       openChanceModal(tile) {
         GameState.phase = 'MODAL';
@@ -3738,34 +3998,121 @@
       openTollModal(tile) {
         GameState.phase = 'MODAL'; this.update();
         const modal = document.getElementById('modal-toll');
-        const tollFee = calcTollFee(tile.price);
+        const tollFee = calcTollFee(tile.price, tile);
         drawNpcAvatarToCanvas(document.getElementById('toll-owner-preview'), tile.ownerNpcId || 'ranger');
         document.getElementById('toll-title').textContent = `💸 進入 ${tile.ownerName} 的【${tile.name}】`;
         const actionsDiv = document.getElementById('toll-actions');
         actionsDiv.innerHTML = '';
 
-        if (GameState.coins >= tollFee) {
-          document.getElementById('toll-desc').innerHTML = `地價 ${tile.price} 🪙，需支付 30% 過路費：<strong style="color:#ffab91;font-size:1.1rem;">${tollFee} 🪙</strong>`;
-          const payBtn = document.createElement('button'); payBtn.className = 'btn btn-warning'; payBtn.textContent = `💸 支付 ${tollFee} 🪙 過路費`;
-          payBtn.onclick = () => { GameState.coins -= tollFee; MultiplayerManager.sendTollPayment(tile, tollFee); FloatingTexts.spawn(tile.gx, tile.gy, `支付過路費 -${tollFee} 🪙`, '#ff8a65'); this.closeTollModal(); };
-          actionsDiv.appendChild(payBtn);
-        } else {
-          const deficit = tollFee - GameState.coins;
-          const neededEnergy = Math.ceil(deficit / EXCHANGE_RATE);
-          if (GameState.personalEnergy >= neededEnergy) {
-            document.getElementById('toll-desc').innerHTML = `需支付過路費 <strong style="color:#ffab91;">${tollFee} 🪙</strong>（目前僅有 ${GameState.coins} 🪙）。<br>可使用 <strong style="color:#7ee8fa;">${neededEnergy} ⚡ 個人能量</strong> 自動兌換並支付！`;
-            const exPayBtn = document.createElement('button'); exPayBtn.className = 'btn btn-primary'; exPayBtn.textContent = `⚡ 兌換 ${neededEnergy} 能量並支付`;
-            exPayBtn.onclick = () => { GameState.personalEnergy -= neededEnergy; GameState.coins += neededEnergy * EXCHANGE_RATE; GameState.coins -= tollFee; MultiplayerManager.sendTollPayment(tile, tollFee); FloatingTexts.spawn(tile.gx, tile.gy, `兌換並支付 -${tollFee} 🪙`, '#ffab91'); this.closeTollModal(); };
-            actionsDiv.appendChild(exPayBtn);
+        // 執行實際扣款付款的內部函式
+        const executePayToll = () => {
+          if (GameState.coins >= tollFee) {
+            GameState.coins -= tollFee;
+            MultiplayerManager.sendTollPayment(tile, tollFee);
+            FloatingTexts.spawn(tile.gx, tile.gy, `支付過路費 -${tollFee} 🪙`, '#ff8a65');
+            this.closeTollModal();
           } else {
-            const maxGained = GameState.personalEnergy * EXCHANGE_RATE;
-            const totalPayable = GameState.coins + maxGained;
-            document.getElementById('toll-desc').innerHTML = `需支付過路費 <strong style="color:#ffab91;">${tollFee} 🪙</strong>，但您的金幣與能量皆不足！<br>將盡力交付身上所有資源（共 <strong style="color:#ffd17a;">${totalPayable} 🪙</strong>）給地主。`;
-            const bankruptBtn = document.createElement('button'); bankruptBtn.className = 'btn btn-warning'; bankruptBtn.textContent = `交付所有資源 (${totalPayable} 🪙)`;
-            bankruptBtn.onclick = () => { GameState.personalEnergy = 0; GameState.coins = 0; if (totalPayable > 0) MultiplayerManager.sendTollPayment(tile, totalPayable); FloatingTexts.spawn(tile.gx, tile.gy, `傾囊支付 -${totalPayable} 🪙`, '#ef5350'); this.closeTollModal(); };
-            actionsDiv.appendChild(bankruptBtn);
+            const deficit = tollFee - GameState.coins;
+            const neededEnergy = Math.ceil(deficit / EXCHANGE_RATE);
+            if (GameState.personalEnergy >= neededEnergy) {
+              GameState.personalEnergy -= neededEnergy;
+              GameState.coins += neededEnergy * EXCHANGE_RATE;
+              GameState.coins -= tollFee;
+              MultiplayerManager.sendTollPayment(tile, tollFee);
+              FloatingTexts.spawn(tile.gx, tile.gy, `兌換並支付 -${tollFee} 🪙`, '#ffab91');
+              this.closeTollModal();
+            } else {
+              const totalPayable = GameState.coins + GameState.personalEnergy * EXCHANGE_RATE;
+              GameState.personalEnergy = 0;
+              GameState.coins = 0;
+              if (totalPayable > 0) MultiplayerManager.sendTollPayment(tile, totalPayable);
+              FloatingTexts.spawn(tile.gx, tile.gy, `傾囊支付 -${totalPayable} 🪙`, '#ef5350');
+              this.closeTollModal();
+            }
           }
-        }
+        };
+
+        // 顯示過路費說明
+        document.getElementById('toll-desc').innerHTML =
+          `地價 ${tile.price} 🪙，需支付過路費：<strong style="color:#ffab91;font-size:1.1rem;">${tollFee} 🪙</strong>` +
+          `<div id="groq-quiz-box" style="margin-top:10px; text-align:left; background:rgba(0,0,0,0.3); padding:10px; border-radius:10px; display:none;"></div>`;
+
+        // 按鈕 1：直接支付過路費
+        const payBtn = document.createElement('button');
+        payBtn.className = 'btn btn-warning';
+        payBtn.textContent = `💸 直接支付 ${tollFee} 🪙`;
+        payBtn.onclick = executePayToll;
+        actionsDiv.appendChild(payBtn);
+
+        // 按鈕 2：🧠 挑戰 Groq AI 解題免除過路費
+        const quizBtn = document.createElement('button');
+        quizBtn.className = 'btn btn-primary';
+        quizBtn.textContent = '🧠 挑戰解題全免';
+        quizBtn.onclick = async () => {
+          quizBtn.disabled = true;
+          payBtn.disabled = true;
+          const qBox = document.getElementById('groq-quiz-box');
+          qBox.style.display = 'block';
+          qBox.innerHTML = '⏳ 正在向 Groq AI 索取題目（依據試算表出題條件）...';
+
+          const callParentGroq = (gasBody) => new Promise((resolve, reject) => {
+            const reqId = 'gq_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            const timer = setTimeout(() => { window.removeEventListener('message', onMsg); reject(new Error('連線逾時')); }, 15000);
+            function onMsg(ev) {
+              if (ev.data && ev.data.type === 'MONOPOLY_GROQ_RESULT' && ev.data.reqId === reqId) {
+                clearTimeout(timer);
+                window.removeEventListener('message', onMsg);
+                if (ev.data.error) reject(new Error(ev.data.error));
+                else resolve(ev.data.result);
+              }
+            }
+            window.addEventListener('message', onMsg);
+            window.parent.postMessage({ type: 'MONOPOLY_GROQ_ACTION', payload: { reqId, gasBody } }, '*');
+          });
+
+          try {
+            // 向 GAS / Groq 索取題目（參考試算表條件出題）
+            const qData = await callParentGroq({ type: 'get_monster_question' });
+            const questionText = qData.question || '請計算：125 × 4 = ?';
+
+            qBox.innerHTML = `
+              <div style="color:#ffd54f; font-weight:800; margin-bottom:6px;">📝 挑戰題目：</div>
+              <div style="color:#fff; font-size:0.9rem; margin-bottom:8px; line-height:1.45;">${questionText}</div>
+              <input type="text" id="groq-ans-input" placeholder="請輸入你的答案..." style="width:100%; padding:8px; border-radius:8px; border:1.5px solid #ffd54f; background:#1c130d; color:#fff; font-weight:bold; margin-bottom:8px;">
+              <button type="button" id="groq-submit-ans" class="btn btn-primary" style="width:100%; justify-content:center;">✨ 送交 Groq AI 批改</button>
+            `;
+
+            document.getElementById('groq-submit-ans').onclick = async () => {
+              const ansVal = document.getElementById('groq-ans-input').value.trim();
+              if (!ansVal) { alert('請先輸入答案喔！'); return; }
+              const subBtn = document.getElementById('groq-submit-ans');
+              subBtn.disabled = true;
+              subBtn.textContent = '🤖 Groq 正在批改中...';
+
+              const evalRes = await callParentGroq({
+                type: 'evaluate_monster_answer',
+                question: questionText,
+                studentAnswer: ansVal,
+                seatNumber: GameState.uid,
+                studentName: getMyShortName()
+              });
+
+              if (evalRes && evalRes.passed) {
+                alert(`🎉 答對了！${evalRes.feedback || ''}\n本回合過路費 ${tollFee} 🪙 全部免除！`);
+                FloatingTexts.spawn(tile.gx, tile.gy, '🧠 解題成功！過路費全免！', '#81c784');
+                this.closeTollModal();
+              } else {
+                alert(`❌ 答錯囉！${evalRes?.feedback || ''}\n必須支付原本的過路費 ${tollFee} 🪙！`);
+                executePayToll();
+              }
+            };
+          } catch (err) {
+            alert('題庫連線失敗，改為直接支付過路費：' + err.message);
+            executePayToll();
+          }
+        };
+        actionsDiv.appendChild(quizBtn);
+
         modal.classList.add('show');
       },
       closeTollModal() { document.getElementById('modal-toll').classList.remove('show'); GameState.phase = 'IDLE'; MultiplayerManager.advanceNextTurn(); },
@@ -4670,6 +5017,30 @@ drawDynamicPropsAndHighlights(ctx, now) {
           this.drawIsoDiamond(ctx, isl.sx, isl.sy - 24, 0.80, '#ff8a80', 2.8, 'rgba(255, 82, 82, 0.18)');
           ctx.restore();
         }
+  // 🎁 繪製地圖上的 2 個神秘寶箱
+        (GameState.treasureTiles || []).forEach(tId => {
+          const t = BOARD_TILES[tId];
+          if (!t) return;
+          const { sx, sy } = this.gridToIso(t.gx, t.gy);
+          const bob = Math.sin(now * 0.005) * 2.5;
+          ctx.save();
+          ctx.font = '18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🎁', sx + 18, sy - 28 + bob);
+          ctx.restore();
+        });
+
+        // 🚧 繪製地圖上的施工三角錐路障
+        Object.keys(GameState.coneTraps || {}).forEach(tId => {
+          const t = BOARD_TILES[Number(tId)];
+          if (!t) return;
+          const { sx, sy } = this.gridToIso(t.gx, t.gy);
+          ctx.save();
+          ctx.font = '18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🚧', sx - 18, sy - 26);
+          ctx.restore();
+        });
       },
 
       getStackedPawnSprite(npc) {
