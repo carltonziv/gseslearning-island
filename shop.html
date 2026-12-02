@@ -679,10 +679,9 @@
 
     function exitShop() {
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'SHOP_CLOSE' }, window.location.origin);
+        window.parent.postMessage({ type: 'SHOP_CLOSE' }, '*');
       }
     }
-
     // 支援鍵盤上下鍵與 Enter 鍵操作（還原 FC 經典手感）
     window.addEventListener('keydown', (e) => {
       if (currentMode === 'vouchers') return;
