@@ -1900,6 +1900,13 @@
           GameState.readChallengeCount = Math.max(0, Number(params.get('readCount')) || 0);
           GameState.fitnessQuestCount = Math.max(0, Number(params.get('fitCount')) || 0);
         }
+        if (params.has('boughtCards') && params.get('boughtCards')) {
+          params.get('boughtCards').split(',').forEach(cid => {
+            if (ITEM_CATALOG[cid] && !GameState.ownedItems.includes(cid)) {
+              GameState.ownedItems.push(cid);
+            }
+          });
+        }
         renderDiceFace(5);
         this.updatePlayerNameDisplay();
         this.recalculateInitialDice();
