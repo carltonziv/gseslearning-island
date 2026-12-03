@@ -25,7 +25,7 @@
 
     /* 背景微像素貨架紋理 */
     .shop-bg-decor {
-      position: absolute; inset: 0; bottom: 165px;
+      position: absolute; inset: 0; bottom: 138px;
       background-image:
         radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
         linear-gradient(90deg, rgba(0, 0, 0, 0.25) 50%, transparent 50%);
@@ -37,7 +37,7 @@
     .shop-upper {
       flex: 1;
       display: flex;
-      padding: 12px 24px 8px; /* 原本是 20px 26px 12px */
+      padding: 12px 24px 8px;
       gap: 24px;
       z-index: 2;
       min-height: 0;
@@ -47,7 +47,7 @@
       .shop-upper { flex-direction: column; padding: 12px; gap: 12px; overflow-y: auto; }
     }
 
-    /* 左側：熱血物語經典櫥窗與店長：櫃台 */
+    /* 左側：熱血物語經典櫥窗與店長櫃台 */
     .counter-column {
       width: 280px;
       flex-shrink: 0;
@@ -55,7 +55,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px; /* 原本是 10px */
+      gap: 6px;
     }
 
     @media (max-width: 720px) {
@@ -72,12 +72,12 @@
     }
 
     /* 頂部 4 格像素商品櫥窗 */
-   .showcase-row {
+    .showcase-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       background: #1a0f0a;
       border-bottom: 4px solid #b91c1c;
-      height: 52px; /* 原本是 62px */
+      height: 52px;
     }
 
     .showcase-slot {
@@ -96,8 +96,8 @@
     /* 中央櫃台像素動畫畫布 */
     .counter-stage {
       width: 100%;
-      height: 132px; /* 原本是 148px */
-      background: #27272a;
+      height: 136px;
+      background: #c85a17;
       position: relative;
     }
     .counter-stage canvas {
@@ -107,7 +107,7 @@
     }
 
     .shop-sign-title {
-      font-size: 1.35rem; /* 原本是 1.55rem */
+      font-size: 1.35rem;
       font-weight: 900;
       letter-spacing: 0.12em;
       color: #ffffff;
@@ -115,11 +115,11 @@
       text-align: center;
     }
 
-   .wallet-pill {
+    .wallet-pill {
       background: rgba(0, 0, 0, 0.72);
       border: 2.5px solid #facc15;
       border-radius: 10px;
-      padding: 4px 14px; /* 原本是 6px 14px */
+      padding: 4px 14px;
       font-size: 0.95rem;
       font-weight: 900;
       color: #fde047;
@@ -146,8 +146,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 16px;
-      font-size: 1.32rem;
+      padding: 9px 16px;
+      font-size: 1.3rem;
       font-weight: 900;
       letter-spacing: 0.06em;
       color: #ffffff;
@@ -250,7 +250,7 @@
 
     /* ================= 底部：熱血物語純黑對話框與指令列 ================= */
     .dialog-footer {
-      height: 138px; /* 原本是 165px */
+      height: 138px;
       flex-shrink: 0;
       background: #000000;
       border-top: 4px solid #ffffff;
@@ -262,9 +262,9 @@
     }
 
     .dialog-text {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 800;
-      line-height: 1.5;
+      line-height: 1.45;
       color: #ffffff;
       letter-spacing: 0.04em;
     }
@@ -281,7 +281,7 @@
       border: none;
       color: #ffffff;
       font-family: inherit;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 900;
       padding: 6px 14px;
       cursor: pointer;
@@ -311,14 +311,14 @@
     <div class="shop-bg-decor"></div>
 
     <div class="shop-upper">
-      <!-- 左側：櫥窗與店長：櫃台 -->
+      <!-- 左側：櫥窗與女店長＆白衣顧客場景 -->
       <div class="counter-column">
         <div class="counter-frame">
           <div class="showcase-row" id="showcase-row">
-            <div class="showcase-slot active-slot"><canvas width="44" height="44"></canvas></div>
-            <div class="showcase-slot"><canvas width="44" height="44"></canvas></div>
-            <div class="showcase-slot"><canvas width="44" height="44"></canvas></div>
-            <div class="showcase-slot"><canvas width="44" height="44"></canvas></div>
+            <div class="showcase-slot active-slot"><canvas width="40" height="40"></canvas></div>
+            <div class="showcase-slot"><canvas width="40" height="40"></canvas></div>
+            <div class="showcase-slot"><canvas width="40" height="40"></canvas></div>
+            <div class="showcase-slot"><canvas width="40" height="40"></canvas></div>
           </div>
           <div class="counter-stage">
             <canvas id="counter-canvas" width="260" height="148"></canvas>
@@ -425,77 +425,87 @@
       }
     }
 
-    // 4. 16-bit《熱血物語》風格精細像素角色矩陣與調色盤
+    // 4. 模仿參考圖：左側藍洋裝女店長 ＋ 右側白制服男學生顧客
     const RETRO_CHAR_PALETTE = {
       '.': null,
-      'K': '#120d10', // 16-bit 漫畫黑描邊
-      'S': '#ffcca8', // 膚色亮面
-      's': '#d98a5f', // 膚色陰影
-      'W': '#ffffff', // 頭巾／圍裙／眼白亮面
-      'w': '#cbd5e1', // 白色陰影
-      'H': '#1e293b', // 刺蝟黑髮
+      'K': '#140c0a', // 16-bit 漫畫黑描邊
+      'H': '#1e1618', // 烏黑髮色
       'h': '#475569', // 頭髮高光
-      'O': '#f97316', // 店長橘衫亮面
-      'o': '#c2410c', // 店長橘衫陰影
-      'B': '#2563eb', // 國夫藍制服亮面
-      'b': '#1e3a8a', // 國夫藍制服陰影
-      'R': '#ef4444'  // 腮紅細節
+      'P': '#fca5a5', // 髮夾粉紅飾點
+      'S': '#f8a58c', // 暖橘紅膚色亮面（還原原圖經典色調）
+      's': '#d97762', // 膚色陰影
+      'W': '#ffffff', // 白色制服／眼白亮面
+      'w': '#cbd5e1', // 白色制服陰影
+      'B': '#1d4ed8', // 女店長寶藍洋裝主色
+      'b': '#1e3a8a', // 洋裝暗部陰影
+      'C': '#60a5fa', // 裙擺亮藍條紋
+      'R': '#dc2626'  // 腮紅／嘴唇紅
     };
 
-    // 🧑‍🍳 笑臉頭巾店長（24x24 精細像素，面向右方熱情招呼）
-    const SHOPKEEPER_16BIT = [
-      '......KKKKKKKKKK........',
-      '....KKWWWWWWWWWWKK......',
-      '...KWWWWWWWWWWWWWWK.....',
-      '..KWWwWWWWWWWWWWwWWKK...',
-      '..KWwSSSSSSSSSSSSwWKKK..',
-      '..KKSSSSSSSSSSSSSSKK.KK.',
-      '..KSSSSSSSSSSSSSSSSK..K.',
-      '..KSSSSKKSSSSKKSSSSK....',
-      '..KSSSK..KSSK..KSSSK....',
-      '..KSSSRRSSSSSSRRSSSK....',
-      '..KSSSSSSSSSSSSSSSSK....',
-      '...KSSSSKKKKKKSSSSK.....',
-      '...KSSSSKWWWWKSSSSK.....',
-      '....KssssKKKKssssK......',
-      '.....KKKKKKKKKKKK.......',
-      '...KKOOOOOOOOOOOOKK.....',
-      '..KOOoWWWWWWWWWWoOOK....',
-      '.KOOooWWWWwWWWWwOoOOK...',
-      '.KSSKOWWWWwWWWWwOKSSK...',
-      '.KSSKOWWWWWWWWWWOKSSK...',
-      '..KK.KWWWWwWWWWwK.KK....',
-      '.....KWWWWwWWWWwK.......',
-      '.....KWWWWWWWWWWK.......',
-      '.....KKKKKKKKKKKK.......'
+    // 👧 左側女店長（長髮馬尾＋藍洋裝，面向右方站立在櫃檯旁，22x30 像素）
+    const FEMALE_SHOPKEEPER_16BIT = [
+      '....KKKKKKKKKK........',
+      '...KHHHHHHHHHHK.......',
+      '..KHHHHHHHHHHHHK......',
+      '..KHHPhHHHHHHHHK......',
+      '..KHHHHSSSSSSSSK......',
+      '..KHHHSSSSSSSSSSK.....',
+      '..KHHHSSSSKKKSSSK.....',
+      '..KHHKSSSSWWKSSSK.....',
+      '..KHHKSSSSKKKSSSK.....',
+      '..KHHHSSSSSSSSSSK.....',
+      '..KHHHSSSSsKKKSSK.....',
+      '..KHHHKssssSSSSK......',
+      '..KHHHK.KKKKKKK.......',
+      '..KHHK.KBBBBBBBK......',
+      '...KK..KBBbSSSSK......',
+      '.......KBBbSSSSSK.....',
+      '......KBBBBbSSSSK.....',
+      '.....KBBBBBBbSSSK.....',
+      '....KBBBBBBBBbKK......',
+      '...KBBBBBBBBBBBK......',
+      '...KCCCCCCCCCCCK......',
+      '...KBBBBBBBBBBBK......',
+      '....KKKKKKKKKKK.......',
+      '.......KSSsK..........',
+      '.......KSSsK..........',
+      '.......KSSsK..........',
+      '......KBBBBBK.........',
+      '......KbbbbbbK........',
+      '......KKKKKKKK........'
     ];
 
-    // 👦 熱血學生顧客（24x24 精細像素，面向左方思考挑選）
-    const STUDENT_16BIT = [
-      '.......KK..KK..KK.......',
-      '......KHHKKHHKKHHK......',
-      '.....KHHHHHHHHHHHHK.....',
-      '....KHHhHHHHHHHHhHHK....',
-      '....KHHHHHHHHHHHHHHK....',
-      '...KHHSSSSSSSSSSSSHHK...',
-      '...KHSSSSSSSSSSSSSSHK...',
-      '...KSSSSKKKSSKKKSSSSK...',
-      '...KSSSSWWKSSWWKSSSSK...',
-      '...KSSSSKKKSSKKKSSSSK...',
-      '...KSSSSSSSSSSSSSSSSK...',
-      '....KSSSSsKKKKsSSSSK....',
-      '....KsssssSSSSsssssK....',
-      '.....KKKKKKKKKKKKKK.....',
-      '....KKBBBBBBBBBBBBKK....',
-      '...KBBbBBBBWWBBBBbBBK...',
-      '..KBBbbBBBBWWBBBBbbBBK..',
-      '..KBBbKBBBBWWBBBBKbBBK..',
-      '..KSSSKBBBBWWBBBBKSSSK..',
-      '..KSSSKBBBBWWBBBBKSSSK..',
-      '...KKK.KBBBBBBBBK.KKK...',
-      '.......KBBbBBbBBK.......',
-      '.......KBBbBBbBBK.......',
-      '.......KKKKKKKKKK.......'
+    // 👦 右側男學生顧客（飛機頭＋白立領制服＋雙手微握胸前，面向左方，22x30 像素）
+    const WHITE_UNIFORM_CUSTOMER_16BIT = [
+      '.....KKKKKKKKKKK......',
+      '....KHHHHHHHHHHHK.....',
+      '...KHHHHHHHHHHHHHK....',
+      '...KHHHHHHSSSSSSSSK...',
+      '...KHHHHSSSSSSSSSSK...',
+      '....KHHHSSSSSSSSSSK...',
+      '....KSSSKKKSSKKKSSK...',
+      '....KSSSWWKSSWWKSSK...',
+      '....KSSSKKKSSKKKSSK...',
+      '....KSSSSSSSSSSSSSK...',
+      '....KSSKKKKKKSSSSSK...',
+      '.....KssssssssssSK....',
+      '......KKKKKKKKKKK.....',
+      '....KKWWWWWWWWWWWKK...',
+      '...KWWwWWWWWWWWWwWWK..',
+      '..KWWwwWWWWWWWWWWwwWK.',
+      '..KWWwKSSSKWWKSSSKwWK.',
+      '..KWWwKSSSKWWKSSSKwWK.',
+      '..KWWwKKKKKWWKKKKKwWK.',
+      '...KWWwWWWWWWWWWWwWK..',
+      '....KWWWWWWWWWWWWWK...',
+      '....KwwWWWWWWWWWwwK...',
+      '....KKKKKKKKKKKKKKK...',
+      '.....KWWWWWKWWWWWK....',
+      '.....KWWwWWKWWwWWK....',
+      '.....KWWwWWKWWwWWK....',
+      '.....KWWwWWKWWwWWK....',
+      '....KHHHHHHKHHHHHHK...',
+      '....KKKKKKKKKKKKKKK...'
     ];
 
     function draw16BitSprite(ctx, matrix, startX, startY, pxSize) {
@@ -516,7 +526,7 @@
       }
     }
 
-    // 繪製 16-bit《熱血物語》風格「店長與顧客櫃台像素場景」
+    // 繪製 16-bit《熱血物語》風格商店場景（還原附圖構圖與色調）
     let animTick = 0;
     function drawCounterScene() {
       const cvs = document.getElementById('counter-canvas');
@@ -525,59 +535,66 @@
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, 260, 148);
 
-      // 1. 16-bit 深棕木牆與垂直木紋陰影
-      ctx.fillStyle = '#2b1810';
-      ctx.fillRect(0, 0, 260, 108);
-      ctx.fillStyle = '#382015';
-      for (let x = 0; x < 260; x += 16) {
-        ctx.fillRect(x, 0, 2, 108);
+      // 1. 暖橘棕商店牆面（上半部 y: 0 ~ 102）
+      ctx.fillStyle = '#c85a17';
+      ctx.fillRect(0, 0, 260, 102);
+
+      // 2. 深紅棕木地板（下半部 y: 102 ~ 148）
+      ctx.fillStyle = '#7f1d1d';
+      ctx.fillRect(0, 102, 260, 46);
+      ctx.fillStyle = '#5c1414';
+      ctx.fillRect(0, 102, 260, 3);
+
+      // 3. 左側牆面兩張淺橘色價目表海報
+      [14, 46].forEach(px => {
+        ctx.fillStyle = '#fdba74';
+        ctx.fillRect(px, 28, 22, 32);
+        // 海報上方兩個小釘孔與字跡紋理
+        ctx.fillStyle = '#9a3412';
+        ctx.fillRect(px + 4, 31, 2, 2);
+        ctx.fillRect(px + 16, 31, 2, 2);
+        ctx.fillStyle = '#fb923c';
+        ctx.fillRect(px + 4, 38, 14, 2);
+        ctx.fillRect(px + 4, 44, 10, 2);
+        ctx.fillRect(px + 4, 50, 12, 2);
+      });
+
+      // 4. 右側四層紅棕書櫃／商品陳列架
+      const shelfX = 104, shelfY = 24, shelfW = 152, shelfH = 92;
+      ctx.fillStyle = '#5c190c';
+      ctx.fillRect(shelfX, shelfY, shelfW, shelfH);
+      ctx.fillStyle = '#9a3412';
+      ctx.fillRect(shelfX + 3, shelfY + 3, shelfW - 6, shelfH - 6);
+
+      // 四層木層板與直立書籍／商品盒
+      for (let row = 0; row < 4; row++) {
+        const ry = shelfY + 6 + row * 21;
+        // 層板深色底槽
+        ctx.fillStyle = '#451208';
+        ctx.fillRect(shelfX + 6, ry, shelfW - 12, 16);
+
+        // 層架上的直立商品書盒
+        for (let b = 0; b < 11; b++) {
+          const bx = shelfX + 10 + b * 12;
+          ctx.fillStyle = (b % 3 === 0) ? '#ea580c' : '#f97316';
+          ctx.fillRect(bx, ry + 2, 9, 13);
+          ctx.fillStyle = '#fdba74';
+          ctx.fillRect(bx + 2, ry + 4, 2, 9);
+        }
       }
 
-      // 2. 雙層立體木質貨架（含亮面高光與下方陰影）
-      const shelfYs = [32, 66];
-      shelfYs.forEach(sy => {
-        ctx.fillStyle = '#8c522b';
-        ctx.fillRect(6, sy, 248, 5);
-        ctx.fillStyle = '#c47b47';
-        ctx.fillRect(6, sy, 248, 2);
-        ctx.fillStyle = '#140a06';
-        ctx.fillRect(6, sy + 5, 248, 3);
-      });
+      // 5. 左側女店長身旁的小木櫃檯（畫在女店長前方營造靠櫃檯站姿）
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(72, 92, 26, 42);
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(74, 94, 22, 38);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(72, 92, 28, 4); // 櫃檯桌面高光
 
-      // 3. 貨架上的 16-bit 彩色道具罐（帶黑框與高光標籤）
-      const jarCols = ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f97316', '#a855f7'];
-      shelfYs.forEach((sy, rIdx) => {
-        for (let i = 0; i < 8; i++) {
-          const jx = 12 + i * 30;
-          const jy = sy - 16;
-          ctx.fillStyle = '#120a06';
-          ctx.fillRect(jx - 1, jy - 1, 14, 17);
-          ctx.fillStyle = jarCols[(i + rIdx * 2) % jarCols.length];
-          ctx.fillRect(jx, jy, 12, 15);
-          ctx.fillStyle = '#fffbeb';
-          ctx.fillRect(jx + 2, jy + 2, 4, 4);
-          ctx.fillRect(jx + 2, jy + 9, 8, 3);
-        }
-      });
-
-      // 4. 繪製 16-bit 店長與顧客（pxSize = 3，尺寸 72x72）
-      const bob = Math.sin(animTick * 0.12) > 0 ? 0 : 2;
-      draw16BitSprite(ctx, SHOPKEEPER_16BIT, 30, 42 + bob, 3);
-      draw16BitSprite(ctx, STUDENT_16BIT, 156, 40 - bob, 3);
-
-      // 5. 前景經典紅白雙層櫃台（帶黑邊描線與立體陰影）
-      ctx.fillStyle = '#120a06';
-      ctx.fillRect(0, 102, 260, 46);
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(0, 104, 260, 8);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(0, 110, 260, 2);
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(0, 112, 260, 8);
-      ctx.fillStyle = '#991b1b';
-      ctx.fillRect(0, 120, 260, 28);
-      ctx.fillStyle = '#7f1d1d';
-      ctx.fillRect(0, 140, 260, 8);
+      // 6. 繪製左側女店長 & 右側白衣男顧客（pxSize = 3，尺寸 66x87）
+      const bob = Math.sin(animTick * 0.12) > 0 ? 0 : 1;
+      draw16BitSprite(ctx, FEMALE_SHOPKEEPER_16BIT, 22, 47, 3);
+      draw16BitSprite(ctx, WHITE_UNIFORM_CUSTOMER_16BIT, 152, 46 + bob, 3);
 
       animTick++;
       requestAnimationFrame(drawCounterScene);
