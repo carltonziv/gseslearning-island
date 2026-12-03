@@ -11378,9 +11378,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
           const cSnap = await db.ref(`player_cards/seat_${currentStudent.seatNumber}`).once('value');
           const cMap = cSnap.val() || {};
           boughtCards = Object.keys(cMap).filter(k => cMap[k]);
-          if (boughtCards.length > 0) {
-            await db.ref(`player_cards/seat_${currentStudent.seatNumber}`).remove();
-          }
+          
         } catch (e) {
           console.warn('讀取雜貨店已購卡片失敗:', e);
         }
@@ -11511,7 +11509,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         return;
       }
 
-      // 1. 遊戲進行中的即時能量同步（防止玩家按 F5 重新整理或強關瀏覽器逃避扣分）
+      // 1. 遊戲進行中的即時能量同步
       if (type === 'MONOPOLY_SYNC_ENERGY' && payload && typeof payload.personalEnergy === 'number') {
         if (currentStudent && currentStudent.seatNumber !== '訪客') {
           if (monopolyStartEnergy === null) {
@@ -11524,6 +11522,11 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
             if (matched) matched.points = payload.personalEnergy;
           }
           updateHudProfile();
+        }
+      }
+      if (type === 'MONOPOLY_CONSUME_BOUGHT_CARDS') {
+        if (db && currentStudent && currentStudent.seatNumber && currentStudent.seatNumber !== '訪客') {
+          db.ref(`player_cards/seat_${currentStudent.seatNumber}`).remove();
         }
       }
 
