@@ -2359,6 +2359,10 @@
                 this.syncMyPlayerStats();
                 HUD.updateTurnPanel();
                 HUD.update();
+                if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'MONOPOLY_CONSUME_BOUGHT_CARDS' }, '*');
+        }
+      },
                 GameState.handlingSkipTurn = false;
                 this.advanceNextTurn();
               });
