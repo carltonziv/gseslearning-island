@@ -37,8 +37,8 @@
     .shop-upper {
       flex: 1;
       display: flex;
-      padding: 20px 26px 12px;
-      gap: 26px;
+      padding: 12px 24px 8px; /* 原本是 20px 26px 12px */
+      gap: 24px;
       z-index: 2;
       min-height: 0;
     }
@@ -49,12 +49,13 @@
 
     /* 左側：熱血物語經典櫥窗與店長：櫃台 */
     .counter-column {
-      width: 290px;
+      width: 280px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      justify-content: center;
+      gap: 6px; /* 原本是 10px */
     }
 
     @media (max-width: 720px) {
@@ -71,12 +72,12 @@
     }
 
     /* 頂部 4 格像素商品櫥窗 */
-    .showcase-row {
+   .showcase-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       background: #1a0f0a;
       border-bottom: 4px solid #b91c1c;
-      height: 62px;
+      height: 52px; /* 原本是 62px */
     }
 
     .showcase-slot {
@@ -95,7 +96,7 @@
     /* 中央櫃台像素動畫畫布 */
     .counter-stage {
       width: 100%;
-      height: 148px;
+      height: 132px; /* 原本是 148px */
       background: #27272a;
       position: relative;
     }
@@ -106,7 +107,7 @@
     }
 
     .shop-sign-title {
-      font-size: 1.55rem;
+      font-size: 1.35rem; /* 原本是 1.55rem */
       font-weight: 900;
       letter-spacing: 0.12em;
       color: #ffffff;
@@ -114,12 +115,12 @@
       text-align: center;
     }
 
-    .wallet-pill {
+   .wallet-pill {
       background: rgba(0, 0, 0, 0.72);
       border: 2.5px solid #facc15;
       border-radius: 10px;
-      padding: 6px 14px;
-      font-size: 1rem;
+      padding: 4px 14px; /* 原本是 6px 14px */
+      font-size: 0.95rem;
       font-weight: 900;
       color: #fde047;
       text-shadow: 2px 2px 0 #000;
@@ -249,11 +250,11 @@
 
     /* ================= 底部：熱血物語純黑對話框與指令列 ================= */
     .dialog-footer {
-      height: 165px;
+      height: 138px; /* 原本是 165px */
       flex-shrink: 0;
       background: #000000;
       border-top: 4px solid #ffffff;
-      padding: 14px 26px;
+      padding: 10px 24px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
