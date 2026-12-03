@@ -187,7 +187,7 @@
       flex-shrink: 0;
     }
 
-    /* 🧾 我的兌換憑證清單樣式（清楚好閱讀像素圖文，無學生端核銷按鈕） */
+    /* 🧾 我的兌換憑證清單樣式 */
     .voucher-grid {
       display: flex;
       flex-direction: column;
@@ -409,6 +409,7 @@
     function drawPixelIcon(canvas, type) {
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const grid = PX_SPRITES[type] || PX_SPRITES.gift;
       const scale = Math.floor(canvas.width / 16);
@@ -423,53 +424,159 @@
       }
     }
 
-    // 4. 繪製熱血物語風格「店長：與顧客櫃台像素場景」
+    // 4. 16-bit《熱血物語》風格精細像素角色矩陣與調色盤
+    const RETRO_CHAR_PALETTE = {
+      '.': null,
+      'K': '#120d10', // 16-bit 漫畫黑描邊
+      'S': '#ffcca8', // 膚色亮面
+      's': '#d98a5f', // 膚色陰影
+      'W': '#ffffff', // 頭巾／圍裙／眼白亮面
+      'w': '#cbd5e1', // 白色陰影
+      'H': '#1e293b', // 刺蝟黑髮
+      'h': '#475569', // 頭髮高光
+      'O': '#f97316', // 店長橘衫亮面
+      'o': '#c2410c', // 店長橘衫陰影
+      'B': '#2563eb', // 國夫藍制服亮面
+      'b': '#1e3a8a', // 國夫藍制服陰影
+      'R': '#ef4444'  // 腮紅細節
+    };
+
+    // 🧑‍🍳 笑臉頭巾店長（24x24 精細像素，面向右方熱情招呼）
+    const SHOPKEEPER_16BIT = [
+      '......KKKKKKKKKK........',
+      '....KKWWWWWWWWWWKK......',
+      '...KWWWWWWWWWWWWWWK.....',
+      '..KWWwWWWWWWWWWWwWWKK...',
+      '..KWwSSSSSSSSSSSSwWKKK..',
+      '..KKSSSSSSSSSSSSSSKK.KK.',
+      '..KSSSSSSSSSSSSSSSSK..K.',
+      '..KSSSSKKSSSSKKSSSSK....',
+      '..KSSSK..KSSK..KSSSK....',
+      '..KSSSRRSSSSSSRRSSSK....',
+      '..KSSSSSSSSSSSSSSSSK....',
+      '...KSSSSKKKKKKSSSSK.....',
+      '...KSSSSKWWWWKSSSSK.....',
+      '....KssssKKKKssssK......',
+      '.....KKKKKKKKKKKK.......',
+      '...KKOOOOOOOOOOOOKK.....',
+      '..KOOoWWWWWWWWWWoOOK....',
+      '.KOOooWWWWwWWWWwOoOOK...',
+      '.KSSKOWWWWwWWWWwOKSSK...',
+      '.KSSKOWWWWWWWWWWOKSSK...',
+      '..KK.KWWWWwWWWWwK.KK....',
+      '.....KWWWWwWWWWwK.......',
+      '.....KWWWWWWWWWWK.......',
+      '.....KKKKKKKKKKKK.......'
+    ];
+
+    // 👦 熱血學生顧客（24x24 精細像素，面向左方思考挑選）
+    const STUDENT_16BIT = [
+      '.......KK..KK..KK.......',
+      '......KHHKKHHKKHHK......',
+      '.....KHHHHHHHHHHHHK.....',
+      '....KHHhHHHHHHHHhHHK....',
+      '....KHHHHHHHHHHHHHHK....',
+      '...KHHSSSSSSSSSSSSHHK...',
+      '...KHSSSSSSSSSSSSSSHK...',
+      '...KSSSSKKKSSKKKSSSSK...',
+      '...KSSSSWWKSSWWKSSSSK...',
+      '...KSSSSKKKSSKKKSSSSK...',
+      '...KSSSSSSSSSSSSSSSSK...',
+      '....KSSSSsKKKKsSSSSK....',
+      '....KsssssSSSSsssssK....',
+      '.....KKKKKKKKKKKKKK.....',
+      '....KKBBBBBBBBBBBBKK....',
+      '...KBBbBBBBWWBBBBbBBK...',
+      '..KBBbbBBBBWWBBBBbbBBK..',
+      '..KBBbKBBBBWWBBBBKbBBK..',
+      '..KSSSKBBBBWWBBBBKSSSK..',
+      '..KSSSKBBBBWWBBBBKSSSK..',
+      '...KKK.KBBBBBBBBK.KKK...',
+      '.......KBBbBBbBBK.......',
+      '.......KBBbBBbBBK.......',
+      '.......KKKKKKKKKK.......'
+    ];
+
+    function draw16BitSprite(ctx, matrix, startX, startY, pxSize) {
+      for (let y = 0; y < matrix.length; y++) {
+        const row = matrix[y];
+        for (let x = 0; x < row.length; x++) {
+          const color = RETRO_CHAR_PALETTE[row[x]];
+          if (color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(
+              Math.floor(startX + x * pxSize),
+              Math.floor(startY + y * pxSize),
+              pxSize,
+              pxSize
+            );
+          }
+        }
+      }
+    }
+
+    // 繪製 16-bit《熱血物語》風格「店長與顧客櫃台像素場景」
     let animTick = 0;
     function drawCounterScene() {
       const cvs = document.getElementById('counter-canvas');
       if (!cvs) return;
       const ctx = cvs.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, 260, 148);
 
-      // 背景貨架層板
-      ctx.fillStyle = '#18181b';
-      ctx.fillRect(0, 0, 260, 100);
-      ctx.fillStyle = '#3f3f46';
-      ctx.fillRect(8, 28, 244, 5);
-      ctx.fillRect(8, 60, 244, 5);
-
-      //貨架上的彩色罐子裝飾
-      const jarCols = ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f97316'];
-      for (let i = 0; i < 10; i++) {
-        ctx.fillStyle = jarCols[i % jarCols.length];
-        ctx.fillRect(16 + i * 23, 14, 12, 14);
-        ctx.fillRect(20 + i * 23, 46, 12, 14);
+      // 1. 16-bit 深棕木牆與垂直木紋陰影
+      ctx.fillStyle = '#2b1810';
+      ctx.fillRect(0, 0, 260, 108);
+      ctx.fillStyle = '#382015';
+      for (let x = 0; x < 260; x += 16) {
+        ctx.fillRect(x, 0, 2, 108);
       }
 
+      // 2. 雙層立體木質貨架（含亮面高光與下方陰影）
+      const shelfYs = [32, 66];
+      shelfYs.forEach(sy => {
+        ctx.fillStyle = '#8c522b';
+        ctx.fillRect(6, sy, 248, 5);
+        ctx.fillStyle = '#c47b47';
+        ctx.fillRect(6, sy, 248, 2);
+        ctx.fillStyle = '#140a06';
+        ctx.fillRect(6, sy + 5, 248, 3);
+      });
+
+      // 3. 貨架上的 16-bit 彩色道具罐（帶黑框與高光標籤）
+      const jarCols = ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f97316', '#a855f7'];
+      shelfYs.forEach((sy, rIdx) => {
+        for (let i = 0; i < 8; i++) {
+          const jx = 12 + i * 30;
+          const jy = sy - 16;
+          ctx.fillStyle = '#120a06';
+          ctx.fillRect(jx - 1, jy - 1, 14, 17);
+          ctx.fillStyle = jarCols[(i + rIdx * 2) % jarCols.length];
+          ctx.fillRect(jx, jy, 12, 15);
+          ctx.fillStyle = '#fffbeb';
+          ctx.fillRect(jx + 2, jy + 2, 4, 4);
+          ctx.fillRect(jx + 2, jy + 9, 8, 3);
+        }
+      });
+
+      // 4. 繪製 16-bit 店長與顧客（pxSize = 3，尺寸 72x72）
       const bob = Math.sin(animTick * 0.12) > 0 ? 0 : 2;
+      draw16BitSprite(ctx, SHOPKEEPER_16BIT, 30, 42 + bob, 3);
+      draw16BitSprite(ctx, STUDENT_16BIT, 156, 40 - bob, 3);
 
-      // 左側：雜貨店店長：（遮陽帽 + 橘紅圍裙）
-      const cx = 64, cy = 44 + bob;
-      ctx.fillStyle = '#78350f'; ctx.fillRect(cx - 12, cy, 24, 10); // 頭髮
-      ctx.fillStyle = '#ef4444'; ctx.fillRect(cx - 10, cy - 4, 26, 6); // 遮陽帽
-      ctx.fillStyle = '#fed7aa'; ctx.fillRect(cx - 10, cy + 8, 22, 20); // 臉部
-      ctx.fillStyle = '#000000'; ctx.fillRect(cx + 4, cy + 14, 4, 5); // 眼睛
-      ctx.fillStyle = '#f97316'; ctx.fillRect(cx - 12, cy + 28, 26, 32); // 圍裙身體
-
-      // 右側：來買東西的 301 小探險家
-      const px = 178, py = 42 - bob;
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(px - 12, py, 24, 12); // 頭髮
-      ctx.fillStyle = '#fed7aa'; ctx.fillRect(px - 12, py + 10, 22, 20); // 臉部
-      ctx.fillStyle = '#000000'; ctx.fillRect(px - 8, py + 16, 4, 5); // 眼睛
-      ctx.fillStyle = '#2563eb'; ctx.fillRect(px - 12, py + 30, 26, 34); // 藍色校服
-
-      // 前方紅白雙層櫃台
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(0, 96, 260, 12);
+      // 5. 前景經典紅白雙層櫃台（帶黑邊描線與立體陰影）
+      ctx.fillStyle = '#120a06';
+      ctx.fillRect(0, 102, 260, 46);
       ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(0, 108, 260, 8);
+      ctx.fillRect(0, 104, 260, 8);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(0, 110, 260, 2);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(0, 112, 260, 8);
       ctx.fillStyle = '#991b1b';
-      ctx.fillRect(0, 116, 260, 32);
+      ctx.fillRect(0, 120, 260, 28);
+      ctx.fillStyle = '#7f1d1d';
+      ctx.fillRect(0, 140, 260, 8);
 
       animTick++;
       requestAnimationFrame(drawCounterScene);
@@ -589,7 +696,6 @@
       document.getElementById('cmd-buy').disabled = true;
 
       try {
-        // 1. 檢查限制並扣減庫存
         if (currentMode === 'cards') {
           const cardSnap = await db.ref(`player_cards/seat_${playerInfo.seatNumber}/${item.id}`).once('value');
           if (cardSnap.val()) {
@@ -614,16 +720,13 @@
           item.stock = tx.snapshot.val();
         }
 
-        // 2. 扣除通用金幣
         const walletRef = db.ref(`game_wallets/seat_${playerInfo.seatNumber}`);
         await walletRef.transaction(curr => Math.max(0, (curr || 0) - item.price));
 
-        // 3. 策略卡寫入雲端卡包
         if (currentMode === 'cards') {
           await db.ref(`player_cards/seat_${playerInfo.seatNumber}/${item.id}`).set(true);
         }
 
-        // 4. 建立兌換憑證並寫入 Google 試算表
         const orderId = `ord_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
         const statusText = currentMode === 'cards' ? '已自動入袋' : '未領取';
 
@@ -641,7 +744,6 @@
           timestamp: firebase.database.ServerValue.TIMESTAMP
         });
 
-        // 寫入試算表（例如：宇謙購買1個架上的可愛小錢包）
         fetch(GAS_API_URL, {
           method: 'POST',
           mode: 'no-cors',
@@ -659,7 +761,6 @@
           })
         }).catch(() => {});
 
-        // 推播通知全班
         db.ref('island_stats/recent_activity').push({
           student: `${playerInfo.seatNumber}號 ${playerInfo.name}`,
           msg: `在森林雜貨店購買了 1 ${item.unit}【${item.name}】！`,
@@ -682,7 +783,7 @@
         window.parent.postMessage({ type: 'SHOP_CLOSE' }, '*');
       }
     }
-    // 支援鍵盤上下鍵與 Enter 鍵操作（還原 FC 經典手感）
+
     window.addEventListener('keydown', (e) => {
       if (currentMode === 'vouchers') return;
       const items = currentMode === 'cards' ? CARD_ITEMS : PHYSICAL_ITEMS;
@@ -697,7 +798,6 @@
       }
     });
 
-    // 初始化：監聽即時金幣、庫存、憑證與試算表商品清單
     async function initShop() {
       drawCounterScene();
       document.getElementById('shop-coins').textContent = playerInfo.coins;
@@ -716,7 +816,6 @@
         });
       }
 
-      // 讀取試算表「雜貨店商品設定」
       try {
         const res = await fetch(GAS_API_URL, {
           method: 'POST',
@@ -729,7 +828,6 @@
         }
       } catch (e) {}
 
-      // 監聽 Firebase 實體庫存即時變動
       db.ref('general_store/stocks').on('value', snap => {
         const stockMap = snap.val() || {};
         PHYSICAL_ITEMS.forEach(it => {
