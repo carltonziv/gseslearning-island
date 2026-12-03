@@ -1924,6 +1924,13 @@
             if (typeof payload.readCount === 'number') GameState.readChallengeCount = payload.readCount;
             if (typeof payload.fitCount === 'number') GameState.fitnessQuestCount = payload.fitCount;
             if (typeof payload.coins === 'number') GameState.coins = payload.coins;
+            if (Array.isArray(payload.boughtCards)) {
+              payload.boughtCards.forEach(cid => {
+                if (ITEM_CATALOG[cid] && !GameState.ownedItems.includes(cid)) {
+                  GameState.ownedItems.push(cid);
+                }
+              });
+            }
             this.updatePlayerNameDisplay();
             this.recalculateInitialDice();
           } else if (type === 'MONOPOLY_PAUSE') {
