@@ -2317,22 +2317,31 @@ function applyRosterData(data) {
   }
   renderSelectOptions();
 
-  // 🌟 將 GAS 回傳的真實天氣儲存備用
+  // ❄️ 若為 2026/12/11 ~ 2027/01/02 飄雪期間，跳過原本氣候讀取直接下雪
+  if (isSnowSeasonActive()) {
+    applySnowWeather();
+    return;
+  }
+
+  // 🌟 恢復原本的氣候系統
   if (data.weather) {
     realLocalWeather = data.weather;
-    // 若當前不在海怪襲擊期間，才直接套用真實天氣
     if (!currentMonsterEvent || !currentMonsterEvent.isActive) {
       applyWeatherEffect(data.weather);
     }
   }
 }
 
+async function fetchCurrentWeatherAfterLogin() {
+  // ❄️ 飄雪期間跳過 GAS 氣象抓取
+  if (isSnowSeasonActive()) {
+    applySnowWeather();
+    return;
+  }
 
-    async function fetchCurrentWeatherAfterLogin() {
   if (!GAS_API_URL || GAS_API_URL.includes("請替換")) return;
 
   try {
-    // 優先嘗試以 type: 'get_weather' 向 GAS 索取當下天氣；若後端未分流該 type，則退回一般 GET 取得最新資料
     let res = await fetch(GAS_API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2348,7 +2357,6 @@ function applyRosterData(data) {
     if (data && data.weather) {
       realLocalWeather = data.weather;
 
-      // 核對海怪事件狀態；若不在海怪暴風雨期間，立即套用最新抓到的天氣
       if (typeof checkMonsterEventStatus === 'function') {
         checkMonsterEventStatus();
       }
@@ -8254,6 +8262,75 @@ function getMascotLocalResponse(userText) {
     let rainSystem = null, rainGeo = null;
     const RAIN_COUNT = 1200;
 
+    // ❄️ 冬季聖誕飄雪限定時段：2026/12/11 00:00 ~ 2027/01/02 00:00
+    const SNOW_EVENT_CONFIG = {
+      startTime: new Date(2026, 11, 11, 0, 0, 0).getTime(), // 2026年12月11日 (月份從0起算，11代表12月)
+      endTime: new Date(2027, 0, 2, 0, 0, 0).getTime()     // 2027年1月2日 00:00 (抵達此時間即恢復原氣候)
+    };
+    let snowSystem = null, snowGeo = null;
+    const SNOW_COUNT = 1500;
+    const snowDriftPhases = [];
+
+    function isSnowSeasonActive() {
+      const now = Date.now();
+      return (now >= SNOW_EVENT_CONFIG.startTime && now < SNOW_EVENT_CONFIG.endTime);
+    }
+
+    function setupSnowSystem() {
+      const snowCoords = [];
+      snowDriftPhases.length = 0;
+      for (let i = 0; i < SNOW_COUNT; i++) {
+        snowCoords.push(
+          (Math.random() - 0.5) * 65,
+          Math.random() * 26 + 1,
+          (Math.random() - 0.5) * 65
+        );
+        snowDriftPhases.push(Math.random() * Math.PI * 2);
+      }
+
+      snowGeo = new THREE.BufferGeometry();
+      snowGeo.setAttribute('position', new THREE.Float32BufferAttribute(snowCoords, 3));
+
+      // 繪製柔和圓形雪花貼圖
+      const cvs = document.createElement('canvas');
+      cvs.width = 32; cvs.height = 32;
+      const ctx = cvs.getContext('2d');
+      const grad = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+      grad.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+      grad.addColorStop(0.6, 'rgba(240, 249, 255, 0.85)');
+      grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 32, 32);
+
+      const snowMat = new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: 0.32,
+        map: new THREE.CanvasTexture(cvs),
+        transparent: true,
+        opacity: 0.92,
+        depthWrite: false
+      });
+
+      snowSystem = new THREE.Points(snowGeo, snowMat);
+      snowSystem.visible = false;
+      scene.add(snowSystem);
+    }
+
+    function applySnowWeather() {
+      currentWeather = { type: 'snowy', text: '❄️ 冬季飄雪限定中', isRaining: false };
+      if (rainSystem) rainSystem.visible = false;
+      if (snowSystem) snowSystem.visible = true;
+      if (scene && scene.fog) {
+        scene.fog.near = 32;
+        scene.fog.far = 135;
+      }
+      const timeBadge = document.getElementById('time-badge');
+      if (timeBadge) {
+        const curPhase = getTimePhase();
+        timeBadge.textContent = `🕒 ${curPhase.name} ｜ ❄️ 301學習島飄雪中`;
+      }
+    }
+
     function setupRainSystem() {
       const rainCoords = [];
       for (let i = 0; i < RAIN_COUNT; i++) {
@@ -8281,6 +8358,11 @@ function getMascotLocalResponse(userText) {
     }
 
     function applyWeatherEffect(wData) {
+      if (isSnowSeasonActive()) {
+        applySnowWeather();
+        return;
+      }
+      if (snowSystem) snowSystem.visible = false;
       if (!wData) return;
       currentWeather = wData;
 
@@ -10378,6 +10460,10 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       }
 
       setupRainSystem();
+      setupSnowSystem();
+      if (isSnowSeasonActive()) {
+        applySnowWeather();
+      }
       setupAmbientMotesSystem();
       updateNorthIslandReclaimVisuals(northIslandProgress);
       updateReadingIslandVisuals(readingBuildEnergy);
@@ -11709,6 +11795,25 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
             if (positions[i] < 0) positions[i] = 25;
           }
           rainGeo.attributes.position.needsUpdate = true;
+        }
+
+        if (snowSystem && snowSystem.visible && snowGeo) {
+          // 跨過 2027/01/02 00:00 時自動停雪並恢復原氣候系統
+          if (!isSnowSeasonActive()) {
+            snowSystem.visible = false;
+            fetchCurrentWeatherAfterLogin();
+          } else {
+            const positions = snowGeo.attributes.position.array;
+            for (let i = 0; i < SNOW_COUNT; i++) {
+              const idx = i * 3;
+              positions[idx + 1] -= 0.085; // 雪花輕柔緩降速度
+              positions[idx] += Math.sin(time * 1.4 + snowDriftPhases[i]) * 0.018; // 左右微風搖曳
+              if (positions[idx + 1] < 0) {
+                positions[idx + 1] = 26;
+              }
+            }
+            snowGeo.attributes.position.needsUpdate = true;
+          }
         }
 
         if (ambientMotesSystem && motesGeo && motesGeo.attributes.position && motesGeo.attributes.color) {
