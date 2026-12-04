@@ -7560,7 +7560,7 @@ let cabinBuilders = [];
       parentGroup.add(stageSportSlide);
 
 // ------------------------------------------
-      // 階段 3 (60% - 420分): 經典立體大籃球 (真實 3D 球面拼縫線條＋顆粒橘色球皮)
+      // 階段 3 (60% - 420分): 經典立體大籃球 (3D 空間細管 8 片球皮拼縫)
       // ------------------------------------------
       stageSportBasketball = new THREE.Group();
 
@@ -7569,14 +7569,14 @@ let cabinBuilders = [];
       ballStand.position.y = 0.175;
       stageSportBasketball.add(ballStand);
 
-      // 2. 純橘色微顆粒球皮貼圖（不含易變形的 2D 線條）
+      // 2. 純橘色微顆粒球皮貼圖（不含任何 2D 線條，徹底杜絕極點扭曲）
       const bCanvas = document.createElement('canvas');
       bCanvas.width = 256;
       bCanvas.height = 256;
       const bCtx = bCanvas.getContext('2d');
-      bCtx.fillStyle = '#E85D1A';
+      bCtx.fillStyle = '#EB5E1E';
       bCtx.fillRect(0, 0, 256, 256);
-      bCtx.fillStyle = 'rgba(110, 35, 10, 0.25)';
+      bCtx.fillStyle = 'rgba(110, 35, 10, 0.22)';
       for (let i = 0; i < 2400; i++) {
         bCtx.fillRect((i * 73) % 256, (i * 137) % 256, 2, 2);
       }
@@ -7591,7 +7591,7 @@ let cabinBuilders = [];
         metalness: 0.05
       });
 
-      // 3. 建立籃球本體組合（將球體與 4 條 3D 黑線綁在一起旋轉）
+      // 3. 建立籃球本體組合（球體＋4 條 3D 黑色拼縫線）
       const ballAssembly = new THREE.Group();
       ballAssembly.position.y = 1.35;
 
@@ -7606,26 +7606,25 @@ let cabinBuilders = [];
         roughness: 0.85,
         metalness: 0.05
       });
-      const seamRadius = 0.022; // 黑線粗細
-      const surfaceR = R + 0.004; // 緊貼球皮表面，絕不懸空也不陷進球體
+      const seamRadius = 0.022;  // 黑線粗細
+      const surfaceR = R + 0.005; // 緊貼球體表面
 
-      // (A) 水平赤道大圓
+      // (A) 水平大圓（赤道線）
       const equatorSeam = new THREE.Mesh(new THREE.TorusGeometry(surfaceR, seamRadius, 8, 64), seamMat);
       equatorSeam.rotation.x = Math.PI / 2;
       ballAssembly.add(equatorSeam);
 
-      // (B) 垂直子午大圓
+      // (B) 垂直大圓（子午線）
       const meridianSeam = new THREE.Mesh(new THREE.TorusGeometry(surfaceR, seamRadius, 8, 64), seamMat);
       ballAssembly.add(meridianSeam);
 
-      // (C) 左右兩道真實 3D 馬鞍形雙弧拼縫（與附圖完全一致的兩側弧形線條）
+      // (C) 兩條對稱馬鞍形弧線（完美還原附圖左右兩道向內彎曲的弧形拼縫）
       [-1, 1].forEach(sideSign => {
         const pts = [];
         const segs = 72;
-        const a = 0.48; // 控制弧線向兩側包覆的幅度
+        const a = 0.42; // 弧度比例：讓弧線圓潤包覆兩側且不碰觸垂直中線
         for (let i = 0; i <= segs; i++) {
           const t = (i / segs) * Math.PI * 2;
-          // 球面標準接縫 3D 參數方程式（與子午線、赤道完美垂直交會，絕不碰觸極點）
           const nx = sideSign * ((1 - a) * Math.cos(t) + a * Math.cos(3 * t));
           const ny = (1 - a) * Math.sin(t) - a * Math.sin(3 * t);
           const nz = 2 * Math.sqrt(a * (1 - a)) * Math.sin(2 * t);
@@ -7642,8 +7641,8 @@ let cabinBuilders = [];
         ballAssembly.add(seamTube);
       });
 
-      // 擺放為與參考圖相同的經典 3/4 斜向展示角度
-      ballAssembly.rotation.set(0.32, 0.45, -0.25);
+      // 4. 調整為與附圖完全一致的 3/4 斜向展示角度（十字交叉點位於右上方斜角）
+      ballAssembly.rotation.set(0.38, -0.52, -0.32);
       stageSportBasketball.add(ballAssembly);
 
       stageSportBasketball.position.set(0, 0, 0.2);
