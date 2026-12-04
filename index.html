@@ -5933,50 +5933,222 @@ function createHairMesh(style, hairColorHex) {
       return group;
     }
 
-    function createCivicsLandmark() {
+function createCivicsLandmark() {
       const group = new THREE.Group();
       const temple = new THREE.Group();
-      const marbleMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF6F4F0, roughness: 0.45 });
-      const trimMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF6F4F0, roughness: 0.35 });
 
-      [3.6, 3.2, 2.8].forEach((w, i) => {
-        const baseStep = new THREE.Mesh(new THREE.BoxGeometry(w, 0.18, w * 0.8), marbleMat);
-        baseStep.position.y = 0.09 + i * 0.18;
-        baseStep.castShadow = true;
-        baseStep.receiveShadow = true;
-        temple.add(baseStep);
-      });
+      // 材質庫（還原附圖的暖象牙白石材、木紋屋頂與深藍底座邊框）
+      const ivoryMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF5E6C8, roughness: 0.55 });
+      const stoneDarkMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xD8C39E, roughness: 0.65 });
+      const innerWallMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x8C7355, roughness: 0.8 });
+      const roofWoodMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xC9A878, roughness: 0.7 });
+      const roofRidgeMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xE8D2AE, roughness: 0.5 });
+      const navyBaseMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x1E3A5F, roughness: 0.6 });
 
-      const colPositions = [
-        [-1.05, 0.6, -0.8], [0, 0.6, -0.8], [1.05, 0.6, -0.8],
-        [-1.05, 0.6,  0.8], [0, 0.6,  0.8], [1.05, 0.6,  0.8]
+      const templeW = 2.6; // 正面寬度（6柱）
+      const templeD = 3.5; // 側面長度（8柱）
+
+      // 1. 最底層深藍鑲邊方形大平台
+      const navyPlinth = new THREE.Mesh(new THREE.BoxGeometry(templeW + 1.35, 0.14, templeD + 1.35), navyBaseMat);
+      navyPlinth.position.y = 0.07;
+      temple.add(navyPlinth);
+
+      const floorSlab = new THREE.Mesh(new THREE.BoxGeometry(templeW + 1.25, 0.08, templeD + 1.25), ivoryMat);
+      floorSlab.position.y = 0.18;
+      temple.add(floorSlab);
+
+      // 2. 四面 6 層漸進式神殿階梯
+      const stepCount = 6;
+      const stepH = 0.085;
+      for (let s = 0; s < stepCount; s++) {
+        const shrink = s * 0.16;
+        const stepMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(templeW + 0.96 - shrink, stepH, templeD + 0.96 - shrink),
+          s % 2 === 0 ? ivoryMat : stoneDarkMat
+        );
+        stepMesh.position.y = 0.22 + (s + 0.5) * stepH;
+        temple.add(stepMesh);
+      }
+
+      const stylobateTopY = 0.22 + stepCount * stepH; // 約 0.73
+
+      // 3. 四角階梯旁的方形雕像墩座與迷你神像
+      const cornerOffsets = [
+        [-(templeW / 2 + 0.42), -(templeD / 2 + 0.42)],
+        [ (templeW / 2 + 0.42), -(templeD / 2 + 0.42)],
+        [-(templeW / 2 + 0.42),  (templeD / 2 + 0.42)],
+        [ (templeW / 2 + 0.42),  (templeD / 2 + 0.42)]
       ];
-      colPositions.forEach(p => {
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 1.6, 14), marbleMat);
-        shaft.position.set(p[0], p[1] + 0.8, p[2]);
-        shaft.castShadow = true;
-        temple.add(shaft);
+      cornerOffsets.forEach(([px, pz]) => {
+        const pedBase = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.42), stoneDarkMat);
+        pedBase.position.set(px, 0.22 + 0.18, pz);
+        temple.add(pedBase);
 
-        const capital = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.34), trimMat);
-        capital.position.set(p[0], p[1] + 1.65, p[2]);
-        temple.add(capital);
+        const pedCap = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.07, 0.48), ivoryMat);
+        pedCap.position.set(px, 0.22 + 0.39, pz);
+        temple.add(pedCap);
+
+        // 迷你坐姿／立姿雕像
+        const statueBody = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.26, 6), ivoryMat);
+        statueBody.position.set(px, 0.22 + 0.55, pz);
+        temple.add(statueBody);
+
+        const statueHead = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), ivoryMat);
+        statueHead.position.set(px, 0.22 + 0.70, pz);
+        temple.add(statueHead);
       });
 
-      const architrave = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.2, 2.05), marbleMat);
-      architrave.position.y = 2.45;
-      architrave.castShadow = true;
+      // 前方入口兩側小石柱飾物
+      [[-0.45, templeD / 2 + 0.52], [0.25, templeD / 2 + 0.56]].forEach(([bx, bz], idx) => {
+        const bollard = new THREE.Mesh(
+          new THREE.CylinderGeometry(idx === 0 ? 0.05 : 0.09, idx === 0 ? 0.07 : 0.12, idx === 0 ? 0.16 : 0.28, 10),
+          ivoryMat
+        );
+        bollard.position.set(bx, 0.22 + (idx === 0 ? 0.08 : 0.14), bz);
+        temple.add(bollard);
+      });
+
+      // 4. 內部神殿牆體（深色內殿營造柱廊景深）
+      const cella = new THREE.Mesh(new THREE.BoxGeometry(templeW - 0.75, 1.48, templeD - 0.85), innerWallMat);
+      cella.position.y = stylobateTopY + 0.74;
+      temple.add(cella);
+
+      // 5. 外圍多立克柱廊（正面 6 柱 × 側面 8 柱）
+      const colH = 1.45;
+      const colsX = 6;
+      const colsZ = 8;
+      const spanX = templeW - 0.24;
+      const spanZ = templeD - 0.24;
+
+      function addDoricColumn(x, z) {
+        const colGroup = new THREE.Group();
+        colGroup.position.set(x, stylobateTopY, z);
+
+        // 柱礎圓盤
+        const colBase = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.13, 0.06, 12), stoneDarkMat);
+        colBase.position.y = 0.03;
+        colGroup.add(colBase);
+
+        // 柱身（12 稜柱模擬凹槽質感）
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, colH - 0.14, 12), ivoryMat);
+        shaft.position.y = 0.06 + (colH - 0.14) / 2;
+        colGroup.add(shaft);
+
+        // 柱頭圓盤與方板
+        const echinus = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.09, 0.05, 12), stoneDarkMat);
+        echinus.position.y = colH - 0.06;
+        colGroup.add(echinus);
+
+        const abacus = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.05, 0.26), ivoryMat);
+        abacus.position.y = colH - 0.025;
+        colGroup.add(abacus);
+
+        temple.add(colGroup);
+      }
+
+      for (let ix = 0; ix < colsX; ix++) {
+        for (let iz = 0; iz < colsZ; iz++) {
+          // 僅保留外圍一圈柱子
+          if (ix === 0 || ix === colsX - 1 || iz === 0 || iz === colsZ - 1) {
+            const cx = -spanX / 2 + (ix / (colsX - 1)) * spanX;
+            const cz = -spanZ / 2 + (iz / (colsZ - 1)) * spanZ;
+            addDoricColumn(cx, cz);
+          }
+        }
+      }
+
+      const entablatureY = stylobateTopY + colH; // 約 2.18
+
+      // 6. 額枋與挑簷（Entablature）
+      const architrave = new THREE.Mesh(new THREE.BoxGeometry(templeW + 0.06, 0.14, templeD + 0.06), ivoryMat);
+      architrave.position.y = entablatureY + 0.07;
       temple.add(architrave);
 
-      const flatCornice = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.14, 2.2), trimMat);
-      flatCornice.position.y = 2.62;
-      flatCornice.castShadow = true;
-      flatCornice.receiveShadow = true;
-      temple.add(flatCornice);
+      const frieze = new THREE.Mesh(new THREE.BoxGeometry(templeW + 0.12, 0.12, templeD + 0.12), stoneDarkMat);
+      frieze.position.y = entablatureY + 0.20;
+      temple.add(frieze);
 
-      const flatRoofPlate = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.12, 2.05), marbleMat);
-      flatRoofPlate.position.y = 2.75;
-      flatRoofPlate.castShadow = true;
-      temple.add(flatRoofPlate);
+      const cornice = new THREE.Mesh(new THREE.BoxGeometry(templeW + 0.24, 0.08, templeD + 0.24), ivoryMat);
+      cornice.position.y = entablatureY + 0.30;
+      temple.add(cornice);
+
+      const roofBaseY = entablatureY + 0.34; // 約 2.52
+      const roofPeakH = 0.62;
+
+      // 7. 前後希臘三角山牆（Pediment）與山牆浮雕
+      const pedShape = new THREE.Shape();
+      pedShape.moveTo(-(templeW + 0.16) / 2, 0);
+      pedShape.lineTo((templeW + 0.16) / 2, 0);
+      pedShape.lineTo(0, roofPeakH);
+      pedShape.closePath();
+
+      const pedGeo = new THREE.ExtrudeGeometry(pedShape, { depth: templeD + 0.12, bevelEnabled: false });
+      pedGeo.translate(0, 0, -(templeD + 0.12) / 2);
+      const pedCore = new THREE.Mesh(pedGeo, stoneDarkMat);
+      pedCore.position.y = roofBaseY;
+      temple.add(pedCore);
+
+      // 前後山牆浮雕飾塊與頂端圓球裝飾（Acroterion）
+      [-(templeD / 2 + 0.07), (templeD / 2 + 0.07)].forEach(fz => {
+        const centerRelief = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 12), ivoryMat);
+        centerRelief.rotation.x = Math.PI / 2;
+        centerRelief.position.set(0, roofBaseY + 0.24, fz);
+        temple.add(centerRelief);
+
+        [-0.36, 0.36].forEach(rx => {
+          const sideRelief = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.05), ivoryMat);
+          sideRelief.position.set(rx, roofBaseY + 0.16, fz);
+          temple.add(sideRelief);
+        });
+
+        // 山牆頂端圓球裝飾
+        const finial = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), ivoryMat);
+        finial.position.set(0, roofBaseY + roofPeakH + 0.08, fz);
+        temple.add(finial);
+      });
+
+      // 8. 雙坡木紋斜屋頂（含前後封簷框與瓦楞凹槽線條）
+      const roofHalfW = (templeW + 0.28) / 2;
+      const slopeAngle = Math.atan2(roofPeakH, roofHalfW);
+      const slopeLen = Math.hypot(roofHalfW, roofPeakH) + 0.06;
+      const roofLenZ = templeD + 0.26;
+
+      [-1, 1].forEach(side => {
+        const wing = new THREE.Group();
+        wing.position.set(side * (roofHalfW / 2), roofBaseY + roofPeakH / 2 + 0.02, 0);
+        wing.rotation.z = side * -slopeAngle;
+
+        // 屋頂主坡面
+        const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(slopeLen, 0.07, roofLenZ), roofWoodMat);
+        wing.add(roofSlab);
+
+        // 前後凸出的山牆斜邊框（还原附圖的淺色凹框邊緣）
+        [-roofLenZ / 2 + 0.05, roofLenZ / 2 - 0.05].forEach(ez => {
+          const edgeTrim = new THREE.Mesh(new THREE.BoxGeometry(slopeLen + 0.02, 0.12, 0.10), roofRidgeMat);
+          edgeTrim.position.set(0, 0.025, ez);
+          wing.add(edgeTrim);
+        });
+
+        // 屋面橫向瓦楞線條
+        const ribCount = 12;
+        for (let r = 1; r < ribCount; r++) {
+          const rz = -roofLenZ / 2 + 0.14 + (r / ribCount) * (roofLenZ - 0.28);
+          const rib = new THREE.Mesh(new THREE.BoxGeometry(slopeLen - 0.06, 0.025, 0.03), roofRidgeMat);
+          rib.position.set(0, 0.042, rz);
+          wing.add(rib);
+        }
+
+        temple.add(wing);
+      });
+
+      // 屋脊橫樑
+      const ridgeBeam = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.10, roofLenZ + 0.02), roofRidgeMat);
+      ridgeBeam.position.set(0, roofBaseY + roofPeakH + 0.04, 0);
+      temple.add(ridgeBeam);
+
+      // 旋轉至東南方等角視角（還原附圖的經典 3/4 斜向展示角度）
+      temple.rotation.y = 0.55;
+      temple.scale.setScalar(0.95);
 
       temple.traverse(child => {
         if (child.isMesh) {
@@ -5984,6 +6156,7 @@ function createHairMesh(style, hairColorHex) {
           child.receiveShadow = true;
         }
       });
+
       group.add(temple);
       registerObstacle('civics', 0, 0, 2.5);
       return group;
