@@ -425,47 +425,48 @@
       }
     }
 
-    // 4. 模仿參考圖：左側紅金制服長髮女店長 ＋ 右側白制服男學生顧客
+    // 4. 1:1 逐像素還原附圖女店長 ＋ 右側白制服男學生顧客
     const RETRO_CHAR_PALETTE = {
       '.': null,
       'K': '#140c0a', // 16-bit 漫畫黑描邊
       'H': '#1e1618', // 男顧客烏黑髮色
-      'h': '#475569', // 頭髮高光
+      'h': '#475569', // 男顧客頭髮高光
       'D': '#5c3317', // 女店長深栗棕長髮
-      'd': '#8a5222', // 女店長髮絲亮棕高光
+      'd': '#9a6326', // 女店長髮飾與瞳仁棕
       'S': '#f8a58c', // 暖橘紅膚色亮面
       's': '#d97762', // 膚色陰影
-      'W': '#ffffff', // 白色髮箍／領口／制服亮面
+      'W': '#ffffff', // 白色髮箍／翻領／眼白
       'w': '#cbd5e1', // 白色陰影
       'B': '#1d4ed8', // 備用寶藍
       'b': '#1e3a8a', // 備用暗藍
       'C': '#60a5fa', // 備用亮藍
-      'R': '#dc2626', // 女店長紅裙／領結／紅鞋主色
+      'R': '#dc2626', // 紅裙／蝴蝶結／紅鞋主色
       'r': '#991b1b', // 紅裙暗部陰影
       'Y': '#f59e0b'  // 金黃飾邊／金釦
     };
 
-    // 👧 左側女店長（深棕長髮＋白髮箍＋紅金制服裙＋雙手合握胸前，面向右方，20x29 像素）
+    // 👧 左側女店長（逐像素還原附圖：白髮箍＋瀏海＋睫毛大眼＋紅金蝴蝶結＋雙手合握）
     const FEMALE_SHOPKEEPER_16BIT = [
       '.....KKKKKKKKK......',
       '...KKDDDDDDDDDKK....',
-      '..KDDdWWWWDDDDdDK...',
+      '..KDDWWWDDDDdDDdK...',
       '.KDDdDDDDDDDDDDdDK..',
-      '.KDDDDDSSSSSSDDDDK..',
-      '.KDDDDSSSSSSSSDDDK..',
-      '.KDDDDSSKSSSSKSSDK..',
-      '.KDDDDKWdKSSKWdKDK..',
-      '.KDDDDKKdKSSKKdKDK..',
-      '.KDDDDSSSSSSSSSSK...',
-      '.KDDDDSSSSKKKKSSK...',
-      '..KDDDssssssssSK....',
-      '..KDDDK.KKKKKKK.....',
-      '..KDDK.KWWRRWWWK....',
-      '...KK..KWRRYRWWK....',
-      '......KKYYYYYYKK....',
-      '.....KSSKRRRRKSSK...',
-      '.....KSSKKKKKKSSK...',
-      '....KRRRRRRRRRRRK...',
+      '.KDDDDDSSSSSSSDDDK..',
+      '.KDDDDSSSDSSSSSDDK..',
+      '.KDDDDSSSSSSSSSSDK..',
+      '.KDDDDKKKSSSSKKKDK..',
+      '.KDDDKSdWKSSKdWWKK..',
+      '..KDDKWWdKSSKdWWK...',
+      '..KDDDSSSSSSSSSSK...',
+      '..KDDDSSSSSSKKSSK...',
+      '..KDDDDSSSSSSSSK....',
+      '...KDDDK.KKKKKK.....',
+      '...KDDK.KWWRRWWK....',
+      '....KK.KWWYRRYWWK...',
+      '......KKRKYYYYKRKK..',
+      '.....KRRKSSSSSKWWK..',
+      '.....KRRKSSSSSKKK...',
+      '....KRRKKKKKKKKRKK..',
       '...KRRRRRRRRRRRRRK..',
       '..KRRRRRRRRRRRRRRRK.',
       '..KYYYYYYYYYYYYYYYK.',
@@ -474,7 +475,6 @@
       '......KSSsKKSSsK....',
       '......KSSsKKSSsK....',
       '.....KRRRRKKRRRRK...',
-      '.....KWWWWKKWWWWK...',
       '.....KKKKKKKKKKKK...'
     ];
 
