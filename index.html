@@ -5250,6 +5250,7 @@ function createHairMesh(style, hairColorHex) {
       const tripodMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x1E293B, metalness: 0.65, roughness: 0.35 });
       const greenBarrelMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x15803D, roughness: 0.35, metalness: 0.15 });
       const whiteBodyMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF8FAFC, roughness: 0.3, metalness: 0.1 });
+      const goldTrimMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF59E0B, metalness: 0.85, roughness: 0.2 });
       // 製作高質感多層光學鍍膜＋玻璃高光反光貼圖
       const lensCanvas = document.createElement('canvas');
       lensCanvas.width = 256;
