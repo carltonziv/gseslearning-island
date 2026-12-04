@@ -6764,33 +6764,331 @@ let cabinBuilders = [];
       stageMeshRuinTemple.visible = false;
       parentGroup.add(stageMeshRuinTemple);
 
+// ==========================================
+      // ⛩️ 階段 4 (100%)：龜山福德神廟（1:1 還原附圖雙進燕尾＋雙龍搶珠＋黑柱石爐）
+      // ==========================================
       stageMeshNewTemple = new THREE.Group();
-      const tBase = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.45, 3.2), stoneMat);
-      tBase.position.y = 0.22;
-      stageMeshNewTemple.add(tBase);
+      const templeModel = new THREE.Group();
 
-      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(pos => {
-        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.8, 8), redTempleMat);
-        pillar.position.set(pos[0], 1.25, pos[1]);
-        stageMeshNewTemple.add(pillar);
+      // 專屬材質庫
+      const plinthStoneMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x9CA3AF, roughness: 0.85 });
+      const darkGraniteMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x4B5563, roughness: 0.75 });
+      const redBrickMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x6D3422, roughness: 0.88 });
+      const orangeBrickMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xD96B27, roughness: 0.75 });
+      const innerRedWallMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xD9534F, roughness: 0.65 });
+      const reliefStoneMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xD1D5DB, roughness: 0.6 });
+      const blackPillarMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x111827, roughness: 0.35, metalness: 0.2 });
+      const beamBlueMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x1E3A5F, roughness: 0.5 });
+      const goldTileMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xE59A38, roughness: 0.45, metalness: 0.15 });
+      const goldRibMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xC67D22, roughness: 0.5 });
+      const eaveRedMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xDC2626, roughness: 0.45 });
+      const ridgeDecorMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFBBF24, roughness: 0.4 });
+      const ridgeBlueMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x2563EB, roughness: 0.5 });
+      const dragonGreenMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x1E7E6C, roughness: 0.45, metalness: 0.15 });
+      const dragonFlameMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xB91C1C, emissive: 0x7F1D1D, emissiveIntensity: 0.4 });
+      const pearlRedMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xEF4444, emissive: 0xDC2626, emissiveIntensity: 0.6 });
+      const goldTextMat = SharedPool.getMaterial('MeshBasicMaterial', { color: 0xFACC15 });
+
+      const tW = 2.6; // 廟身寬度
+      const tD = 2.9; // 廟身總深度
+
+      // 1. 灰色雙層石砌台基（含前拜亭突出台階）
+      const baseLower = new THREE.Mesh(new THREE.BoxGeometry(tW + 0.36, 0.12, tD + 0.45), darkGraniteMat);
+      baseLower.position.set(0, 0.06, 0.12);
+      baseLower.receiveShadow = true;
+      templeModel.add(baseLower);
+
+      const baseUpper = new THREE.Mesh(new THREE.BoxGeometry(tW + 0.20, 0.10, tD + 0.28), plinthStoneMat);
+      baseUpper.position.set(0, 0.17, 0.10);
+      baseUpper.receiveShadow = true;
+      templeModel.add(baseUpper);
+
+      // 2. 後殿主體（紅磚外牆＋石雕壁面＋朱紅神龕內殿）
+      const sanctumW = tW - 0.16;
+      const sanctumD = 1.85;
+      const sanctumZ = -0.38;
+
+      // 左右紅磚側牆與後牆
+      const brickBox = new THREE.Mesh(new THREE.BoxGeometry(sanctumW, 1.85, sanctumD), redBrickMat);
+      brickBox.position.set(0, 0.22 + 0.925, sanctumZ);
+      brickBox.castShadow = true;
+      brickBox.receiveShadow = true;
+      templeModel.add(brickBox);
+
+      // 側牆水平磚縫細線
+      for (let by = 0.38; by < 2.0; by += 0.16) {
+        const line = new THREE.Mesh(new THREE.BoxGeometry(sanctumW + 0.015, 0.015, sanctumD + 0.01), darkGraniteMat);
+        line.position.set(0, by, sanctumZ);
+        templeModel.add(line);
+      }
+
+      // 前壁橘紅磚角柱與灰白石雕堵面（左右各上下兩幅浮雕框）
+      const frontWallZ = sanctumZ + sanctumD / 2 + 0.01;
+      [-1.12, 1.12].forEach(ox => {
+        const brickEdge = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.82, 0.06), orangeBrickMat);
+        brickEdge.position.set(ox, 1.13, frontWallZ);
+        templeModel.add(brickEdge);
       });
 
-      const tRoof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 0.9, 4), redTempleMat);
-      tRoof.rotation.y = Math.PI / 4;
-      tRoof.position.set(0, 2.5, 0);
-      stageMeshNewTemple.add(tRoof);
+      [-0.78, 0.78].forEach(sx => {
+        const stonePanel = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.80, 0.05), reliefStoneMat);
+        stonePanel.position.set(sx, 1.12, frontWallZ);
+        templeModel.add(stonePanel);
 
-      const roofTop = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.15, 0.35), goldMat);
-      roofTop.position.set(0, 2.95, 0);
-      stageMeshNewTemple.add(roofTop);
+        // 上下兩塊浮雕內框
+        [0.68, 1.52].forEach(py => {
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.56, 0.07), darkGraniteMat);
+          frame.position.set(sx, py, frontWallZ + 0.005);
+          templeModel.add(frame);
 
-      const altarCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.4, 0), energyGlowMat);
-      altarCore.position.set(0, 1.35, 0);
-      stageMeshNewTemple.add(altarCore);
+          const reliefArt = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.46, 0.08), reliefStoneMat);
+          reliefArt.position.set(sx, py, frontWallZ + 0.008);
+          templeModel.add(reliefArt);
+        });
+      });
 
+      // 中央朱紅門框與神龕內殿（內藏發光能量結晶）
+      [-0.48, 0.48].forEach(dx => {
+        const doorJamb = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.65, 0.08), innerRedWallMat);
+        doorJamb.position.set(dx, 1.04, frontWallZ + 0.01);
+        templeModel.add(doorJamb);
+      });
+      const doorLint = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.14, 0.08), innerRedWallMat);
+      doorLint.position.set(0, 1.82, frontWallZ + 0.01);
+      templeModel.add(doorLint);
+
+      // 神龕供桌與發光福德能量核心
+      const altarTable = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.48, 0.36), woodDarkMat || redBrickMat);
+      altarTable.position.set(0, 0.46, frontWallZ - 0.25);
+      templeModel.add(altarTable);
+
+      const altarCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), energyGlowMat);
+      altarCore.position.set(0, 0.96, frontWallZ - 0.25);
+      templeModel.add(altarCore);
+
+      // 3. 前拜亭：兩根黑底金字對聯圓柱＋彩繪橫樑＋垂花簾
+      const porchZ = 1.28;
+      [-1.06, 1.06].forEach(px => {
+        // 灰石鼓形柱礎
+        const colBase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.18, 14), plinthStoneMat);
+        colBase.position.set(px, 0.31, porchZ);
+        templeModel.add(colBase);
+
+        // 黑色圓柱身
+        const colShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.12, 1.62, 14), blackPillarMat);
+        colShaft.position.set(px, 1.21, porchZ);
+        colShaft.castShadow = true;
+        templeModel.add(colShaft);
+
+        // 金色柱頭環
+        const colCap = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.115, 0.10, 14), plinthStoneMat);
+        colCap.position.set(px, 2.06, porchZ);
+        templeModel.add(colCap);
+
+        // 柱身直式金框對聯牌
+        const coupletBox = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.05, 0.03), goldTextMat);
+        coupletBox.position.set(px, 1.22, porchZ + 0.11);
+        templeModel.add(coupletBox);
+
+        const coupletInner = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.98, 0.035), blackPillarMat);
+        coupletInner.position.set(px, 1.22, porchZ + 0.112);
+        templeModel.add(coupletInner);
+      });
+
+      // 前拜亭深藍彩繪橫樑與紅色垂花簾
+      const porchBeam = new THREE.Mesh(new THREE.BoxGeometry(tW + 0.08, 0.26, 0.26), beamBlueMat);
+      porchBeam.position.set(0, 2.22, porchZ);
+      porchBeam.castShadow = true;
+      templeModel.add(porchBeam);
+
+      const beamTrim = new THREE.Mesh(new THREE.BoxGeometry(tW + 0.12, 0.06, 0.30), reliefStoneMat);
+      beamTrim.position.set(0, 2.36, porchZ);
+      templeModel.add(beamTrim);
+
+      const bannerCurtain = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.28, 0.05), innerRedWallMat);
+      bannerCurtain.position.set(0, 1.96, porchZ - 0.04);
+      templeModel.add(bannerCurtain);
+
+      // 4. 雙進閩南燕尾屋頂與雙龍搶珠生成函式
+      function createMinnanRoofSection(zCenter, roofDepth, roofHeight, isFrontBay) {
+        const roofGroup = new THREE.Group();
+        roofGroup.position.set(0, 2.05, zCenter);
+
+        const halfW = (tW + 0.18) / 2;
+        const halfD = roofDepth / 2;
+
+        // 雙側曲面金黃琉璃筒瓦屋坡（前後兩坡，中央最高、簷口微翹）
+        [-1, 1].forEach(dirZ => {
+          const slopeSegs = 8;
+          for (let i = 0; i < slopeSegs; i++) {
+            const t0 = i / slopeSegs;
+            const t1 = (i + 1) / slopeSegs;
+            const tm = (t0 + t1) / 2;
+
+            // 閩南屋頂下垂弧線曲線
+            const yCurve = roofHeight * Math.pow(1 - tm, 1.45);
+            const zPos = dirZ * (tm * halfD);
+            const segDepth = (halfD / slopeSegs) * 1.15;
+            const tiltAngle = dirZ * Math.atan2(roofHeight * 1.3 * Math.pow(1 - tm, 0.45), halfD);
+
+            const tilePlate = new THREE.Mesh(new THREE.BoxGeometry(tW + 0.16, 0.07, segDepth), goldTileMat);
+            tilePlate.position.set(0, yCurve, zPos);
+            tilePlate.rotation.x = tiltAngle;
+            tilePlate.castShadow = true;
+            roofGroup.add(tilePlate);
+          }
+
+          // 縱向凸起筒瓦瓦壟（營造附圖一條條琉璃瓦溝質感）
+          const ribCount = 13;
+          for (let r = 0; r < ribCount; r++) {
+            const rx = -halfW + 0.10 + (r / (ribCount - 1)) * (tW - 0.02);
+            const ribGeo = new THREE.CylinderGeometry(0.028, 0.028, halfD * 1.08, 6);
+            ribGeo.rotateX(Math.PI / 2 - dirZ * 0.62);
+            const rib = new THREE.Mesh(ribGeo, goldRibMat);
+            rib.position.set(rx, roofHeight * 0.46, dirZ * (halfD * 0.52));
+            roofGroup.add(rib);
+          }
+
+          // 屋簷前端亮紅色瓦當封邊
+          const redEave = new THREE.Mesh(new THREE.BoxGeometry(tW + 0.22, 0.11, 0.08), eaveRedMat);
+          redEave.position.set(0, 0.04, dirZ * (halfD + 0.02));
+          roofGroup.add(redEave);
+        });
+
+        // 左右兩側山牆封簷曲線與內壁朱紅牆面
+        [-halfW, halfW].forEach(sx => {
+          // 內側朱紅山牆面（連接前後兩進屋頂的紅色三角壁）
+          if (!isFrontBay) {
+            const innerRedGable = new THREE.Mesh(new THREE.BoxGeometry(0.06, roofHeight * 0.85, roofDepth * 0.72), innerRedWallMat);
+            innerRedGable.position.set(sx * 0.96, roofHeight * 0.35, 0);
+            roofGroup.add(innerRedGable);
+          }
+
+          // 側山牆藍色小通風窗飾（僅後殿左側外牆）
+          if (!isFrontBay && sx < 0) {
+            const gableWin = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.16, 4), ridgeBlueMat);
+            gableWin.rotation.y = Math.PI / 4;
+            gableWin.position.set(sx - 0.03, 0.18, 0);
+            roofGroup.add(gableWin);
+          }
+        });
+
+        // 中央馬背燕尾屋脊（兩端高高上翹的弧形燕尾＋彩繪剪黏脊堵）
+        const ridgeSegs = 14;
+        for (let i = 0; i < ridgeSegs; i++) {
+          const u = (i / (ridgeSegs - 1)) * 2 - 1; // -1 ~ +1
+          const rx = u * (halfW + 0.22);
+          // 兩端燕尾向上翹起曲線
+          const swallowLift = Math.pow(Math.abs(u), 2.4) * 0.48;
+          const ry = roofHeight + 0.14 + swallowLift;
+
+          // 彩繪脊堵（黃藍相間剪黏裝飾）
+          const friezeBlock = new THREE.Mesh(
+            new THREE.BoxGeometry((tW + 0.46) / ridgeSegs + 0.02, 0.22, 0.16),
+            i % 2 === 0 ? ridgeDecorMat : ridgeBlueMat
+          );
+          friezeBlock.position.set(rx, ry - 0.04, 0);
+          friezeBlock.rotation.z = u * 0.45;
+          roofGroup.add(friezeBlock);
+
+          // 屋脊頂蓋灰白線條
+          const topCap = new THREE.Mesh(new THREE.BoxGeometry((tW + 0.48) / ridgeSegs + 0.02, 0.06, 0.20), reliefStoneMat);
+          topCap.position.set(rx, ry + 0.09, 0);
+          topCap.rotation.z = u * 0.45;
+          roofGroup.add(topCap);
+        }
+
+        // 🔥 屋脊正中央：發光火紅寶珠（雙龍搶珠之珠）
+        const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), pearlRedMat);
+        pearl.position.set(0, roofHeight + 0.36, 0);
+        roofGroup.add(pearl);
+
+        const pearlHalo = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.018, 6, 16), ridgeDecorMat);
+        pearlHalo.position.set(0, roofHeight + 0.36, 0);
+        roofGroup.add(pearlHalo);
+
+        // 🐉 左右兩條盤踞飛龍（波浪身軀＋龍頭朝向中央紅珠＋龍尾火焰翹起）
+        [-1, 1].forEach(side => {
+          const dragonGroup = new THREE.Group();
+          const bodySegs = 8;
+          for (let b = 0; b < bodySegs; b++) {
+            const bt = b / (bodySegs - 1); // 0(龍頭近珠) -> 1(龍尾近燕尾)
+            const dx = side * (0.28 + bt * 0.88);
+            const dy = roofHeight + 0.34 + Math.sin(bt * Math.PI * 2.2) * 0.11 + Math.pow(bt, 2) * 0.26;
+            const dz = Math.cos(bt * Math.PI * 2.0) * 0.06;
+
+            const segRadius = 0.085 * (1 - bt * 0.38);
+            const segMesh = new THREE.Mesh(new THREE.SphereGeometry(segRadius, 8, 8), dragonGreenMat);
+            segMesh.position.set(dx, dy, dz);
+            segMesh.castShadow = true;
+            dragonGroup.add(segMesh);
+          }
+
+          // 龍頭（朝向中央紅珠張口）
+          const headX = side * 0.24;
+          const headY = roofHeight + 0.36;
+          const dragonHead = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.15), dragonGreenMat);
+          dragonHead.position.set(headX, headY, 0);
+          dragonGroup.add(dragonHead);
+
+          // 紅色龍鬚與龍角
+          const horn = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.14, 5), dragonFlameMat);
+          horn.position.set(headX + side * 0.05, headY + 0.10, 0);
+          horn.rotation.z = side * -0.4;
+          dragonGroup.add(horn);
+
+          // 龍尾紅色火焰飾羽
+          const tailFlame = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.22, 6), dragonFlameMat);
+          tailFlame.position.set(side * 1.22, roofHeight + 0.72, 0);
+          tailFlame.rotation.z = side * -0.25;
+          dragonGroup.add(tailFlame);
+
+          roofGroup.add(dragonGroup);
+        });
+
+        return roofGroup;
+      }
+
+      // 建造【後正殿屋頂】與【前拜亭屋頂】（形成附圖經典的雙重燕尾剪影）
+      const backRoof = createMinnanRoofSection(-0.42, 1.75, 0.92, false);
+      const frontRoof = createMinnanRoofSection(0.76, 1.48, 0.86, true);
+      templeModel.add(backRoof);
+      templeModel.add(frontRoof);
+
+      // 5. 右前方石雕多層香爐（天公爐）
+      const censerGroup = new THREE.Group();
+      censerGroup.position.set(0.62, 0.22, 1.42);
+
+      const censerBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.14, 12), darkGraniteMat);
+      censerBase.position.y = 0.07;
+      censerGroup.add(censerBase);
+
+      const censerBowl = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), darkGraniteMat);
+      censerBowl.scale.set(1.0, 0.78, 1.0);
+      censerBowl.position.y = 0.26;
+      censerGroup.add(censerBowl);
+
+      const censerMid = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.18, 10), plinthStoneMat);
+      censerMid.position.y = 0.44;
+      censerGroup.add(censerMid);
+
+      const censerRoof1 = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.12, 6), darkGraniteMat);
+      censerRoof1.position.y = 0.56;
+      censerGroup.add(censerRoof1);
+
+      const censerTop = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.16, 6), plinthStoneMat);
+      censerTop.position.y = 0.68;
+      censerGroup.add(censerTop);
+
+      templeModel.add(censerGroup);
+
+      // 6. 統一朝向角度（與雜貨店小木屋、優良公民神殿完全同向 0.55 弧度）
+      templeModel.rotation.y = 0.55;
+      templeModel.scale.setScalar(1.05);
+
+      stageMeshNewTemple.add(templeModel);
       stageMeshNewTemple.visible = false;
       parentGroup.add(stageMeshNewTemple);
-    }
 
     // ==========================================
     // 📚 閱讀島：五階段 Low-Poly 具象化地標工廠
