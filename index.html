@@ -7613,37 +7613,28 @@ let cabinBuilders = [];
       equatorSeam.rotation.x = Math.PI / 2;
       ballAssembly.add(equatorSeam);
 
-      // (B) 垂直大圓（子午線：x = 0，垂直平分左右半球）
+      // (B) 垂直大圓（子午線：x = 0）
       const meridianSeam = new THREE.Mesh(new THREE.TorusGeometry(surfaceR, seamRadius, 8, 64), seamMat);
       ballAssembly.add(meridianSeam);
 
-      // (C) 上下兩條對稱「馬鞍形雙弧線」（圍繞上下兩極，正面呈現上弧 ◡ 與下弧 ◠）
-      [-1, 1].forEach(poleSign => {
-        const pts = [];
-        const segs = 72;
-        const baseCone = 0.62;   // 弧線開口寬度（約 35 度，讓弧線優雅分布在上下半球）
-        const saddleWave = 0.34; // 馬鞍彎曲幅度（在正面 z=+1 與背面 z=-1 向赤道下垂，在左右兩側 x=±1 向上收起）
+      // (C) 左右兩道純圓弧側線（球面截圓，從正面、側面、高角度俯視皆為平滑圓弧，絕不內凹成葫蘆）
+      const capAngle = 0.74; // 控制左右兩道弧線向中間靠攏的距離（弧度，0.74 約 42 度）
+      const capRingRadius = surfaceR * Math.sin(capAngle);
+      const capOffsetX = surfaceR * Math.cos(capAngle);
 
-        for (let i = 0; i < segs; i++) {
-          const t = (i / segs) * Math.PI * 2;
-          // t=0 為右側(x=+1), t=PI/2 為正前方(z=+1), t=PI 為左側(x=-1), t=3PI/2 為正後方(z=-1)
-          // cos(2t) 在左右兩側(t=0, PI)為 +1（向兩極收起），在正前後(t=PI/2, 3PI/2)為 -1（向赤道彎曲形成微笑弧線）
-          const theta = baseCone - saddleWave * Math.cos(2 * t);
-
-          const y = poleSign * Math.cos(theta);
-          const sinTheta = Math.sin(theta);
-          const x = sinTheta * Math.cos(t);
-          const z = sinTheta * Math.sin(t);
-
-          pts.push(new THREE.Vector3(x * surfaceR, y * surfaceR, z * surfaceR));
-        }
-        const seamCurve = new THREE.CatmullRomCurve3(pts, true);
-        const seamTube = new THREE.Mesh(new THREE.TubeGeometry(seamCurve, 72, seamRadius, 8, true), seamMat);
-        ballAssembly.add(seamTube);
+      [-1, 1].forEach(sideSign => {
+        const sideArcRing = new THREE.Mesh(
+          new THREE.TorusGeometry(capRingRadius, seamRadius, 8, 64),
+          seamMat
+        );
+        // 讓圓環垂直面向左右兩側 (X軸)，並平移至球面左右兩側切點
+        sideArcRing.rotation.y = Math.PI / 2;
+        sideArcRing.position.x = sideSign * capOffsetX;
+        ballAssembly.add(sideArcRing);
       });
 
-      // 4. 擺放為標準 3/4 籃球展示角度（正面清楚看到「垂直線＋水平線＋上下雙弧線」）
-      ballAssembly.rotation.set(0.22, -0.35, -0.18);
+      // 4. 調整為高角度俯視與平視皆好看的 3/4 經典角度
+      ballAssembly.rotation.set(0.35, 0.45, -0.25);
       stageSportBasketball.add(ballAssembly);
 
       stageSportBasketball.position.set(0, 0, 0.2);
