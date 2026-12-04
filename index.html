@@ -7490,8 +7490,8 @@ let cabinBuilders = [];
       stageSportSlide.visible = false;
       parentGroup.add(stageSportSlide);
 
-      // ------------------------------------------
-      // 階段 3 (60% - 420分): 經典立體大籃球 (真實 8 片球皮黑縫線＋顆粒紋理)
+// ------------------------------------------
+      // 階段 3 (60% - 420分): 經典立體大籃球 (3D 球面無畸變投影 8 片球皮拼縫)
       // ------------------------------------------
       stageSportBasketball = new THREE.Group();
       // 圓形黑色展台底座
@@ -7499,62 +7499,104 @@ let cabinBuilders = [];
       ballStand.position.y = 0.175;
       stageSportBasketball.add(ballStand);
 
-      // 動態繪製真實籃球紋理（十字中線 + 左右兩側大弧線）
+      // 建立高解析度籃球貼圖 (1024x512 確保近看線條依然銳利平滑)
       const bCanvas = document.createElement('canvas');
-      bCanvas.width = 512;
-      bCanvas.height = 256;
+      bCanvas.width = 1024;
+      bCanvas.height = 512;
       const bCtx = bCanvas.getContext('2d');
 
-      // 1. 經典籃球橘底色與微顆粒質感
-      bCtx.fillStyle = '#EA580C';
-      bCtx.fillRect(0, 0, 512, 256);
+      // 1. 經典籃球橘底色與細膩顆粒質感
+      bCtx.fillStyle = '#E85D1A';
+      bCtx.fillRect(0, 0, 1024, 512);
 
-      bCtx.fillStyle = 'rgba(124, 45, 18, 0.25)';
-      for (let i = 0; i < 2800; i++) {
-        bCtx.fillRect((i * 73) % 512, (i * 137) % 256, 2, 2);
+      bCtx.fillStyle = 'rgba(110, 35, 10, 0.22)';
+      for (let i = 0; i < 6500; i++) {
+        bCtx.fillRect((i * 131) % 1024, (i * 257) % 512, 2, 2);
       }
 
-      // 2. 黑色橡膠凹槽線條設定
-      bCtx.strokeStyle = '#1E293B';
-      bCtx.lineWidth = 7;
-      bCtx.lineCap = 'round';
+      // 輔助函式：將 3D 單位球面座標 (x, y, z) 投影至 2D 等距柱狀貼圖並自動處理接縫換行
+      function draw3DSphericalCurve(points3D, lineWidth = 11) {
+        bCtx.strokeStyle = '#18181B';
+        bCtx.lineWidth = lineWidth;
+        bCtx.lineCap = 'round';
+        bCtx.lineJoin = 'round';
 
-      // 水平赤道中線
-      bCtx.beginPath();
-      bCtx.moveTo(0, 128);
-      bCtx.lineTo(512, 128);
-      bCtx.stroke();
-
-      // 垂直子午線（正面 x=128 與背面 x=384）
-      [128, 384].forEach(vx => {
         bCtx.beginPath();
-        bCtx.moveTo(vx, 0);
-        bCtx.lineTo(vx, 256);
-        bCtx.stroke();
-      });
+        let prevU = null;
+        for (let i = 0; i < points3D.length; i++) {
+          const [x, y, z] = points3D[i];
+          const len = Math.hypot(x, y, z) || 1;
+          const nx = x / len, ny = y / len, nz = z / len;
 
-      // 左右兩道經典橢圓弧形側線（環繞左右兩側半球）
-      [0, 256, 512].forEach(cx => {
-        bCtx.beginPath();
-        bCtx.ellipse(cx, 128, 86, 114, 0, 0, Math.PI * 2);
+          // 對應 Three.js SphereGeometry 的 UV 映射公式
+          let u = 0.5 + Math.atan2(nz, nx) / (2 * Math.PI);
+          let v = 0.5 - Math.asin(Math.max(-1, Math.min(1, ny))) / Math.PI;
+
+          const px = u * 1024;
+          const py = v * 512;
+
+          // 若跨越貼圖左右邊界 (u 從 0.99 跳到 0.01)，斷開路徑避免橫跨整張圖的飛線
+          if (prevU === null || Math.abs(u - prevU) > 0.4) {
+            bCtx.moveTo(px, py);
+          } else {
+            bCtx.lineTo(px, py);
+          }
+          prevU = u;
+        }
         bCtx.stroke();
+      }
+
+      const SEGMENTS = 360;
+
+      // 2. 水平赤道大圓 (y = 0)
+      const equatorPts = [];
+      for (let i = 0; i <= SEGMENTS; i++) {
+        const t = (i / SEGMENTS) * Math.PI * 2;
+        equatorPts.push([Math.cos(t), 0, Math.sin(t)]);
+      }
+      draw3DSphericalCurve(equatorPts, 11);
+
+      // 3. 垂直子午線大圓 (x = 0)
+      const meridianPts = [];
+      for (let i = 0; i <= SEGMENTS; i++) {
+        const t = (i / SEGMENTS) * Math.PI * 2;
+        meridianPts.push([0, Math.sin(t), Math.cos(t)]);
+      }
+      draw3DSphericalCurve(meridianPts, 11);
+
+      // 4. 左右兩條對稱「馬鞍形雙弧線」(真實籃球兩側的弧形拼縫，絕不經過極點)
+      // 參數說明：在正面(z=+1)與背面(z=-1)靠近赤道收窄，在左右兩側(x=±1)向南北極弧形展開
+      [-1, 1].forEach(sideSign => {
+        const ribPts = [];
+        const a = 0.52; // 控制左右開口弧度大小（數值越大弧線越圓潤）
+        for (let i = 0; i <= SEGMENTS; i++) {
+          const t = (i / SEGMENTS) * Math.PI * 2;
+          // 球面上的標準網球／籃球接縫參數方程式 (Tennis/Basketball Seam Curve)
+          const x = sideSign * ((1 - a) * Math.cos(t) + a * Math.cos(3 * t));
+          const y = (1 - a) * Math.sin(t) - a * Math.sin(3 * t);
+          const z = 2 * Math.sqrt(Math.max(0, a * (1 - a))) * Math.sin(2 * t);
+          ribPts.push([x, y, z]);
+        }
+        draw3DSphericalCurve(ribPts, 11);
       });
 
       const basketballTex = new THREE.CanvasTexture(bCanvas);
+      basketballTex.anisotropy = 4;
       const realisticBallMat = new THREE.MeshStandardMaterial({
         map: basketballTex,
-        roughness: 0.68,
+        roughness: 0.65,
         metalness: 0.05
       });
 
-      // 籃球本體（微傾斜擺放，完美展示經典弧形拼縫）
-      const bBall = new THREE.Mesh(new THREE.SphereGeometry(1.1, 32, 24), realisticBallMat);
+      // 籃球本體（擺放為與附圖一致的經典 3/4 斜向角度）
+      const bBall = new THREE.Mesh(new THREE.SphereGeometry(1.1, 36, 28), realisticBallMat);
       bBall.position.y = 1.35;
-      bBall.rotation.set(0.25, -0.35, 0.18);
+      bBall.rotation.set(0.32, 0.42, -0.22);
       bBall.castShadow = true;
       stageSportBasketball.add(bBall);
 
       stageSportBasketball.position.set(0, 0, 0.2);
+      stageSportBasketball.rotation.y = 0.45;
       stageSportBasketball.visible = false;
       parentGroup.add(stageSportBasketball);
 
