@@ -425,54 +425,57 @@
       }
     }
 
-    // 4. 模仿參考圖：左側藍洋裝女店長 ＋ 右側白制服男學生顧客
+    // 4. 模仿參考圖：左側紅金制服長髮女店長 ＋ 右側白制服男學生顧客
     const RETRO_CHAR_PALETTE = {
       '.': null,
       'K': '#140c0a', // 16-bit 漫畫黑描邊
-      'H': '#1e1618', // 烏黑髮色
+      'H': '#1e1618', // 男顧客烏黑髮色
       'h': '#475569', // 頭髮高光
-      'P': '#fca5a5', // 髮夾粉紅飾點
-      'S': '#f8a58c', // 暖橘紅膚色亮面（還原原圖經典色調）
+      'D': '#5c3317', // 女店長深栗棕長髮
+      'd': '#8a5222', // 女店長髮絲亮棕高光
+      'S': '#f8a58c', // 暖橘紅膚色亮面
       's': '#d97762', // 膚色陰影
-      'W': '#ffffff', // 白色制服／眼白亮面
-      'w': '#cbd5e1', // 白色制服陰影
-      'B': '#1d4ed8', // 女店長寶藍洋裝主色
-      'b': '#1e3a8a', // 洋裝暗部陰影
-      'C': '#60a5fa', // 裙擺亮藍條紋
-      'R': '#dc2626'  // 腮紅／嘴唇紅
+      'W': '#ffffff', // 白色髮箍／領口／制服亮面
+      'w': '#cbd5e1', // 白色陰影
+      'B': '#1d4ed8', // 備用寶藍
+      'b': '#1e3a8a', // 備用暗藍
+      'C': '#60a5fa', // 備用亮藍
+      'R': '#dc2626', // 女店長紅裙／領結／紅鞋主色
+      'r': '#991b1b', // 紅裙暗部陰影
+      'Y': '#f59e0b'  // 金黃飾邊／金釦
     };
 
-    // 👧 左側女店長（長髮馬尾＋藍洋裝，面向右方站立在櫃檯旁，22x30 像素）
+    // 👧 左側女店長（深棕長髮＋白髮箍＋紅金制服裙＋雙手合握胸前，面向右方，20x29 像素）
     const FEMALE_SHOPKEEPER_16BIT = [
-      '....KKKKKKKKKK........',
-      '...KHHHHHHHHHHK.......',
-      '..KHHHHHHHHHHHHK......',
-      '..KHHPhHHHHHHHHK......',
-      '..KHHHHSSSSSSSSK......',
-      '..KHHHSSSSSSSSSSK.....',
-      '..KHHHSSSSKKKSSSK.....',
-      '..KHHKSSSSWWKSSSK.....',
-      '..KHHKSSSSKKKSSSK.....',
-      '..KHHHSSSSSSSSSSK.....',
-      '..KHHHSSSSsKKKSSK.....',
-      '..KHHHKssssSSSSK......',
-      '..KHHHK.KKKKKKK.......',
-      '..KHHK.KBBBBBBBK......',
-      '...KK..KBBbSSSSK......',
-      '.......KBBbSSSSSK.....',
-      '......KBBBBbSSSSK.....',
-      '.....KBBBBBBbSSSK.....',
-      '....KBBBBBBBBbKK......',
-      '...KBBBBBBBBBBBK......',
-      '...KCCCCCCCCCCCK......',
-      '...KBBBBBBBBBBBK......',
-      '....KKKKKKKKKKK.......',
-      '.......KSSsK..........',
-      '.......KSSsK..........',
-      '.......KSSsK..........',
-      '......KBBBBBK.........',
-      '......KbbbbbbK........',
-      '......KKKKKKKK........'
+      '.....KKKKKKKKK......',
+      '...KKDDDDDDDDDKK....',
+      '..KDDdWWWWDDDDdDK...',
+      '.KDDdDDDDDDDDDDdDK..',
+      '.KDDDDDSSSSSSDDDDK..',
+      '.KDDDDSSSSSSSSDDDK..',
+      '.KDDDDSSKSSSSKSSDK..',
+      '.KDDDDKWdKSSKWdKDK..',
+      '.KDDDDKKdKSSKKdKDK..',
+      '.KDDDDSSSSSSSSSSK...',
+      '.KDDDDSSSSKKKKSSK...',
+      '..KDDDssssssssSK....',
+      '..KDDDK.KKKKKKK.....',
+      '..KDDK.KWWRRWWWK....',
+      '...KK..KWRRYRWWK....',
+      '......KKYYYYYYKK....',
+      '.....KSSKRRRRKSSK...',
+      '.....KSSKKKKKKSSK...',
+      '....KRRRRRRRRRRRK...',
+      '...KRRRRRRRRRRRRRK..',
+      '..KRRRRRRRRRRRRRRRK.',
+      '..KYYYYYYYYYYYYYYYK.',
+      '...KKKKKKKKKKKKKKK..',
+      '......KSSsKKSSsK....',
+      '......KSSsKKSSsK....',
+      '......KSSsKKSSsK....',
+      '.....KRRRRKKRRRRK...',
+      '.....KWWWWKKWWWWK...',
+      '.....KKKKKKKKKKKK...'
     ];
 
     // 👦 右側男學生顧客（飛機頭＋白立領制服＋雙手微握胸前，面向左方，22x30 像素）
