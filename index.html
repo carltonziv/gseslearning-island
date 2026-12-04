@@ -6882,7 +6882,7 @@ let cabinBuilders = [];
         solidCoreGeo.translate(-(roofW - 0.06) / 2, -0.02, 0);
         const solidRoofCore = new THREE.Mesh(
           solidCoreGeo,
-          isFrontBay ? goldTileMat : innerRedWallMat
+          redBrickMat // 統一為紅磚色，上下牆面無接縫色差
         );
         roofGroup.add(solidRoofCore);
 
@@ -6990,11 +6990,9 @@ let cabinBuilders = [];
         return roofGroup;
       }
 
-      // 建造【後正殿屋頂】與【前拜亭屋頂】（形成附圖經典的雙重燕尾剪影）
-      const backRoof = createMinnanRoofSection(-0.42, 1.75, 0.92, false);
-      const frontRoof = createMinnanRoofSection(0.76, 1.48, 0.86, true);
-      templeModel.add(backRoof);
-      templeModel.add(frontRoof);
+      // 建造【單一大山形閩南燕尾屋頂】（完整覆蓋後殿至前拜亭圓柱）
+      const mainRoof = createMinnanRoofSection(0.08, 2.76, 1.02, false);
+      templeModel.add(mainRoof);
 
       // 5. 右前方石雕多層香爐（天公爐）
       const censerGroup = new THREE.Group();
