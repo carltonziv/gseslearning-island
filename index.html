@@ -7560,7 +7560,7 @@ let cabinBuilders = [];
       parentGroup.add(stageSportSlide);
 
 // ------------------------------------------
-      // 階段 3 (60% - 420分): 經典立體大籃球 (3D 空間細管 8 片球皮拼縫)
+      // 階段 3 (60% - 420分): 經典立體大籃球 (標準 8 片不自交馬鞍拼縫)
       // ------------------------------------------
       stageSportBasketball = new THREE.Group();
 
@@ -7569,7 +7569,7 @@ let cabinBuilders = [];
       ballStand.position.y = 0.175;
       stageSportBasketball.add(ballStand);
 
-      // 2. 純橘色微顆粒球皮貼圖（不含任何 2D 線條，徹底杜絕極點扭曲）
+      // 2. 純橘色微顆粒球皮貼圖
       const bCanvas = document.createElement('canvas');
       bCanvas.width = 256;
       bCanvas.height = 256;
@@ -7591,7 +7591,7 @@ let cabinBuilders = [];
         metalness: 0.05
       });
 
-      // 3. 建立籃球本體組合（球體＋4 條 3D 黑色拼縫線）
+      // 3. 建立籃球本體組合（球體＋4 條互不自交的 3D 黑色拼縫）
       const ballAssembly = new THREE.Group();
       ballAssembly.position.y = 1.35;
 
@@ -7600,49 +7600,50 @@ let cabinBuilders = [];
       bBall.castShadow = true;
       ballAssembly.add(bBall);
 
-      // 黑色橡膠拼縫材質
       const seamMat = SharedPool.getMaterial('MeshStandardMaterial', {
         color: 0x18181B,
         roughness: 0.85,
         metalness: 0.05
       });
-      const seamRadius = 0.022;  // 黑線粗細
-      const surfaceR = R + 0.005; // 緊貼球體表面
+      const seamRadius = 0.022;
+      const surfaceR = R + 0.005;
 
-      // (A) 水平大圓（赤道線）
+      // (A) 水平大圓（赤道線：y = 0）
       const equatorSeam = new THREE.Mesh(new THREE.TorusGeometry(surfaceR, seamRadius, 8, 64), seamMat);
       equatorSeam.rotation.x = Math.PI / 2;
       ballAssembly.add(equatorSeam);
 
-      // (B) 垂直大圓（子午線）
+      // (B) 垂直大圓（子午線：x = 0）
       const meridianSeam = new THREE.Mesh(new THREE.TorusGeometry(surfaceR, seamRadius, 8, 64), seamMat);
       ballAssembly.add(meridianSeam);
 
-      // (C) 兩條對稱馬鞍形弧線（完美還原附圖左右兩道向內彎曲的弧形拼縫）
+      // (C) 左右兩條對稱「單環馬鞍形弧線」（圍繞左右極點，在前後兩面各自向赤道彎曲但絕不交叉）
       [-1, 1].forEach(sideSign => {
         const pts = [];
         const segs = 72;
-        const a = 0.42; // 弧度比例：讓弧線圓潤包覆兩側且不碰觸垂直中線
-        for (let i = 0; i <= segs; i++) {
-          const t = (i / segs) * Math.PI * 2;
-          const nx = sideSign * ((1 - a) * Math.cos(t) + a * Math.cos(3 * t));
-          const ny = (1 - a) * Math.sin(t) - a * Math.sin(3 * t);
-          const nz = 2 * Math.sqrt(a * (1 - a)) * Math.sin(2 * t);
+        const baseCone = 0.56; // 基礎張開角度（越小越靠近左右兩側，越大越往中間靠攏）
+        const saddleWave = 0.34; // 馬鞍彎曲幅度（讓正面與背面弧線向赤道靠近，上下兩端往兩側展開）
 
-          const len = Math.hypot(nx, ny, nz) || 1;
-          pts.push(new THREE.Vector3(
-            (nx / len) * surfaceR,
-            (ny / len) * surfaceR,
-            (nz / len) * surfaceR
-          ));
+        for (let i = 0; i < segs; i++) {
+          const t = (i / segs) * Math.PI * 2;
+          // t=0 為正上方(y=+1), t=PI/2 為正前方(z=+1), t=PI 為正下方(y=-1), t=3PI/2 為正後方(z=-1)
+          // cos(2t) 在上下兩端為 +1（張開），在前後兩面為 -1（向內收窄成標準籃球雙弧）
+          const theta = baseCone + saddleWave * Math.cos(2 * t);
+
+          const x = sideSign * Math.cos(theta);
+          const sinTheta = Math.sin(theta);
+          const y = sinTheta * Math.cos(t);
+          const z = sinTheta * Math.sin(t);
+
+          pts.push(new THREE.Vector3(x * surfaceR, y * surfaceR, z * surfaceR));
         }
         const seamCurve = new THREE.CatmullRomCurve3(pts, true);
         const seamTube = new THREE.Mesh(new THREE.TubeGeometry(seamCurve, 72, seamRadius, 8, true), seamMat);
         ballAssembly.add(seamTube);
       });
 
-      // 4. 調整為與附圖完全一致的 3/4 斜向展示角度（十字交叉點位於右上方斜角）
-      ballAssembly.rotation.set(0.38, -0.52, -0.32);
+      // 4. 調整為與附圖一致的 3/4 斜向展示角度
+      ballAssembly.rotation.set(0.32, 0.42, -0.22);
       stageSportBasketball.add(ballAssembly);
 
       stageSportBasketball.position.set(0, 0, 0.2);
