@@ -7491,7 +7491,7 @@ let cabinBuilders = [];
       parentGroup.add(stageSportSlide);
 
       // ------------------------------------------
-      // 階段 3 (60% - 420分): 經典立體大籃球 (橘色球面與黑溝紋)
+      // 階段 3 (60% - 420分): 經典立體大籃球 (真實 8 片球皮黑縫線＋顆粒紋理)
       // ------------------------------------------
       stageSportBasketball = new THREE.Group();
       // 圓形黑色展台底座
@@ -7499,21 +7499,60 @@ let cabinBuilders = [];
       ballStand.position.y = 0.175;
       stageSportBasketball.add(ballStand);
 
-      // 籃球本體
-      const bBall = new THREE.Mesh(new THREE.SphereGeometry(1.1, 24, 20), basketballOrangeMat);
+      // 動態繪製真實籃球紋理（十字中線 + 左右兩側大弧線）
+      const bCanvas = document.createElement('canvas');
+      bCanvas.width = 512;
+      bCanvas.height = 256;
+      const bCtx = bCanvas.getContext('2d');
+
+      // 1. 經典籃球橘底色與微顆粒質感
+      bCtx.fillStyle = '#EA580C';
+      bCtx.fillRect(0, 0, 512, 256);
+
+      bCtx.fillStyle = 'rgba(124, 45, 18, 0.25)';
+      for (let i = 0; i < 2800; i++) {
+        bCtx.fillRect((i * 73) % 512, (i * 137) % 256, 2, 2);
+      }
+
+      // 2. 黑色橡膠凹槽線條設定
+      bCtx.strokeStyle = '#1E293B';
+      bCtx.lineWidth = 7;
+      bCtx.lineCap = 'round';
+
+      // 水平赤道中線
+      bCtx.beginPath();
+      bCtx.moveTo(0, 128);
+      bCtx.lineTo(512, 128);
+      bCtx.stroke();
+
+      // 垂直子午線（正面 x=128 與背面 x=384）
+      [128, 384].forEach(vx => {
+        bCtx.beginPath();
+        bCtx.moveTo(vx, 0);
+        bCtx.lineTo(vx, 256);
+        bCtx.stroke();
+      });
+
+      // 左右兩道經典橢圓弧形側線（環繞左右兩側半球）
+      [0, 256, 512].forEach(cx => {
+        bCtx.beginPath();
+        bCtx.ellipse(cx, 128, 86, 114, 0, 0, Math.PI * 2);
+        bCtx.stroke();
+      });
+
+      const basketballTex = new THREE.CanvasTexture(bCanvas);
+      const realisticBallMat = new THREE.MeshStandardMaterial({
+        map: basketballTex,
+        roughness: 0.68,
+        metalness: 0.05
+      });
+
+      // 籃球本體（微傾斜擺放，完美展示經典弧形拼縫）
+      const bBall = new THREE.Mesh(new THREE.SphereGeometry(1.1, 32, 24), realisticBallMat);
       bBall.position.y = 1.35;
+      bBall.rotation.set(0.25, -0.35, 0.18);
       bBall.castShadow = true;
       stageSportBasketball.add(bBall);
-
-      // 籃球經典黑嵌線 (十字環 + 側邊弧環)
-      const ringEquator = new THREE.Mesh(new THREE.TorusGeometry(1.105, 0.022, 6, 32), blackSeamMat);
-      ringEquator.rotation.x = Math.PI / 2;
-      ringEquator.position.y = 1.35;
-      stageSportBasketball.add(ringEquator);
-
-      const ringMeridian = new THREE.Mesh(new THREE.TorusGeometry(1.105, 0.022, 6, 32), blackSeamMat);
-      ringMeridian.position.y = 1.35;
-      stageSportBasketball.add(ringMeridian);
 
       stageSportBasketball.position.set(0, 0, 0.2);
       stageSportBasketball.visible = false;
