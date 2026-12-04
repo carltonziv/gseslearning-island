@@ -7086,6 +7086,71 @@ let cabinBuilders = [];
       }
       fishingGroup.add(fisherNPC);
 
+      // ==========================================
+      // 竹編魚簍程式碼
+      // ==========================================
+      const basketGroup = new THREE.Group();
+      basketGroup.position.set(0.58, 0, -0.22);
+
+      const basketMat = SharedPool.getMaterial('MeshStandardMaterial', {
+        color: 0xB45309,
+        roughness: 0.85,
+        flatShading: true
+      });
+      const basketRimMat = SharedPool.getMaterial('MeshStandardMaterial', {
+        color: 0x78350F,
+        roughness: 0.8
+      });
+
+      const basketBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.24, 0.34, 10),
+        basketMat
+      );
+      basketBody.position.y = 0.17;
+      basketBody.castShadow = true;
+      basketBody.receiveShadow = true;
+      basketGroup.add(basketBody);
+
+      [
+        { r: 0.245, y: 0.03 },
+        { r: 0.205, y: 0.18 },
+        { r: 0.170, y: 0.34 }
+      ].forEach(ring => {
+        const hoop = new THREE.Mesh(
+          new THREE.TorusGeometry(ring.r, 0.016, 6, 12),
+          basketRimMat
+        );
+        hoop.rotation.x = Math.PI / 2;
+        hoop.position.y = ring.y;
+        basketGroup.add(hoop);
+      });
+
+      const innerWater = new THREE.Mesh(
+        new THREE.CircleGeometry(0.145, 10),
+        SharedPool.getMaterial('MeshBasicMaterial', { color: 0x0284C7 })
+      );
+      innerWater.rotation.x = -Math.PI / 2;
+      innerWater.position.y = 0.28;
+      basketGroup.add(innerWater);
+
+      const caughtFish = new THREE.Mesh(
+        new THREE.ConeGeometry(0.045, 0.12, 5),
+        SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFB923C, roughness: 0.4 })
+      );
+      caughtFish.position.set(0.03, 0.31, 0.02);
+      caughtFish.rotation.set(0.35, 0.4, -0.3);
+      basketGroup.add(caughtFish);
+
+      const handleArc = new THREE.Mesh(
+        new THREE.TorusGeometry(0.16, 0.012, 6, 12, Math.PI),
+        basketRimMat
+      );
+      handleArc.position.y = 0.34;
+      handleArc.rotation.y = 0.4;
+      basketGroup.add(handleArc);
+
+      fishingGroup.add(basketGroup);
+
       // 4. 建立竹製釣竿（握柄精準穿過雙手掌心交會點 y = 0.24, z = 0.36）
       const rodPivot = new THREE.Group();
       rodPivot.position.set(0, 0.24, 0.36);
