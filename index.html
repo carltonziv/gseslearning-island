@@ -5250,13 +5250,55 @@ function createHairMesh(style, hairColorHex) {
       const tripodMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x1E293B, metalness: 0.65, roughness: 0.35 });
       const greenBarrelMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x15803D, roughness: 0.35, metalness: 0.15 });
       const whiteBodyMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF8FAFC, roughness: 0.3, metalness: 0.1 });
-      const goldTrimMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF59E0B, metalness: 0.85, roughness: 0.2 });
-      const lensGlassMat = SharedPool.getMaterial('MeshStandardMaterial', {
-        color: 0x38BDF8,
-        emissive: 0x0284C7,
-        emissiveIntensity: 0.45,
-        roughness: 0.1,
-        metalness: 0.8
+      // 製作高質感多層光學鍍膜＋玻璃高光反光貼圖
+      const lensCanvas = document.createElement('canvas');
+      lensCanvas.width = 256;
+      lensCanvas.height = 256;
+      const lCtx = lensCanvas.getContext('2d');
+
+      const coatGrad = lCtx.createRadialGradient(110, 105, 12, 128, 128, 124);
+      coatGrad.addColorStop(0.0, '#38BDF8');
+      coatGrad.addColorStop(0.42, '#0284C7');
+      coatGrad.addColorStop(0.76, '#0D9488');
+      coatGrad.addColorStop(0.93, '#0F172A');
+      coatGrad.addColorStop(1.0, '#020617');
+      lCtx.fillStyle = coatGrad;
+      lCtx.fillRect(0, 0, 256, 256);
+
+      lCtx.strokeStyle = 'rgba(186, 230, 253, 0.25)';
+      lCtx.lineWidth = 2;
+      lCtx.beginPath();
+      lCtx.arc(128, 128, 92, 0, Math.PI * 2);
+      lCtx.stroke();
+      lCtx.beginPath();
+      lCtx.arc(128, 128, 56, 0, Math.PI * 2);
+      lCtx.stroke();
+
+      lCtx.save();
+      lCtx.translate(86, 82);
+      lCtx.rotate(-Math.PI / 4);
+      const specGrad = lCtx.createLinearGradient(0, -18, 0, 18);
+      specGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.88)');
+      specGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+      lCtx.fillStyle = specGrad;
+      lCtx.beginPath();
+      lCtx.ellipse(0, 0, 44, 15, 0, 0, Math.PI * 2);
+      lCtx.fill();
+      lCtx.restore();
+
+      lCtx.fillStyle = 'rgba(167, 243, 208, 0.45)';
+      lCtx.beginPath();
+      lCtx.arc(166, 168, 11, 0, Math.PI * 2);
+      lCtx.fill();
+
+      const lensGlassTex = new THREE.CanvasTexture(lensCanvas);
+      const lensGlassMat = new THREE.MeshStandardMaterial({
+        map: lensGlassTex,
+        emissive: 0x0369A1,
+        emissiveMap: lensGlassTex,
+        emissiveIntensity: 0.35,
+        roughness: 0.06,
+        metalness: 0.35
       });
 
       // 1. 三腳架支架（三隻腳精準落地）
@@ -5322,9 +5364,30 @@ function createHairMesh(style, hairColorHex) {
       hoodMesh.castShadow = true;
       scopeTube.add(hoodMesh);
 
-      // 物鏡端藍色反光鏡片
-      const lensMesh = new THREE.Mesh(new THREE.CircleGeometry(0.33, 20), lensGlassMat);
-      lensMesh.position.z = 1.246;
+      // 遮光罩內側深黑消光內壁（營造真實鏡筒深度）
+      const innerBarrelGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.16, 20, 1, true);
+      innerBarrelGeo.rotateX(Math.PI / 2);
+      const innerBarrel = new THREE.Mesh(
+        innerBarrelGeo,
+        SharedPool.getMaterial('MeshStandardMaterial', { color: 0x090D16, roughness: 0.9, side: THREE.BackSide })
+      );
+      innerBarrel.position.z = 1.18;
+      scopeTube.add(innerBarrel);
+
+      // 黑色螺紋壓鏡環（Retaining Ring）
+      const lensBezel = new THREE.Mesh(
+        new THREE.TorusGeometry(0.325, 0.022, 8, 24),
+        SharedPool.getMaterial('MeshStandardMaterial', { color: 0x0F172A, metalness: 0.6, roughness: 0.35 })
+      );
+      lensBezel.position.z = 1.13;
+      scopeTube.add(lensBezel);
+
+      // 微凸曲面光學玻璃物鏡（內縮於遮光罩中，帶真實曲率反光）
+      const curvedLensGeo = new THREE.SphereGeometry(0.33, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.38);
+      curvedLensGeo.rotateX(Math.PI / 2);
+      curvedLensGeo.scale(1, 1, 0.25); // 壓成微凸光學透鏡弧度
+      const lensMesh = new THREE.Mesh(curvedLensGeo, lensGlassMat);
+      lensMesh.position.z = 1.06;
       scopeTube.add(lensMesh);
 
       // 金色調焦飾環
@@ -5367,6 +5430,11 @@ function createHairMesh(style, hairColorHex) {
       const eyeCup = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.024, 8, 16), tripodMat);
       eyeCup.position.z = -0.44;
       eyepieceGroup.add(eyeCup);
+
+      const eyeLens = new THREE.Mesh(new THREE.CircleGeometry(0.088, 16), lensGlassMat);
+      eyeLens.rotation.y = Math.PI;
+      eyeLens.position.z = -0.42;
+      eyepieceGroup.add(eyeLens);
 
       scopeTube.add(eyepieceGroup);
       telescopeGroup.add(scopeTube);
