@@ -7232,68 +7232,7 @@ let cabinBuilders = [];
 
       fishingGroup.add(hookPivot);
 
-      // 同步更新釣竿尖端在 fishingGroup 區域座標系中的位置（確保魚線緊連竿尖）
-      const effectiveLen = rodLength - 0.18;
-      const tipLocalY = 0.24 + Math.sin(0.42) * effectiveLen;
-      const tipLocalZ = 0.36 + Math.cos(0.42) * effectiveLen;
 
-      // 5. 水面紅白浮標（浮在海面 Y = -0.52 上）
-      const bobberGroup = new THREE.Group();
-      bobberGroup.position.set(0, -0.52, tipLocalZ);
-      const bobberTop = new THREE.Mesh(
-        new THREE.SphereGeometry(0.075, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.5),
-        SharedPool.getMaterial('MeshStandardMaterial', { color: 0xEF4444, roughness: 0.3 })
-      );
-      const bobberBot = new THREE.Mesh(
-        new THREE.SphereGeometry(0.075, 10, 8, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5),
-        SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFFFFFF, roughness: 0.3 })
-      );
-      bobberGroup.add(bobberTop, bobberBot);
-      fishingGroup.add(bobberGroup);
-
-      // 6. 垂入水下的魚線（從竿尖穿過水面浮標，直達水下 -1.75 公尺深處）
-      const hookBaseY = -1.75;
-      const lineGeo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(0, tipLocalY, tipLocalZ),
-        new THREE.Vector3(0, hookBaseY, tipLocalZ)
-      ]);
-      const lineMat = SharedPool.getMaterial('LineBasicMaterial', { color: 0xE2E8F0, transparent: true, opacity: 0.75 });
-      const fishingLine = new THREE.Line(lineGeo, lineMat);
-      fishingGroup.add(fishingLine);
-
-      // 7. 水下金屬魚鉤 ＋ 蠕動小蟲魚餌組合
-      const hookPivot = new THREE.Group();
-      hookPivot.position.set(0, hookBaseY, tipLocalZ);
-
-      const hookMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xCBD5E1, metalness: 0.9, roughness: 0.2 });
-      // 魚鉤直柄
-      const hookShank = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 6), hookMat);
-      hookShank.position.y = -0.08;
-      hookPivot.add(hookShank);
-      // 魚鉤 J 型彎鉤
-      const hookBend = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 6, 12, Math.PI * 1.25), hookMat);
-      hookBend.position.set(0.055, -0.15, 0);
-      hookBend.rotation.z = Math.PI;
-      hookPivot.add(hookBend);
-
-      // 🐛 掛在魚鉤上的粉紅小蟲魚餌（由 4 節圓球體節段組成，支援獨立扭動蠕動）
-      const wormMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFB7185, roughness: 0.45 });
-      const wormSegments = [];
-      for (let w = 0; w < 4; w++) {
-        const segR = 0.032 - w * 0.003;
-        const segMesh = new THREE.Mesh(new THREE.SphereGeometry(segR, 8, 8), wormMat);
-        segMesh.scale.set(1.0, 1.0, 1.45);
-        segMesh.position.set(0.06 + w * 0.035, -0.19 - w * 0.025, 0);
-        hookPivot.add(segMesh);
-        wormSegments.push({
-          mesh: segMesh,
-          baseX: segMesh.position.x,
-          baseY: segMesh.position.y,
-          index: w
-        });
-      }
-
-      fishingGroup.add(hookPivot);
 
       fishingSceneData = {
         group: fishingGroup,
