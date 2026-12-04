@@ -1596,7 +1596,7 @@
       </div>
     </div>
 
-    <!-- 9. 北荒地開墾：龜山福德神廟島建設面板 -->
+    <!-- 9. 北荒地開墾：龜山福德神廟島建設面板（已移除出題功能） -->
     <div id="panel-wasteland_n" style="display:none;">
       <div id="pause-notice-wasteland_n" class="paused-banner" style="display:none;">
         ⚔️ 戰鬥陀螺大賽進行中！全員已移至中央島觀賽應援，本島任務暫停！
@@ -1604,18 +1604,19 @@
 
       <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); border: 2px solid #d97706; border-radius: 16px; padding: 14px; margin-bottom: 14px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <strong style="color: #92400e; font-size: 1.05rem;" id="dev-progress-title">⛏️ 龜山荒地開墾工程</strong>
-          <span id="dev-progress-text" style="font-size: 0.95rem; font-weight: 900; color: #b45309;">0%</span>
+          <strong style="color: #92400e; font-size: 1.05rem;" id="dev-progress-title">⛩️ 龜山福德神廟島</strong>
+          <span id="dev-progress-text" style="font-size: 0.95rem; font-weight: 900; color: #b45309;">100%</span>
         </div>
         <div style="width: 100%; height: 16px; background: #e2e8f0; border-radius: 12px; overflow: hidden; border: 1.5px solid #b45309;">
-          <div id="dev-progress-bar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #10b981); transition: width 0.6s ease;"></div>
+          <div id="dev-progress-bar" style="height: 100%; width: 100%; background: linear-gradient(90deg, #f59e0b, #10b981); transition: width 0.6s ease;"></div>
         </div>
-        <p id="dev-stage-desc" style="font-size: 0.82rem; color: #78350f; margin-top: 8px; line-height: 1.45;">
-          🌱 目前雜草叢生，期待全班探險家透過解答數學難題，注入開墾生機！
+        <p id="dev-stage-desc" style="font-size: 0.85rem; color: #78350f; margin-top: 10px; line-height: 1.55;">
+          ✨ <b>龜山福德神廟</b>矗立於北方聖地，凝聚全班探險家的智慧與勇氣，長駐守護整座 301 學習島！
         </p>
       </div>
+    </div>
 
-      <div id="dev-quiz-card" style="background:#ffffff; border: 2px solid #cbd5e1; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);">
+        <div id="dev-quiz-card" style="background:#ffffff; border: 2px solid #cbd5e1; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <span style="background:#e0f2fe; color:#0284c7; padding:2px 8px; border-radius:8px; font-weight:800; font-size:0.78rem;">數學墾荒任務</span>
           <span style="color:#16a34a; font-weight:800; font-size:0.8rem;">每次成功 +3% 開墾進度</span>
@@ -3086,107 +3087,7 @@ function showLiveBanner(text) {
       if (input) input.value = '';
     }
 
-    // ==========================================
-    // 🧮 專屬範圍題庫 (三年級數學)
-    // ==========================================
-    function generateGrade3MathQuestion() {
-      const isWordProblem = Math.random() < 0.5;
-      let text = '', ans = 0;
 
-      if (!isWordProblem) {
-        const calcTypes = ['add', 'sub', 'mul'];
-        const picked = calcTypes[Math.floor(Math.random() * calcTypes.length)];
-
-        if (picked === 'add') {
-          const n1 = Math.floor(Math.random() * 4500) + 1200;
-          const n2 = Math.floor(Math.random() * (9800 - n1 - 400)) + 350;
-          text = `請問：${n1} ＋ ${n2} 等於多少？`;
-          ans = n1 + n2;
-        } else if (picked === 'sub') {
-          const n1 = Math.floor(Math.random() * 6500) + 3200;
-          const n2 = Math.floor(Math.random() * (n1 - 800)) + 350;
-          text = `請問：${n1} － ${n2} 等於多少？`;
-          ans = n1 - n2;
-        } else {
-          const threeDigits = Math.floor(Math.random() * 880) + 115;
-          const oneDigit = Math.floor(Math.random() * 8) + 2;
-
-          if (Math.random() < 0.5) {
-            text = `請問：${threeDigits} × ${oneDigit} 等於多少？`;
-            ans = threeDigits * oneDigit;
-          } else {
-            text = `請問：${oneDigit} × ${threeDigits} 等於多少？`;
-            ans = oneDigit * threeDigits;
-          }
-        }
-      } else {
-        const wordTemplates = [
-          () => {
-            const price = Math.floor(Math.random() * 650) + 145;
-            const qty = Math.floor(Math.random() * 8) + 2;
-            return {
-              text: `學校為自然教室添購實驗器材，每套器材售價 ${price} 元，一共購買了 ${qty} 套，請問總共需要支付多少元？`,
-              ans: price * qty
-            };
-          },
-          () => {
-            const each = Math.floor(Math.random() * 600) + 120;
-            const boxes = Math.floor(Math.random() * 7) + 3;
-            return {
-              text: `果園採收了一批甜柿，每箱裝有 ${each} 顆，工廠一共打包了 ${boxes} 箱，請問這批甜柿共有多少顆？`,
-              ans: each * boxes
-            };
-          },
-          () => {
-            const ticketPrice = Math.floor(Math.random() * 320) + 130;
-            const people = Math.floor(Math.random() * 6) + 3;
-            return {
-              text: `志工隊參觀烏來輕便車博物館，全票每張 ${ticketPrice} 元，共有 ${people} 位隊員購票入場，請問車票費用總共是多少元？`,
-              ans: ticketPrice * people
-            };
-          },
-          () => {
-            const total = Math.floor(Math.random() * 3000) + 6500;
-            const used1 = Math.floor(Math.random() * 1800) + 1200;
-            const used2 = Math.floor(Math.random() * 1800) + 1100;
-            return {
-              text: `開墾隊物資倉庫原有 ${total} 包水泥，建造神廟地基用去了 ${used1} 包，鋪設降落坪又用去了 ${used2} 包，請問倉庫還剩下多少包水泥？`,
-              ans: total - used1 - used2
-            };
-          },
-          () => {
-            const boys = Math.floor(Math.random() * 1200) + 2300;
-            const diff = Math.floor(Math.random() * 260) + 80;
-            const girls = boys - diff;
-            return {
-              text: `新北市某國小全校男生有 ${boys} 人，女生比男生少了 ${diff} 人，請問全校學生一共有多少人？`,
-              ans: boys + girls
-            };
-          },
-          () => {
-            const day1 = Math.floor(Math.random() * 1800) + 2600;
-            const more = Math.floor(Math.random() * 850) + 420;
-            return {
-              text: `陶藝展覽會星期六有 ${day1} 人參觀，星期天參觀的人數比星期六多了 ${more} 人，請問這兩天共有多少人參觀展覽？`,
-              ans: day1 + (day1 + more)
-            };
-          }
-        ];
-
-        const pickedQuiz = wordTemplates[Math.floor(Math.random() * wordTemplates.length)]();
-        text = pickedQuiz.text;
-        ans = pickedQuiz.ans;
-      }
-
-      currentMathQuestion = { question: text, correctAnswer: ans };
-      
-      const qTopic = document.getElementById('math-quiz-topic');
-      const qInput = document.getElementById('math-quiz-answer');
-      const fBox = document.getElementById('math-feedback-box');
-      if (qTopic) qTopic.textContent = text;
-      if (qInput) qInput.value = '';
-      if (fBox) fBox.style.display = 'none';
-    }
 
 // ==========================================
     // 🐙 海怪防衛戰作戰排程、出題與 AI 批改系統
@@ -6857,8 +6758,8 @@ let cabinBuilders = [];
       doorLint.position.set(0, 1.82, frontWallZ + 0.01);
       templeModel.add(doorLint);
 
-      // 神龕供桌與發光福德能量核心
-      const altarTable = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.48, 0.36), woodDarkMat || redBrickMat);
+     // 神龕供桌與發光福德能量核心
+      const altarTable = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.48, 0.36), redBrickMat);
       altarTable.position.set(0, 0.46, frontWallZ - 0.25);
       templeModel.add(altarTable);
 
@@ -12447,82 +12348,31 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       updateSportTabStatus();
       if (islandData.id === 'reading') renderDailyQuestionUI();
       // ==========================================
-      // ⛏️ 北荒地抽屜開啟狀態檢核（含完工、今日已完成鎖定）
+      // ⛩️ 北島（龜山福德神廟島）側欄開啟（僅顯示建設／守護狀態，已移除出題）
       // ==========================================
       if (islandData.id === 'wasteland_n') {
-        const isDone = getDailyCount('wasteland_n') >= 1;
-        const btnSubmit = document.getElementById('btn-submit-math');
-        const qInput = document.getElementById('math-quiz-answer');
-        const fBox = document.getElementById('math-feedback-box');
+        const pBar = document.getElementById('dev-progress-bar');
+        const pText = document.getElementById('dev-progress-text');
+        const pTitle = document.getElementById('dev-progress-title');
+        const pDesc = document.getElementById('dev-stage-desc');
 
-checkMonsterEventStatus();
-        const isEventActive = currentMonsterEvent && currentMonsterEvent.isActive;
-
-if (isEventActive) {
-          // 🌟【情境 1：11/11 07:30 ~ 11/16 12:00 海怪奇襲期間】
-          const pTitle = document.getElementById('dev-progress-title');
-          const pDesc = document.getElementById('dev-stage-desc');
-          const pBar = document.getElementById('dev-progress-bar');
-          const pText = document.getElementById('dev-progress-text');
-
-          // 🌟 計算當前防禦能量百分比 (0~100%)
-          const defEnergy = currentMonsterEvent.currentEnergy || 0;
-          const targetEnergy = currentMonsterEvent.targetEnergy || 100;
-          const defPct = Math.min(Math.floor((defEnergy / targetEnergy) * 100), 100);
-
-          if (pTitle) pTitle.textContent = "🐙 龜山福德神廟・海怪迎擊作戰";
-          if (pText) pText.textContent = `${defEnergy} / ${targetEnergy} (${defPct}%)`;
-          if (pBar) {
-            pBar.style.width = `${defPct}%`;
-            // 海怪期間改為防禦護盾的青藍光漸層
-            pBar.style.background = 'linear-gradient(90deg, #0284c7, #38bdf8)';
-          }
-
-          if (pDesc) pDesc.innerHTML = `<span style="color:#dc2626; font-weight:800;">🚨 海怪正試圖摧毀神廟！全班防禦進度：${defEnergy} / ${targetEnergy} 點</span><br><small style="color:#78350f;">截止時間：11/16 中午 12:00（未達標神廟將坍塌化為荒地）</small>`;
-          if (isDone) {
-            if (btnSubmit) { btnSubmit.disabled = true; btnSubmit.textContent = '✅ 今日迎擊已完成 (+5 EXP已領取)'; }
-            if (qInput) qInput.disabled = true;
-            if (fBox) {
-              fBox.style.display = 'block';
-              fBox.style.background = '#dcfce7';
-              fBox.style.border = '2px solid #22c55e';
-              fBox.style.color = '#15803d';
-              fBox.innerHTML = '🌟 <b>今日迎擊已達標！</b><br>你今天已經注入過防禦能量，明天再來協力禦敵！';
-            }
-          } else {
-            // 尚未迎擊：呼叫 Groq AI 出題
-            fetchMonsterQuestionFromAI();
-          }
-          } else if (northIslandProgress >= 100) {
-          // 🌟【情境 2：神廟完工且非奇襲時段 (風平浪靜)】
-          const pBar = document.getElementById('dev-progress-bar');
-          const pText = document.getElementById('dev-progress-text');
+        if (northIslandProgress >= 100) {
+          if (pTitle) pTitle.textContent = '⛩️ 龜山福德神廟島';
           if (pBar) {
             pBar.style.width = '100%';
             pBar.style.background = 'linear-gradient(90deg, #f59e0b, #10b981)';
           }
           if (pText) pText.textContent = '100%';
-
-          if (btnSubmit) { btnSubmit.disabled = true; btnSubmit.textContent = '⛩️ 神廟已開墾完工 (風平浪靜)'; }
-          if (qInput) qInput.disabled = true;
-          if (fBox) {
-            fBox.style.display = 'block';
-            fBox.style.background = '#dcfce7';
-            fBox.style.border = '2px solid #22c55e';
-            fBox.style.color = '#15803d';
-            fBox.innerHTML = '🎉 <b>神廟守護中！</b><br>全島風平浪靜，注意外海隨時可能有海怪奇襲！';
+          if (pDesc) {
+            pDesc.innerHTML = '✨ <b>龜山福德神廟</b>矗立於北方聖地，凝聚全班探險家的智慧與勇氣，長駐守護整座 301 學習島！';
           }
         } else {
-          // 🌟【情境 3：神廟被毀或未滿 100% 時的常態小三墾荒題】
-          const pBar = document.getElementById('dev-progress-bar');
-          const pText = document.getElementById('dev-progress-text');
+          if (pTitle) pTitle.textContent = '⛏️ 龜山荒地開墾進度';
           if (pBar) {
             pBar.style.width = `${northIslandProgress}%`;
             pBar.style.background = 'linear-gradient(90deg, #f59e0b, #10b981)';
           }
           if (pText) pText.textContent = `${northIslandProgress}%`;
-
-          if (!isDone) generateGrade3MathQuestion();
         }
       }
 
