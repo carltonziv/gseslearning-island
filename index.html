@@ -7613,26 +7613,26 @@ let cabinBuilders = [];
       equatorSeam.rotation.x = Math.PI / 2;
       ballAssembly.add(equatorSeam);
 
-      // (B) 垂直大圓（子午線：x = 0）
+      // (B) 垂直大圓（子午線：x = 0，垂直平分左右半球）
       const meridianSeam = new THREE.Mesh(new THREE.TorusGeometry(surfaceR, seamRadius, 8, 64), seamMat);
       ballAssembly.add(meridianSeam);
 
-      // (C) 左右兩條對稱「單環馬鞍形弧線」（圍繞左右極點，在前後兩面各自向赤道彎曲但絕不交叉）
-      [-1, 1].forEach(sideSign => {
+      // (C) 上下兩條對稱「馬鞍形雙弧線」（圍繞上下兩極，正面呈現上弧 ◡ 與下弧 ◠）
+      [-1, 1].forEach(poleSign => {
         const pts = [];
         const segs = 72;
-        const baseCone = 0.56; // 基礎張開角度（越小越靠近左右兩側，越大越往中間靠攏）
-        const saddleWave = 0.34; // 馬鞍彎曲幅度（讓正面與背面弧線向赤道靠近，上下兩端往兩側展開）
+        const baseCone = 0.62;   // 弧線開口寬度（約 35 度，讓弧線優雅分布在上下半球）
+        const saddleWave = 0.34; // 馬鞍彎曲幅度（在正面 z=+1 與背面 z=-1 向赤道下垂，在左右兩側 x=±1 向上收起）
 
         for (let i = 0; i < segs; i++) {
           const t = (i / segs) * Math.PI * 2;
-          // t=0 為正上方(y=+1), t=PI/2 為正前方(z=+1), t=PI 為正下方(y=-1), t=3PI/2 為正後方(z=-1)
-          // cos(2t) 在上下兩端為 +1（張開），在前後兩面為 -1（向內收窄成標準籃球雙弧）
-          const theta = baseCone + saddleWave * Math.cos(2 * t);
+          // t=0 為右側(x=+1), t=PI/2 為正前方(z=+1), t=PI 為左側(x=-1), t=3PI/2 為正後方(z=-1)
+          // cos(2t) 在左右兩側(t=0, PI)為 +1（向兩極收起），在正前後(t=PI/2, 3PI/2)為 -1（向赤道彎曲形成微笑弧線）
+          const theta = baseCone - saddleWave * Math.cos(2 * t);
 
-          const x = sideSign * Math.cos(theta);
+          const y = poleSign * Math.cos(theta);
           const sinTheta = Math.sin(theta);
-          const y = sinTheta * Math.cos(t);
+          const x = sinTheta * Math.cos(t);
           const z = sinTheta * Math.sin(t);
 
           pts.push(new THREE.Vector3(x * surfaceR, y * surfaceR, z * surfaceR));
@@ -7642,8 +7642,8 @@ let cabinBuilders = [];
         ballAssembly.add(seamTube);
       });
 
-      // 4. 調整為與附圖一致的 3/4 斜向展示角度
-      ballAssembly.rotation.set(0.32, 0.42, -0.22);
+      // 4. 擺放為標準 3/4 籃球展示角度（正面清楚看到「垂直線＋水平線＋上下雙弧線」）
+      ballAssembly.rotation.set(0.22, -0.35, -0.18);
       stageSportBasketball.add(ballAssembly);
 
       stageSportBasketball.position.set(0, 0, 0.2);
