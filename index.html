@@ -1820,15 +1820,15 @@
     // 1. 群島設定常數
     // ==========================================
     const ISLAND_CONFIG = [
-      { id: 'beyblade', title: '戰鬥陀螺島', subtitle: '進行一對一戰鬥・不定期舉辦淘汰錦標賽', color: 0xFA8072, pos: [0, 0, 0], radius: 5.2 },
-      { id: 'nature',   title: '生態科技島', subtitle: '校園昆蟲與植物探索', color: 0xA0B4F0, pos: [-7.8, 0, -4.5], radius: 4.8 },
-      { id: 'sport',    title: '健身運動島', subtitle: '個人增肌減脂與健康生活', color: 0xE7DA9D, pos: [7.8, 0, -4.5], radius: 4.8 },
-      { id: 'reading',  title: '閱讀島',     subtitle: '每日閱讀分享（每天可打卡 3 次）', color: 0xE9D8F4, pos: [-7.8, 0, 4.5], radius: 4.8 },
-      { id: 'civics',   title: '優良公民島', subtitle: '個人整潔生活達成', color: 0xE8B4B8, pos: [7.8, 0, 4.5], radius: 4.8 },
-      { id: 'wasteland_n', title: '荒地', subtitle: '龜山福德神廟島', color: 0xC2B280, pos: [0, 0, -9.0], radius: 4.8 },
-      { id: 'wasteland_s', title: '龜山探險島', subtitle: '龜山探險・擲骰子享受龜山秘境', color: 0x76A652, pos: [0, 0, 9.0], radius: 4.8 },
-      { id: 'wasteland_nw', title: '西北荒地', subtitle: '突然冒出的神祕荒地，似乎正在等待某種契機被喚醒...', color: 0xC2B280, pos: [-15.6, 0, -9.0], radius: 4.8 },
-      { id: 'wood_cabin', title: '森林小木屋', subtitle: '山林雜貨小屋', color: 0xD4A373, pos: [-7.8, 0, -13.5], radius: 4.8 }
+      { id: 'beyblade', title: '戰鬥陀螺島', subtitle: '進行一對一戰鬥・不定期舉辦淘汰錦標賽', color: 0xD98A7C, pos: [0, 0, 0], radius: 5.2 },
+      { id: 'nature',   title: '生態科技島', subtitle: '校園昆蟲與植物探索', color: 0x8FA9D6, pos: [-7.8, 0, -4.5], radius: 4.8 },
+      { id: 'sport',    title: '健身運動島', subtitle: '個人增肌減脂與健康生活', color: 0xDEC984, pos: [7.8, 0, -4.5], radius: 4.8 },
+      { id: 'reading',  title: '閱讀島',     subtitle: '每日閱讀分享（每天可打卡 3 次）', color: 0xC6B2D9, pos: [-7.8, 0, 4.5], radius: 4.8 },
+      { id: 'civics',   title: '優良公民島', subtitle: '個人整潔生活達成', color: 0xD99FA5, pos: [7.8, 0, 4.5], radius: 4.8 },
+      { id: 'wasteland_n', title: '龜山福德神廟島', subtitle: '全班自主開墾建立・能量流轉', color: 0x7FB069, pos: [0, 0, -9.0], radius: 4.8 },
+      { id: 'wasteland_s', title: '龜山探險島', subtitle: '龜山探險・擲骰子享受龜山秘境', color: 0x6D9B4C, pos: [0, 0, 9.0], radius: 4.8 },
+      { id: 'wasteland_nw', title: '西北荒地', subtitle: '突然冒出的神祕荒地，似乎正在等待某種契機被喚醒...', color: 0xB8A67E, pos: [-15.6, 0, -9.0], radius: 4.8 },
+      { id: 'wood_cabin', title: '森林小木屋', subtitle: '山林雜貨小屋', color: 0xC49566, pos: [-7.8, 0, -13.5], radius: 4.8 }
     ];
 
     // ==========================================
@@ -7040,8 +7040,7 @@ let cabinBuilders = [];
       const stoneMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xE2E8F0, roughness: 0.45 });
       const roofMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x7E22CE, roughness: 0.5 });
       const goldMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFBBF24, metalness: 0.8, roughness: 0.2 });
-      const steelMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x334155, metalness: 0.8, roughness: 0.3 });
-
+      const steelMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x64748B, metalness: 0.25, roughness: 0.65, flatShading: true });
       // ------------------------------------------
       // 階段 1 (20% - 200分): 林間開放式小書櫃 (約放20本書)
       // ------------------------------------------
@@ -7104,6 +7103,7 @@ let cabinBuilders = [];
       // 👆 --------------------------------------------------- 👆
 
       stageReadingBookcase.position.set(0, 0, 0.2);
+      stageReadingBookcase.rotation.y = 0.45;
       stageReadingBookcase.visible = false;
       parentGroup.add(stageReadingBookcase);
 
@@ -7406,6 +7406,7 @@ let cabinBuilders = [];
       stageSportPullupBar.add(hangingNPC);
 
       stageSportPullupBar.position.set(0, 0, 0.2);
+      stageSportPullupBar.rotation.y = 0.45;
       stageSportPullupBar.visible = false;
       parentGroup.add(stageSportPullupBar);
 
@@ -9897,6 +9898,8 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.04;
       container.appendChild(renderer.domElement);
 
       controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -9944,8 +9947,8 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       oceanGeo.rotateX(-Math.PI / 2);
       const oceanPos = oceanGeo.attributes.position;
       const oceanColors = [];
-      const colorShallow = new THREE.Color(0x0d7a6f); // 淺水湖綠
-      const colorDeep = new THREE.Color(0x063836);    // 深水墨綠藍
+      const colorShallow = new THREE.Color(0x148578); // 暖翡翠淺水綠
+      const colorDeep = new THREE.Color(0x073B3A);    // 深水墨綠藍
 
       for (let i = 0; i < oceanPos.count; i++) {
         const x = oceanPos.getX(i);
@@ -10198,7 +10201,7 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
         const baseRadius = cfg.radius;
         const sandRadius = baseRadius + 0.55;
         const sandMat = SharedPool.getMaterial('MeshStandardMaterial', {
-          color: 0xFAF9F3,
+          color: 0xEDE3D2,
           flatShading: true,
           roughness: 0.95,
           metalness: 0.0
@@ -10311,10 +10314,9 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
             { x:  2.9, z: -1.8, scale: 0.84 },
             { x: -2.7, z:  2.3, scale: 0.80 }
           ],
-          wasteland_n: [],  // 北荒地保留給福德神廟建設
-          wasteland_s: [
-            { x: -3.1, z: -2.0, scale: 0.85 }, // 龜山探險島烏龜山丘後方兩側
-            { x:  3.1, z: -2.0, scale: 0.85 }
+          wasteland_n: [
+            { x: -3.1, z: -2.1, scale: 0.78 },
+            { x:  3.1, z: -2.1, scale: 0.80 }
           ],
           wasteland_nw: [
             { x: -2.6, z: -1.8, scale: 0.82 }, // 西北荒地岩塊兩側
