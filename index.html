@@ -9600,39 +9600,62 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
           islandTitleSprites.push(labelSprite);
         }
 
-        let treeCount = (cfg.id === 'civics') ? 1 : ((cfg.id === 'wasteland_n' || cfg.id === 'wasteland_s' || cfg.id === 'wasteland_nw' || cfg.id === 'wood_cabin') ? 0 : 3);
-        for (let t = 0; t < treeCount; t++) {
-          let tx = 0, tz = 0, foundValidPos = false, attempts = 0;
-          if (cfg.id === 'civics') {
-            tx = Math.cos(Math.PI * 0.75) * 3.6;
-            tz = Math.sin(Math.PI * 0.75) * 3.6;
-            foundValidPos = true;
-          } else {
-            while (!foundValidPos && attempts < 25) {
-              attempts++;
-              const angle = Math.random() * Math.PI * 2;
-              const dist = 2.6 + Math.random() * (baseRadius - 3.2);
-              const testX = Math.cos(angle) * dist;
-              const testZ = Math.sin(angle) * dist;
-              if (!isPositionBlocked(cfg.id, testX, testZ)) {
-                tx = testX;
-                tz = testZ;
-                foundValidPos = true;
-              }
-            }
-          }
+// 🌲 各島嶼固定樹木座標表（已計算地標碰撞半徑與 NPC 通行空隙，每座主要島嶼固定 2~3 棵）
+        const FIXED_ISLAND_TREES = {
+          beyblade: [
+            { x: -3.5, z: -1.8, scale: 0.82 },
+            { x:  3.5, z: -1.8, scale: 0.85 },
+            { x:  0.0, z: -3.7, scale: 0.80 }
+          ],
+          nature: [
+            { x:  2.3, z: -2.2, scale: 0.88 }, // 避開中央望遠鏡與兩座風車
+            { x: -2.3, z:  2.2, scale: 0.85 },
+            { x: -0.2, z: -3.4, scale: 0.78 }
+          ],
+          sport: [
+            { x: -2.9, z: -1.9, scale: 0.86 }, // 避開中央啞鈴與前方跳繩三人組
+            { x:  2.9, z: -1.9, scale: 0.84 },
+            { x:  0.0, z: -3.3, scale: 0.80 }
+          ],
+          reading: [
+            { x: -2.9, z: -1.6, scale: 0.88 }, // 避開大書本與彩虹行動書車
+            { x:  2.9, z: -1.6, scale: 0.85 },
+            { x: -2.7, z:  2.0, scale: 0.82 }
+          ],
+          civics: [
+            { x: -2.9, z: -1.8, scale: 0.86 }, // 避開中央神殿與右前方島嶼之星講台
+            { x:  2.9, z: -1.8, scale: 0.84 },
+            { x: -2.7, z:  2.3, scale: 0.80 }
+          ],
+          wasteland_n: [],  // 北荒地保留給福德神廟建設
+          wasteland_s: [
+            { x: -3.1, z: -2.0, scale: 0.85 }, // 龜山探險島烏龜山丘後方兩側
+            { x:  3.1, z: -2.0, scale: 0.85 }
+          ],
+          wasteland_nw: [
+            { x: -2.6, z: -1.8, scale: 0.82 }, // 西北荒地岩塊兩側
+            { x:  2.6, z:  1.8, scale: 0.80 }
+          ],
+          wood_cabin: [
+            { x: -2.9, z: -1.7, scale: 0.90 }, // 森林小木屋兩側與後方
+            { x:  2.9, z: -1.7, scale: 0.88 },
+            { x:  0.0, z: -3.2, scale: 0.85 }
+          ]
+        };
 
-if (foundValidPos) {
-            const tree = createTree();
-            tree.position.set(tx, 0, tz);
-            tree.scale.setScalar(0.7 + Math.random() * 0.35);
-            group.add(tree);
-            registerGlobalObstacle(cfg.pos[0] + tx, cfg.pos[2] + tz, 0.7);
-            // if (cfg.id === 'beyblade') beybladeDecorations.push(tree); // 👈 註解或刪除此行，讓全島樹木統一維持楓葉色
-            registerObstacle(cfg.id, tx, tz, (cfg.id === 'civics') ? 0.5 : 0.75);
-          }
-        }
+        const islandTrees = FIXED_ISLAND_TREES[cfg.id] || [];
+        islandTrees.forEach(tPos => {
+          const tree = createTree();
+          tree.position.set(tPos.x, 0, tPos.z);
+          tree.scale.setScalar(tPos.scale);
+          group.add(tree);
 
+          // 註冊全域與島內碰撞（半徑 0.68，確保預留足夠空隙讓 NPC 繞行通過）
+          registerGlobalObstacle(cfg.pos[0] + tPos.x, cfg.pos[2] + tPos.z, 0.68);
+          registerObstacle(cfg.id, tPos.x, tPos.z, 0.68);
+        });
+
+        // 🌸 保留原本的花朵生成邏輯
         const flowerCount = Math.floor(Math.random() * 3) + 4;
         let spawnedFlowers = 0, flowerAttempts = 0;
         while (spawnedFlowers < flowerCount && flowerAttempts < 25) {
