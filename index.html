@@ -8267,7 +8267,9 @@ let cabinBuilders = [];
 
       fishingGroup.add(hookPivot);
 
-
+fishingGroup.traverse(c => {
+        c.userData.npcInfo = { portraitKey: 'fisher', name: '老漁夫阿伯', role: '岸邊垂釣客' };
+      });
 
       fishingSceneData = {
         group: fishingGroup,
@@ -8319,6 +8321,121 @@ let cabinBuilders = [];
       registerObstacle('civics', posX, posZ, 0.8);
       return boxGroup;
     }
+
+    // ==========================================
+    // 🎭 2D 雙立繪 RPG 對話系統（Groq 純聊天・5句內・不出題）
+    // ==========================================
+    const PORTRAIT_DIR = './portraits/';
+    const PORTRAIT_FILES = {
+      player_boy:  'player_boy.png',
+      player_girl: 'player_girl.png',
+      fisher:      'fisher.png',
+      mascot:      'mascot.png',
+      ranger:      'ranger.png',
+      hydro:       'hydro.png',
+      engineer:    'engineer.png',
+      dog:         'dog.png'
+    };
+
+    let activeNpcInfo = null;
+    let npcTypewriterTimer = null;
+
+    function setDialogueSpeakerFocus(who) {
+      const leftWrap = document.getElementById('portrait-left-wrap');
+      const rightWrap = document.getElementById('portrait-right-wrap');
+      const tag = document.getElementById('npc-dlg-speaker-tag');
+      if (!leftWrap || !rightWrap) return;
+
+      if (who === 'player') {
+        leftWrap.style.filter = 'brightness(1.06)';
+        leftWrap.style.transform = 'scale(1.04)';
+        rightWrap.style.filter = 'brightness(0.55)';
+        rightWrap.style.transform = 'scale(0.93)';
+        if (tag && currentStudent) tag.textContent = `【${currentStudent.name || '我'}】`;
+      } else {
+        rightWrap.style.filter = 'brightness(1.06)';
+        rightWrap.style.transform = 'scale(1.04)';
+        leftWrap.style.filter = 'brightness(0.55)';
+        leftWrap.style.transform = 'scale(0.93)';
+        if (tag && activeNpcInfo) tag.textContent = `【${activeNpcInfo.name}】`;
+      }
+    }
+
+    function openNpcDialogue(npcInfo) {
+      activeNpcInfo = npcInfo;
+      document.getElementById('npc-dlg-role').textContent = npcInfo.role;
+      document.getElementById('npc-dlg-input').value = '';
+
+      const playerKey = (currentStudent && currentStudent.gender === 'girl') ? 'player_girl' : 'player_boy';
+      const leftImg = document.getElementById('portrait-left-img');
+      if (leftImg) leftImg.src = PORTRAIT_DIR + PORTRAIT_FILES[playerKey];
+
+      const npcKey = PORTRAIT_FILES[npcInfo.portraitKey] ? npcInfo.portraitKey : 'ranger';
+      const rightImg = document.getElementById('portrait-right-img');
+      if (rightImg) rightImg.src = PORTRAIT_DIR + PORTRAIT_FILES[npcKey];
+
+      setDialogueSpeakerFocus('npc');
+      document.getElementById('npc-dialogue-overlay').style.display = 'block';
+
+      sendNpcChat('你好呀！請向我打招呼並聊聊這座學習島吧！', true);
+    }
+
+    function closeNpcDialogue() {
+      document.getElementById('npc-dialogue-overlay').style.display = 'none';
+      if (npcTypewriterTimer) clearInterval(npcTypewriterTimer);
+      activeNpcInfo = null;
+    }
+
+    function playNpcTypewriter(text) {
+      const box = document.getElementById('npc-dlg-text');
+      if (!box) return;
+      if (npcTypewriterTimer) clearInterval(npcTypewriterTimer);
+      box.textContent = '';
+      let i = 0;
+      npcTypewriterTimer = setInterval(() => {
+        box.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) clearInterval(npcTypewriterTimer);
+      }, 28);
+    }
+
+    async function sendNpcChat(presetMsg, isGreeting = false) {
+      if (!activeNpcInfo) return;
+      const input = document.getElementById('npc-dlg-input');
+      const sendBtn = document.getElementById('npc-dlg-send-btn');
+      const msg = presetMsg || input.value.trim();
+      if (!msg) return;
+
+      if (!isGreeting && input) input.value = '';
+      if (sendBtn) sendBtn.disabled = true;
+      setDialogueSpeakerFocus('npc');
+      document.getElementById('npc-dlg-text').textContent = `💭 ${activeNpcInfo.name} 正在思考要說什麼...`;
+
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            type: 'npc_chat',
+            npcId: activeNpcInfo.portraitKey,
+            npcName: activeNpcInfo.name,
+            npcRole: activeNpcInfo.role,
+            studentName: currentStudent?.name || '小探險家',
+            message: msg
+          })
+        });
+        const data = await res.json();
+        const reply = (data && data.reply)
+          ? data.reply
+          : `嗨！歡迎來到龜山301學習島，今天天氣真不錯，一起去各座島嶼探險吧！`;
+        playNpcTypewriter(reply);
+      } catch (err) {
+        playNpcTypewriter(`嗨 ${currentStudent?.name || '小探險家'}！歡迎來到龜山301學習島，祝你今天冒險愉快！`);
+      } finally {
+        if (sendBtn) sendBtn.disabled = false;
+      }
+    }
+    
 
     // ==========================================
     // 12. 島嶼之星 AI 互動
@@ -11450,9 +11567,14 @@ function updateSantaSleighAnimation(time) {
       });
 
       clickableTargets = [...islandGroups];
+      
       if (cartGroup) clickableTargets.push(cartGroup);
       if (trailerCarts && trailerCarts.length > 0) clickableTargets.push(...trailerCarts);
       if (patrolBoat) clickableTargets.push(patrolBoat);
+
+      if (fishingSceneData && fishingSceneData.group) {
+        clickableTargets.push(fishingSceneData.group);
+      }
 
       updateBeybladeIslandDormancy();
       if (typeof updateBeybladeChampionSignboard === 'function') {
@@ -11496,6 +11618,17 @@ function updateSantaSleighAnimation(time) {
         const cheerRadius = 2.9 + Math.random() * 0.6;
         const sleepAngle = (i / totalVillagers) * Math.PI * 2;
         const sleepRadius = 2.8 + (i % 2 === 0 ? 0.15 : -0.15);
+
+        const villagerRole = isSkirt
+          ? { portraitKey: 'hydro', name: '水庫小研究員・嘉麗', role: '301 生態觀察員' }
+          : (i % 2 === 0
+              ? { portraitKey: 'ranger', name: '山林巡守員・棋哥', role: '301 島嶼嚮導' }
+              : { portraitKey: 'engineer', name: '電廠工程師・查理', role: '301 建設工程師' });
+        person.traverse(c => { c.userData.npcInfo = villagerRole; });
+
+        dogMesh.traverse(c => {
+          c.userData.npcInfo = { portraitKey: 'dog', name: '島嶼校犬・小黃', role: '301 忠實守護犬' };
+        });
 
         villagers.push({
           obj: person,
@@ -11572,6 +11705,10 @@ function updateSantaSleighAnimation(time) {
         });
       });
 
+      villagers.forEach(v => {
+        if (v && v.obj) clickableTargets.push(v.obj);
+      });
+
       const raycaster = new THREE.Raycaster();
       const mouse = new THREE.Vector2();
       let startX = 0, startY = 0;
@@ -11613,6 +11750,22 @@ function updateSantaSleighAnimation(time) {
           targetLookAt.set(10.1, 0.8, 6.8);
           targetCameraPos.set(10.1, 7.5, 14.5);
           openDrawer({ id: 'mascot', title: '🎒 學習島冒險指南', subtitle: '島嶼之星為你介紹各島主要任務與挑戰' });
+          return;
+        }
+
+        const npcHit = allIntersects.find(item => {
+          let curr = item.object;
+          while (curr) {
+            if (curr.userData && curr.userData.npcInfo) return true;
+            curr = curr.parent;
+          }
+          return false;
+        });
+
+        if (npcHit) {
+          let curr = npcHit.object;
+          while (curr && (!curr.userData || !curr.userData.npcInfo)) curr = curr.parent;
+          openNpcDialogue(curr.userData.npcInfo);
           return;
         }
 
@@ -13766,5 +13919,55 @@ if (typeof stopCustomAudio === 'function') {
       startIslandApp();
     }
   </script>
+  <!-- 🎭 2D 雙立繪 RPG 對話舞台 -->
+  <div id="npc-dialogue-overlay" style="display:none; position:fixed; inset:0; background:rgba(10, 15, 28, 0.45); backdrop-filter:blur(2px); z-index:9500; pointer-events:auto;">
+    <div style="position:fixed; bottom:18px; left:50%; transform:translateX(-50%); width:min(780px, 96vw); display:flex; flex-direction:column; align-items:center;">
+      
+      <!-- 左右雙角色半身立繪區 -->
+      <div style="width:100%; display:flex; justify-content:space-between; align-items:flex-end; padding:0 18px; margin-bottom:-16px; pointer-events:none; z-index:1;">
+        <!-- 左側：學生主角立繪 -->
+        <div id="portrait-left-wrap" style="transition:all 0.3s cubic-bezier(0.22, 1, 0.36, 1); transform-origin:bottom left; filter:brightness(0.6); transform:scale(0.94);">
+          <img id="portrait-left-img" src="./portraits/player_boy.png" alt="學生立繪" style="width:190px; height:auto; max-height:230px; object-fit:contain; display:block; filter:drop-shadow(0 8px 16px rgba(0,0,0,0.65));">
+        </div>
+
+        <!-- 右側：島嶼 NPC 立繪 -->
+        <div id="portrait-right-wrap" style="transition:all 0.3s cubic-bezier(0.22, 1, 0.36, 1); transform-origin:bottom right; filter:brightness(1.05); transform:scale(1.03);">
+          <img id="portrait-right-img" src="./portraits/fisher.png" alt="NPC立繪" style="width:190px; height:auto; max-height:230px; object-fit:contain; display:block; filter:drop-shadow(0 8px 16px rgba(0,0,0,0.65));">
+        </div>
+      </div>
+
+      <!-- 底部 RPG 對話框 -->
+      <div style="width:100%; background:linear-gradient(180deg, rgba(24, 18, 14, 0.96) 0%, rgba(15, 11, 8, 0.98) 100%); border:3px solid #e6b46e; border-radius:18px; padding:16px 20px; color:#faebd7; box-shadow:0 18px 42px rgba(0,0,0,0.75); position:relative; z-index:2;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="npc-dlg-speaker-tag" style="background:#d97706; color:#fff; font-weight:900; font-size:0.95rem; padding:3px 12px; border-radius:8px; border:1.5px solid #fde68a;">
+              【老漁夫阿伯】
+            </span>
+            <span id="npc-dlg-role" style="font-size:0.78rem; color:#cbd5e1;">岸邊垂釣客</span>
+          </div>
+          <button type="button" onclick="closeNpcDialogue()" style="background:#451a03; color:#fde68a; border:1.5px solid #b45309; border-radius:50%; width:30px; height:30px; font-size:1.1rem; font-weight:bold; cursor:pointer;">×</button>
+        </div>
+
+        <div id="npc-dlg-text" style="min-height:66px; font-size:1rem; line-height:1.65; color:#fff8eb; padding:6px 4px; margin-bottom:10px; letter-spacing:0.03em;">
+          哈囉！歡迎來到龜山 301 學習島！
+        </div>
+
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+          <button type="button" class="quick-chip" onclick="sendNpcChat('這裡有什麼好玩的地方？')">🏝️ 介紹附近景點</button>
+          <button type="button" class="quick-chip" onclick="sendNpcChat('你平常在島上做什麼？')">💬 聊聊島上生活</button>
+          <button type="button" class="quick-chip" onclick="sendNpcChat('給我一點探險小建議吧！')">✨ 探險小建議</button>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="npc-dlg-input" placeholder="輸入你想對他說的話（限聊學習島相關話題）..." maxlength="40"
+                 onfocus="setDialogueSpeakerFocus('player')"
+                 onblur="setDialogueSpeakerFocus('npc')"
+                 onkeydown="if(event.key==='Enter') sendNpcChat()"
+                 style="flex:1; padding:9px 12px; border-radius:10px; border:1.5px solid #92400e; background:#291d15; color:#fff; font-size:0.9rem; outline:none;">
+          <button type="button" id="npc-dlg-send-btn" onclick="sendNpcChat()" style="background:linear-gradient(135deg, #f59e0b, #d97706); color:#fff; border:1.5px solid #fde68a; border-radius:10px; padding:0 18px; font-weight:900; font-size:0.9rem; cursor:pointer;">傳送</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
