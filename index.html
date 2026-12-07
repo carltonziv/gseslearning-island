@@ -11626,9 +11626,7 @@ function updateSantaSleighAnimation(time) {
       : { portraitKey: 'engineer', name: '電廠工程師・查理', role: '301 建設工程師' });
 person.traverse(c => { c.userData.npcInfo = villagerRole; });
 
-        dogMesh.traverse(c => {
-  c.userData.npcInfo = { portraitKey: 'dog', name: '島嶼校犬・小黃', role: '301 忠實守護犬' };
-});
+        
 
         villagers.push({
           obj: person,
@@ -11674,6 +11672,10 @@ person.traverse(c => { c.userData.npcInfo = villagerRole; });
 
         dogMesh.position.set(initX, 0, initZ);
         scene.add(dogMesh);
+
+        dogMesh.traverse(c => {
+       c.userData.npcInfo = { portraitKey: 'dog', name: '島嶼校犬・小黃', role: '301 忠實守護犬' };
+     });
 
         const cheerAngle = (dIdx === 0 ? 0.35 : 3.45);
         const cheerRadius = 2.6;
