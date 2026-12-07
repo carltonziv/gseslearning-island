@@ -2797,7 +2797,8 @@ const islands = [
 
       const wsElem = document.getElementById('mini-wasteland_s');
       if (wsElem) {
-        wsElem.setAttribute('class', 'minimap-island minimap-open');
+        const isMonopolyClosed = isNightClosed || isTournamentActive;
+        wsElem.setAttribute('class', isMonopolyClosed ? 'minimap-island minimap-closed' : 'minimap-island minimap-open');
       }
       const wnwElem = document.getElementById('mini-wasteland_nw');
       if (wnwElem) {
@@ -13336,6 +13337,19 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
     async function openMonopolyModal() {
       if (!currentStudent || !currentStudent.seatNumber) {
         alert('🎒 請先選擇你的座號身分登入後，再進入龜山探險島喔！');
+        return;
+      }
+
+      // 🌙 夜間休息時間（22:00 - 07:00）與戰鬥陀螺大賽期間禁止進入大富翁
+      const isTournamentActive = bbState.isOpen || bbState.status === 'bracket_ready';
+      if (isTournamentActive) {
+        alert('⚔️ 目前為戰鬥陀螺大賽期間，龜山探險島暫停開放，請前往中央戰鬥陀螺島應援參賽！');
+        return;
+      }
+
+      const currentHour = new Date().getHours();
+      if (currentHour >= 22 || currentHour < 7) {
+        alert('🌙 夜間休息時間（22:00 - 07:00），龜山探險島已關閉，請明天 07:00 後再來擲骰探險！');
         return;
       }
 
