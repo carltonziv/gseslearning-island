@@ -10082,6 +10082,646 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
     }
 
     // ==========================================
+    // 🎅 北邊遠方高空 NPC：耶誕老人雪橇與雙馴鹿隊伍 (Stylized 3D)
+    // ==========================================
+    let santaSleighSystem = null;
+    let santaReindeers = [];
+    let santaMaterials = [];
+
+    function createSantaSleighNPC() {
+      const rootGroup = new THREE.Group();
+      santaReindeers = [];
+      santaMaterials = [];
+
+      // 輔助函式：註冊支援遠方高空淡入淡出與遠景霧化融合的材質
+      function registerSantaMat(mat) {
+        mat.transparent = true;
+        mat.opacity = 0;
+        mat.fog = true;
+        mat.userData.maxOpacity = 0.78; // 遠方高空微朦朧上限
+        santaMaterials.push(mat);
+        return mat;
+      }
+
+      // 1. 精緻風格化 PBR 材質定義 (MeshPhysicalMaterial / MeshStandardMaterial)
+      const sleighRedPaintMat = registerSantaMat(new THREE.MeshPhysicalMaterial({
+        color: 0xb91c1c,
+        roughness: 0.22,
+        metalness: 0.15,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08
+      }));
+
+      const sleighInteriorMat = registerSantaMat(new THREE.MeshPhysicalMaterial({
+        color: 0x7f1d1d,
+        roughness: 0.35,
+        metalness: 0.1,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.15
+      }));
+
+      const chromeGoldMat = registerSantaMat(new THREE.MeshStandardMaterial({
+        color: 0xfbbf24,
+        metalness: 0.92,
+        roughness: 0.16
+      }));
+
+      const chromeSilverMat = registerSantaMat(new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        metalness: 0.95,
+        roughness: 0.14
+      }));
+
+      const leatherMat = registerSantaMat(new THREE.MeshStandardMaterial({
+        color: 0x451a03,
+        roughness: 0.65,
+        metalness: 0.1
+      }));
+
+      const santaSuitMat = registerSantaMat(new THREE.MeshStandardMaterial({
+        color: 0xdc2626,
+        roughness: 0.55
+      }));
+
+      const whiteFurMat = registerSantaMat(new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        roughness: 0.85
+      }));
+
+      const skinMat = registerSantaMat(new THREE.MeshStandardMaterial({
+        color: 0xfed7aa,
+        roughness: 0.6
+      }));
+
+      const deerFurMat = registerSantaMat(new THREE.MeshStandardMaterial({
+        color: 0x854d0e,
+        roughness: 0.68
+      }));
+
+      const deerBellyMat = registerSantaMat(new THREE.MeshStandardMaterial({
+        color: 0xd6b88d,
+        roughness: 0.72
+      }));
+
+      const antlerMat = registerSantaMat(new THREE.MeshStandardMaterial({
+        color: 0xfef3c7,
+        roughness: 0.45
+      }));
+
+      const redNoseMat = registerSantaMat(new THREE.MeshStandardMaterial({
+        color: 0xef4444,
+        emissive: 0xdc2626,
+        emissiveIntensity: 0.6,
+        roughness: 0.25
+      }));
+
+      const darkEyeMat = registerSantaMat(new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        roughness: 0.3
+      }));
+
+      // ==========================================
+      // 2. 雪橇主體組裝 (車頭朝向 +Z 方向)
+      // ==========================================
+      const sleighAssembly = new THREE.Group();
+      const bodyHalfWidth = 0.82;
+      const sideThickness = 0.08;
+      const baseFloorY = 0.58; // 雪橇車廂底板高度
+
+      // (A) 使用 ExtrudeGeometry 製作左右對稱 S 型波浪曲面側板與金色滾邊飾條
+      const sCurvePoints2D = [
+        new THREE.Vector2(-1.65, 1.38), // 車尾最高點
+        new THREE.Vector2(-1.15, 1.32),
+        new THREE.Vector2(-0.55, 0.86), // 中段S型下凹腰線
+        new THREE.Vector2(0.15, 0.78),
+        new THREE.Vector2(0.85, 0.96),  // 車頭上揚弧線
+        new THREE.Vector2(1.48, 1.18),  // 車頭前緣頂點
+        new THREE.Vector2(1.56, 0.92),  // 車頭前鼻圓弧過渡
+        new THREE.Vector2(1.32, 0.58),  // 車底前緣
+        new THREE.Vector2(-1.42, 0.58), // 車底後緣
+        new THREE.Vector2(-1.68, 0.95)  // 車尾圓弧過渡
+      ];
+
+      const sideShape = new THREE.Shape();
+      sideShape.moveTo(sCurvePoints2D[0].x, sCurvePoints2D[0].y);
+      // 上緣 S 型波浪平滑樣條曲線
+      const upperSpline = new THREE.SplineCurve([
+        sCurvePoints2D[0],
+        sCurvePoints2D[1],
+        sCurvePoints2D[2],
+        sCurvePoints2D[3],
+        sCurvePoints2D[4],
+        sCurvePoints2D[5]
+      ]);
+      const upperSamples = upperSpline.getPoints(32);
+      for (let i = 1; i < upperSamples.length; i++) {
+        sideShape.lineTo(upperSamples[i].x, upperSamples[i].y);
+      }
+      // 前鼻、底邊與後背閉合輪廓
+      sideShape.quadraticCurveTo(1.62, 1.05, 1.56, 0.92);
+      sideShape.quadraticCurveTo(1.48, 0.62, 1.32, 0.58);
+      sideShape.lineTo(-1.42, 0.58);
+      sideShape.quadraticCurveTo(-1.62, 0.66, -1.68, 0.95);
+      sideShape.quadraticCurveTo(-1.72, 1.22, sCurvePoints2D[0].x, sCurvePoints2D[0].y);
+
+      const extrudeSettings = {
+        depth: sideThickness,
+        bevelEnabled: true,
+        bevelSegments: 3,
+        steps: 1,
+        bevelSize: 0.025,
+        bevelThickness: 0.025
+      };
+
+      const sideBoardGeo = new THREE.ExtrudeGeometry(sideShape, extrudeSettings);
+      // 將 2D (X: 車長, Y: 車高, Z: 厚度) 精準映射至 3D (+Z 為車頭, +Y 為車高, ±X 為左右寬度)
+      sideBoardGeo.rotateY(-Math.PI / 2);
+
+      [-1, 1].forEach(sideSign => {
+        const panelX = sideSign * bodyHalfWidth + (sideSign === 1 ? sideThickness / 2 : -sideThickness / 2);
+        const sidePanel = new THREE.Mesh(sideBoardGeo, sleighRedPaintMat);
+        sidePanel.position.set(panelX, 0, 0);
+        sleighAssembly.add(sidePanel);
+
+        // 金色滾邊飾條：沿上緣 S 型波浪曲線精準貼合 TubeGeometry
+        const trimX = sideSign * (bodyHalfWidth + sideThickness * 0.55);
+        const trim3DPoints = upperSamples.map(pt2 => new THREE.Vector3(trimX, pt2.y + 0.015, pt2.x));
+        const trimCurve = new THREE.CatmullRomCurve3(trim3DPoints);
+        const trimTubeGeo = new THREE.TubeGeometry(trimCurve, 36, 0.032, 8, false);
+        const trimMesh = new THREE.Mesh(trimTubeGeo, chromeGoldMat);
+        sleighAssembly.add(trimMesh);
+      });
+
+      // 車廂底板、前擋板、後靠背與駕駛座椅（與左右側板嚴密無縫銜接）
+      const floorDeck = new THREE.Mesh(
+        new THREE.BoxGeometry(bodyHalfWidth * 2, 0.10, 2.74),
+        sleighInteriorMat
+      );
+      floorDeck.position.set(0, baseFloorY + 0.04, -0.05);
+      sleighAssembly.add(floorDeck);
+
+      const frontDashboard = new THREE.Mesh(
+        new THREE.BoxGeometry(bodyHalfWidth * 2, 0.46, 0.12),
+        sleighRedPaintMat
+      );
+      frontDashboard.position.set(0, baseFloorY + 0.25, 1.38);
+      frontDashboard.rotation.x = -0.22;
+      sleighAssembly.add(frontDashboard);
+
+      // 前樑金屬橫桿（牽引繩連接點）
+      const frontCrossBeam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.045, 0.045, bodyHalfWidth * 2 + 0.22, 12),
+        chromeGoldMat
+      );
+      frontCrossBeam.rotation.z = Math.PI / 2;
+      frontCrossBeam.position.set(0, 0.66, 1.56);
+      sleighAssembly.add(frontCrossBeam);
+
+      const backRest = new THREE.Mesh(
+        new THREE.BoxGeometry(bodyHalfWidth * 2, 0.72, 0.12),
+        sleighRedPaintMat
+      );
+      backRest.position.set(0, baseFloorY + 0.38, -1.52);
+      backRest.rotation.x = -0.20;
+      sleighAssembly.add(backRest);
+
+      const seatCushion = new THREE.Mesh(
+        new THREE.BoxGeometry(bodyHalfWidth * 1.92, 0.24, 0.62),
+        leatherMat
+      );
+      seatCushion.position.set(0, baseFloorY + 0.16, 0.22);
+      sleighAssembly.add(seatCushion);
+
+      // (B) 用 CatmullRomCurve3 + TubeGeometry 製作前端帶螺旋捲曲的金屬滑橇架與支撐桿
+      const runnerXPositions = [-0.68, 0.68];
+      runnerXPositions.forEach(rx => {
+        // 滑橇主軌與前端螺旋渦卷座標點（精準數學螺線，絕不自交）
+        const runnerPoints = [
+          new THREE.Vector3(rx, 0.12, -1.78), // 後端微翹尾翼
+          new THREE.Vector3(rx, 0.04, -1.35), // 落地平直段起點
+          new THREE.Vector3(rx, 0.04, 0.0),
+          new THREE.Vector3(rx, 0.04, 1.25),  // 落地平直段終點
+          new THREE.Vector3(rx, 0.18, 1.72),  // 開始向上彎曲
+          new THREE.Vector3(rx, 0.52, 2.08),  // 螺旋外圈前緣
+          new THREE.Vector3(rx, 0.92, 2.02),  // 螺旋外圈頂部
+          new THREE.Vector3(rx, 1.06, 1.72),  // 螺旋內收上弧
+          new THREE.Vector3(rx, 0.86, 1.52),  // 螺旋內圈前側
+          new THREE.Vector3(rx, 0.66, 1.66),  // 螺旋內圈底部
+          new THREE.Vector3(rx, 0.74, 1.82)   // 螺旋中心收尾端點
+        ];
+
+        const runnerCurve = new THREE.CatmullRomCurve3(runnerPoints, false, 'centripetal', 0.35);
+        const runnerGeo = new THREE.TubeGeometry(runnerCurve, 64, 0.042, 10, false);
+        const runnerMesh = new THREE.Mesh(runnerGeo, chromeSilverMat);
+        sleighAssembly.add(runnerMesh);
+
+        // 滑橇末端金色裝飾球頭
+        const tipSphere = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), chromeGoldMat);
+        tipSphere.position.copy(runnerPoints[runnerPoints.length - 1]);
+        sleighAssembly.add(tipSphere);
+
+        // 三組精準連接滑橇底軌 (Y=0.04) 到車身底盤 (Y=0.60) 的金屬支撐桿
+        [-1.15, -0.05, 1.05].forEach(sz => {
+          const strutHeight = baseFloorY - 0.04;
+          const strutMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.032, 0.038, strutHeight, 10),
+            chromeGoldMat
+          );
+          strutMesh.position.set(rx, 0.04 + strutHeight / 2, sz);
+          sleighAssembly.add(strutMesh);
+
+          // 支撐桿上下法蘭環扣（強化結構視覺，消除生硬接縫）
+          const lowerCollar = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.015, 6, 12), chromeSilverMat);
+          lowerCollar.rotation.x = Math.PI / 2;
+          lowerCollar.position.set(rx, 0.07, sz);
+          sleighAssembly.add(lowerCollar);
+
+          const upperCollar = lowerCollar.clone();
+          upperCollar.position.set(rx, baseFloorY - 0.02, sz);
+          sleighAssembly.add(upperCollar);
+        });
+      });
+
+      // 滑橇左右橫向連結桿（增加結構穩定度）
+      [-1.15, 1.05].forEach(cz => {
+        const tieBar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.026, 0.026, 1.36, 8),
+          chromeSilverMat
+        );
+        tieBar.rotation.z = Math.PI / 2;
+        tieBar.position.set(0, 0.24, cz);
+        sleighAssembly.add(tieBar);
+      });
+
+      // ==========================================
+      // 3. 雪橇後方大大小小禮物堆 (精準堆疊於底板上，無穿模無懸空)
+      // ==========================================
+      const giftPalette = [0x16a34a, 0x2563eb, 0xeab308, 0x9333ea, 0x06b6d4, 0xf97316];
+      const giftSpecs = [
+        // 底層大型禮物箱 (Y 底面精準貼齊 floorDeck 頂面 Y = 0.67)
+        { x: -0.34, y: 0.67 + 0.26, z: -0.62, w: 0.56, h: 0.52, d: 0.54, ry: 0.12, cIdx: 0 },
+        { x:  0.32, y: 0.67 + 0.24, z: -0.58, w: 0.54, h: 0.48, d: 0.52, ry: -0.15, cIdx: 1 },
+        { x: -0.30, y: 0.67 + 0.28, z: -1.16, w: 0.58, h: 0.56, d: 0.48, ry: -0.08, cIdx: 2 },
+        { x:  0.34, y: 0.67 + 0.25, z: -1.14, w: 0.52, h: 0.50, d: 0.48, ry: 0.18, cIdx: 3 },
+        // 第二層中型與小型禮物盒 (精準疊在底層禮盒頂面)
+        { x: -0.26, y: 1.19 + 0.19, z: -0.72, w: 0.40, h: 0.38, d: 0.40, ry: 0.32, cIdx: 4 },
+        { x:  0.26, y: 1.15 + 0.21, z: -0.76, w: 0.42, h: 0.42, d: 0.38, ry: -0.28, cIdx: 5 },
+        { x:  0.00, y: 1.23 + 0.17, z: -1.12, w: 0.44, h: 0.34, d: 0.38, ry: 0.05, cIdx: 0 },
+        // 頂層小禮物盒
+        { x:  0.02, y: 1.57 + 0.14, z: -0.86, w: 0.30, h: 0.28, d: 0.30, ry: 0.45, cIdx: 2 }
+      ];
+
+      giftSpecs.forEach(g => {
+        const giftGroup = new THREE.Group();
+        giftGroup.position.set(g.x, g.y, g.z);
+        giftGroup.rotation.y = g.ry;
+
+        const boxMat = registerSantaMat(new THREE.MeshStandardMaterial({
+          color: giftPalette[g.cIdx % giftPalette.length],
+          roughness: 0.42,
+          metalness: 0.1
+        }));
+
+        const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(g.w, g.h, g.d), boxMat);
+        giftGroup.add(boxMesh);
+
+        // 金色十字緞帶
+        const ribbon1 = new THREE.Mesh(
+          new THREE.BoxGeometry(g.w + 0.016, g.h + 0.016, g.d * 0.18),
+          chromeGoldMat
+        );
+        const ribbon2 = new THREE.Mesh(
+          new THREE.BoxGeometry(g.w * 0.18, g.h + 0.016, g.d + 0.016),
+          chromeGoldMat
+        );
+        giftGroup.add(ribbon1, ribbon2);
+
+        // 頂部蝴蝶結裝飾
+        const bow = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 6, 12), chromeGoldMat);
+        bow.rotation.x = Math.PI / 2;
+        bow.position.y = g.h / 2 + 0.02;
+        giftGroup.add(bow);
+
+        sleighAssembly.add(giftGroup);
+      });
+
+      // ==========================================
+      // 4. 耶誕老人模型 (坐於駕駛座，雙手前伸握住韁繩)
+      // ==========================================
+      const santaGroup = new THREE.Group();
+      santaGroup.position.set(0, baseFloorY + 0.28, 0.22); // 穩坐於皮革座椅上
+
+      // 圓潤身軀與白色毛邊大衣飾條
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 0.62, 14), santaSuitMat);
+      torso.position.y = 0.31;
+      santaGroup.add(torso);
+
+      const coatHem = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.045, 8, 16), whiteFurMat);
+      coatHem.rotation.x = Math.PI / 2;
+      coatHem.position.y = 0.04;
+      santaGroup.add(coatHem);
+
+      // 黑色皮帶與金色皮帶扣
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.315, 0.09, 14), darkEyeMat);
+      belt.position.y = 0.24;
+      santaGroup.add(belt);
+
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.04), chromeGoldMat);
+      buckle.position.set(0, 0.24, 0.30);
+      santaGroup.add(buckle);
+
+      // 頭部、大白鬍子與聖誕帽
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 12), skinMat);
+      head.position.y = 0.76;
+      santaGroup.add(head);
+
+      const beard = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.34, 12), whiteFurMat);
+      beard.rotation.x = Math.PI + 0.18;
+      beard.position.set(0, 0.62, 0.14);
+      santaGroup.add(beard);
+
+      const hatTrim = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.045, 8, 16), whiteFurMat);
+      hatTrim.rotation.x = Math.PI / 2 - 0.15;
+      hatTrim.position.set(0, 0.89, -0.02);
+      santaGroup.add(hatTrim);
+
+      const hatCone = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.44, 12), santaSuitMat);
+      hatCone.position.set(0, 1.08, -0.08);
+      hatCone.rotation.x = -0.35;
+      santaGroup.add(hatCone);
+
+      const pomPom = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), whiteFurMat);
+      pomPom.position.set(0, 1.26, -0.17);
+      santaGroup.add(pomPom);
+
+      // 雙腿（向前屈膝坐姿）
+      [-0.14, 0.14].forEach(lx => {
+        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.08, 0.36, 10), santaSuitMat);
+        thigh.rotation.x = Math.PI / 2;
+        thigh.position.set(lx, 0.06, 0.22);
+        santaGroup.add(thigh);
+
+        const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.26, 10), darkEyeMat);
+        boot.position.set(lx, -0.06, 0.40);
+        santaGroup.add(boot);
+      });
+
+      // 雙臂前伸握持韁繩，並記錄雙手在 sleighAssembly 中的精準握繩座標
+      const handHoldPoints = [];
+      [-0.28, 0.28].forEach((ax, idx) => {
+        const armPivot = new THREE.Group();
+        armPivot.position.set(ax, 0.52, 0.04);
+        armPivot.rotation.x = -0.92; // 向前伸出
+        armPivot.rotation.z = idx === 0 ? -0.12 : 0.12;
+
+        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.42, 10), santaSuitMat);
+        sleeve.position.y = -0.21;
+        armPivot.add(sleeve);
+
+        const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.025, 6, 12), whiteFurMat);
+        cuff.rotation.x = Math.PI / 2;
+        cuff.position.y = -0.40;
+        armPivot.add(cuff);
+
+        const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), darkEyeMat);
+        mitten.position.y = -0.46;
+        armPivot.add(mitten);
+
+        santaGroup.add(armPivot);
+
+        // 計算雙手手套中心相對於 sleighAssembly 的精準座標
+        santaGroup.updateMatrixWorld(true);
+        const handWorld = new THREE.Vector3(0, -0.46, 0);
+        armPivot.localToWorld(handWorld);
+        handHoldPoints.push(handWorld);
+      });
+
+      sleighAssembly.add(santaGroup);
+      rootGroup.add(sleighAssembly);
+
+      // ==========================================
+      // 5. 雪橇前方兩隻風格化 3D 馴鹿與 QuadraticBezierCurve3 下垂牽引繩
+      // ==========================================
+      const deerXOffsets = [-0.62, 0.62]; // 左右並排兩隻馴鹿
+      const deerZPos = 3.55;              // 位於雪橇前方 3.55 單位
+
+      deerXOffsets.forEach((dx, dIdx) => {
+        const deerGroup = new THREE.Group();
+        deerGroup.position.set(dx, 0.42, deerZPos);
+
+        // 軀幹與淺色胸腹毛
+        const bodyGeo = new THREE.CylinderGeometry(0.24, 0.26, 0.92, 12);
+        bodyGeo.rotateX(Math.PI / 2);
+        const bodyMesh = new THREE.Mesh(bodyGeo, deerFurMat);
+        bodyMesh.position.y = 0.48;
+        deerGroup.add(bodyMesh);
+
+        const chestMesh = new THREE.Mesh(new THREE.SphereGeometry(0.245, 12, 10), deerBellyMat);
+        chestMesh.position.set(0, 0.48, 0.34);
+        deerGroup.add(chestMesh);
+
+        // 紅色皮革胸帶與金色胸前牽引環扣
+        const harnessStrap = new THREE.Mesh(
+          new THREE.TorusGeometry(0.255, 0.028, 8, 16),
+          santaSuitMat
+        );
+        harnessStrap.position.set(0, 0.48, 0.28);
+        deerGroup.add(harnessStrap);
+
+        const harnessRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.045, 0.014, 6, 12),
+          chromeGoldMat
+        );
+        harnessRing.rotation.y = Math.PI / 2;
+        harnessRing.position.set(0, 0.46, 0.53);
+        deerGroup.add(harnessRing);
+
+        // 頸部、頭部、紅鼻子與分叉鹿角
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.46, 10), deerFurMat);
+        neck.position.set(0, 0.78, 0.38);
+        neck.rotation.x = 0.32;
+        deerGroup.add(neck);
+
+        const deerHead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), deerFurMat);
+        deerHead.scale.set(0.92, 0.95, 1.25);
+        deerHead.position.set(0, 0.98, 0.50);
+        deerGroup.add(deerHead);
+
+        // 領頭紅鼻子（左側馴鹿為魯道夫紅鼻，右側為深棕鼻）
+        const noseMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.048, 10, 10),
+          dIdx === 0 ? redNoseMat : darkEyeMat
+        );
+        noseMesh.position.set(0, 0.96, 0.69);
+        deerGroup.add(noseMesh);
+
+        // 左右分叉鹿角
+        [-1, 1].forEach(side => {
+          const antlerGroup = new THREE.Group();
+          antlerGroup.position.set(side * 0.08, 1.10, 0.46);
+          antlerGroup.rotation.z = side * -0.28;
+
+          const mainBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.022, 0.34, 6), antlerMat);
+          mainBeam.position.y = 0.17;
+          antlerGroup.add(mainBeam);
+
+          const tine = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.16, 6), antlerMat);
+          tine.position.set(side * -0.05, 0.20, 0.04);
+          tine.rotation.set(0.45, 0, side * 0.55);
+          antlerGroup.add(tine);
+
+          deerGroup.add(antlerGroup);
+        });
+
+        // 短尾巴
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 8), deerBellyMat);
+        tail.position.set(0, 0.58, -0.48);
+        tail.rotation.x = -0.65;
+        deerGroup.add(tail);
+
+        // 四肢奔跑擺動關節（前左、前右、後左、後右）
+        const legConfigs = [
+          { key: 'fl', x: -0.13, z:  0.32 },
+          { key: 'fr', x:  0.13, z:  0.32 },
+          { key: 'bl', x: -0.13, z: -0.32 },
+          { key: 'br', x:  0.13, z: -0.32 }
+        ];
+        const deerLegs = {};
+        legConfigs.forEach(lc => {
+          const legPivot = new THREE.Group();
+          legPivot.position.set(lc.x, 0.36, lc.z);
+
+          const legMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.032, 0.44, 8), deerFurMat);
+          legMesh.position.y = -0.22;
+          legPivot.add(legMesh);
+
+          const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.038, 0.06, 8), darkEyeMat);
+          hoof.position.y = -0.44;
+          legPivot.add(hoof);
+
+          deerGroup.add(legPivot);
+          deerLegs[lc.key] = legPivot;
+        });
+
+        rootGroup.add(deerGroup);
+        santaReindeers.push({
+          group: deerGroup,
+          baseY: 0.42,
+          legs: deerLegs,
+          phase: dIdx * 0.85
+        });
+
+        // (C) 用 QuadraticBezierCurve3 製作連接馴鹿胸帶與雪橇前樑的下垂牽引繩
+        const chestAnchor = new THREE.Vector3(dx, 0.42 + 0.46, deerZPos + 0.25);
+        const beamAnchor = new THREE.Vector3(dx * 0.95, 0.66, 1.56);
+        const traceMid = new THREE.Vector3(
+          (chestAnchor.x + beamAnchor.x) * 0.5,
+          Math.min(chestAnchor.y, beamAnchor.y) - 0.22, // 自然重力下垂弧度
+          (chestAnchor.z + beamAnchor.z) * 0.5
+        );
+        const traceCurve = new THREE.QuadraticBezierCurve3(chestAnchor, traceMid, beamAnchor);
+        const traceGeo = new THREE.TubeGeometry(traceCurve, 24, 0.018, 6, false);
+        rootGroup.add(new THREE.Mesh(traceGeo, leatherMat));
+
+        // 連接馴鹿頸側到耶誕老人雙手的操控韁繩 (同樣使用 QuadraticBezierCurve3 自然下垂)
+        const neckReinAnchor = new THREE.Vector3(dx, 0.42 + 0.88, deerZPos + 0.42);
+        const santaHandAnchor = handHoldPoints[dIdx] || new THREE.Vector3(dx * 0.45, 1.05, 0.58);
+        const reinMid = new THREE.Vector3(
+          (neckReinAnchor.x + santaHandAnchor.x) * 0.5,
+          Math.min(neckReinAnchor.y, santaHandAnchor.y) - 0.26,
+          (neckReinAnchor.z + santaHandAnchor.z) * 0.5
+        );
+        const reinCurve = new THREE.QuadraticBezierCurve3(neckReinAnchor, reinMid, santaHandAnchor);
+        const reinGeo = new THREE.TubeGeometry(reinCurve, 24, 0.014, 6, false);
+        rootGroup.add(new THREE.Mesh(reinGeo, chromeGoldMat));
+      });
+
+      // 整體縮放為適合遠方高空的比例並預設隱藏（由每5分鐘航線排程控制顯示）
+      rootGroup.scale.setScalar(1.35);
+      rootGroup.visible = false;
+      scene.add(rootGroup);
+      santaSleighSystem = rootGroup;
+    }
+
+    // 計算微圓弧飛行軌跡（東北 <-> 西北，北邊遠方高空 Z = -68, Y = 33~36）
+    function getSantaArcPosition(dirEastToWest, u) {
+      const startX = dirEastToWest ? 78.0 : -78.0;
+      const endX = dirEastToWest ? -78.0 : 78.0;
+      const x = THREE.MathUtils.lerp(startX, endX, u);
+
+      // 微圓弧狀水平與垂直弧線（中段略微向北拱起並微幅爬升）
+      const arcSin = Math.sin(u * Math.PI);
+      const z = -66.0 - arcSin * 11.0;
+      const y = 32.5 + arcSin * 3.5;
+      return new THREE.Vector3(x, y, z);
+    }
+
+    function updateSantaSleighAnimation(time) {
+      if (!santaSleighSystem) return;
+
+      // 每 5 分鐘 (300 秒) 飛過一次：
+      // 0 ~ 38 秒：東北 -> 西北；150 ~ 188 秒：西北 -> 東北
+      const CYCLE_DURATION = 300.0;
+      const HALF_CYCLE = 150.0;
+      const FLY_DURATION = 38.0;
+
+      const cycleTime = time % CYCLE_DURATION;
+      let isFlying = false;
+      let dirEastToWest = true;
+      let flightT = 0;
+
+      if (cycleTime < FLY_DURATION) {
+        isFlying = true;
+        dirEastToWest = true;
+        flightT = cycleTime / FLY_DURATION;
+      } else if (cycleTime >= HALF_CYCLE && cycleTime < HALF_CYCLE + FLY_DURATION) {
+        isFlying = true;
+        dirEastToWest = false;
+        flightT = (cycleTime - HALF_CYCLE) / FLY_DURATION;
+      }
+
+      if (!isFlying) {
+        santaSleighSystem.visible = false;
+        return;
+      }
+
+      santaSleighSystem.visible = true;
+
+      // 計算當前微圓弧座標與前方切線朝向
+      const curPos = getSantaArcPosition(dirEastToWest, flightT);
+      const nextT = Math.min(1.0, flightT + 0.005);
+      const nextPos = getSantaArcPosition(dirEastToWest, nextT);
+
+      santaSleighSystem.position.copy(curPos);
+      santaSleighSystem.position.y += Math.sin(time * 2.2) * 0.35; // 空中輕盈起伏
+      santaSleighSystem.lookAt(nextPos);
+      santaSleighSystem.rotation.z = Math.sin(time * 1.6) * 0.045;  // 微幅側傾
+
+      // 兩端 18% 航程淡入與淡出（遠方天際漸顯與漸隱）
+      const edgeFade = Math.min(1.0, Math.min(flightT, 1.0 - flightT) / 0.18);
+      for (let i = 0; i < santaMaterials.length; i++) {
+        const m = santaMaterials[i];
+        m.opacity = edgeFade * m.userData.maxOpacity;
+      }
+
+      // 雙馴鹿空中奔馳四肢擺動動畫
+      for (let i = 0; i < santaReindeers.length; i++) {
+        const deer = santaReindeers[i];
+        const gallop = time * 8.5 + deer.phase;
+        const frontSwing = Math.sin(gallop) * 0.65;
+        const backSwing = Math.sin(gallop - 0.8) * 0.65;
+
+        deer.group.position.y = deer.baseY + Math.sin(gallop) * 0.09;
+        deer.group.rotation.x = Math.cos(gallop) * 0.08;
+
+        deer.legs.fl.rotation.x = frontSwing;
+        deer.legs.fr.rotation.x = frontSwing + 0.25;
+        deer.legs.bl.rotation.x = -backSwing;
+        deer.legs.br.rotation.x = -backSwing - 0.25;
+      }
+    }
+
+    // ==========================================
     // 14. 初始化與主渲染迴圈
     // ==========================================
     function init3D() {
@@ -10192,6 +10832,9 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       oceanMesh.renderOrder = 1;
       scene.add(oceanMesh);
       createSeaMonster();
+
+      createSeaMonster();
+      createSantaSleighNPC();
 
       oceanInitialZ = [];
       for (let i = 0; i < oceanPos.count; i++) {
@@ -11196,6 +11839,8 @@ document.addEventListener('visibilitychange', () => {
             }
           }
         }
+
+        updateSantaSleighAnimation(time);
 
         islandVinesList.forEach(vine => {
           const sway = Math.sin(time * vine.userData.swaySpeed + vine.userData.swayPhase) * vine.userData.maxAngle;
