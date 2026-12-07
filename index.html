@@ -2617,25 +2617,7 @@ async function fetchCurrentWeatherAfterLogin() {
       }
     });
 
-// 🚨 登入後核對時段與狀態：決定顯示【警報】或【當日限定勝利】彈窗
-      checkMonsterEventStatus();
-      const todayStr = getTodayKey();
-      const isDefeated = (currentMonsterEvent.currentEnergy >= currentMonsterEvent.targetEnergy);
-      const isVictoryToday = isDefeated && (currentMonsterEvent.victoryDate === todayStr);
 
-      if (currentMonsterEvent && currentMonsterEvent.isActive) {
-        setTimeout(() => {
-          const mModal = document.getElementById('modal-monster-alert');
-          if (mModal) mModal.classList.remove('hidden');
-        }, 500);
-} else if (isVictoryToday) {
-        // 擊退當天每次玩家登入都會顯示一次勝利圖；隔天日期不同即自動隱藏
-        setTimeout(() => {
-          const vModal = document.getElementById('modal-monster-victory');
-          if (vModal) vModal.classList.remove('hidden');
-        }, 500);
-      }
-    });
 
     // ==========================================
 // 📡 跨視窗通用遊戲金幣與玩家資料同步管家 (方式 B)
