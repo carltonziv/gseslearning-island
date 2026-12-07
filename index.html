@@ -1735,23 +1735,35 @@
       <div class="form-group">
         <label>⚡ 全班共創能量控制</label>
         
-        <!-- 🪙教師發放通用遊戲金幣區塊 -->
+        <!-- 🪙 教師管理通用遊戲金幣區塊（支援即時查詢餘額、增減發放、直接覆寫設定） -->
 <hr style="margin:14px 0; border:0; border-top:1px solid #e2e8f0;">
 <div class="form-group" style="background: #fffbeb; border: 2px solid #f59e0b; border-radius: 14px; padding: 12px;">
-  <label style="color: #b45309; font-size: 0.95rem; font-weight: 900;">
-    🪙 通用遊戲金幣發放（適用大富翁及後續所有遊戲）
-  </label>
-  <div style="display:flex; gap:8px; margin-top:6px; flex-wrap: wrap;">
-    <select id="admin-coin-target" style="flex: 1.4; min-width: 140px;">
-      <option value="all">🌟 全班所有學生</option>
-      <!-- 學生清單將由 JS 自動填入 -->
-    </select>
-    <input type="number" id="admin-coin-amount" placeholder="輸入金幣數量 (如 500)" style="flex: 1; min-width: 120px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+    <label style="color: #b45309; font-size: 0.95rem; font-weight: 900; margin:0;">
+      🪙 通用遊戲金幣管理（發放增減 / 直接修改餘額）
+    </label>
+    <span id="admin-coin-current-balance" style="font-size:0.82rem; font-weight:800; background:#fef3c7; color:#92400e; padding:3px 10px; border-radius:10px; border:1px solid #fcd34d;">
+      選擇單一學生可即時查看餘額
+    </span>
   </div>
+
+  <div style="display:flex; gap:8px; margin-top:8px; flex-wrap: wrap;">
+    <select id="admin-coin-target" onchange="adminPreviewStudentCoinBalance()" style="flex: 1.4; min-width: 140px;">
+      <option value="all">🌟 全班所有學生</option>
+    </select>
+    <input type="number" id="admin-coin-amount" placeholder="輸入數量 (如 500)" style="flex: 1; min-width: 120px;">
+  </div>
+
   <div style="display:flex; gap:8px; margin-top:8px;">
-    <input type="text" id="admin-coin-reason" placeholder="發放事由（選填，如：表現優異獎勵）" style="flex: 1;">
-    <button type="button" class="btn-action" style="width:auto; padding:0 18px; background: #d97706; box-shadow: 0 4px 0 #92400e;" onclick="adminGrantGameCoins()">
-      💰 發放金幣
+    <input type="text" id="admin-coin-reason" placeholder="異動事由（選填，如：表現優異 / 數值校正）" style="flex: 1;">
+  </div>
+
+  <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+    <button type="button" class="btn-action" style="flex:1; min-width:130px; padding:10px; font-size:0.92rem; background: #d97706; box-shadow: 0 4px 0 #92400e;" onclick="adminGrantGameCoins()">
+      💰 增減發放 (+/-)
+    </button>
+    <button type="button" class="btn-action btn-blue" style="flex:1; min-width:130px; padding:10px; font-size:0.92rem;" onclick="adminSetExactGameCoins()">
+      ✏️ 直接設定為此數值
     </button>
   </div>
 </div>
@@ -2288,12 +2300,10 @@ function pickNextPlayerWanderTarget() {
     // 🌐 Phase 1 優化：GAS 名冊快取讀取
     // ==========================================
     async function loadStudentRoster() {
-
       try {
-        const res = await fetch(GAS_API_URL);
+        const res = await fetch(GAS_API_URL, { cache: 'no-store' });
         const data = await res.json();
         if (data.status === 'success' && data.students) {
-
           applyRosterData(data);
         } else {
           fallbackRoster();
@@ -4069,12 +4079,12 @@ function updateBeybladeIslandDormancy() {
 // ==========================================
 let currentStudentCoins = 0;
 
-// 1. 開啟教師控制台時，將學生名冊填入「發金幣對象」下拉選單
+// 1. 開啟教師控制台時，將學生名冊填入「金幣管理對象」下拉選單
 function populateAdminCoinTargets() {
   const select = document.getElementById('admin-coin-target');
   if (!select) return;
   
-  let html = '<option value="all">🌟 全班所有學生（每人發放）</option>';
+  let html = '<option value="all">🌟 全班所有學生（統一調整）</option>';
   if (rosterList && rosterList.length > 0) {
     const sorted = [...rosterList].sort((a, b) => Number(a.seatNumber) - Number(b.seatNumber));
     sorted.forEach(s => {
@@ -4082,9 +4092,36 @@ function populateAdminCoinTargets() {
     });
   }
   select.innerHTML = html;
+  adminPreviewStudentCoinBalance();
 }
 
-// 2. 教師執行發放金幣
+// 1-2. 選擇單一學生時，即時從 Firebase 讀取該生目前金幣餘額並顯示在標籤上
+async function adminPreviewStudentCoinBalance() {
+  const select = document.getElementById('admin-coin-target');
+  const badge = document.getElementById('admin-coin-current-balance');
+  if (!select || !badge) return;
+
+  const target = select.value;
+  if (target === 'all') {
+    badge.textContent = '目前模式：全班批次操作';
+    return;
+  }
+  if (!db) {
+    badge.textContent = '資料庫未連線';
+    return;
+  }
+
+  badge.textContent = '⏳ 讀取該生金幣中...';
+  try {
+    const snap = await db.ref(`game_wallets/seat_${target}`).once('value');
+    const curCoins = snap.val() || 0;
+    badge.textContent = `🪙 ${target}號目前持有：${curCoins} 枚`;
+  } catch (err) {
+    badge.textContent = '讀取失敗';
+  }
+}
+
+// 2A. 教師執行「增減發放」金幣（在原有餘額上 + 或 -）
 async function adminGrantGameCoins() {
   const target = document.getElementById('admin-coin-target').value;
   const amountInput = document.getElementById('admin-coin-amount');
@@ -4103,7 +4140,7 @@ async function adminGrantGameCoins() {
   }
 
   const targetName = target === 'all' ? '【全班所有學生】' : `【${target}號同學】`;
-  const actionText = amount > 0 ? `發放 ${amount}` : `扣除 ${Math.abs(amount)}`;
+  const actionText = amount > 0 ? `發放 +${amount}` : `扣除 -${Math.abs(amount)}`;
   
   if (!confirm(`確定要對 ${targetName} ${actionText} 枚通用遊戲金幣嗎？\n事由：${reason}`)) {
     return;
@@ -4111,7 +4148,6 @@ async function adminGrantGameCoins() {
 
   try {
     if (target === 'all') {
-      // 全班發放
       if (!rosterList || rosterList.length === 0) {
         alert('學生名冊尚未載入，請稍後再試！');
         return;
@@ -4122,7 +4158,6 @@ async function adminGrantGameCoins() {
       });
       await Promise.all(promises);
 
-      // 推播全班橫幅與紀錄
       if (liveFeedRef && amount > 0) {
         liveFeedRef.push({
           student: '【🪙 教師獎勵】',
@@ -4131,7 +4166,6 @@ async function adminGrantGameCoins() {
         });
       }
     } else {
-      // 單一學生發放
       const walletRef = db.ref(`game_wallets/seat_${target}`);
       await walletRef.transaction(curr => Math.max(0, (curr || 0) + amount));
 
@@ -4147,7 +4181,6 @@ async function adminGrantGameCoins() {
       }
     }
 
-    // 寫入發放紀錄備查
     db.ref('game_coin_logs').push({
       target: target,
       amount: amount,
@@ -4158,8 +4191,62 @@ async function adminGrantGameCoins() {
     alert(`✅ 已成功對 ${targetName} ${actionText} 枚遊戲金幣！`);
     amountInput.value = '';
     reasonInput.value = '';
+    adminPreviewStudentCoinBalance();
   } catch (err) {
     alert('發放失敗：' + err.message);
+  }
+}
+
+// 2B. 教師執行「直接設定為此數值」（覆寫修改指定學生的金幣總額，最低為 0）
+async function adminSetExactGameCoins() {
+  const target = document.getElementById('admin-coin-target').value;
+  const amountInput = document.getElementById('admin-coin-amount');
+  const reasonInput = document.getElementById('admin-coin-reason');
+
+  const exactVal = parseInt(amountInput.value, 10);
+  const reason = reasonInput.value.trim() || '教師後台直接修改金幣數值';
+
+  if (isNaN(exactVal) || exactVal < 0) {
+    alert('請輸入大於或等於 0 的有效金幣目標數值！');
+    return;
+  }
+  if (!db) {
+    alert('資料庫尚未連線！');
+    return;
+  }
+
+  const targetName = target === 'all' ? '【全班所有學生】' : `【${target}號同學】`;
+  if (!confirm(`⚠️ 確定要將 ${targetName} 的通用遊戲金幣直接覆寫修改為【${exactVal} 枚】嗎？\n（原有金幣餘額將被直接替換為此數值）`)) {
+    return;
+  }
+
+  try {
+    if (target === 'all') {
+      if (!rosterList || rosterList.length === 0) {
+        alert('學生名冊尚未載入，請稍後再試！');
+        return;
+      }
+      const promises = rosterList.map(st => {
+        return db.ref(`game_wallets/seat_${st.seatNumber}`).set(exactVal);
+      });
+      await Promise.all(promises);
+    } else {
+      await db.ref(`game_wallets/seat_${target}`).set(exactVal);
+    }
+
+    db.ref('game_coin_logs').push({
+      target: target,
+      amount: exactVal,
+      reason: `[直接設為 ${exactVal} 枚] ${reason}`,
+      timestamp: firebase.database.ServerValue.TIMESTAMP
+    });
+
+    alert(`✅ 已成功將 ${targetName} 的通用遊戲金幣修改為【${exactVal} 枚】！`);
+    amountInput.value = '';
+    reasonInput.value = '';
+    adminPreviewStudentCoinBalance();
+  } catch (err) {
+    alert('修改失敗：' + err.message);
   }
 }
 
@@ -4274,8 +4361,10 @@ async function adminGrantGameCoins() {
       if (!db || !seatNumber || seatNumber === '訪客') return;
       await db.ref(`student_personal_energy/seat_${seatNumber}`).set(Math.max(0, Math.floor(newPoints)));
     }
+    let isExchangingCoins = false;
 
     async function confirmExchangeEnergyToCoins() {
+      if (isExchangingCoins) return; // 🛡️ 防止連續點擊重複兌換
       if (!currentStudent || !currentStudent.seatNumber || currentStudent.seatNumber === '訪客') {
         alert('🎒 訪客探險家無法使用雲端金幣銀行，請先以 301 班級座號登入喔！');
         return;
@@ -4283,7 +4372,7 @@ async function adminGrantGameCoins() {
 
       const input = document.getElementById('coin-exchange-input');
       const spendEnergy = Math.floor(Number(input.value) || 0);
-      const availEnergy = currentStudent.myPoints || 0;
+      const availEnergy = Math.max(0, currentStudent.myPoints || 0);
 
       if (spendEnergy <= 0) {
         alert('請輸入大於 0 的個人能量數量！');
@@ -4303,8 +4392,9 @@ async function adminGrantGameCoins() {
         return;
       }
 
+      isExchangingCoins = true;
       try {
-        // 1. 計算扣除後的最新個人能量並立即更新畫面與快取
+        // 1. 計算扣除後的最新個人能量並立即更新畫面與快取（最低為 0，絕不產生負數）
         const nextEnergy = Math.max(0, availEnergy - spendEnergy);
         currentStudent.myPoints = nextEnergy;
         sessionStorage.setItem('island_student_data_session', JSON.stringify(currentStudent));
@@ -4315,6 +4405,7 @@ async function adminGrantGameCoins() {
           if (matched) matched.points = nextEnergy;
         }
         updateHudProfile();
+        refreshCoinBankDrawerUI();
 
         // 2. 寫入 Firebase 個人能量節點 ＋ 通用錢包（雙重即時保障）
         await syncPersonalEnergyToCloud(currentStudent.seatNumber, nextEnergy);
@@ -4350,6 +4441,8 @@ async function adminGrantGameCoins() {
         showLiveBanner(`🪙 兌換成功！已扣除 ${spendEnergy} EXP，獲得 ${gainedCoins} 枚通用遊戲金幣！`);
       } catch (err) {
         alert('兌換失敗，請檢查網路：' + err.message);
+      } finally {
+        isExchangingCoins = false;
       }
     }
     // ==========================================
@@ -13287,8 +13380,11 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
     // 🐢 監聽來自 monopoly.html 的即時同步與結算返回訊息
     window.addEventListener('message', (event) => {
       if (event.origin !== window.location.origin && event.origin !== 'null') return;
+
+      const { type, payload } = event.data || {};
       if (type === 'SHOP_CLOSE') {
         closeShopModal();
+        return;
       }
       
 
