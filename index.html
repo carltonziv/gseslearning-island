@@ -13388,11 +13388,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       }
       
 
-      const { type, payload } = event.data || {};
-      if (type === 'SHOP_CLOSE') {
-        closeShopModal();
-        return;
-      }
+      
 
       // 1. 遊戲進行中的即時能量同步
       if (type === 'MONOPOLY_SYNC_ENERGY' && payload && typeof payload.personalEnergy === 'number') {
