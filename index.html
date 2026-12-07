@@ -8028,7 +8028,6 @@ let cabinBuilders = [];
         const dirX = Math.cos(ang);
         const dirZ = Math.sin(ang);
 
-        // 檢查釣客前方 2.5m、4.5m、6.5m 三個點，確認全部都在純水中（不靠近任何其他島嶼）
         let isPureWater = true;
         for (const checkDist of [2.5, 4.5, 6.5]) {
           const wx = islandCfg.pos[0] + dirX * (islandCfg.radius + checkDist);
@@ -8045,34 +8044,79 @@ let cabinBuilders = [];
           if (!isPureWater) break;
         }
 
-        if (isPureWater) {
-          outwardAngles.push(ang);
-        }
+        if (isPureWater) outwardAngles.push(ang);
       }
 
       const shoreAngle = outwardAngles[Math.floor(Math.random() * outwardAngles.length)] || 0;
       const dirX = Math.cos(shoreAngle);
       const dirZ = Math.sin(shoreAngle);
 
-      // ⬇️ 【修改 1】內縮至六角形沙灘邊緣（radius * 0.86），確保臀部穩穩坐在地面上不懸空 ⬇️
       const edgeDist = islandCfg.radius * 0.86;
       const worldX = islandCfg.pos[0] + dirX * edgeDist;
       const worldZ = islandCfg.pos[2] + dirZ * edgeDist;
 
-      // 註冊碰撞半徑，避免其他散步村民撞到釣客
-      registerGlobalObstacle(worldX, worldZ, 0.85);
-      registerObstacle(islandCfg.id, dirX * edgeDist, dirZ * edgeDist, 0.85);
+      // 註冊碰撞半徑（擴大至 1.05 確保露營床與漁夫都不會被撞到）
+      registerGlobalObstacle(worldX, worldZ, 1.05);
+      registerObstacle(islandCfg.id, dirX * edgeDist, dirZ * edgeDist, 1.05);
 
       const fishingGroup = new THREE.Group();
       fishingGroup.position.set(worldX, 0, worldZ);
       fishingGroup.lookAt(worldX + dirX * 5.0, 0, worldZ + dirZ * 5.0);
 
-      // 3. 建立坐著釣魚的 NPC（草帽漁夫配色）
+      // 🛏️ 2-B. 建立夜間折疊行軍露營床（預設隱藏，夜間 23:00~06:00 出現）
+      const campBedGroup = new THREE.Group();
+      campBedGroup.position.set(-0.35, 0, -0.15);
+      campBedGroup.visible = false;
+
+      const cotFrameMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x334155, metalness: 0.7, roughness: 0.35 });
+      const cotCanvasMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x3F6212, roughness: 0.85 }); // 軍綠帆布床面
+      const pillowMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFEF3C7, roughness: 0.75 });   // 米白軟枕頭
+      const blanketMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x991B1B, roughness: 0.85 });  // 暖紅毛毯
+
+      // X 型交叉鋁合金床腳（前後各一組）
+      [-0.45, 0.45].forEach(lz => {
+        const legA = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.32, 0.035), cotFrameMat);
+        legA.position.set(0, 0.14, lz);
+        legA.rotation.z = 0.55;
+        campBedGroup.add(legA);
+
+        const legB = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.32, 0.035), cotFrameMat);
+        legB.position.set(0, 0.14, lz);
+        legB.rotation.z = -0.55;
+        campBedGroup.add(legB);
+      });
+
+      // 兩側長縱樑與帆布床墊
+      [-0.24, 0.24].forEach(rx => {
+        const sideRail = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 1.32), cotFrameMat);
+        sideRail.position.set(rx, 0.25, 0);
+        campBedGroup.add(sideRail);
+      });
+      const cotSheet = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 1.26), cotCanvasMat);
+      cotSheet.position.set(0, 0.26, 0);
+      cotSheet.castShadow = true;
+      cotSheet.receiveShadow = true;
+      campBedGroup.add(cotSheet);
+
+      // 枕頭與蓋在身上的折疊小毛毯
+      const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.07, 0.22), pillowMat);
+      pillow.position.set(0, 0.30, -0.44);
+      campBedGroup.add(pillow);
+
+      const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.06, 0.58), blanketMat);
+      blanket.position.set(0, 0.30, 0.16);
+      campBedGroup.add(blanket);
+
+      fishingGroup.add(campBedGroup);
+
+      // 3. 建立漁夫 NPC（草帽漁夫配色 + 睡眠 Zzz 符號）
       const fisherNPC = createCharacterMesh(false, 0xF5D0A9, 0x0284C7);
-      // ⬇️ 【修改 2】將 Y 軸降至 -0.32，讓軀幹底部與大腿完全貼合地面 ⬇️
       fisherNPC.position.set(0, -0.32, 0);
 
-      // 加上一頂立體竹編漁夫帽
+      const fisherZzz = createSleepZzzSprite();
+      fisherZzz.position.set(0, 1.35, 0);
+      fisherNPC.add(fisherZzz);
+
       const hatMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xEAB308, roughness: 0.75 });
       const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.04, 14), hatMat);
       hatBrim.position.set(0, 1.21, 0);
@@ -8081,38 +8125,23 @@ let cabinBuilders = [];
       hatCrown.position.set(0, 1.29, 0);
       fisherNPC.add(hatCrown);
 
-// 調整四肢為「雙腿平貼地面、右手側握釣竿、左手扶在右臂旁」坐姿
       const fLimbs = fisherNPC.userData.limbs;
       if (fLimbs) {
         fLimbs.leftLeg.rotation.x = -Math.PI / 2;
         fLimbs.rightLeg.rotation.x = -Math.PI / 2;
-
-        // 左手微向右側伸出輔助扶竿、右手自然向前握持右側釣竿（避開身體正中央）
         fLimbs.leftArm.rotation.set(-0.85, 0, 0.55);
         fLimbs.rightArm.rotation.set(-0.95, 0, -0.12);
       }
       fishingGroup.add(fisherNPC);
 
-      // ==========================================
-      // 竹編魚簍程式碼（完整保留）
-      // ==========================================
+      // 竹編魚簍
       const basketGroup = new THREE.Group();
       basketGroup.position.set(0.58, 0, -0.22);
 
-      const basketMat = SharedPool.getMaterial('MeshStandardMaterial', {
-        color: 0xB45309,
-        roughness: 0.85,
-        flatShading: true
-      });
-      const basketRimMat = SharedPool.getMaterial('MeshStandardMaterial', {
-        color: 0x78350F,
-        roughness: 0.8
-      });
+      const basketMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xB45309, roughness: 0.85, flatShading: true });
+      const basketRimMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x78350F, roughness: 0.8 });
 
-      const basketBody = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.16, 0.24, 0.34, 10),
-        basketMat
-      );
+      const basketBody = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.34, 10), basketMat);
       basketBody.position.y = 0.17;
       basketBody.castShadow = true;
       basketBody.receiveShadow = true;
@@ -8123,42 +8152,30 @@ let cabinBuilders = [];
         { r: 0.205, y: 0.18 },
         { r: 0.170, y: 0.34 }
       ].forEach(ring => {
-        const hoop = new THREE.Mesh(
-          new THREE.TorusGeometry(ring.r, 0.016, 6, 12),
-          basketRimMat
-        );
+        const hoop = new THREE.Mesh(new THREE.TorusGeometry(ring.r, 0.016, 6, 12), basketRimMat);
         hoop.rotation.x = Math.PI / 2;
         hoop.position.y = ring.y;
         basketGroup.add(hoop);
       });
 
-      const innerWater = new THREE.Mesh(
-        new THREE.CircleGeometry(0.145, 10),
-        SharedPool.getMaterial('MeshBasicMaterial', { color: 0x0284C7 })
-      );
+      const innerWater = new THREE.Mesh(new THREE.CircleGeometry(0.145, 10), SharedPool.getMaterial('MeshBasicMaterial', { color: 0x0284C7 }));
       innerWater.rotation.x = -Math.PI / 2;
       innerWater.position.y = 0.28;
       basketGroup.add(innerWater);
 
-      const caughtFish = new THREE.Mesh(
-        new THREE.ConeGeometry(0.045, 0.12, 5),
-        SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFB923C, roughness: 0.4 })
-      );
+      const caughtFish = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.12, 5), SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFB923C, roughness: 0.4 }));
       caughtFish.position.set(0.03, 0.31, 0.02);
       caughtFish.rotation.set(0.35, 0.4, -0.3);
       basketGroup.add(caughtFish);
 
-      const handleArc = new THREE.Mesh(
-        new THREE.TorusGeometry(0.16, 0.012, 6, 12, Math.PI),
-        basketRimMat
-      );
+      const handleArc = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.012, 6, 12, Math.PI), basketRimMat);
       handleArc.position.y = 0.34;
       handleArc.rotation.y = 0.4;
       basketGroup.add(handleArc);
 
       fishingGroup.add(basketGroup);
 
-      // 4. 建立竹製釣竿（移至身體右側 x = 0.22，由右手側握持，徹底避開正中央）
+      // 4. 建立竹製釣竿（白天手持於 y=0.36，夜間斜插在岸邊沙地上 y=0.05）
       const rodX = 0.22;
       const rodY = 0.36;
       const rodZ = 0.28;
@@ -8177,27 +8194,20 @@ let cabinBuilders = [];
       rodPivot.add(rodMesh);
       fishingGroup.add(rodPivot);
 
-      // 同步更新釣竿尖端在 fishingGroup 區域座標系中的位置（確保魚線緊連竿尖）
       const effectiveLen = rodLength - 0.18;
       const tipLocalX = rodX;
       const tipLocalY = rodY + Math.sin(0.42) * effectiveLen;
       const tipLocalZ = rodZ + Math.cos(0.42) * effectiveLen;
 
-      // 5. 水面紅白浮標（浮在海面 Y = -0.52 上，對齊右側竿尖 X 座標）
+      // 5. 水面紅白浮標
       const bobberGroup = new THREE.Group();
       bobberGroup.position.set(tipLocalX, -0.52, tipLocalZ);
-      const bobberTop = new THREE.Mesh(
-        new THREE.SphereGeometry(0.075, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.5),
-        SharedPool.getMaterial('MeshStandardMaterial', { color: 0xEF4444, roughness: 0.3 })
-      );
-      const bobberBot = new THREE.Mesh(
-        new THREE.SphereGeometry(0.075, 10, 8, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5),
-        SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFFFFFF, roughness: 0.3 })
-      );
+      const bobberTop = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), SharedPool.getMaterial('MeshStandardMaterial', { color: 0xEF4444, roughness: 0.3 }));
+      const bobberBot = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFFFFFF, roughness: 0.3 }));
       bobberGroup.add(bobberTop, bobberBot);
       fishingGroup.add(bobberGroup);
 
-      // 6. 垂入水下的魚線（從右側竿尖穿過水面浮標，直達水下 -1.75 公尺深處）
+      // 6. 垂入水下的魚線
       const hookBaseY = -1.75;
       const lineGeo = new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(tipLocalX, tipLocalY, tipLocalZ),
@@ -8229,24 +8239,21 @@ let cabinBuilders = [];
         segMesh.scale.set(1.0, 1.0, 1.45);
         segMesh.position.set(0.06 + w * 0.035, -0.19 - w * 0.025, 0);
         hookPivot.add(segMesh);
-        wormSegments.push({
-          mesh: segMesh,
-          baseX: segMesh.position.x,
-          baseY: segMesh.position.y,
-          index: w
-        });
+        wormSegments.push({ mesh: segMesh, baseX: segMesh.position.x, baseY: segMesh.position.y, index: w });
       }
-
       fishingGroup.add(hookPivot);
 
-fishingGroup.traverse(c => {
-  c.userData.npcInfo = { portraitKey: 'fisher', name: '老漁夫阿伯', role: '岸邊垂釣客' };
-});
+      fishingGroup.traverse(c => {
+        c.userData.npcInfo = { portraitKey: 'fisher', name: '老漁夫阿伯', role: '岸邊垂釣客' };
+      });
 
       fishingSceneData = {
         group: fishingGroup,
+        campBedGroup: campBedGroup,
         fisherNPC: fisherNPC,
+        fisherZzz: fisherZzz,
         rodPivot: rodPivot,
+        rodLength: rodLength,
         bobberGroup: bobberGroup,
         fishingLine: fishingLine,
         hookPivot: hookPivot,
@@ -13152,31 +13159,94 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         }
 
 // 🎣 更新釣魚 NPC、浮標水波與水下小蟲魚餌蠕動動畫
+        // 🎣 更新釣魚 NPC、浮標水波與水下小蟲魚餌蠕動動畫（含夜間 23:00~06:00 露營床側躺休息）
         if (fishingSceneData) {
-          const { fisherNPC, rodPivot, bobberGroup, fishingLine, hookPivot, wormSegments, tipLocalY, tipLocalZ, hookBaseY } = fishingSceneData;
-          const baseRodX = 0.22; // 對應釣竿右側 X 偏移量
+          const {
+            campBedGroup, fisherNPC, fisherZzz, rodPivot, rodLength,
+            bobberGroup, fishingLine, hookPivot, wormSegments, hookBaseY
+          } = fishingSceneData;
 
-          // 1. 釣客輕微呼吸律動與釣竿微顫
-          fisherNPC.rotation.x = Math.sin(time * 1.5) * 0.03;
-          rodPivot.rotation.x = -0.42 + Math.sin(time * 2.2) * 0.015;
+          const baseRodX = 0.22;
+          const isFisherSleeping = (currentHour >= 23 || currentHour < 6);
+          const fLimbs = fisherNPC.userData.limbs;
+          let activeTipY, activeTipZ;
 
-          // 2. 浮標與水下魚鉤隨水波上下浮沉
+          if (isFisherSleeping) {
+            // 🌙 夜間休息模式：展開露營床、阿伯側躺蓋毯呼吸、釣竿斜插在岸邊沙地上
+            if (campBedGroup) campBedGroup.visible = true;
+
+            const breath = Math.sin(time * 2.0) * 0.012;
+            // 側躺姿勢（繞 X 軸平躺 + 繞 Y 軸側身面對海面）
+            fisherNPC.position.set(-0.35, 0.34 + breath, -0.58);
+            fisherNPC.rotation.set(Math.PI / 2, 0.42, 0);
+
+            if (fLimbs) {
+              fLimbs.leftLeg.rotation.set(-0.25, 0, 0);
+              fLimbs.rightLeg.rotation.set(-0.45, 0, 0);
+              fLimbs.leftArm.rotation.set(-0.55, 0, 0.25);
+              fLimbs.rightArm.rotation.set(-0.75, 0, -0.35);
+            }
+
+            // 飄浮 Zzz 睡眠符號
+            if (fisherZzz) {
+              fisherZzz.visible = true;
+              const floatProgress = (time * 0.5) % 1.0;
+              fisherZzz.position.set(0.15, 0.95, -0.25 - floatProgress * 0.38);
+              fisherZzz.material.opacity = Math.sin(floatProgress * Math.PI) * 0.85;
+            }
+
+            // 釣竿斜插在岸邊地面上（握把埋入沙地 y = -0.06，仰角 0.36 弧度指向水面浮標）
+            const plantedPitch = 0.36;
+            const plantedY = -0.06;
+            const plantedZ = 0.32;
+            rodPivot.position.set(baseRodX, plantedY, plantedZ);
+            rodPivot.rotation.x = -plantedPitch + Math.sin(time * 1.4) * 0.008;
+
+            const effLen = (rodLength || 2.85) - 0.18;
+            activeTipY = plantedY + Math.sin(plantedPitch) * effLen;
+            activeTipZ = plantedZ + Math.cos(plantedPitch) * effLen;
+          } else {
+            // ☀️ 白天垂釣模式：收起露營床、坐姿手持釣竿
+            if (campBedGroup) campBedGroup.visible = false;
+            if (fisherZzz) fisherZzz.visible = false;
+
+            fisherNPC.position.set(0, -0.32, 0);
+            fisherNPC.rotation.set(Math.sin(time * 1.5) * 0.03, 0, 0);
+
+            if (fLimbs) {
+              fLimbs.leftLeg.rotation.set(-Math.PI / 2, 0, 0);
+              fLimbs.rightLeg.rotation.set(-Math.PI / 2, 0, 0);
+              fLimbs.leftArm.rotation.set(-0.85, 0, 0.55);
+              fLimbs.rightArm.rotation.set(-0.95, 0, -0.12);
+            }
+
+            const handPitch = 0.42;
+            const handY = 0.36;
+            const handZ = 0.28;
+            rodPivot.position.set(baseRodX, handY, handZ);
+            rodPivot.rotation.x = -handPitch + Math.sin(time * 2.2) * 0.015;
+
+            const effLen = (rodLength || 2.85) - 0.18;
+            activeTipY = handY + Math.sin(handPitch) * effLen;
+            activeTipZ = handZ + Math.cos(handPitch) * effLen;
+          }
+
+          // 🌊 浮標與水下魚鉤（日夜皆維持在水面浮沉，魚線緊連當前竿尖位置）
           const bobWave = Math.sin(time * 3.2) * 0.045;
-          bobberGroup.position.y = -0.52 + bobWave;
+          bobberGroup.position.set(baseRodX, -0.52 + bobWave, activeTipZ);
           bobberGroup.rotation.z = Math.sin(time * 2.4) * 0.12;
 
           const currentHookY = hookBaseY + bobWave * 0.85;
           const currentHookX = baseRodX + Math.sin(time * 1.4) * 0.08;
-          hookPivot.position.set(currentHookX, currentHookY, tipLocalZ);
+          hookPivot.position.set(currentHookX, currentHookY, activeTipZ);
           hookPivot.rotation.y = Math.sin(time * 1.1) * 0.35;
 
-          // 同步更新魚線上下端點緊連右側竿尖與魚鉤
           const linePosAttr = fishingLine.geometry.attributes.position;
-          linePosAttr.setXYZ(0, baseRodX, tipLocalY, tipLocalZ);
-          linePosAttr.setXYZ(1, currentHookX, currentHookY, tipLocalZ);
+          linePosAttr.setXYZ(0, baseRodX, activeTipY, activeTipZ);
+          linePosAttr.setXYZ(1, currentHookX, currentHookY, activeTipZ);
           linePosAttr.needsUpdate = true;
 
-          // 3. 小蟲魚餌四節身軀波浪式扭動蠕動
+          // 🐛 小蟲魚餌四節身軀波浪式扭動蠕動
           for (let w = 0; w < wormSegments.length; w++) {
             const seg = wormSegments[w];
             const wormWave = time * 9.0 - seg.index * 1.1;
