@@ -10656,7 +10656,7 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
       return new THREE.Vector3(x, y, z);
     }
 
-    function updateSantaSleighAnimation(time) {
+function updateSantaSleighAnimation(time) {
       if (!santaSleighSystem) return;
 
       // 每 5 分鐘 (300 秒) 飛過一次：
@@ -10687,32 +10687,35 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
 
       santaSleighSystem.visible = true;
 
-      // 計算當前微圓弧座標與前方切線朝向
+      // 1. 計算平穩微圓弧座標
       const curPos = getSantaArcPosition(dirEastToWest, flightT);
-      const nextT = Math.min(1.0, flightT + 0.005);
+      const nextT = Math.min(1.0, flightT + 0.01);
       const nextPos = getSantaArcPosition(dirEastToWest, nextT);
 
       santaSleighSystem.position.copy(curPos);
-      santaSleighSystem.position.y += Math.sin(time * 2.2) * 0.35; // 空中輕盈起伏
-      santaSleighSystem.lookAt(nextPos);
-      santaSleighSystem.rotation.z = Math.sin(time * 1.6) * 0.045;  // 微幅側傾
 
-      // 兩端 18% 航程淡入與淡出（遠方天際漸顯與漸隱）
+      // 2. 僅計算水平切線方向角 (Yaw)，鎖定 X 軸與 Z 軸為 0，確保雪橇永遠正立、絕不翻轉或搖晃
+      const dx = nextPos.x - curPos.x;
+      const dz = nextPos.z - curPos.z;
+      const yawAngle = Math.atan2(dx, dz);
+      santaSleighSystem.rotation.set(0, yawAngle, 0);
+
+      // 3. 兩端 18% 航程淡入與淡出（遠方天際漸顯與漸隱）
       const edgeFade = Math.min(1.0, Math.min(flightT, 1.0 - flightT) / 0.18);
       for (let i = 0; i < santaMaterials.length; i++) {
         const m = santaMaterials[i];
         m.opacity = edgeFade * m.userData.maxOpacity;
       }
 
-      // 雙馴鹿空中奔馳四肢擺動動畫
+      // 4. 雙馴鹿平穩奔跑四肢擺動動畫（移除大幅度上下彈跳與前傾翻動）
       for (let i = 0; i < santaReindeers.length; i++) {
         const deer = santaReindeers[i];
-        const gallop = time * 8.5 + deer.phase;
-        const frontSwing = Math.sin(gallop) * 0.65;
-        const backSwing = Math.sin(gallop - 0.8) * 0.65;
+        const gallop = time * 7.5 + deer.phase;
+        const frontSwing = Math.sin(gallop) * 0.55;
+        const backSwing = Math.sin(gallop - 0.8) * 0.55;
 
-        deer.group.position.y = deer.baseY + Math.sin(gallop) * 0.09;
-        deer.group.rotation.x = Math.cos(gallop) * 0.08;
+        deer.group.position.y = deer.baseY + Math.sin(gallop) * 0.03;
+        deer.group.rotation.x = 0;
 
         deer.legs.fl.rotation.x = frontSwing;
         deer.legs.fr.rotation.x = frontSwing + 0.25;
