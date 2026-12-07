@@ -526,20 +526,7 @@
     }
     .checkbox-item input { width: 18px; height: 18px; }
 
-    .avatar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .avatar-opt {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      background: #f8fafc;
-      border: 2px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 6px 2px;
-      font-size: 1.6rem;
-      cursor: pointer;
-    }
-    .avatar-opt.selected { border-color: #2563eb; background: #eff6ff; }
-    .avatar-opt span { font-size: 0.7rem; color: #475569; font-weight: bold; margin-top: 3px; }
+
 
     .btn-action {
       width: 100%;
@@ -1227,19 +1214,6 @@
         </div>
       </div>
 
-      <div class="form-group">
-        <label>挑選探險夥伴頭像</label>
-        <div class="avatar-grid">
-          <button type="button" class="avatar-opt selected" data-avatar="🐺">🐺<span>輝夜狼</span></button>
-          <button type="button" class="avatar-opt" data-avatar="🐻">🐻<span>熊霸天</span></button>
-          <button type="button" class="avatar-opt" data-avatar="🐍">🐍<span>大蛇丸</span></button>
-          <button type="button" class="avatar-opt" data-avatar="🐘">🐘<span>猛瑪象</span></button>
-          <button type="button" class="avatar-opt" data-avatar="🦅">🦅<span>雷之鳥</span></button>
-          <button type="button" class="avatar-opt" data-avatar="🦍">🦍<span>金鋼侍</span></button>
-          <button type="button" class="avatar-opt" data-avatar="👦">👦<span>毛克利</span></button>
-          <button type="button" class="avatar-opt" data-avatar="🦁">🦁<span>金獅王</span></button>
-        </div>
-      </div>
       <button class="btn-action btn-blue" id="btn-save-profile">✨ 進入冒險！</button>
     </div>
   </div>
@@ -2237,8 +2211,7 @@ const ISLAND_AUDIO_MAP = {
     : `${currentStudent.seatNumber}號 ${currentStudent.name}`;
 
   mesh.add(createPlayerNameplateSprite(displayName));
-  const compSprite = createCompanionSprite(currentStudent.avatar);
-  mesh.add(compSprite);
+  
 
 // 🌟 隨機生成於四座主要學習島 (1:生態, 2:運動, 3:閱讀, 4:公民)
   const initIslandIdx = Math.floor(Math.random() * 4) + 1;
@@ -2251,7 +2224,6 @@ const ISLAND_AUDIO_MAP = {
 
   playerVillager = {
     obj: mesh,
-    companionSprite: compSprite,
     currentIslandIdx: initIslandIdx,
     targetIslandIdx: initIslandIdx,
     currentX: spawnX,
@@ -2485,13 +2457,7 @@ async function fetchCurrentWeatherAfterLogin() {
       }
     }
 
-    document.querySelectorAll('.avatar-opt').forEach(opt => {
-      opt.addEventListener('click', () => {
-        document.querySelectorAll('.avatar-opt').forEach(b => b.classList.remove('selected'));
-        opt.classList.add('selected');
-        currentStudent.avatar = opt.dataset.avatar;
-      });
-    });
+
 
     document.getElementById('btn-save-profile').addEventListener('click', async () => {
       const selVal = document.getElementById('select-identity').value;
@@ -12387,9 +12353,7 @@ if (camera && mascotLeader.parent) {
           }
         }
 
-        if (playerVillager && playerVillager.companionSprite) {
-          playerVillager.companionSprite.position.y = 1.6 + Math.sin(time * 4.0) * 0.06;
-        }
+        
 
         if (cartGroup && trackCurve && !isCartPaused) {
           cartProgress = (cartProgress + 0.0042 * delta) % 1.0;
@@ -13894,7 +13858,7 @@ if (typeof stopCustomAudio === 'function') {
         ? `${data.avatar} ${data.name}` 
         : `${data.seatNumber}號 ${data.name}`;
       mesh.add(createPlayerNameplateSprite(displayName));
-      mesh.add(createCompanionSprite(data.avatar));
+      
 
       mesh.position.set(data.x, 0, data.z);
       scene.add(mesh);
