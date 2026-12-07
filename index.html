@@ -11478,13 +11478,13 @@ function updateSantaSleighAnimation(time) {
 
         if (cfg.id === 'civics') group.add(createMascotSoapbox());
 
-        if (cfg.id !== 'wasteland_n') {
+        
           const labelSprite = createIslandTitleSprite(cfg.title);
           labelSprite.position.set(0, 5.6, 0);
           labelSprite.visible = areLabelsVisible;
           group.add(labelSprite);
           islandTitleSprites.push(labelSprite);
-        }
+        
 
 // 🌲 各島嶼固定樹木座標表（已計算地標碰撞半徑與 NPC 通行空隙，每座主要島嶼固定 2~3 棵）
         const FIXED_ISLAND_TREES = {
