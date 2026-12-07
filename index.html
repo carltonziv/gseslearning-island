@@ -1219,6 +1219,14 @@
         <input type="text" id="input-guest-name" placeholder="例如: 訪客小探險家" maxlength="10">
       </div>
 
+      <div class="form-group" id="student-password-group" style="display:none;">
+        <label>🔐 輸入你的專屬登入密碼</label>
+        <div style="position:relative; display:flex; align-items:center;">
+          <input type="password" id="input-student-password" placeholder="請輸入老師發給你的專屬密碼" maxlength="20" style="width:100%; padding-right:42px;" onkeydown="if(event.key==='Enter') document.getElementById('btn-save-profile').click()">
+          <button type="button" onclick="toggleLoginPwdVisibility()" style="position:absolute; right:10px; background:none; border:none; font-size:1.1rem; cursor:pointer;" title="顯示/隱藏密碼">👁️</button>
+        </div>
+      </div>
+
       <div class="form-group">
         <label>挑選探險夥伴頭像</label>
         <div class="avatar-grid">
@@ -2389,8 +2397,30 @@ async function fetchCurrentWeatherAfterLogin() {
       if (currentStudent.seatNumber) select.value = currentStudent.seatNumber;
     }
 
+    function toggleLoginPwdVisibility() {
+      const pwdInput = document.getElementById('input-student-password');
+      if (!pwdInput) return;
+      pwdInput.type = (pwdInput.type === 'password') ? 'text' : 'password';
+    }
+
     document.getElementById('select-identity').addEventListener('change', (e) => {
-      document.getElementById('guest-name-group').style.display = e.target.value === 'guest' ? 'block' : 'none';
+      const val = e.target.value;
+      const guestGroup = document.getElementById('guest-name-group');
+      const pwdGroup = document.getElementById('student-password-group');
+      const pwdInput = document.getElementById('input-student-password');
+
+      if (pwdInput) pwdInput.value = '';
+
+      if (val === 'guest') {
+        guestGroup.style.display = 'block';
+        pwdGroup.style.display = 'none';
+      } else if (val) {
+        guestGroup.style.display = 'none';
+        pwdGroup.style.display = 'flex';
+      } else {
+        guestGroup.style.display = 'none';
+        pwdGroup.style.display = 'none';
+      }
     });
 
     function initStudent() {
@@ -2399,6 +2429,12 @@ async function fetchCurrentWeatherAfterLogin() {
 
       currentStudent = { seatNumber: '', name: '小探險家', avatar: '🐺', gender: 'boy', myPoints: 0, beybladeRank: '' };
       selectGender('boy');
+
+      const pwdGroup = document.getElementById('student-password-group');
+      const pwdInput = document.getElementById('input-student-password');
+      if (pwdGroup) pwdGroup.style.display = 'none';
+      if (pwdInput) pwdInput.value = '';
+
       document.getElementById('login-modal').classList.remove('hidden');
       loadStudentRoster();
     }
@@ -2435,9 +2471,11 @@ async function fetchCurrentWeatherAfterLogin() {
       });
     });
 
-    document.getElementById('btn-save-profile').addEventListener('click', () => {
+    document.getElementById('btn-save-profile').addEventListener('click', async () => {
       const selVal = document.getElementById('select-identity').value;
       if (!selVal) { alert('請先選擇你的座號身分喔！'); return; }
+
+      const saveBtn = document.getElementById('btn-save-profile');
 
       if (selVal === 'guest') {
         const guestName = document.getElementById('input-guest-name').value.trim();
@@ -2450,6 +2488,44 @@ async function fetchCurrentWeatherAfterLogin() {
         currentStudent.myPoints = 0;
         currentStudent.beybladeRank = '';
       } else {
+        // 🔐 向 Google 試算表後端驗證專屬密碼
+        const rawPwd = document.getElementById('input-student-password').value.trim();
+        if (!rawPwd) {
+          alert('🔐 請先輸入你的專屬登入密碼喔！');
+          return;
+        }
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = '🔒 正在驗證專屬密碼...';
+
+        try {
+          const res = await fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              type: 'verify_student_pwd',
+              seatNumber: selVal,
+              password: rawPwd
+            })
+          });
+          const verifyData = await res.json();
+
+          if (!verifyData || verifyData.success !== true) {
+            alert('❌ 密碼錯誤！請重新確認你的專屬密碼（若忘記請詢問老師）。');
+            saveBtn.disabled = false;
+            saveBtn.textContent = '✨ 進入冒險！';
+            return;
+          }
+        } catch (err) {
+          alert('⚠️ 密碼驗證連線失敗，請檢查網路狀態後再試一次！');
+          saveBtn.disabled = false;
+          saveBtn.textContent = '✨ 進入冒險！';
+          return;
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = '✨ 進入冒險！';
+        }
+
         const matched = rosterList.find(s => String(s.seatNumber) === String(selVal));
         if (matched) {
           currentStudent.seatNumber = matched.seatNumber;
@@ -2478,7 +2554,7 @@ async function fetchCurrentWeatherAfterLogin() {
       spawnPlayerCharacter();
       if (db && currentStudent.seatNumber && currentStudent.seatNumber !== '訪客') {
         if (window.currentWalletRef) {
-          window.currentWalletRef.off(); // 先關閉上一位學生的監聽，避免殘留
+          window.currentWalletRef.off();
         }
         window.currentWalletRef = db.ref(`game_wallets/seat_${currentStudent.seatNumber}`);
         window.currentWalletRef.on('value', snap => {
@@ -2487,20 +2563,26 @@ async function fetchCurrentWeatherAfterLogin() {
           if (coinText) coinText.textContent = `${currentStudentCoins} 枚`;
           if (typeof refreshCoinBankDrawerUI === 'function') refreshCoinBankDrawerUI();
         });
-      if (window.currentPersonalEnergyRef) {
+
+        if (window.currentPersonalEnergyRef) {
           window.currentPersonalEnergyRef.off();
         }
         window.currentPersonalEnergyRef = db.ref(`student_personal_energy/seat_${currentStudent.seatNumber}`);
         window.currentPersonalEnergyRef.once('value', snap => {
           if (snap.exists() && typeof snap.val() === 'number') {
-            currentStudent.myPoints = snap.val();
+            let cloudPts = snap.val();
+            if (cloudPts < 0) {
+              cloudPts = 0;
+              syncPersonalEnergyToCloud(currentStudent.seatNumber, 0);
+            }
+            currentStudent.myPoints = cloudPts;
             sessionStorage.setItem('island_student_data_session', JSON.stringify(currentStudent));
-            clearTodayRosterCache();
-      syncPersonalEnergyToCloud(currentStudent.seatNumber, currentStudent.myPoints);
             updateHudProfile();
             refreshCoinBankDrawerUI();
           } else {
-            syncPersonalEnergyToCloud(currentStudent.seatNumber, currentStudent.myPoints || 0);
+            const initPts = Math.max(0, currentStudent.myPoints || 0);
+            currentStudent.myPoints = initPts;
+            syncPersonalEnergyToCloud(currentStudent.seatNumber, initPts);
           }
         });
       }
@@ -2516,6 +2598,24 @@ async function fetchCurrentWeatherAfterLogin() {
           if (typeof toggleBracketSidebar === 'function') toggleBracketSidebar(true);
         }, 800);
       }
+
+      checkMonsterEventStatus();
+      const todayStr = getTodayKey();
+      const isDefeated = (currentMonsterEvent.currentEnergy >= currentMonsterEvent.targetEnergy);
+      const isVictoryToday = isDefeated && (currentMonsterEvent.victoryDate === todayStr);
+
+      if (currentMonsterEvent && currentMonsterEvent.isActive) {
+        setTimeout(() => {
+          const mModal = document.getElementById('modal-monster-alert');
+          if (mModal) mModal.classList.remove('hidden');
+        }, 500);
+      } else if (isVictoryToday) {
+        setTimeout(() => {
+          const vModal = document.getElementById('modal-monster-victory');
+          if (vModal) vModal.classList.remove('hidden');
+        }, 500);
+      }
+    });
 
 // 🚨 登入後核對時段與狀態：決定顯示【警報】或【當日限定勝利】彈窗
       checkMonsterEventStatus();
@@ -2812,6 +2912,8 @@ const islands = [
 
       currentStudent.myPoints = (currentStudent.myPoints || 0) + customPoints;
       sessionStorage.setItem('island_student_data_session', JSON.stringify(currentStudent));
+      clearTodayRosterCache();
+      syncPersonalEnergyToCloud(currentStudent.seatNumber, currentStudent.myPoints);
       updateHudProfile();
 
       if (currentStudent.seatNumber !== '訪客' && totalEnergyRef) {
