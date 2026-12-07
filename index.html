@@ -10659,10 +10659,10 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
 function updateSantaSleighAnimation(time) {
       if (!santaSleighSystem) return;
 
-      // 每 5 分鐘 (300 秒) 飛過一次：
-      // 0 ~ 38 秒：東北 -> 西北；150 ~ 188 秒：西北 -> 東北
-      const CYCLE_DURATION = 300.0;
-      const HALF_CYCLE = 150.0;
+      // 每 1 分鐘 (60 秒) 經過一次，下一分鐘返回，完整往返循環為 120 秒：
+      // 第 0 ~ 38 秒：東北 -> 西北；第 60 ~ 98 秒：西北 -> 東北
+      const CYCLE_DURATION = 120.0;
+      const HALF_CYCLE = 60.0;
       const FLY_DURATION = 38.0;
 
       const cycleTime = time % CYCLE_DURATION;
@@ -10707,7 +10707,7 @@ function updateSantaSleighAnimation(time) {
         m.opacity = edgeFade * m.userData.maxOpacity;
       }
 
-      // 4. 雙馴鹿平穩奔跑四肢擺動動畫（移除大幅度上下彈跳與前傾翻動）
+      // 4. 雙馴鹿平穩奔跑四肢擺動動畫
       for (let i = 0; i < santaReindeers.length; i++) {
         const deer = santaReindeers[i];
         const gallop = time * 7.5 + deer.phase;
