@@ -2288,26 +2288,12 @@ function pickNextPlayerWanderTarget() {
     // 🌐 Phase 1 優化：GAS 名冊快取讀取
     // ==========================================
     async function loadStudentRoster() {
-      const select = document.getElementById('select-identity');
-      const today = getTodayKey();
-      const cacheKey = `island_roster_cache_${today}`;
-      const cached = sessionStorage.getItem(cacheKey);
-
-      if (cached) {
-        try {
-          const data = JSON.parse(cached);
-          applyRosterData(data);
-          return;
-        } catch(e) {
-          sessionStorage.removeItem(cacheKey);
-        }
-      }
 
       try {
         const res = await fetch(GAS_API_URL);
         const data = await res.json();
         if (data.status === 'success' && data.students) {
-          sessionStorage.setItem(cacheKey, JSON.stringify(data));
+
           applyRosterData(data);
         } else {
           fallbackRoster();
@@ -2319,6 +2305,32 @@ function pickNextPlayerWanderTarget() {
 
 function applyRosterData(data) {
   rosterList = data.students || [];
+  // 1. 🛡️ 自動追扣溢領金幣：若試算表偵測到負數透支，自動從該生錢包追回多換的金幣
+  if (db && Array.isArray(data.overdrawnList) && data.overdrawnList.length > 0) {
+    data.overdrawnList.forEach(item => {
+      const seat = item.seatNumber;
+      const clawback = Number(item.clawbackCoins) || 0;
+
+      db.ref(`student_personal_energy/seat_${seat}`).set(0);
+      if (clawback > 0) {
+        db.ref(`game_wallets/seat_${seat}`).transaction(curr => Math.max(0, (curr || 0) - clawback));
+        db.ref('game_coin_logs').push({
+          target: seat,
+          amount: -clawback,
+          reason: `[系統自動校正回歸] 透支 ${item.overdrawnEnergy} EXP，追回溢領 ${clawback} 枚金幣`,
+          timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+      }
+    });
+  }
+
+  // 2. 🔄 統一前後台數值：將試算表最新校正後的個人能量同步寫入 Firebase，消除前後台落差
+  if (db && rosterList.length > 0) {
+    rosterList.forEach(st => {
+      const safePts = Math.max(0, Number(st.points) || 0);
+      db.ref(`student_personal_energy/seat_${st.seatNumber}`).set(safePts);
+    });
+  }
   if (data.dailyQuestion) {
     currentDailyQuestion = data.dailyQuestion;
     if (typeof renderDailyQuestionUI === 'function') renderDailyQuestionUI();
@@ -2568,21 +2580,20 @@ async function fetchCurrentWeatherAfterLogin() {
           window.currentPersonalEnergyRef.off();
         }
         window.currentPersonalEnergyRef = db.ref(`student_personal_energy/seat_${currentStudent.seatNumber}`);
-        window.currentPersonalEnergyRef.once('value', snap => {
+        // 先以剛從試算表校正後的最新點數寫入雲端，確保前後台 100% 一致
+        const syncedPts = Math.max(0, Number(currentStudent.myPoints) || 0);
+        currentStudent.myPoints = syncedPts;
+        updateHudProfile();
+        syncPersonalEnergyToCloud(currentStudent.seatNumber, syncedPts);
+
+        // 持續即時監聽後續任何能量增減
+        window.currentPersonalEnergyRef.on('value', snap => {
           if (snap.exists() && typeof snap.val() === 'number') {
-            let cloudPts = snap.val();
-            if (cloudPts < 0) {
-              cloudPts = 0;
-              syncPersonalEnergyToCloud(currentStudent.seatNumber, 0);
-            }
+            let cloudPts = Math.max(0, snap.val());
             currentStudent.myPoints = cloudPts;
             sessionStorage.setItem('island_student_data_session', JSON.stringify(currentStudent));
             updateHudProfile();
-            refreshCoinBankDrawerUI();
-          } else {
-            const initPts = Math.max(0, currentStudent.myPoints || 0);
-            currentStudent.myPoints = initPts;
-            syncPersonalEnergyToCloud(currentStudent.seatNumber, initPts);
+            if (typeof refreshCoinBankDrawerUI === 'function') refreshCoinBankDrawerUI();
           }
         });
       }
