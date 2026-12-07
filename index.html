@@ -2487,6 +2487,22 @@ async function fetchCurrentWeatherAfterLogin() {
           if (coinText) coinText.textContent = `${currentStudentCoins} 枚`;
           if (typeof refreshCoinBankDrawerUI === 'function') refreshCoinBankDrawerUI();
         });
+      if (window.currentPersonalEnergyRef) {
+          window.currentPersonalEnergyRef.off();
+        }
+        window.currentPersonalEnergyRef = db.ref(`student_personal_energy/seat_${currentStudent.seatNumber}`);
+        window.currentPersonalEnergyRef.once('value', snap => {
+          if (snap.exists() && typeof snap.val() === 'number') {
+            currentStudent.myPoints = snap.val();
+            sessionStorage.setItem('island_student_data_session', JSON.stringify(currentStudent));
+            clearTodayRosterCache();
+      syncPersonalEnergyToCloud(currentStudent.seatNumber, currentStudent.myPoints);
+            updateHudProfile();
+            refreshCoinBankDrawerUI();
+          } else {
+            syncPersonalEnergyToCloud(currentStudent.seatNumber, currentStudent.myPoints || 0);
+          }
+        });
       }
       fetchCurrentWeatherAfterLogin();
 
@@ -4152,6 +4168,18 @@ async function adminGrantGameCoins() {
       previewCoinExchange();
     }
 
+    // 輔助函式：清除當日名冊快取，確保重新整理時能抓到最新試算表點數
+    function clearTodayRosterCache() {
+      const today = getTodayKey();
+      sessionStorage.removeItem(`island_roster_cache_${today}`);
+    }
+
+    // 輔助函式：將個人最新能量同步到 Firebase（確保跨裝置、重整頁面永不跑掉）
+    async function syncPersonalEnergyToCloud(seatNumber, newPoints) {
+      if (!db || !seatNumber || seatNumber === '訪客') return;
+      await db.ref(`student_personal_energy/seat_${seatNumber}`).set(Math.max(0, Math.floor(newPoints)));
+    }
+
     async function confirmExchangeEnergyToCoins() {
       if (!currentStudent || !currentStudent.seatNumber || currentStudent.seatNumber === '訪客') {
         alert('🎒 訪客探險家無法使用雲端金幣銀行，請先以 301 班級座號登入喔！');
@@ -4181,20 +4209,24 @@ async function adminGrantGameCoins() {
       }
 
       try {
-        // 1. 扣除個人累積能量並更新快取與頂部 HUD
-        currentStudent.myPoints = availEnergy - spendEnergy;
+        // 1. 計算扣除後的最新個人能量並立即更新畫面與快取
+        const nextEnergy = Math.max(0, availEnergy - spendEnergy);
+        currentStudent.myPoints = nextEnergy;
         sessionStorage.setItem('island_student_data_session', JSON.stringify(currentStudent));
+        clearTodayRosterCache();
+
         if (Array.isArray(rosterList)) {
           const matched = rosterList.find(s => String(s.seatNumber) === String(currentStudent.seatNumber));
-          if (matched) matched.points = currentStudent.myPoints;
+          if (matched) matched.points = nextEnergy;
         }
         updateHudProfile();
 
-        // 2. 寫入 Firebase 通用錢包（大富翁與未來所有遊戲皆共用此節點）
+        // 2. 寫入 Firebase 個人能量節點 ＋ 通用錢包（雙重即時保障）
+        await syncPersonalEnergyToCloud(currentStudent.seatNumber, nextEnergy);
         const walletRef = db.ref(`game_wallets/seat_${currentStudent.seatNumber}`);
         await walletRef.transaction(curr => (curr || 0) + gainedCoins);
 
-        // 3. 寫入異動紀錄與 GAS 紀錄
+        // 3. 寫入異動紀錄並同步扣除 Google 試算表「學生名冊」中的個人能量
         db.ref('game_coin_logs').push({
           target: currentStudent.seatNumber,
           amount: gainedCoins,
@@ -4202,26 +4234,29 @@ async function adminGrantGameCoins() {
           timestamp: firebase.database.ServerValue.TIMESTAMP
         });
 
-        sendToGAS({
-          type: 'task_complete',
-          seatNumber: currentStudent.seatNumber,
-          studentName: `${currentStudent.avatar} ${currentStudent.name}`,
-          islandTitle: '通用金幣銀行',
-          taskTitle: '個人能量兌換金幣',
-          points: -spendEnergy,
-          detail1: `花費 ${spendEnergy} EXP 兌換 ${gainedCoins} 枚通用金幣`,
-          verifier: '系統自動兌換'
+        await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            type: 'task_complete',
+            seatNumber: currentStudent.seatNumber,
+            studentName: `${currentStudent.avatar} ${currentStudent.name}`,
+            islandTitle: '通用金幣銀行',
+            taskTitle: '個人能量兌換金幣',
+            points: -spendEnergy,
+            detail1: `花費 ${spendEnergy} EXP 兌換 ${gainedCoins} 枚通用金幣`,
+            verifier: '系統自動兌換'
+          })
         });
 
         input.value = '';
         refreshCoinBankDrawerUI();
         confetti({ particleCount: 65, spread: 70, origin: { x: 0.15, y: 0.5 } });
-        showLiveBanner(`🪙 兌換成功！獲得 ${gainedCoins} 枚通用遊戲金幣！`);
+        showLiveBanner(`🪙 兌換成功！已扣除 ${spendEnergy} EXP，獲得 ${gainedCoins} 枚通用遊戲金幣！`);
       } catch (err) {
         alert('兌換失敗，請檢查網路：' + err.message);
       }
     }
-
     // ==========================================
     // ⚡ 通用金幣換回個人能量（10 金幣 = 1 EXP）
     // ==========================================
@@ -4288,13 +4323,18 @@ async function adminGrantGameCoins() {
         const walletRef = db.ref(`game_wallets/seat_${currentStudent.seatNumber}`);
         await walletRef.transaction(curr => Math.max(0, (curr || 0) - rawCoins));
 
-        currentStudent.myPoints = (currentStudent.myPoints || 0) + gainedEnergy;
+        const nextEnergy = (currentStudent.myPoints || 0) + gainedEnergy;
+        currentStudent.myPoints = nextEnergy;
         sessionStorage.setItem('island_student_data_session', JSON.stringify(currentStudent));
+        clearTodayRosterCache();
+
         if (Array.isArray(rosterList)) {
           const matched = rosterList.find(s => String(s.seatNumber) === String(currentStudent.seatNumber));
-          if (matched) matched.points = currentStudent.myPoints;
+          if (matched) matched.points = nextEnergy;
         }
         updateHudProfile();
+
+        await syncPersonalEnergyToCloud(currentStudent.seatNumber, nextEnergy);
 
         db.ref('game_coin_logs').push({
           target: currentStudent.seatNumber,
@@ -4303,15 +4343,19 @@ async function adminGrantGameCoins() {
           timestamp: firebase.database.ServerValue.TIMESTAMP
         });
 
-        sendToGAS({
-          type: 'task_complete',
-          seatNumber: currentStudent.seatNumber,
-          studentName: `${currentStudent.avatar} ${currentStudent.name}`,
-          islandTitle: '通用金幣銀行',
-          taskTitle: '通用金幣換回能量',
-          points: gainedEnergy,
-          detail1: `使用 ${rawCoins} 枚通用金幣換回 ${gainedEnergy} EXP`,
-          verifier: '系統自動換回'
+        await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            type: 'task_complete',
+            seatNumber: currentStudent.seatNumber,
+            studentName: `${currentStudent.avatar} ${currentStudent.name}`,
+            islandTitle: '通用金幣銀行',
+            taskTitle: '通用金幣換回能量',
+            points: gainedEnergy,
+            detail1: `使用 ${rawCoins} 枚通用金幣換回 ${gainedEnergy} EXP`,
+            verifier: '系統自動換回'
+          })
         });
 
         input.value = '';
