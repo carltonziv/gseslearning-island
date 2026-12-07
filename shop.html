@@ -348,6 +348,20 @@
   </div>
 
   <script>
+    // 🗓️ 森林雜貨店「每週五營業」雙重防護檢查（5 = 星期五）
+    function checkShopFridayOpen() {
+      if (new Date().getDay() !== 5) {
+        alert('🛒 森林雜貨店僅於「每週五」營業，今日為公休日喔！');
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'SHOP_CLOSE' }, '*');
+        } else {
+          window.location.href = './index.html';
+        }
+        return false;
+      }
+      return true;
+    }
+
     // 1. Firebase 與 GAS 設定（與主島共用）
     const firebaseConfig = {
       apiKey: "AIzaSyAiQtbWb4ewd3322xfMo5eKQ3S-rG4Xfmg",
@@ -425,7 +439,7 @@
       }
     }
 
-// 4. 1:1 逐像素還原附圖女店長 ＋ 右側白制服男學生顧客
+    // 4. 1:1 逐像素還原附圖女店長 ＋ 右側白制服男學生顧客
     const RETRO_CHAR_PALETTE = {
       '.': null,
       'K': '#140c0a', // 16-bit 漫畫黑描邊
@@ -472,6 +486,7 @@
       "...KRRRRKRRRK...",
       "...KKKKKKKKKK..."
     ];
+
     // 👦 右側男學生顧客（1:1 逐像素還原附圖：飛機頭＋斜瀏海＋挑眉眼神＋前後錯位雙拳，16x28）
     const WHITE_UNIFORM_CUSTOMER_16BIT = [
       "....KKKKKKKK....",
@@ -522,7 +537,7 @@
       }
     }
 
-    // 繪製 16-bit《熱血物語》風格商店場景（還原附圖構圖與色調）
+    // 繪製 16-bit《熱血物語》風格商店場景
     let animTick = 0;
     function drawCounterScene() {
       const cvs = document.getElementById('counter-canvas');
@@ -545,7 +560,6 @@
       [14, 46].forEach(px => {
         ctx.fillStyle = '#fdba74';
         ctx.fillRect(px, 28, 22, 32);
-        // 海報上方兩個小釘孔與字跡紋理
         ctx.fillStyle = '#9a3412';
         ctx.fillRect(px + 4, 31, 2, 2);
         ctx.fillRect(px + 16, 31, 2, 2);
@@ -562,14 +576,11 @@
       ctx.fillStyle = '#9a3412';
       ctx.fillRect(shelfX + 3, shelfY + 3, shelfW - 6, shelfH - 6);
 
-      // 四層木層板與直立書籍／商品盒
       for (let row = 0; row < 4; row++) {
         const ry = shelfY + 6 + row * 21;
-        // 層板深色底槽
         ctx.fillStyle = '#451208';
         ctx.fillRect(shelfX + 6, ry, shelfW - 12, 16);
 
-        // 層架上的直立商品書盒
         for (let b = 0; b < 11; b++) {
           const bx = shelfX + 10 + b * 12;
           ctx.fillStyle = (b % 3 === 0) ? '#ea580c' : '#f97316';
@@ -579,15 +590,15 @@
         }
       }
 
-      // 5. 左側女店長身旁的小木櫃檯（畫在女店長前方營造靠櫃檯站姿）
+      // 5. 左側女店長身旁的小木櫃檯
       ctx.fillStyle = '#78350f';
       ctx.fillRect(72, 92, 26, 42);
       ctx.fillStyle = '#d97706';
       ctx.fillRect(74, 94, 22, 38);
       ctx.fillStyle = '#fbbf24';
-      ctx.fillRect(72, 92, 28, 4); // 櫃檯桌面高光
+      ctx.fillRect(72, 92, 28, 4);
 
-      // 6. 繪製左側女店長 & 右側白衣男顧客（pxSize = 3，尺寸 66x87）
+      // 6. 繪製左側女店長 & 右側白衣男顧客
       const bob = Math.sin(animTick * 0.12) > 0 ? 0 : 1;
       draw16BitSprite(ctx, FEMALE_SHOPKEEPER_16BIT, 22, 47, 3);
       draw16BitSprite(ctx, WHITE_UNIFORM_CUSTOMER_16BIT, 152, 46 + bob, 3);
@@ -691,6 +702,9 @@
     }
 
     async function confirmPurchase() {
+      // 🛑 結帳前再次確認是否為週五營業日（防止跨夜 23:59 後購買）
+      if (!checkShopFridayOpen()) return;
+
       if (isPurchasing || currentMode === 'vouchers') return;
       if (!playerInfo.seatNumber || playerInfo.seatNumber === '訪客') {
         setDialog('店長：「訪客探險家不能賒帳喔，請先用 301 班級座號登入再來買吧！」');
@@ -767,6 +781,7 @@
             orderId,
             seatNumber: playerInfo.seatNumber,
             studentName: playerInfo.name,
+            itemId: item.id,
             itemName: item.name,
             qty: 1,
             unit: item.unit,
@@ -813,6 +828,9 @@
     });
 
     async function initShop() {
+      // 🛑 進入雜貨店時第一時間檢查是否為週五營業日
+      if (!checkShopFridayOpen()) return;
+
       drawCounterScene();
       document.getElementById('shop-coins').textContent = playerInfo.coins;
 
