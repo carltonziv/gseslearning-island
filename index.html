@@ -2804,6 +2804,11 @@ const islands = [
       if (wnwElem) {
         wnwElem.setAttribute('class', 'minimap-island minimap-open');
       }
+      const cabinElem = document.getElementById('mini-wood_cabin');
+      if (cabinElem) {
+        const isFriday = (new Date().getDay() === 5);
+        cabinElem.setAttribute('class', isFriday ? 'minimap-island minimap-open' : 'minimap-island minimap-closed');
+      }
 
       updateSportTabStatus();
     }
@@ -13479,6 +13484,13 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
     function openShopModal() {
       if (!currentStudent || !currentStudent.seatNumber) {
         alert('🎒 請先選擇你的座號身分登入後，再進入森林雜貨店喔！');
+        return;
+      }
+
+      // 🗓️ 森林雜貨店限定「每週五」營業（0=週日, 1=週一, ..., 5=週五, 6=週六）
+      const todayDay = new Date().getDay();
+      if (todayDay !== 5) {
+        alert('🛒 森林雜貨店目前休息中！\n營業時間為「每週五」全天，請週五再來尋寶兌換好物喔！');
         return;
       }
 
