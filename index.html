@@ -2821,7 +2821,7 @@ const islands = [
       const btn2 = document.getElementById('tab-btn-sport2');
       if (!btn1 || !btn2) return;
 
-      const doneExercise = getDailyCount('sport_exercise') >= 1;
+      const exerciseCount = getDailyCount('sport_exercise');
       const doneHealth = getDailyCount('sport_health') >= 1;
 
       btn1.innerHTML = exerciseCount > 0 
@@ -3273,7 +3273,13 @@ function showLiveBanner(text) {
         const res = await fetch(GAS_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ type: 'get_monster_question' })
+          body: JSON.stringify({
+            type: 'evaluate_monster_answer',
+            question: questionText,
+            studentAnswer: studentAns,
+            seatNumber: currentStudent.seatNumber,
+            studentName: `${currentStudent.avatar} ${currentStudent.name}`
+          })
         });
         
         currentMonsterQuestionData = await res.json();
