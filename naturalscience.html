@@ -58,11 +58,27 @@
       background: rgba(20, 83, 45, 0.65);
     }
 
-    /* 主容器 */
+    /* 主容器：底部留白從 260px 加大到 340px，確保捲動到底部時完全不被遮擋 */
     .main-stage {
       max-width: 980px;
       margin: 0 auto;
-      padding: 18px 16px 260px 16px;
+      padding: 18px 16px 340px 16px;
+    }
+
+    /* 做題目時的精簡模式：隱藏半身立繪避免擋住題目，只保留精巧對話框在最下方 */
+    .rpg-stage.quiz-mode .portraits-row {
+      display: none;
+    }
+    .rpg-stage.quiz-mode {
+      bottom: 8px;
+    }
+    .rpg-stage.quiz-mode .dialogue-box {
+      padding: 10px 16px;
+    }
+    .rpg-stage.quiz-mode .dlg-text {
+      min-height: 36px;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
     }
 
     /* 階段進度條卡片 */
@@ -561,21 +577,25 @@
     updateBuildBanner(studentInfo.buildEnergy);
 
     function updateBuildBanner(energy) {
+      const safeEnergy = Math.min(1000, Math.max(0, Number(energy) || 0));
+      const pct = Math.floor((safeEnergy / 1000) * 100); // 依 1000 為 100% 換算比例
+
       const stages = [
-        { min: 0,    name: '🏜️ 原始探索營地 (0~199)' },
-        { min: 200,  name: '🌿 階段一：三葉龜背芋溫室 (200~399)' },
-        { min: 400,  name: '🧂 階段二：結晶鹽山實驗場 (400~599)' },
-        { min: 600,  name: '🌪️ 階段三：大氣龍捲風觀測站 (600~799)' },
-        { min: 800,  name: '🧲 階段四：強力磁極研究所 (800~999)' },
-        { min: 1000, name: '🌍 最終階段：旋轉地球科學館 (1000 完工！)' }
+        { min: 0,    name: '🏜️ 原始探索營地' },
+        { min: 200,  name: '🌿 階段一：三葉龜背芋' },
+        { min: 400,  name: '🧂 階段二：一堆鹽' },
+        { min: 600,  name: '🌪️ 階段三：龍捲風' },
+        { min: 800,  name: '🧲 階段四：長方體磁鐵' },
+        { min: 1000, name: '🌍 最終階段：旋轉的地球 (100% 完工！)' }
       ];
       let currentStage = stages[0];
       for (const s of stages) {
-        if (energy >= s.min) currentStage = s;
+        if (safeEnergy >= s.min) currentStage = s;
       }
       document.getElementById('stage-name-label').textContent = currentStage.name;
-      document.getElementById('build-energy-text').textContent = `${energy} / 1000`;
-      document.getElementById('build-fill-bar').style.width = `${Math.min(100, (energy / 1000) * 100)}%`;
+      // 同時顯示「累積能量 / 1000 (百分比%)」
+      document.getElementById('build-energy-text').textContent = `${safeEnergy} / 1000 (${pct}%)`;
+      document.getElementById('build-fill-bar').style.width = `${pct}%`;
     }
 
     // 每日獎勵領取檢查 (每天限領 1 次 +10 EXP，可重複練習)
@@ -695,6 +715,8 @@
 
       startDialogueSequence(dissolveIntro3Lines, () => {
         document.getElementById('quiz-section').classList.add('active');
+        // ✅ 進入題目作答區時，自動切換為精簡模式（收起立繪不擋畫面）
+        document.querySelector('.rpg-stage').classList.add('quiz-mode');
         playText("填寫完成後，點擊綠色按鈕交給我批改，就能獲得 +10 點島嶼建設能量喔！");
       });
     }
@@ -702,6 +724,8 @@
     function backToTopics() {
       document.getElementById('quiz-section').classList.remove('active');
       document.getElementById('topic-section').classList.add('active');
+      // ✅ 返回主題選單時，恢復顯示雙人立繪
+      document.querySelector('.rpg-stage').classList.remove('quiz-mode');
       playText("想換個主題看看嗎？目前【奇妙的溶解】已經開放實驗挑戰囉！");
     }
 
