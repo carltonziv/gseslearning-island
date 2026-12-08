@@ -8314,6 +8314,7 @@ let cabinBuilders = [];
       ranger:      'ranger.png',
       hydro:       'hydro.png',
       engineer:    'engineer.png',
+      scout:       'scout.png',
       dog:         'dog.png'
     };
 
@@ -11606,11 +11607,13 @@ function updateSantaSleighAnimation(time) {
         const sleepRadius = 2.8 + (i % 2 === 0 ? 0.15 : -0.15);
 
         const villagerRole = isSkirt
-  ? { portraitKey: 'hydro', name: '水庫小研究員・嘉麗', role: '301 生態觀察員' }
-  : (i % 2 === 0
-      ? { portraitKey: 'ranger', name: '山林巡守員・棋哥', role: '301 島嶼嚮導' }
-      : { portraitKey: 'engineer', name: '電廠工程師・查理', role: '301 建設工程師' });
-person.traverse(c => { c.userData.npcInfo = villagerRole; });
+          ? (i % 2 === 0
+              ? { portraitKey: 'hydro', name: '水庫小研究員・嘉麗', role: '301 生態觀察員' }
+              : { portraitKey: 'scout', name: '童軍小偵探・小瑜', role: '301 野外探險員' })
+          : (i % 2 === 0
+              ? { portraitKey: 'ranger', name: '山林巡守員・棋哥', role: '301 島嶼嚮導' }
+              : { portraitKey: 'engineer', name: '電廠工程師・查理', role: '301 建設工程師' });
+        person.traverse(c => { c.userData.npcInfo = villagerRole; });
 
         
 
