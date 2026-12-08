@@ -2828,7 +2828,8 @@ const islands = [
       }
       const wnwElem = document.getElementById('mini-wasteland_nw');
       if (wnwElem) {
-        wnwElem.setAttribute('class', 'minimap-island minimap-open');
+        const isNatSciClosed = isNightClosed || isTournamentActive;
+        wnwElem.setAttribute('class', isNatSciClosed ? 'minimap-island minimap-closed' : 'minimap-island minimap-open');
       }
       const cabinElem = document.getElementById('mini-wood_cabin');
       if (cabinElem) {
@@ -13964,10 +13965,24 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       }
     }
 
-    // ✅ 新增：開啟與關閉自然科學探索島專屬視窗
+    // ✅ 開啟與關閉自然科學探索島專屬視窗
     function openNaturalScienceModal() {
       if (!currentStudent || !currentStudent.seatNumber) {
         alert('🎒 請先選擇你的座號身分登入後，再進入自然科學探索島喔！');
+        return;
+      }
+
+      // ⚔️ 戰鬥陀螺大賽期間禁止進入
+      const isTournamentActive = bbState.isOpen || bbState.status === 'bracket_ready';
+      if (isTournamentActive) {
+        alert('⚔️ 目前為戰鬥陀螺大賽期間，自然科學探索島暫停開放，請前往中央戰鬥陀螺島應援參賽！');
+        return;
+      }
+
+      // 🌙 夜間休息時間（22:00 - 07:00）禁止進入
+      const currentHour = new Date().getHours();
+      if (currentHour >= 22 || currentHour < 7) {
+        alert('🌙 夜間休息時間（22:00 - 07:00），自然科學探索島已關閉，請明天 07:00 後再來進行實驗與觀察！');
         return;
       }
 
@@ -14021,6 +14036,14 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       }
 
       if (type === 'NATSCI_TASK_COMPLETE' && payload) {
+        // 🌙 雙重保險：防止在休眠時間或大賽期間送出紀錄
+        const currentHour = new Date().getHours();
+        const isTournamentActive = bbState.isOpen || bbState.status === 'bracket_ready';
+        if (isTournamentActive || currentHour >= 22 || currentHour < 7) {
+          alert('🌙 目前為休眠或大賽暫停時段，無法記錄此次實驗數據喔！');
+          return;
+        }
+
         const pts = Number(payload.points) || 5;
         const msg = payload.message || '完成了自然科學實驗與手作紀錄';
         
