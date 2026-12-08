@@ -8593,6 +8593,7 @@ let cabinBuilders = [];
       hydro:       'hydro.png',
       engineer:    'engineer.png',
       scout:       'scout.png',
+      nature_g:    'nature_g.png', 
       dog:         'dog.png'
     };
 
@@ -11930,6 +11931,48 @@ function updateSantaSleighAnimation(time) {
           sleepBreathPhase: Math.random() * Math.PI * 2
         });
       }
+
+      // 🔬 新增：自然科學探索島（索引 7）常駐館長【鈞鈞】
+      const curatorMesh = createCharacterMesh(true, 0xFFE0BD, 0xF8FAFC, 0x6B4423, 'ponytail'); // 白袍馬尾造型
+      const curatorZzz = createSleepZzzSprite();
+      curatorMesh.add(curatorZzz);
+
+      const natSciIsland = ISLAND_CONFIG[7]; // [-15.6, 0, -9.0]
+      const cInitX = natSciIsland.pos[0] + 1.5;
+      const cInitZ = natSciIsland.pos[2] + 1.8;
+      curatorMesh.position.set(cInitX, 0, cInitZ);
+      scene.add(curatorMesh);
+
+      curatorMesh.traverse(c => {
+        c.userData.npcInfo = {
+          portraitKey: 'nature_g',
+          name: '自然實驗室館長・鈞鈞',
+          role: '自然領域實驗與觀察中心館長'
+        };
+      });
+
+      villagers.push({
+        obj: curatorMesh,
+        zzzSprite: curatorZzz,
+        homeIslandIdx: 7,
+        currentIslandIdx: 7,
+        targetIslandIdx: 7,
+        state: 'wander',
+        currentX: cInitX,
+        currentZ: cInitZ,
+        targetX: cInitX,
+        targetZ: cInitZ,
+        walkCycle: 0,
+        waitTimer: 50,
+        speed: 0.018,
+        isJogging: false,
+        isSkirt: true,
+        cheerType: 'jump_both',
+        stadiumPos: { x: 0, z: -3.2 },
+        sleepPos: { x: 0, z: -3.0 },
+        cheerPhase: 0,
+        sleepBreathPhase: 0
+      });
 
       // 初始化 2 隻常駐麥塊狗狗
       const dogConfigs = [
