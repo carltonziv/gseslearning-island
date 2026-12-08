@@ -1665,6 +1665,20 @@
       <iframe id="shop-iframe" src="about:blank" style="flex: 1; width: 100%; height: 100%; border: none; border-radius: 8px; background: #0b1640;"></iframe>
     </div>
   </div>
+
+  <!-- 🔬 自然科學探索島：專屬實驗與手作紀錄視窗 -->
+  <div id="modal-naturalscience" class="modal-overlay hidden" style="z-index: 300000; padding: 12px;">
+    <div class="modal-card" style="width: 95vw; max-width: 1120px; height: 88vh; max-height: 820px; display: flex; flex-direction: column; padding: 12px; background: #0f172a; border: 3px solid #38bdf8; overflow: hidden;">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1.5px solid rgba(56, 189, 248, 0.35);">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 1.35rem;">🔬</span>
+          <h2 style="color: #7dd3fc; font-size: 1.15rem; font-weight: 900;">自然科學探索島・實驗觀察與手作紀錄</h2>
+        </div>
+        <button type="button" class="drawer-close" style="background: #dc2626; color: #fff; font-weight: bold;" onclick="closeNaturalScienceModal()" title="離開自然探索島">×</button>
+      </div>
+      <iframe id="naturalscience-iframe" src="about:blank" style="flex: 1; width: 100%; height: 100%; border: none; border-radius: 10px; background: #ffffff;"></iframe>
+    </div>
+  </div>
   
   <!-- 教師控制台彈窗 -->
   <div id="modal-teacher" class="modal-overlay hidden">
@@ -1821,7 +1835,7 @@
       { id: 'civics',   title: '優良公民島', subtitle: '個人整潔生活達成', color: 0xD99FA5, pos: [7.8, 0, 4.5], radius: 4.8 },
       { id: 'wasteland_n', title: '龜山福德神廟島', subtitle: '全班自主開墾建立・能量流轉', color: 0x7FB069, pos: [0, 0, -9.0], radius: 4.8 },
       { id: 'wasteland_s', title: '龜山探險島', subtitle: '龜山探險・擲骰子享受龜山秘境', color: 0x6D9B4C, pos: [0, 0, 9.0], radius: 4.8 },
-      { id: 'wasteland_nw', title: '西北荒地', subtitle: '突然冒出的神祕荒地，似乎正在等待某種契機被喚醒...', color: 0xB8A67E, pos: [-15.6, 0, -9.0], radius: 4.8 },
+      { id: 'wasteland_nw', title: '自然科學探索島', subtitle: '自然領域實驗觀察與手作紀錄', color: 0x6EE7B7, pos: [-15.6, 0, -9.0], radius: 4.8 },
       { id: 'wood_cabin', title: '森林小木屋', subtitle: '山林雜貨小屋', color: 0xC49566, pos: [-7.8, 0, -13.5], radius: 4.8 }
     ];
 
@@ -1879,6 +1893,15 @@
     let stageSportShoe = null;            // 階段 4 (80% - 560分): 跑鞋 (含勾勾標誌)
     let stageSportTrack = null;           // 階段 5 (100% - 700分): 彩色 PU 跑道
     let sportTrackRunners = [];           // 跑道上的 2 位迷你奔跑小人
+    // 🔬 自然科學探索島分階段建設專屬變數 (0~1000，共5階段)
+    let natSciBuildEnergy = 0;
+    let natSciBuildEnergyRef = null;
+    let natSciOriginalLandmark = null;
+    let stageNatSciMonstera = null; // 階段 1 (200分): 三葉龜背芋
+    let stageNatSciSalt = null;     // 階段 2 (400分): 一堆鹽
+    let stageNatSciTornado = null;  // 階段 3 (600分): 龍捲風 (含旋轉動畫)
+    let stageNatSciMagnet = null;   // 階段 4 (800分): 長方體磁鐵
+    let stageNatSciEarth = null;    // 階段 5 (1000分): 一顆旋轉的地球 (含自轉動畫)
     let currentMathQuestion = null;
     let isPlayerFarming = false;
     // 🐙 海怪奇襲時段排程 (2026/11/11 07:30 ~ 2026/11/16 12:00) 與 100 點能量設定
@@ -2032,7 +2055,7 @@ const ISLAND_AUDIO_MAP = {
       wasteland_n: new Audio('./sounds/wasteland_n.mp3'),
       temple_completed: new Audio('./sounds/temple.mp3'),
       wasteland_s: new Audio('./sounds/wasteland_s.mp3'),
-      wasteland_nw: new Audio('./sounds/wasteland_nw.mp3'),
+      wasteland_nw: new Audio('./sounds/naturalscience.mp3'),
       cart: new Audio('./sounds/cart.mp3'),
       boat: new Audio('./sounds/boat.mp3'),
       submarine: new Audio('./sounds/submarine.mp3'),
@@ -2967,12 +2990,20 @@ const islands = [
       });
 
       // 每分鐘自動核對作戰時段與截止結算
+      // 每分鐘自動核對作戰時段與截止結算
       setInterval(checkMonsterEventStatus, 60000);
       readingBuildEnergyRef = db.ref('island_stats/reading_build_energy');
       sportBuildEnergyRef = db.ref('island_stats/sport_build_energy');
+      natSciBuildEnergyRef = db.ref('island_stats/nat_sci_build_energy'); // ✅ 1. 新增節點參考
+
       sportBuildEnergyRef.on('value', snap => {
         const val = snap.val() || 0;
         updateSportIslandVisuals(val);
+      });
+      // ✅ 2. 新增即時監聽：雲端數值變動時自動刷新自然科學島外觀
+      natSciBuildEnergyRef.on('value', snap => {
+        const val = snap.val() || 0;
+        updateNatSciIslandVisuals(val);
       });
       readingBuildEnergyRef.on('value', snap => {
         const val = snap.val() || 0;
@@ -8003,7 +8034,245 @@ let cabinBuilders = [];
       }
     }
 
-    function createStarShape(radius, innerRadius) {
+    // ==========================================
+    // 🔬 自然科學探索島：五階段 Low-Poly 具象化地標工廠
+    // ==========================================
+    function createNatSciLandmarkStages(parentGroup) {
+      // ------------------------------------------
+      // 階段 1 (200分): 三葉龜背芋 (陶土花盆 + 莖幹 + 3片帶裂孔愛心大葉)
+      // ------------------------------------------
+      stageNatSciMonstera = new THREE.Group();
+      const potMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xC2410C, roughness: 0.8 });
+      const soilMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x3E2723, roughness: 0.95 });
+      const leafMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x15803D, roughness: 0.55, side: THREE.DoubleSide });
+
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.48, 0.75, 12), potMat);
+      pot.position.y = 0.375;
+      pot.castShadow = true;
+      stageNatSciMonstera.add(pot);
+
+      const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.08, 12), soilMat);
+      soil.position.y = 0.74;
+      stageNatSciMonstera.add(soil);
+
+      // 繪製龜背芋心形葉片與裂孔
+      const leafShape = new THREE.Shape();
+      leafShape.moveTo(0, 0);
+      leafShape.bezierCurveTo(-0.55, 0.15, -0.65, 0.85, 0, 1.15);
+      leafShape.bezierCurveTo(0.65, 0.85, 0.55, 0.15, 0, 0);
+      [[-0.22, 0.55], [0.22, 0.55], [-0.18, 0.8], [0.18, 0.8]].forEach(([hx, hy]) => {
+        const hole = new THREE.Path();
+        hole.absellipse(hx, hy, 0.09, 0.04, 0, Math.PI * 2, false, hx < 0 ? 0.3 : -0.3);
+        leafShape.holes.push(hole);
+      });
+      const leafGeo = new THREE.ExtrudeGeometry(leafShape, { depth: 0.03, bevelEnabled: false });
+
+      const leafConfigs = [
+        { rotY: 0, tiltX: 0.65, h: 1.35, scale: 1.15 },
+        { rotY: (Math.PI * 2) / 3, tiltX: 0.75, h: 1.15, scale: 1.0 },
+        { rotY: (Math.PI * 4) / 3, tiltX: 0.55, h: 1.45, scale: 1.05 }
+      ];
+      leafConfigs.forEach(cfg => {
+        const branch = new THREE.Group();
+        branch.rotation.y = cfg.rotY;
+
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, cfg.h, 6), leafMat);
+        stem.position.set(0, 0.7 + cfg.h * 0.45, 0.18);
+        stem.rotation.x = 0.25;
+        branch.add(stem);
+
+        const leafMesh = new THREE.Mesh(leafGeo, leafMat);
+        leafMesh.position.set(0, 0.7 + cfg.h * 0.85, 0.32);
+        leafMesh.rotation.x = cfg.tiltX;
+        leafMesh.scale.setScalar(cfg.scale);
+        leafMesh.castShadow = true;
+        branch.add(leafMesh);
+
+        stageNatSciMonstera.add(branch);
+      });
+      stageNatSciMonstera.visible = false;
+      parentGroup.add(stageNatSciMonstera);
+
+      // ------------------------------------------
+      // 階段 2 (400分): 一堆鹽 (木盤底座 + 晶瑩閃亮白色鹽山與粗鹽結晶)
+      // ------------------------------------------
+      stageNatSciSalt = new THREE.Group();
+      const trayMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x92400E, roughness: 0.8 });
+      const saltMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF8FAFC, roughness: 0.35, metalness: 0.1, flatShading: true });
+      const crystalMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xE0F2FE, roughness: 0.15, metalness: 0.25 });
+
+      const tray = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.35, 0.16, 16), trayMat);
+      tray.position.y = 0.08;
+      tray.receiveShadow = true;
+      stageNatSciSalt.add(tray);
+
+      const saltMound = new THREE.Mesh(new THREE.ConeGeometry(1.35, 1.35, 14), saltMat);
+      saltMound.position.y = 0.82;
+      saltMound.castShadow = true;
+      stageNatSciSalt.add(saltMound);
+
+      // 散落於鹽山周圍的立方體粗鹽結晶
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2 + Math.random() * 0.3;
+        const r = 0.45 + Math.random() * 0.85;
+        const h = (1.35 - r) * 0.9 + 0.18;
+        const cube = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), i % 2 === 0 ? saltMat : crystalMat);
+        cube.position.set(Math.cos(ang) * r, h, Math.sin(ang) * r);
+        cube.rotation.set(Math.random(), Math.random(), Math.random());
+        stageNatSciSalt.add(cube);
+      }
+      stageNatSciSalt.visible = false;
+      parentGroup.add(stageNatSciSalt);
+
+      // ------------------------------------------
+      // 階段 3 (600分): 龍捲風 (多層偏心旋轉氣旋環 + 底部塵土圈)
+      // ------------------------------------------
+      stageNatSciTornado = new THREE.Group();
+      const funnelMat = SharedPool.getMaterial('MeshStandardMaterial', {
+        color: 0xCBD5E1, transparent: true, opacity: 0.78, roughness: 0.4, flatShading: true
+      });
+      const dustRingMat = SharedPool.getMaterial('MeshStandardMaterial', {
+        color: 0xD6C7B2, transparent: true, opacity: 0.65, roughness: 0.9
+      });
+
+      const layers = 11;
+      for (let l = 0; l < layers; l++) {
+        const t = l / (layers - 1);
+        const radius = 0.25 + Math.pow(t, 1.25) * 1.35;
+        const ringGeo = new THREE.TorusGeometry(radius, 0.14 + t * 0.06, 7, 16);
+        ringGeo.rotateX(Math.PI / 2);
+        const ring = new THREE.Mesh(ringGeo, funnelMat);
+        ring.position.set(Math.sin(t * Math.PI * 2) * 0.18, 0.25 + t * 2.8, Math.cos(t * Math.PI * 2) * 0.18);
+        ring.userData.spinOffset = l * 0.5;
+        stageNatSciTornado.add(ring);
+      }
+      const baseDust = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.22, 8, 16), dustRingMat);
+      baseDust.rotation.x = Math.PI / 2;
+      baseDust.position.y = 0.15;
+      stageNatSciTornado.add(baseDust);
+
+      stageNatSciTornado.visible = false;
+      parentGroup.add(stageNatSciTornado);
+
+      // ------------------------------------------
+      // 階段 4 (800分): 長方體磁鐵 (紅N極 + 藍S極 + 立體磁力線弧)
+      // ------------------------------------------
+      stageNatSciMagnet = new THREE.Group();
+      const standBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.18, 1.2), SharedPool.getMaterial('MeshStandardMaterial', { color: 0x334155 }));
+      standBase.position.y = 0.09;
+      stageNatSciMagnet.add(standBase);
+
+      const northMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xDC2626, roughness: 0.35, metalness: 0.2 });
+      const southMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x2563EB, roughness: 0.35, metalness: 0.2 });
+      const fieldLineMat = SharedPool.getMaterial('MeshBasicMaterial', { color: 0x38BDF8, transparent: true, opacity: 0.65 });
+
+      const northHalf = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.68, 0.72), northMat);
+      northHalf.position.set(-0.575, 0.62, 0);
+      northHalf.castShadow = true;
+      stageNatSciMagnet.add(northHalf);
+
+      const southHalf = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.68, 0.72), southMat);
+      southHalf.position.set(0.575, 0.62, 0);
+      southHalf.castShadow = true;
+      stageNatSciMagnet.add(southHalf);
+
+      // 上下兩道磁力線弧環
+      [0.98, 0.32].forEach((fy, idx) => {
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.025, 6, 24, Math.PI), fieldLineMat);
+        arc.position.set(0, fy, 0);
+        if (idx === 1) arc.rotation.x = Math.PI;
+        stageNatSciMagnet.add(arc);
+      });
+      stageNatSciMagnet.rotation.y = 0.35;
+      stageNatSciMagnet.visible = false;
+      parentGroup.add(stageNatSciMagnet);
+
+      // ------------------------------------------
+      // 階段 5 (1000分): 一顆旋轉的地球 (傾斜地軸支架 + 海洋球體 + 綠色陸塊 + 雲層)
+      // ------------------------------------------
+      stageNatSciEarth = new THREE.Group();
+      const globePedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 0.28, 16), SharedPool.getMaterial('MeshStandardMaterial', { color: 0x1E293B, metalness: 0.7 }));
+      globePedestal.position.y = 0.14;
+      stageNatSciEarth.add(globePedestal);
+
+      // C 型金色經緯支架與地軸
+      const brassMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF59E0B, metalness: 0.85, roughness: 0.2 });
+      const cArc = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.055, 8, 28, Math.PI), brassMat);
+      cArc.position.set(0, 1.85, 0);
+      cArc.rotation.z = -Math.PI / 2 + 0.41; // 傾斜 23.5 度
+      stageNatSciEarth.add(cArc);
+
+      const earthAxisPivot = new THREE.Group();
+      earthAxisPivot.position.set(0, 1.85, 0);
+      earthAxisPivot.rotation.z = -0.41; // 黃赤交角 23.5°
+
+      const spinningGlobe = new THREE.Group();
+      const oceanSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(1.32, 24, 18),
+        SharedPool.getMaterial('MeshStandardMaterial', { color: 0x0284C7, roughness: 0.35, metalness: 0.1 })
+      );
+      oceanSphere.castShadow = true;
+      spinningGlobe.add(oceanSphere);
+
+      // 貼合球面的 Low-Poly 綠色大陸板塊與極地冰冠
+      const landMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x22C55E, roughness: 0.75, flatShading: true });
+      const iceMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF8FAFC, roughness: 0.5 });
+
+      const continents = [
+        { lat: 0.35, lon: 0.2, r: 0.55 },
+        { lat: -0.25, lon: 1.1, r: 0.45 },
+        { lat: 0.45, lon: 2.4, r: 0.62 },
+        { lat: -0.15, lon: 3.8, r: 0.48 },
+        { lat: 0.2, lon: 5.0, r: 0.52 }
+      ];
+      continents.forEach(c => {
+        const patch = new THREE.Mesh(new THREE.DodecahedronGeometry(c.r, 1), landMat);
+        patch.position.set(
+          Math.cos(c.lat) * Math.cos(c.lon) * 1.15,
+          Math.sin(c.lat) * 1.15,
+          Math.cos(c.lat) * Math.sin(c.lon) * 1.15
+        );
+        patch.scale.set(1.2, 0.7, 1.1);
+        spinningGlobe.add(patch);
+      });
+
+      // 南北極冰帽
+      [-1.24, 1.24].forEach(py => {
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 8), iceMat);
+        cap.position.y = py;
+        cap.scale.set(1.2, 0.35, 1.2);
+        spinningGlobe.add(cap);
+      });
+
+      earthAxisPivot.add(spinningGlobe);
+      stageNatSciEarth.add(earthAxisPivot);
+      stageNatSciEarth.userData.spinningGlobe = spinningGlobe; // 供動畫迴圈旋轉使用
+      stageNatSciEarth.visible = false;
+      parentGroup.add(stageNatSciEarth);
+    }
+
+    // ==========================================
+    // 🔬 自然科學探索島：五階段外觀切換刷新
+    // ==========================================
+    function updateNatSciIslandVisuals(energy) {
+      natSciBuildEnergy = Math.min(Math.max(energy, 0), 1000);
+
+      const isStage0 = natSciBuildEnergy < 200;
+      const isStage1 = natSciBuildEnergy >= 200 && natSciBuildEnergy < 400;
+      const isStage2 = natSciBuildEnergy >= 400 && natSciBuildEnergy < 600;
+      const isStage3 = natSciBuildEnergy >= 600 && natSciBuildEnergy < 800;
+      const isStage4 = natSciBuildEnergy >= 800 && natSciBuildEnergy < 1000;
+      const isStage5 = natSciBuildEnergy >= 1000;
+
+      if (natSciOriginalLandmark) natSciOriginalLandmark.visible = isStage0;
+      if (stageNatSciMonstera) stageNatSciMonstera.visible = isStage1;
+      if (stageNatSciSalt) stageNatSciSalt.visible = isStage2;
+      if (stageNatSciTornado) stageNatSciTornado.visible = isStage3;
+      if (stageNatSciMagnet) stageNatSciMagnet.visible = isStage4;
+      if (stageNatSciEarth) stageNatSciEarth.visible = isStage5;
+    }
+
+      function createStarShape(radius, innerRadius) {
       const shape = new THREE.Shape();
       const points = 5;
       for (let i = 0; i < points * 2; i++) {
@@ -11444,6 +11713,7 @@ function updateSantaSleighAnimation(time) {
           northIslandRocks = landmark;
         } else if (cfg.id === 'wasteland_nw') {
           landmark = createWastelandLandmark(cfg.id);
+          natSciOriginalLandmark = landmark; // ✅ 1. 記錄原始岩石地標
         } else if (cfg.id === 'wasteland_s') {
           landmark = createTurtleHillLandmark();
         } else if (cfg.id === 'wood_cabin') {
@@ -11457,6 +11727,16 @@ function updateSantaSleighAnimation(time) {
         if (cfg.id === 'reading') {
           readingIslandGroup = group;
           createReadingLandmarkStages(group);
+        }
+
+        if (cfg.id === 'sport') {
+          sportIslandGroup = group;
+          createSportLandmarkStages(group);
+        }
+
+        // ✅ 2. 掛載自然科學島五階段模型
+        if (cfg.id === 'wasteland_nw') {
+          createNatSciLandmarkStages(group);
         }
 
         if (cfg.id === 'sport') {
@@ -11586,6 +11866,7 @@ function updateSantaSleighAnimation(time) {
       updateNorthIslandReclaimVisuals(northIslandProgress);
       updateReadingIslandVisuals(readingBuildEnergy);
       updateSportIslandVisuals(sportBuildEnergy); // 🌟 開局同步運動島進度外觀
+      updateNatSciIslandVisuals(natSciBuildEnergy); // ✅ 新增：開局同步自然科學島外觀
 
       // 初始化 16 位常駐村民
       const totalVillagers = 16;
@@ -11921,6 +12202,23 @@ document.addEventListener('visibilitychange', () => {
         }
 
         windTurbineBlades.forEach(blade => { blade.rotation.z += 0.04; });
+
+        // 🌪️ 自然科學探索島：階段 3 龍捲風旋轉
+        if (stageNatSciTornado && stageNatSciTornado.visible) {
+          stageNatSciTornado.children.forEach((ring, idx) => {
+            if (ring.userData && ring.userData.spinOffset !== undefined) {
+              ring.rotation.z += 0.14;
+              ring.position.x = Math.sin(time * 4.5 + ring.userData.spinOffset) * (0.06 + idx * 0.015);
+            }
+          });
+        }
+
+        // 🌍 自然科學探索島：階段 5 地球自轉
+        if (stageNatSciEarth && stageNatSciEarth.visible && stageNatSciEarth.userData.spinningGlobe) {
+          stageNatSciEarth.userData.spinningGlobe.rotation.y += 0.012;
+        }
+
+        // 🛝 運動島溜滑梯：NPC 溜下 -> 繞回前側 -> 爬樓梯 -> 坐下再溜（12秒無縫循環）
 
 
 
@@ -13414,6 +13712,12 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         return;
       }
 
+      // 🔬 點擊「自然科學探索島」直接開啟 naturalscience.html 中央視窗
+      if (islandData.id === 'wasteland_nw') {
+        openNaturalScienceModal();
+        return;
+      }
+
       isFocusing = true;
 
       if (islandData.id === 'sport' || islandData.id === 'nature') {
@@ -13617,13 +13921,84 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       }
     }
 
-    // 🐢 監聽來自 monopoly.html 的即時同步與結算返回訊息
+    // ✅ 新增：開啟與關閉自然科學探索島專屬視窗
+    function openNaturalScienceModal() {
+      if (!currentStudent || !currentStudent.seatNumber) {
+        alert('🎒 請先選擇你的座號身分登入後，再進入自然科學探索島喔！');
+        return;
+      }
+
+      isMainLoopPaused = true;
+      if (controls) controls.enabled = false;
+      if (typeof closeDrawer === 'function') {
+        document.getElementById('side-drawer').classList.remove('open');
+      }
+
+      const query = new URLSearchParams({
+        seat: String(currentStudent.seatNumber),
+        name: String(currentStudent.name || '小探險家'),
+        avatar: String(currentStudent.avatar || '🐺'),
+        buildEnergy: String(natSciBuildEnergy || 0)
+      });
+
+      const iframe = document.getElementById('naturalscience-iframe');
+      const modal = document.getElementById('modal-naturalscience');
+      iframe.src = `./naturalscience.html?${query.toString()}`;
+      modal.classList.remove('hidden');
+    }
+
+    function closeNaturalScienceModal() {
+      const modal = document.getElementById('modal-naturalscience');
+      const iframe = document.getElementById('naturalscience-iframe');
+      if (modal) modal.classList.add('hidden');
+      if (iframe) iframe.src = 'about:blank';
+
+      if (controls && !isRidingCart && !isRidingBoat && !isRidingBalloon && !isRidingSubmarine) {
+        controls.enabled = true;
+      }
+      if (typeof resumeMainLoopFn === 'function') {
+        resumeMainLoopFn();
+      }
+    }
+
+    // 🐢 監聽來自 monopoly.html / shop.html / naturalscience.html 的即時同步訊息
     window.addEventListener('message', (event) => {
       if (event.origin !== window.location.origin && event.origin !== 'null') return;
 
       const { type, payload } = event.data || {};
       if (type === 'SHOP_CLOSE') {
         closeShopModal();
+        return;
+      }
+
+      // ✅ 新增：監聽 naturalscience.html 關閉與完成任務加分
+      if (type === 'NATSCI_CLOSE') {
+        closeNaturalScienceModal();
+        return;
+      }
+
+      if (type === 'NATSCI_TASK_COMPLETE' && payload) {
+        const pts = Number(payload.points) || 5;
+        const msg = payload.message || '完成了自然科學實驗與手作紀錄';
+        
+        if (natSciBuildEnergyRef) {
+          natSciBuildEnergyRef.transaction(curr => {
+            let next = (curr || 0) + pts;
+            return (next >= 1000) ? 1000 : next;
+          });
+        }
+
+        rewardCheckin('wasteland_nw', '自然科學探索島', msg, {
+          type: 'task_complete',
+          seatNumber: currentStudent.seatNumber,
+          studentName: `${currentStudent.avatar} ${currentStudent.name}`,
+          islandTitle: '自然科學探索島',
+          taskTitle: payload.taskTitle || '自然實驗觀察與手作',
+          points: pts,
+          detail1: payload.detail1 || '',
+          detail2: payload.detail2 || '',
+          verifier: payload.verifier || '系統認證'
+        }, pts);
         return;
       }
       
