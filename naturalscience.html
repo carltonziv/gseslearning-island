@@ -1,1 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>自然科學探索島・實驗觀察與手作紀錄中心</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #062c2b 0%, #0f172a 55%, #1e293b 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
 
+    /* 頂部導覽列 */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: rgba(15, 23, 42, 0.88);
+      border-bottom: 2px solid rgba(56, 189, 248, 0.35);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .lab-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #7dd3fc;
+    }
+    .status-pills {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1.5px solid #38bdf8;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #e0f2fe;
+    }
+    .pill.rewarded {
+      border-color: #22c55e;
+      color: #86efac;
+      background: rgba(20, 83, 45, 0.65);
+    }
+
+    /* 主容器 */
+    .main-stage {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px 260px 16px;
+    }
+
+    /* 階段進度條卡片 */
+    .build-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(2, 132, 199, 0.2));
+      border: 2px solid #34d399;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .build-track {
+      flex: 1;
+      min-width: 180px;
+      height: 14px;
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #34d399;
+    }
+    .build-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      transition: width 0.5s ease;
+    }
+
+    /* 四大主題選擇網格 */
+    .topic-section {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+    .topic-section.active { display: block; }
+    .topic-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .topic-header h2 {
+      font-size: 1.4rem;
+      color: #fde047;
+      margin-bottom: 6px;
+    }
+    .topic-header p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .topic-card {
+      background: rgba(30, 41, 59, 0.92);
+      border: 2.5px solid #475569;
+      border-radius: 18px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .topic-card:hover {
+      transform: translateY(-4px);
+      border-color: #38bdf8;
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.25);
+    }
+    .topic-card.available {
+      border-color: #22c55e;
+      background: linear-gradient(180deg, rgba(20, 83, 45, 0.45), rgba(30, 41, 59, 0.95));
+    }
+    .topic-icon { font-size: 2.6rem; margin-bottom: 8px; display: block; }
+    .topic-title { font-size: 1.15rem; font-weight: 900; color: #fff; margin-bottom: 6px; }
+    .topic-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 12px;
+    }
+    .tag-open { background: #16a34a; color: #fff; }
+    .tag-lock { background: #475569; color: #cbd5e1; }
+
+    /* 實驗題目與互動表格區 */
+    .quiz-section {
+      display: none;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 20px;
+      padding: 20px;
+      border: 4px solid #38bdf8;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
+      animation: fadeIn 0.35s ease;
+    }
+    .quiz-section.active { display: block; }
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .quiz-title-box h3 { font-size: 1.25rem; color: #0369a1; font-weight: 900; }
+    .quiz-title-box span { font-size: 0.85rem; color: #475569; font-weight: 700; }
+
+    .btn-back {
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      color: #334155;
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-back:hover { background: #e2e8f0; }
+
+    /* 實驗觀察紀錄表格 */
+    .table-wrap {
+      overflow-x: auto;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    table.exp-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      text-align: center;
+    }
+    table.exp-table th {
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-weight: 900;
+      padding: 11px 8px;
+      border: 1px solid #93c5fd;
+      font-size: 0.92rem;
+    }
+    table.exp-table td {
+      padding: 8px 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 0.9rem;
+    }
+    table.exp-table td.sub-name {
+      font-weight: 900;
+      color: #0f172a;
+      background: #f1f5f9;
+      width: 110px;
+    }
+    .cell-select {
+      width: 100%;
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 2px solid #cbd5e1;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #1e293b;
+      background: #fff;
+      outline: none;
+      cursor: pointer;
+    }
+    .cell-select:focus { border-color: #0284c7; }
+    .cell-select.correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .cell-select.wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* 統整理解問答區 */
+    .synthesis-box {
+      background: #f0f9ff;
+      border: 2px solid #7dd3fc;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .synthesis-box label {
+      display: block;
+      font-weight: 900;
+      color: #0369a1;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+    .synthesis-box textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #bae6fd;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+    }
+    .synthesis-box textarea:focus { border-color: #0284c7; }
+
+    .btn-submit-exp {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      font-size: 1.08rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #14532d;
+      transition: transform 0.1s;
+    }
+    .btn-submit-exp:active { transform: translateY(2px); }
+    .btn-submit-exp:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ==========================================
+       2D 雙立繪 RPG 對話舞台 (與主頁一致風格)
+       ========================================== */
+    .rpg-stage {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 96vw);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+    .portraits-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 18px;
+      margin-bottom: -14px;
+      z-index: 1;
+    }
+    .portrait-box {
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .portrait-box.left { transform-origin: bottom left; }
+    .portrait-box.right { transform-origin: bottom right; }
+    .portrait-box.active {
+      filter: brightness(1.06);
+      transform: scale(1.04);
+    }
+    .portrait-box.dim {
+      filter: brightness(0.55);
+      transform: scale(0.93);
+    }
+    .portrait-box img {
+      width: 155px;
+      height: auto;
+      max-height: 190px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.7));
+    }
+
+    .dialogue-box {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(18, 28, 36, 0.96) 0%, rgba(10, 16, 24, 0.98) 100%);
+      border: 3px solid #38bdf8;
+      border-radius: 18px;
+      padding: 14px 18px;
+      color: #f8fafc;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.75);
+      pointer-events: auto;
+      z-index: 2;
+    }
+    .dlg-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .speaker-tag {
+      background: #0284c7;
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.9rem;
+      padding: 3px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #bae6fd;
+    }
+    .dlg-text {
+      min-height: 54px;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: #f0f9ff;
+      margin-bottom: 10px;
+    }
+    .dlg-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chat-input-wrap {
+      display: flex;
+      flex: 1;
+      min-width: 220px;
+      gap: 6px;
+    }
+    .chat-input-wrap input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #0284c7;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .btn-rpg {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-rpg.next {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fde68a;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部狀態列 -->
+  <div class="top-bar">
+    <div class="lab-title">
+      <span>🔬</span>
+      <span>自然科學探索島・實驗觀察與手作紀錄中心</span>
+    </div>
+    <div class="status-pills">
+      <span class="pill" id="student-badge">🎒 載入中...</span>
+      <span class="pill" id="daily-reward-badge">⚡ 今日能量：尚未領取 (+10 EXP)</span>
+    </div>
+  </div>
+
+  <!-- 主要內容區 -->
+  <div class="main-stage">
+    <!-- 島嶼五階段建設進度 -->
+    <div class="build-banner">
+      <div>
+        <strong style="color:#6ee7b7; font-size:0.95rem;">🌱 島嶼建設階段：</strong>
+        <span id="stage-name-label" style="font-weight:900; color:#fff;">載入中...</span>
+      </div>
+      <div class="build-track">
+        <div class="build-fill" id="build-fill-bar"></div>
+      </div>
+      <span id="build-energy-text" style="font-size:0.85rem; font-weight:800; color:#bae6fd;">0 / 1000</span>
+    </div>
+
+    <!-- 畫面 A：四大探索主題選擇 -->
+    <div id="topic-section" class="topic-section">
+      <div class="topic-header">
+        <h2>🧭 請選擇你要探索的自然科學主題（翰林三上）</h2>
+        <p>完成實驗紀錄與統整思考，可替自己與全班注入 +10 點建設能量！（可重複練習，每日限領 1 次能量）</p>
+      </div>
+      <div class="topic-grid">
+        <div class="topic-card" onclick="selectTopic('plant')">
+          <span class="topic-icon">🌿</span>
+          <div class="topic-title">植物大發現</div>
+          <span class="topic-tag tag-lock">🔧 器材準備中</span>
+        </div>
+        <div class="topic-card" onclick="selectTopic('magnet')">
+          <span class="topic-icon">🧲</span>
+          <div class="topic-title">磁鐵好好玩</div>
+          <span class="topic-tag tag-lock">🔧 器材準備中</span>
+        </div>
+        <div class="topic-card" onclick="selectTopic('wind')">
+          <span class="topic-icon">🌪️</span>
+          <div class="topic-title">風與空氣</div>
+          <span class="topic-tag tag-lock">🔧 器材準備中</span>
+        </div>
+        <div class="topic-card available" onclick="selectTopic('dissolve')">
+          <span class="topic-icon">🧪</span>
+          <div class="topic-title">奇妙的溶解</div>
+          <span class="topic-tag tag-open">✨ 開放實驗中 (+10 EXP)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 畫面 B：「奇妙的溶解」實驗觀察紀錄表與題目 -->
+    <div id="quiz-section" class="quiz-section">
+      <div class="quiz-top">
+        <div class="quiz-title-box">
+          <h3>🧪 溶解實驗觀察紀錄表：不同物質在水中的變化</h3>
+          <span>請根據課本與實驗觀察結果，選出 B5～E10 每一個格子的正確紀錄！</span>
+        </div>
+        <button type="button" class="btn-back" onclick="backToTopics()">◂ 返回主題選單</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="exp-table">
+          <thead>
+            <tr>
+              <th>物質名稱 (A)</th>
+              <th>原本的顏色 (B)</th>
+              <th>聞起來的味道 (C)</th>
+              <th>攪拌後的顏色變化 (D)</th>
+              <th>是否溶解 (E)</th>
+            </tr>
+          </thead>
+          <tbody id="dissolve-table-body">
+            <!-- 由 JS 動態生成 B5~E10 下拉選單 -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="synthesis-box">
+        <label for="synthesis-answer">💡 統整理解挑戰：比較上面 6 種物質的實驗結果，能「溶解」在水裡的物質有什麼共同特徵？生活中哪裡會用到溶解現象？（至少 15 字）</label>
+        <textarea id="synthesis-answer" rows="3" placeholder="例如：能溶解的物質攪拌後會均勻散開看不見顆粒，像是泡糖水或煮湯加食鹽..."></textarea>
+      </div>
+
+      <button type="button" class="btn-submit-exp" id="btn-submit-exp" onclick="submitDissolveExperiment()">
+        🔬 送交館長【鈞鈞】檢核實驗紀錄
+      </button>
+    </div>
+  </div>
+
+  <!-- 2D 雙立繪 RPG 對話舞台 -->
+  <div class="rpg-stage">
+    <div class="portraits-row">
+      <div id="portrait-left" class="portrait-box left dim">
+        <img id="img-player" src="./portraits/player_boy.png" alt="探險家立繪" onerror="this.style.opacity='0.2'">
+      </div>
+      <div id="portrait-right" class="portrait-box right active">
+        <img id="img-curator" src="./portraits/nature_g.png" alt="自然實驗室館長鈞鈞" onerror="this.style.opacity='0.2'">
+      </div>
+    </div>
+
+    <div class="dialogue-box">
+      <div class="dlg-header">
+        <span id="speaker-tag" class="speaker-tag">【自然實驗室館長・鈞鈞】</span>
+        <span style="font-size:0.78rem; color:#7dd3fc;">翰林自然三上・實驗與觀察紀錄中心</span>
+      </div>
+      <div id="dlg-text" class="dlg-text"></div>
+      <div class="dlg-actions">
+        <div class="chat-input-wrap" id="chat-input-wrap" style="display:none;">
+          <input type="text" id="curator-chat-input" placeholder="向館長鈞鈞請教實驗或自然現象..." maxlength="40"
+                 onfocus="setFocus('player')" onblur="setFocus('curator')"
+                 onkeydown="if(event.key==='Enter') sendCuratorChat()">
+          <button type="button" class="btn-rpg" id="btn-send-chat" onclick="sendCuratorChat()">發問</button>
+        </div>
+        <button type="button" class="btn-rpg next" id="btn-dlg-next" onclick="handleNextDialogue()">繼續 ▸</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 基礎參數與雲端 API 設定
+    // ==========================================
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxpgYPXZQAyR2Qn1OLejnUMekxvOW1Bf9-U6DyBwFoaw-st0tkQT7K8yxsU3zyXhrGj/exec";
+    const NATSCI_FOLDER_ID = "1taf0lWaXroDqb_ZHK0XKnbLEB7pn_cvp";
+
+    const params = new URLSearchParams(window.location.search);
+    const studentInfo = {
+      seatNumber: params.get('seat') || '訪客',
+      name: params.get('name') || '小探險家',
+      avatar: params.get('avatar') || '🐺',
+      gender: params.get('gender') || 'boy',
+      buildEnergy: Number(params.get('buildEnergy')) || 0
+    };
+
+    // 初始化頂部資訊與立繪
+    document.getElementById('student-badge').textContent = `${studentInfo.avatar} ${studentInfo.seatNumber}號 ${studentInfo.name}`;
+    document.getElementById('img-player').src = (studentInfo.gender === 'girl')
+      ? './portraits/player_girl.png'
+      : './portraits/player_boy.png';
+    document.getElementById('img-curator').src = './portraits/nature_g.png';
+
+    updateBuildBanner(studentInfo.buildEnergy);
+
+    function updateBuildBanner(energy) {
+      const stages = [
+        { min: 0,    name: '🏜️ 原始探索營地 (0~199)' },
+        { min: 200,  name: '🌿 階段一：三葉龜背芋溫室 (200~399)' },
+        { min: 400,  name: '🧂 階段二：結晶鹽山實驗場 (400~599)' },
+        { min: 600,  name: '🌪️ 階段三：大氣龍捲風觀測站 (600~799)' },
+        { min: 800,  name: '🧲 階段四：強力磁極研究所 (800~999)' },
+        { min: 1000, name: '🌍 最終階段：旋轉地球科學館 (1000 完工！)' }
+      ];
+      let currentStage = stages[0];
+      for (const s of stages) {
+        if (energy >= s.min) currentStage = s;
+      }
+      document.getElementById('stage-name-label').textContent = currentStage.name;
+      document.getElementById('build-energy-text').textContent = `${energy} / 1000`;
+      document.getElementById('build-fill-bar').style.width = `${Math.min(100, (energy / 1000) * 100)}%`;
+    }
+
+    // 每日獎勵領取檢查 (每天限領 1 次 +10 EXP，可重複練習)
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function hasClaimedToday() {
+      const key = `natsci_reward_${studentInfo.seatNumber}_${getTodayKey()}`;
+      return localStorage.getItem(key) === '1';
+    }
+    function markClaimedToday() {
+      const key = `natsci_reward_${studentInfo.seatNumber}_${getTodayKey()}`;
+      localStorage.setItem(key, '1');
+      refreshRewardBadge();
+    }
+    function refreshRewardBadge() {
+      const badge = document.getElementById('daily-reward-badge');
+      if (hasClaimedToday()) {
+        badge.textContent = '✅ 今日 +10 EXP 已領取（可自由重複練習）';
+        badge.classList.add('rewarded');
+      } else {
+        badge.textContent = '⚡ 今日能量：尚未領取 (+10 EXP)';
+        badge.classList.remove('rewarded');
+      }
+    }
+    refreshRewardBadge();
+
+    // ==========================================
+    // 2. 2D 對話打字機與引導流程
+    // ==========================================
+    let typewriterTimer = null;
+    let dialogueQueue = [];
+    let dialogueCallback = null;
+
+    function setFocus(who) {
+      const left = document.getElementById('portrait-left');
+      const right = document.getElementById('portrait-right');
+      const tag = document.getElementById('speaker-tag');
+      if (who === 'player') {
+        left.className = 'portrait-box left active';
+        right.className = 'portrait-box right dim';
+        tag.textContent = `【${studentInfo.name}】`;
+      } else {
+        right.className = 'portrait-box right active';
+        left.className = 'portrait-box left dim';
+        tag.textContent = '【自然實驗室館長・鈞鈞】';
+      }
+    }
+
+    function playText(text) {
+      setFocus('curator');
+      const box = document.getElementById('dlg-text');
+      if (typewriterTimer) clearInterval(typewriterTimer);
+      box.textContent = '';
+      let idx = 0;
+      typewriterTimer = setInterval(() => {
+        box.textContent += text.charAt(idx);
+        idx++;
+        if (idx >= text.length) clearInterval(typewriterTimer);
+      }, 24);
+    }
+
+    function startDialogueSequence(lines, onFinish) {
+      dialogueQueue = [...lines];
+      dialogueCallback = onFinish || null;
+      document.getElementById('btn-dlg-next').style.display = 'inline-block';
+      document.getElementById('chat-input-wrap').style.display = 'none';
+      handleNextDialogue();
+    }
+
+    function handleNextDialogue() {
+      if (dialogueQueue.length > 0) {
+        const nextLine = dialogueQueue.shift();
+        playText(nextLine);
+        document.getElementById('btn-dlg-next').textContent = (dialogueQueue.length > 0) ? '繼續 ▸' : '開始探索 ▸';
+      } else {
+        document.getElementById('btn-dlg-next').style.display = 'none';
+        document.getElementById('chat-input-wrap').style.display = 'flex';
+        if (typeof dialogueCallback === 'function') {
+          const cb = dialogueCallback;
+          dialogueCallback = null;
+          cb();
+        }
+      }
+    }
+
+    // 開場引導對話（介紹中心功能，並同步向試算表 [NPC聊天提示詞] 取得館長招呼語）
+    const introLines = [
+      `嗨 ${studentInfo.name}！歡迎來到「自然科學探索島」的實驗與觀察紀錄中心，我是館長鈞鈞！`,
+      "我們在這裡專門研究生活中的物理現象與自然生態，並把實驗觀察的發現運用在日常生活中。",
+      "準備好了嗎？現在就來挑選一個三年級自然科學主題，一起動手做紀錄吧！"
+    ];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDissolveTable();
+      startDialogueSequence(introLines, () => {
+        document.getElementById('topic-section').classList.add('active');
+        playText("請從上方四個主題中，點選你想挑戰的實驗室吧！");
+      });
+    });
+
+    // ==========================================
+    // 3. 主題選擇與「奇妙的溶解」引導語 (3句以內)
+    // ==========================================
+    function selectTopic(topicId) {
+      if (topicId !== 'dissolve') {
+        playText("🧪 這個實驗室還在準備器材中，請先挑戰【奇妙的溶解】喔！");
+        return;
+      }
+
+      document.getElementById('topic-section').classList.remove('active');
+      const dissolveIntro3Lines = [
+        "歡迎來到【奇妙的溶解】實驗室！當物質放進水裡攪拌後均勻散開、看不見顆粒，就是「溶解」現象喔。",
+        "請仔細回憶實驗課的觀察，完成下方表格中 B5 到 E10 的實驗紀錄，並寫下你的統整發現吧！"
+      ];
+
+      startDialogueSequence(dissolveIntro3Lines, () => {
+        document.getElementById('quiz-section').classList.add('active');
+        playText("填寫完成後，點擊綠色按鈕交給我批改，就能獲得 +10 點島嶼建設能量喔！");
+      });
+    }
+
+    function backToTopics() {
+      document.getElementById('quiz-section').classList.remove('active');
+      document.getElementById('topic-section').classList.add('active');
+      playText("想換個主題看看嗎？目前【奇妙的溶解】已經開放實驗挑戰囉！");
+    }
+
+    // ==========================================
+    // 4. B5~E10 溶解實驗觀察紀錄表資料與生成
+    // ==========================================
+    const DISSOLVE_ROWS = [
+      {
+        rowNum: 5,
+        name: "黃砂糖",
+        ansB: "黃褐色",
+        optsB: ["黃褐色", "白色", "黑、褐色", "灰、褐色"],
+        ansC: "甜甜的味道",
+        optsC: ["甜甜的味道", "嗆嗆的味道", "無明顯氣味"],
+        ansD: "水的顏色變黃褐色",
+        optsD: ["水的顏色變黃褐色", "沒特別變化", "水的顏色變咖啡色", "水的顏色變淡淡的混濁"],
+        ansE: "✓",
+        optsE: ["✓", "×"]
+      },
+      {
+        rowNum: 6,
+        name: "白砂糖",
+        ansB: "白色",
+        optsB: ["白色", "黃褐色", "灰、褐色", "灰、黑、褐色"],
+        ansC: "甜甜的味道",
+        optsC: ["甜甜的味道", "嗆嗆的味道", "無明顯氣味"],
+        ansD: "沒特別變化",
+        optsD: ["沒特別變化", "水的顏色變黃褐色", "水的顏色變咖啡色", "水的顏色變淡淡的混濁"],
+        ansE: "✓",
+        optsE: ["✓", "×"]
+      },
+      {
+        rowNum: 7,
+        name: "胡椒粒",
+        ansB: "黑、褐色",
+        optsB: ["黑、褐色", "白色", "黃褐色", "灰、褐色"],
+        ansC: "嗆嗆的味道",
+        optsC: ["嗆嗆的味道", "甜甜的味道", "無明顯氣味"],
+        ansD: "水的顏色變咖啡色",
+        optsD: ["水的顏色變咖啡色", "沒特別變化", "水的顏色變黃褐色", "水的顏色變淡淡的混濁"],
+        ansE: "×",
+        optsE: ["✓", "×"]
+      },
+      {
+        rowNum: 8,
+        name: "細沙",
+        ansB: "灰、褐色",
+        optsB: ["灰、褐色", "白色", "黃褐色", "黑、褐色"],
+        ansC: "無明顯氣味",
+        optsC: ["無明顯氣味", "甜甜的味道", "嗆嗆的味道"],
+        ansD: "水的顏色變淡淡的混濁",
+        optsD: ["水的顏色變淡淡的混濁", "沒特別變化", "水的顏色變黃褐色", "水的顏色變咖啡色"],
+        ansE: "×",
+        optsE: ["✓", "×"]
+      },
+      {
+        rowNum: 9,
+        name: "小石子",
+        ansB: "灰、黑、褐色",
+        optsB: ["灰、黑、褐色", "白色", "黃褐色", "黑、褐色"],
+        ansC: "無明顯氣味",
+        optsC: ["無明顯氣味", "甜甜的味道", "嗆嗆的味道"],
+        ansD: "水的顏色變淡淡的混濁",
+        optsD: ["水的顏色變淡淡的混濁", "沒特別變化", "水的顏色變黃褐色", "水的顏色變咖啡色"],
+        ansE: "×",
+        optsE: ["✓", "×"]
+      },
+      {
+        rowNum: 10,
+        name: "食鹽",
+        ansB: "白色",
+        optsB: ["白色", "黃褐色", "灰、褐色", "黑、褐色"],
+        ansC: "無明顯氣味",
+        optsC: ["無明顯氣味", "甜甜的味道", "嗆嗆的味道"],
+        ansD: "沒特別變化",
+        optsD: ["沒特別變化", "水的顏色變黃褐色", "水的顏色變咖啡色", "水的顏色變淡淡的混濁"],
+        ansE: "✓",
+        optsE: ["✓", "×"]
+      }
+    ];
+
+    function renderDissolveTable() {
+      const tbody = document.getElementById('dissolve-table-body');
+      tbody.innerHTML = DISSOLVE_ROWS.map(r => {
+        const makeOpts = (arr) => `<option value="">-- 請選擇 --</option>` + arr.map(o => `<option value="${o}">${o}</option>`).join('');
+        return `
+          <tr>
+            <td class="sub-name">${r.name}</td>
+            <td><select class="cell-select" id="cell-B${r.rowNum}">${makeOpts(r.optsB)}</select></td>
+            <td><select class="cell-select" id="cell-C${r.rowNum}">${makeOpts(r.optsC)}</select></td>
+            <td><select class="cell-select" id="cell-D${r.rowNum}">${makeOpts(r.optsD)}</select></td>
+            <td><select class="cell-select" id="cell-E${r.rowNum}">${makeOpts(r.optsE)}</select></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 5. 檢核 B5~E10 表格與 Groq 統整批改
+    // ==========================================
+    async function submitDissolveExperiment() {
+      let totalCells = 24;
+      let correctCount = 0;
+      let hasEmpty = false;
+
+      DISSOLVE_ROWS.forEach(r => {
+        ['B', 'C', 'D', 'E'].forEach(col => {
+          const sel = document.getElementById(`cell-${col}${r.rowNum}`);
+          const ans = r[`ans${col}`];
+          sel.classList.remove('correct', 'wrong');
+
+          if (!sel.value) {
+            hasEmpty = true;
+          } else if (sel.value === ans) {
+            correctCount++;
+            sel.classList.add('correct');
+          } else {
+            sel.classList.add('wrong');
+          }
+        });
+      });
+
+      if (hasEmpty) {
+        playText("🔬 實驗紀錄表還有格子沒選完喔！請把 B5 到 E10 的觀察結果都填寫完整吧！");
+        return;
+      }
+
+      if (correctCount < totalCells) {
+        playText(`🔍 表格目前答對 ${correctCount} / ${totalCells} 格！紅色框框的觀察紀錄再想一想，修正後再送出喔！`);
+        return;
+      }
+
+      const synthesisAns = document.getElementById('synthesis-answer').value.trim();
+      if (synthesisAns.length < 15) {
+        playText("💡 表格全部正確！不過下方的「統整理解挑戰」還需要寫滿 15 個字以上，分享你的科學發現喔！");
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-exp');
+      btn.disabled = true;
+      btn.textContent = '🤖 館長鈞鈞正在檢閱你的統整心得...';
+      playText("⏳ 表格 24 格全對！我來看看你的統整理解寫得怎麼樣...");
+
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            type: 'natsci_eval_answer',
+            folderId: NATSCI_FOLDER_ID,
+            topic: '奇妙的溶解',
+            seatNumber: studentInfo.seatNumber,
+            studentName: studentInfo.name,
+            studentAnswer: synthesisAns
+          })
+        });
+        const evalData = await res.json();
+
+        if (evalData && evalData.passed) {
+          confetti({ particleCount: 100, spread: 80, origin: { y: 0.65 } });
+          const feedback = evalData.feedback || "太棒了！你完全掌握了溶解的科學概念與生活應用！";
+
+          if (!hasClaimedToday() && studentInfo.seatNumber !== '訪客') {
+            markClaimedToday();
+            const nextBuild = Math.min(1000, studentInfo.buildEnergy + 10);
+            studentInfo.buildEnergy = nextBuild;
+            updateBuildBanner(nextBuild);
+
+            // 通知主網頁 index 同步發放 +10 能量與推進島嶼建設
+            if (window.parent) {
+              window.parent.postMessage({
+                type: 'NATSCI_TASK_COMPLETE',
+                payload: {
+                  points: 10,
+                  message: '完成了自然科學探索島【奇妙的溶解】實驗紀錄',
+                  taskTitle: '自然實驗觀察：奇妙的溶解',
+                  detail1: 'B5~E10 觀察紀錄表全對',
+                  detail2: synthesisAns,
+                  verifier: '館長鈞鈞 AI 認證'
+                }
+              }, '*');
+            }
+            playText(`🎉 ${feedback}（已為你與自然科學探索島注入 +10 點能量！）`);
+          } else {
+            playText(`🎉 ${feedback}（今日 +10 能量已領取過，這次是非常棒的科學複習喔！）`);
+          }
+        } else {
+          const tip = (evalData && evalData.feedback)
+            ? evalData.feedback
+            : "再想想看：砂糖和食鹽攪拌後是不是完全看不見顆粒了呢？試著補充說明看看！";
+          playText(`💡 ${tip}`);
+        }
+      } catch (err) {
+        playText("⚠️ 實驗室通訊連線稍微不穩，請再點擊一次送交按鈕試試看！");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔬 送交館長【鈞鈞】檢核實驗紀錄';
+      }
+    }
+
+    // ==========================================
+    // 6. 與館長【鈞鈞】自由互動聊天 (讀取 [NPC聊天提示詞] 分頁)
+    // ==========================================
+    async function sendCuratorChat() {
+      const input = document.getElementById('curator-chat-input');
+      const btn = document.getElementById('btn-send-chat');
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      input.value = '';
+      btn.disabled = true;
+      playText("💭 館長鈞鈞正在翻閱自然實驗筆記思考中...");
+
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            type: 'npc_chat',
+            npcId: 'nature_g',
+            npcName: '自然實驗室館長・鈞鈞',
+            npcRole: '自然領域實驗與觀察中心館長',
+            seatNumber: studentInfo.seatNumber,
+            studentName: studentInfo.name,
+            message: msg
+          })
+        });
+        const data = await res.json();
+        playText((data && data.reply) ? data.reply : "科學就在我們的生活周遭，多觀察一定會有新發現喔！");
+      } catch (err) {
+        playText("🔬 實驗室訊號微弱，歡迎繼續完成桌上的溶解實驗紀錄表喔！");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
