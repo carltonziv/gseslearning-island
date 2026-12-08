@@ -2766,6 +2766,11 @@ window.addEventListener('message', (event) => {
         return true;
       }
       if (islandId === 'sport_exercise') {
+        const count = getDailyCount('sport_exercise');
+        if (count >= 3) {
+          alert('🏃 增肌減脂今天已經挑戰 3 次囉！明天再繼續保持運動習慣吧！');
+          return false;
+        }
         return true;
       }
 
@@ -2849,8 +2854,8 @@ const islands = [
       const doneHealth = getDailyCount('sport_health') >= 1;
 
       btn1.innerHTML = exerciseCount > 0 
-        ? `🏃 增肌減脂 <span style="color:#22c55e; font-weight:900;">(今日 ${exerciseCount} 次)</span>` 
-        : '🏃 增肌減脂';
+        ? `🏃 增肌減脂 <span style="color:${exerciseCount >= 3 ? '#f59e0b' : '#22c55e'}; font-weight:900;">(今日 ${exerciseCount}/3 次)</span>` 
+        : '🏃 增肌減脂 (0/3)';
 
       btn2.innerHTML = doneHealth 
         ? '🌙 健康生活 (18-22點) <span style="color:#22c55e; font-weight:900;">✓</span>' 
@@ -7888,51 +7893,229 @@ let cabinBuilders = [];
       stageSportBasketball.visible = false;
       parentGroup.add(stageSportBasketball);
 
-      // ------------------------------------------
-      // 階段 4 (80% - 560分): 運動跑鞋 (拼色厚底跑鞋 + 白色勾勾標誌)
+// ------------------------------------------
+      // 階段 4 (80% - 560分): 精緻復古棕白低筒潮鞋 (Dunk Low 風格)
       // ------------------------------------------
       stageSportShoe = new THREE.Group();
-      // 跑鞋白氣墊大底
-      const sole = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.32, 2.8), SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF8FAFC, roughness: 0.5 }));
-      sole.position.y = 0.16;
-      sole.castShadow = true;
-      stageSportShoe.add(sole);
+      const sneaker = new THREE.Group();
 
-      // 寶藍色透氣鞋面本體
-      const upper = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.65, 2.6), SharedPool.getMaterial('MeshStandardMaterial', { color: 0x1D4ED8, roughness: 0.65 }));
-      upper.position.set(0, 0.55, -0.05);
-      upper.castShadow = true;
-      stageSportShoe.add(upper);
+      // 專屬材質庫（黑底、白中底、復古咖啡棕皮革、純白鞋面、深黑內襯與鞋帶）
+      const outsoleBlackMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x18181b, roughness: 0.88 });
+      const midsoleWhiteMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xf8fafc, roughness: 0.45 });
+      const leatherBrownMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x6b4226, roughness: 0.42, metalness: 0.08 });
+      const leatherWhiteMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xffffff, roughness: 0.38 });
+      const collarBlackMat  = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x111827, roughness: 0.75 });
+      const laceBlackMat    = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x09090b, roughness: 0.85 });
+      const eyeletGoldMat   = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xb45309, metalness: 0.8, roughness: 0.25 });
 
-      // 鞋頭弧形切角
-      const toeBox = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.45, 12), SharedPool.getMaterial('MeshStandardMaterial', { color: 0x2563EB, roughness: 0.6 }));
-      toeBox.position.set(0, 0.48, 1.05);
-      stageSportShoe.add(toeBox);
+      // 輔助函式：建立鞋底平面輪廓 (X軸為前後長 -1.45 ~ +1.45, Y軸為左右寬 -0.56 ~ +0.56)
+      function createShoeFootprintShape(scaleX = 1.0, scaleZ = 1.0) {
+        const s = new THREE.Shape();
+        const L = 1.42 * scaleX;
+        const W = 0.54 * scaleZ;
+        s.moveTo(-L * 0.88, -W * 0.72);
+        s.quadraticCurveTo(-L, 0, -L * 0.88, W * 0.72); // 後跟圓弧
+        s.bezierCurveTo(-L * 0.35, W * 0.88, -L * 0.1, W * 0.78, L * 0.35, W * 0.98); // 外側足弓與前掌
+        s.bezierCurveTo(L * 0.88, W * 0.96, L * 1.04, W * 0.45, L * 1.04, 0); // 圓潤鞋頭外側
+        s.bezierCurveTo(L * 1.04, -W * 0.45, L * 0.88, -W * 0.96, L * 0.35, -W * 0.98); // 圓潤鞋頭內側
+        s.bezierCurveTo(-L * 0.1, -W * 0.78, -L * 0.35, -W * 0.88, -L * 0.88, -W * 0.72);
+        return s;
+      }
 
-      // 鞋舌與黑色鞋帶
-      const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 1.2), SharedPool.getMaterial('MeshStandardMaterial', { color: 0x1E293B }));
-      tongue.position.set(0, 0.88, 0.1);
-      tongue.rotation.x = -0.25;
-      stageSportShoe.add(tongue);
+      // 1. 黑色橡膠大底 (Outsole)
+      const outsoleGeo = new THREE.ExtrudeGeometry(createShoeFootprintShape(1.01, 1.02), {
+        depth: 0.08, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2
+      });
+      outsoleGeo.rotateX(Math.PI / 2);
+      outsoleGeo.rotateY(-Math.PI / 2); // 讓 +Z 為鞋頭方向
+      const outsoleMesh = new THREE.Mesh(outsoleGeo, outsoleBlackMat);
+      outsoleMesh.position.y = 0.095;
+      outsoleMesh.castShadow = true;
+      outsoleMesh.receiveShadow = true;
+      sneaker.add(outsoleMesh);
 
-      // 🌟 鞋側白色勾勾標誌 (Swoosh)
-      [-0.67, 0.67].forEach(sx => {
-        const swooshGroup = new THREE.Group();
-        const tailPart = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.1, 0.75), whiteLineMat);
-        tailPart.rotation.x = 0.35;
-        swooshGroup.add(tailPart);
+      // 2. 白色厚實中底 (Midsole)
+      const midsoleGeo = new THREE.ExtrudeGeometry(createShoeFootprintShape(0.99, 1.0), {
+        depth: 0.17, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.015, bevelSegments: 3
+      });
+      midsoleGeo.rotateX(Math.PI / 2);
+      midsoleGeo.rotateY(-Math.PI / 2);
+      const midsoleMesh = new THREE.Mesh(midsoleGeo, midsoleWhiteMat);
+      midsoleMesh.position.y = 0.27;
+      midsoleMesh.castShadow = true;
+      sneaker.add(midsoleMesh);
 
-        const hookPart = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.18, 0.28), whiteLineMat);
-        hookPart.position.set(0, -0.08, 0.32);
-        hookPart.rotation.x = -0.55;
-        swooshGroup.add(hookPart);
+      // 3. 白色主鞋身 (Side Profile Extrude，營造低筒運動鞋流線輪廓)
+      const upperSideShape = new THREE.Shape();
+      // 從後跟底部 (z = -1.26, y = 0.25) 逆時針描繪側面輪廓，鞋頭朝 +X (旋轉後朝 +Z)
+      upperSideShape.moveTo(-1.24, 0.25);
+      upperSideShape.lineTo(1.36, 0.25);
+      upperSideShape.quadraticCurveTo(1.46, 0.38, 1.32, 0.54); // 圓潤鞋頭上緣
+      upperSideShape.bezierCurveTo(0.95, 0.64, 0.55, 0.68, 0.25, 0.88); // 鞋背斜坡
+      upperSideShape.quadraticCurveTo(0.02, 1.02, -0.18, 0.94); // 鞋口前緣高點
+      upperSideShape.bezierCurveTo(-0.45, 0.78, -0.82, 0.78, -1.16, 0.92); // 低筒腳踝 U 型弧線
+      upperSideShape.quadraticCurveTo(-1.32, 0.62, -1.24, 0.25); // 後跟弧線
 
-        swooshGroup.position.set(sx, 0.62, 0);
-        stageSportShoe.add(swooshGroup);
+      const upperBodyGeo = new THREE.ExtrudeGeometry(upperSideShape, {
+        depth: 0.84,
+        bevelEnabled: true,
+        bevelThickness: 0.11,
+        bevelSize: 0.05,
+        bevelSegments: 4
+      });
+      upperBodyGeo.translate(0, 0, -0.42); // 置中厚度
+      upperBodyGeo.rotateY(-Math.PI / 2);  // 轉向 +Z 為鞋頭
+      const upperBodyMesh = new THREE.Mesh(upperBodyGeo, leatherWhiteMat);
+      upperBodyMesh.castShadow = true;
+      sneaker.add(upperBodyMesh);
+
+      // 4. 棕色皮革裁片組 (鞋頭護片 Toe Cap、鞋眼片 Eyestay、後跟穩定片 Heel Overlay)
+      // (A) 棕色鞋頭包邊護片
+      const toeCapGeo = new THREE.ExtrudeGeometry(createShoeFootprintShape(0.98, 0.99), {
+        depth: 0.26, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.03, bevelSegments: 3
+      });
+      toeCapGeo.rotateX(Math.PI / 2);
+      toeCapGeo.rotateY(-Math.PI / 2);
+      // 裁切並縮放至前半部鞋頭位置
+      const toeOverlay = new THREE.Mesh(toeCapGeo, leatherBrownMat);
+      toeOverlay.scale.set(1.02, 1.0, 0.44);
+      toeOverlay.position.set(0, 0.53, 0.81);
+      toeOverlay.castShadow = true;
+      sneaker.add(toeOverlay);
+
+      // 白色打孔鞋頭蓋面 (Perforated Toe Box)
+      const toeVamp = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.36, 0.44, 0.14, 16),
+        leatherWhiteMat
+      );
+      toeVamp.scale.set(1.0, 1.0, 1.35);
+      toeVamp.position.set(0, 0.57, 0.84);
+      toeVamp.rotation.x = 0.12;
+      sneaker.add(toeVamp);
+
+      // (B) 棕色後跟穩定片 (Heel Counter)
+      const heelOverlayGeo = new THREE.CylinderGeometry(0.46, 0.50, 0.62, 16, 1, false, Math.PI * 0.55, Math.PI * 0.9);
+      const heelOverlay = new THREE.Mesh(heelOverlayGeo, leatherBrownMat);
+      heelOverlay.position.set(0, 0.56, -0.84);
+      heelOverlay.castShadow = true;
+      sneaker.add(heelOverlay);
+
+      // 後跟頂部棕色小背標 (Heel Tab)
+      const heelTab = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.14), leatherBrownMat);
+      heelTab.position.set(0, 0.89, -1.22);
+      heelTab.rotation.x = -0.2;
+      sneaker.add(heelTab);
+
+      // (C) 左右兩側棕色鞋眼片 (Eyestay)
+      [-0.25, 0.25].forEach(sideX => {
+        const eyestay = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.10, 0.84), leatherBrownMat);
+        eyestay.position.set(sideX, 0.79, 0.24);
+        eyestay.rotation.x = 0.42;
+        eyestay.rotation.z = sideX > 0 ? -0.25 : 0.25;
+        eyestay.castShadow = true;
+        sneaker.add(eyestay);
       });
 
+      // 5. 黑色立體鞋領內襯 (Collar Lining) 與鞋腔
+      const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.40, 0.085, 10, 24), collarBlackMat);
+      collarRing.rotation.x = Math.PI / 2 - 0.12;
+      collarRing.scale.set(0.88, 1.38, 1.0);
+      collarRing.position.set(0, 0.86, -0.66);
+      sneaker.add(collarRing);
+
+      const sockliner = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.05, 16), collarBlackMat);
+      sockliner.scale.set(0.86, 1.0, 1.35);
+      sockliner.position.set(0, 0.80, -0.66);
+      sneaker.add(sockliner);
+
+      // 6. 高起白色厚鞋舌 (Puffy Tongue) ＋ 頂部棕色織標
+      const tongueGroup = new THREE.Group();
+      tongueGroup.position.set(0, 0.86, -0.08);
+      tongueGroup.rotation.x = -0.52;
+
+      const tonguePad = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 0.11), leatherWhiteMat);
+      tonguePad.castShadow = true;
+      tongueGroup.add(tonguePad);
+
+      const tongueTopRound = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.21, 0.21, 0.11, 14),
+        leatherWhiteMat
+      );
+      tongueTopRound.rotation.x = Math.PI / 2;
+      tongueTopRound.position.y = 0.28;
+      tongueGroup.add(tongueTopRound);
+
+      const tongueTag = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.14, 0.125), leatherBrownMat);
+      tongueTag.position.y = 0.26;
+      tongueGroup.add(tongueTag);
+      sneaker.add(tongueGroup);
+
+      // 7. 6 組交錯編織的立體黑色鞋帶 (Crisscross Shoelaces)
+      const laceRows = 6;
+      for (let i = 0; i < laceRows; i++) {
+        const t = i / (laceRows - 1);
+        const lz = 0.56 - t * 0.62;
+        const ly = 0.66 + t * 0.28;
+        const halfSpan = 0.21 + t * 0.04;
+
+        // 兩條交叉鞋帶管
+        [-1, 1].forEach(dir => {
+          const pStart = new THREE.Vector3(-halfSpan, ly, lz - dir * 0.045);
+          const pMid   = new THREE.Vector3(0, ly + 0.048, lz);
+          const pEnd   = new THREE.Vector3(halfSpan, ly, lz + dir * 0.045);
+          const laceCurve = new THREE.QuadraticBezierCurve3(pStart, pMid, pEnd);
+          const laceGeo = new THREE.TubeGeometry(laceCurve, 10, 0.024, 6, false);
+          const laceMesh = new THREE.Mesh(laceGeo, laceBlackMat);
+          laceMesh.castShadow = true;
+          sneaker.add(laceMesh);
+        });
+
+        // 左右銅色鞋帶孔扣環
+        [-halfSpan, halfSpan].forEach(ex => {
+          const eyelet = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.02, 8), eyeletGoldMat);
+          eyelet.position.set(ex, ly - 0.005, lz);
+          eyelet.rotation.x = 0.42;
+          sneaker.add(eyelet);
+        });
+      }
+
+      // 8. 左右兩側經典流線黑色勾勾 (Swoosh)
+      const swooshShape = new THREE.Shape();
+      // 在 2D 平面繪製流線勾勾 (X: 前後方向, Y: 上下高度)
+      swooshShape.moveTo(-0.98, 0.66); // 後跟尾端尖角
+      swooshShape.quadraticCurveTo(-0.22, 0.34, 0.26, 0.34); // 勾勾下緣弧線
+      swooshShape.bezierCurveTo(0.46, 0.35, 0.50, 0.54, 0.34, 0.68); // 勾頭上揚圓弧
+      swooshShape.quadraticCurveTo(0.36, 0.52, 0.20, 0.49); // 勾頭內側回彎
+      swooshShape.quadraticCurveTo(-0.22, 0.48, -0.98, 0.66); // 收回後跟尾端
+
+      const swooshGeo = new THREE.ExtrudeGeometry(swooshShape, {
+        depth: 0.035,
+        bevelEnabled: true,
+        bevelThickness: 0.01,
+        bevelSize: 0.01,
+        bevelSegments: 2
+      });
+      swooshGeo.rotateY(-Math.PI / 2); // 讓勾頭朝向前方 (+Z)
+
+      // 左側與右側鞋身各貼一枚立體勾勾
+      const leftSwoosh = new THREE.Mesh(swooshGeo, laceBlackMat);
+      leftSwoosh.position.set(-0.52, 0.04, 0.05);
+      leftSwoosh.rotation.y = 0.04;
+      leftSwoosh.castShadow = true;
+      sneaker.add(leftSwoosh);
+
+      const rightSwoosh = new THREE.Mesh(swooshGeo, laceBlackMat);
+      rightSwoosh.position.set(0.555, 0.04, 0.05);
+      rightSwoosh.rotation.y = -0.04;
+      rightSwoosh.castShadow = true;
+      sneaker.add(rightSwoosh);
+
+      // 整體放大一點並調整為 3/4 展示角度，讓玩家從高空視角一眼就能看清鞋面、鞋帶與側面勾勾
+      sneaker.scale.setScalar(1.22);
+      stageSportShoe.add(sneaker);
+
       stageSportShoe.position.set(0, 0, 0.2);
-      stageSportShoe.rotation.y = -Math.PI / 5;
+      stageSportShoe.rotation.y = -Math.PI / 4.5;
       stageSportShoe.visible = false;
       parentGroup.add(stageSportShoe);
 
