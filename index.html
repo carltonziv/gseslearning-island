@@ -2742,6 +2742,9 @@ window.addEventListener('message', (event) => {
         }
         return true;
       }
+      if (islandId === 'sport_exercise') {
+        return true;
+      }
 
       const count = getDailyCount(islandId);
       if (count >= 1) { 
@@ -2770,7 +2773,7 @@ const islands = [
 
         let isCompleted = false;
         if (item.id === 'sport') {
-          isCompleted = (getDailyCount('sport_exercise') >= 1) && (getDailyCount('sport_health') >= 1);
+          isCompleted = (getDailyCount('sport_health') >= 1);
         } else if (item.id === 'reading') {
           isCompleted = (getDailyCount('reading_daily') >= 1) || (getDailyCount('reading_free') >= 3);
         } else {
@@ -2821,8 +2824,8 @@ const islands = [
       const doneExercise = getDailyCount('sport_exercise') >= 1;
       const doneHealth = getDailyCount('sport_health') >= 1;
 
-      btn1.innerHTML = doneExercise 
-        ? '🏃 增肌減脂 <span style="color:#22c55e; font-weight:900;">✓</span>' 
+      btn1.innerHTML = exerciseCount > 0 
+        ? `🏃 增肌減脂 <span style="color:#22c55e; font-weight:900;">(今日 ${exerciseCount} 次)</span>` 
         : '🏃 增肌減脂';
 
       btn2.innerHTML = doneHealth 
