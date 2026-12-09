@@ -12740,8 +12740,16 @@ function updateSantaSleighAnimation(time) {
 
       // 初始化 16 位常駐村民
       const totalVillagers = 16;
+      const roleConfigs = [
+        { isSkirt: true,  portraitKey: 'hydro',    name: '水庫小研究員・嘉麗', role: '301 生態觀察員' },
+        { isSkirt: false, portraitKey: 'ranger',   name: '山林巡守員・棋哥',   role: '301 島嶼嚮導' },
+        { isSkirt: true,  portraitKey: 'scout',    name: '童軍小偵探・小瑜',   role: '301 野外探險員' },
+        { isSkirt: false, portraitKey: 'engineer', name: '電廠工程師・查理',   role: '301 建設工程師' }
+      ];
+
       for (let i = 0; i < totalVillagers; i++) {
-        const isSkirt = (i < 4);
+        const cfgRole = roleConfigs[i % 4];
+        const isSkirt = cfgRole.isSkirt;
         let assignedSkin = (i % 3 === 0) ? 0xF5D0A9 : (i % 3 === 1 ? 0x8D5524 : 0xFFE0BD);
         const person = createCharacterMesh(isSkirt, assignedSkin);
         const zzzSprite = createSleepZzzSprite();
@@ -12766,13 +12774,12 @@ function updateSantaSleighAnimation(time) {
         const sleepAngle = (i / totalVillagers) * Math.PI * 2;
         const sleepRadius = 2.8 + (i % 2 === 0 ? 0.15 : -0.15);
 
-        const villagerRole = isSkirt
-          ? (i % 2 === 0
-              ? { portraitKey: 'hydro', name: '水庫小研究員・嘉麗', role: '301 生態觀察員' }
-              : { portraitKey: 'scout', name: '童軍小偵探・小瑜', role: '301 野外探險員' })
-          : (i % 2 === 0
-              ? { portraitKey: 'ranger', name: '山林巡守員・棋哥', role: '301 島嶼嚮導' }
-              : { portraitKey: 'engineer', name: '電廠工程師・查理', role: '301 建設工程師' });
+        const villagerRole = {
+          portraitKey: cfgRole.portraitKey,
+          name: cfgRole.name,
+          role: cfgRole.role
+        };
+        person.traverse(c => { c.userData.npcInfo = villagerRole; });
         person.traverse(c => { c.userData.npcInfo = villagerRole; });
 
         
