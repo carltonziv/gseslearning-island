@@ -6661,14 +6661,15 @@ function createCivicsLandmark() {
         turtleModel.add(shoulderStrap);
       });
 
+      
       // ==========================================
-      // 5. 整體縮放與統一朝向角度（0.55 弧度，與其他地標同向）
+      // 5. 整體縮放與統一朝向角度（0.55 弧度，與其他地標比例協調）
       // ==========================================
-      turtleModel.scale.setScalar(1.42);
+      turtleModel.scale.setScalar(0.98);
       turtleModel.rotation.y = 0.55;
       group.add(turtleModel);
 
-      registerObstacle('wasteland_s', 0, 0, 2.5);
+      registerObstacle('wasteland_s', 0, 0, 1.8);
       return group;
     }
 
