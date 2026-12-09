@@ -7581,47 +7581,273 @@ let cabinBuilders = [];
       stageReadingConstruction.visible = false;
       parentGroup.add(stageReadingConstruction);
 
-      // ------------------------------------------
-      // 階段 5 (100% - 1000分): 未來透明半球穹頂書屋
+     // ------------------------------------------
+      // 階段 5 (100% - 1000分): 經典迷你圖書館 (LIBRARY + 門廊五彩大書)
       // ------------------------------------------
       stageReadingDome = new THREE.Group();
-      // 精緻六角形基座
-      const domeBase = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 0.4, 6), stoneMat);
-      domeBase.position.y = 0.2;
-      stageReadingDome.add(domeBase);
+      const libBuilding = new THREE.Group();
 
-      const goldTrim = new THREE.Mesh(new THREE.RingGeometry(2.7, 2.9, 32), goldMat);
-      goldTrim.rotation.x = -Math.PI / 2;
-      goldTrim.position.y = 0.41;
-      stageReadingDome.add(goldTrim);
+      // 專屬材質庫
+      const libSoilBrownMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x784B32, roughness: 0.85 });
+      const libGrassMat     = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x56B849, roughness: 0.8 });
+      const libCreamMat     = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xEFE1C6, roughness: 0.65 });
+      const libWallPeachMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xE59B65, roughness: 0.72 });
+      const libRoofBrownMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x9C654C, roughness: 0.78 });
+      const libRoofTrimMat  = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x7A4933, roughness: 0.82 });
+      const libWoodDarkMat  = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x6B4226, roughness: 0.8 });
+      const libWinBlueMat   = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x3898B8, roughness: 0.25, metalness: 0.15 });
+      const libPageCreamMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFFFBEB, roughness: 0.5 });
 
-      // 內部金色多寶格書架核心
-      const coreRack = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 2.2, 8), goldMat);
-      coreRack.position.set(0, 1.3, 0);
-      stageReadingDome.add(coreRack);
+      const bW = 2.8; // 圖書館正面寬度
+      const bD = 2.2; // 圖書館側面深度
 
-      // 🌟 未來半透明半球頂 (高折射玻璃)
-      const domeGlassMat = SharedPool.getMaterial('MeshStandardMaterial', {
-        color: 0xBAE6FD,
-        opacity: 0.42,
-        transparent: true,
-        roughness: 0.12,
-        metalness: 0.25,
-        depthWrite: false
+      // 1. 最底層：深棕底盤 ＋ 鮮綠草皮庭院平台
+      const earthTray = new THREE.Mesh(new THREE.BoxGeometry(bW + 0.9, 0.12, bD + 1.05), libSoilBrownMat);
+      earthTray.position.set(0, 0.06, 0.12);
+      earthTray.receiveShadow = true;
+      libBuilding.add(earthTray);
+
+      const grassPad = new THREE.Mesh(new THREE.BoxGeometry(bW + 0.86, 0.08, bD + 1.01), libGrassMat);
+      grassPad.position.set(0, 0.16, 0.12);
+      grassPad.receiveShadow = true;
+      libBuilding.add(grassPad);
+
+      // 2. 米白石砌基座與建築主體牆身
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(bW + 0.14, 0.24, bD + 0.14), libCreamMat);
+      plinth.position.set(0, 0.32, 0);
+      plinth.castShadow = true;
+      plinth.receiveShadow = true;
+      libBuilding.add(plinth);
+
+      const mainWall = new THREE.Mesh(new THREE.BoxGeometry(bW, 1.95, bD), libWallPeachMat);
+      mainWall.position.set(0, 0.44 + 0.975, 0);
+      mainWall.castShadow = true;
+      mainWall.receiveShadow = true;
+      libBuilding.add(mainWall);
+
+      // 米白樓層分隔腰線、頂部挑簷與四角/中央壁柱
+      [0.46, 1.40, 2.38].forEach(ly => {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(bW + 0.10, 0.07, bD + 0.10), libCreamMat);
+        band.position.set(0, ly, 0);
+        libBuilding.add(band);
       });
-      const glassDome = new THREE.Mesh(new THREE.SphereGeometry(2.7, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.5), domeGlassMat);
-      glassDome.position.y = 0.4;
-      stageReadingDome.add(glassDome);
 
-      // 穹頂金色收頂寶珠
-      const topOrb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), goldMat);
-      topOrb.position.set(0, 3.12, 0);
-      stageReadingDome.add(topOrb);
+      [-bW / 2, -0.52, 0.52, bW / 2].forEach(px => {
+        [-bD / 2, bD / 2].forEach(pz => {
+          const pilaster = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.96, 0.11), libCreamMat);
+          pilaster.position.set(px, 1.42, pz);
+          libBuilding.add(pilaster);
+        });
+      });
 
+      // 3. 雙坡斜屋頂與三角山牆
+      const roofPeakH = 0.88;
+      const roofBaseY = 2.42;
+
+      const gableShape = new THREE.Shape();
+      gableShape.moveTo(-bW / 2, 0);
+      gableShape.lineTo(bW / 2, 0);
+      gableShape.lineTo(0, roofPeakH);
+      gableShape.closePath();
+
+      const gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: bD, bevelEnabled: false });
+      gableGeo.translate(0, 0, -bD / 2);
+      const gableMesh = new THREE.Mesh(gableGeo, libWallPeachMat);
+      gableMesh.position.y = roofBaseY;
+      gableMesh.castShadow = true;
+      libBuilding.add(gableMesh);
+
+      const roofHalfW = (bW + 0.34) / 2;
+      const slopeAng = Math.atan2(roofPeakH, roofHalfW);
+      const slopeLen = Math.hypot(roofHalfW, roofPeakH) + 0.06;
+      const roofDepth = bD + 0.32;
+
+      [-1, 1].forEach(side => {
+        const wing = new THREE.Group();
+        wing.position.set(side * (roofHalfW / 2), roofBaseY + roofPeakH / 2 + 0.02, 0);
+        wing.rotation.z = side * -slopeAng;
+
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(slopeLen, 0.09, roofDepth), libRoofBrownMat);
+        slab.castShadow = true;
+        wing.add(slab);
+
+        // 前後山牆斜邊深棕封簷條
+        [-roofDepth / 2 + 0.04, roofDepth / 2 - 0.04].forEach(ez => {
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(slopeLen + 0.02, 0.13, 0.09), libRoofTrimMat);
+          trim.position.set(0, 0.02, ez);
+          wing.add(trim);
+        });
+        libBuilding.add(wing);
+      });
+
+      const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, roofDepth + 0.02), libRoofTrimMat);
+      ridge.position.set(0, roofBaseY + roofPeakH + 0.04, 0);
+      libBuilding.add(ridge);
+
+      // 4. 山牆中央立體「LIBRARY」招牌
+      const signBoard = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.32, 0.10), libRoofTrimMat);
+      signBoard.position.set(0, 2.58, bD / 2 + 0.04);
+      signBoard.castShadow = true;
+      libBuilding.add(signBoard);
+
+      const signCvs = document.createElement('canvas');
+      signCvs.width = 320;
+      signCvs.height = 88;
+      const sCtx = signCvs.getContext('2d');
+      sCtx.fillStyle = '#8C5840';
+      sCtx.fillRect(0, 0, 320, 88);
+      sCtx.strokeStyle = '#5C3826';
+      sCtx.lineWidth = 8;
+      sCtx.strokeRect(4, 4, 312, 80);
+      sCtx.font = '900 48px "Arial Black", "PingFang TC", sans-serif';
+      sCtx.textAlign = 'center';
+      sCtx.textBaseline = 'middle';
+      sCtx.fillStyle = '#FFFFFF';
+      sCtx.fillText('LIBRARY', 160, 46);
+
+      const signTex = new THREE.CanvasTexture(signCvs);
+      const signFace = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.08, 0.26),
+        new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.5 })
+      );
+      signFace.position.set(0, 2.58, bD / 2 + 0.092);
+      libBuilding.add(signFace);
+
+      // 5. 正門階梯、双柱入口雨棚與深棕格子大門
+      const porchZ = bD / 2 + 0.24;
+
+      // 4 階入口石階 ＋ 左右斜坡扶手
+      for (let st = 0; st < 4; st++) {
+        const step = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.07, 0.44 - st * 0.08), libCreamMat);
+        step.position.set(0, 0.20 + (st + 0.5) * 0.065, porchZ + 0.04 - st * 0.04);
+        libBuilding.add(step);
+      }
+      [-0.42, 0.42].forEach(bx => {
+        const balustrade = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.34, 0.46), libCreamMat);
+        balustrade.position.set(bx, 0.34, porchZ + 0.04);
+        balustrade.rotation.x = 0.42;
+        libBuilding.add(balustrade);
+      });
+
+      // 入口大門（六格立體木門）
+      const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.86, 0.08), libWoodDarkMat);
+      doorFrame.position.set(0, 0.88, bD / 2 + 0.02);
+      libBuilding.add(doorFrame);
+
+      [-0.12, 0.12].forEach(dx => {
+        [0.64, 0.88, 1.12].forEach(dy => {
+          const panel = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.03), libRoofBrownMat);
+          panel.position.set(dx, dy, bD / 2 + 0.065);
+          libBuilding.add(panel);
+        });
+      });
+
+      // 入口兩根米白圓柱與雨棚頂板
+      [-0.42, 0.42].forEach(cx => {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.88, 12), libCreamMat);
+        col.position.set(cx, 0.90, porchZ + 0.14);
+        col.castShadow = true;
+        libBuilding.add(col);
+      });
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.12, 0.56), libCreamMat);
+      canopy.position.set(0, 1.38, porchZ - 0.02);
+      canopy.castShadow = true;
+      libBuilding.add(canopy);
+
+      // 6. 雨棚上方：五本彩色立體大書（黃、藍、綠、紅、天藍）
+      const bigBookColors = [0xF5B82E, 0x60A5FA, 0x4ADE80, 0xF87171, 0x7DD3FC];
+      bigBookColors.forEach((col, idx) => {
+        const bkGroup = new THREE.Group();
+        const bx = -0.34 + idx * 0.17;
+        bkGroup.position.set(bx, 1.72, porchZ - 0.03);
+
+        const coverMat = SharedPool.getMaterial('MeshStandardMaterial', { color: col, roughness: 0.45 });
+        // 書脊與前後封面
+        const spine = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.56, 0.04), coverMat);
+        spine.position.z = 0.20;
+        bkGroup.add(spine);
+
+        [-0.065, 0.065].forEach(cx => {
+          const board = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.56, 0.42), coverMat);
+          board.position.x = cx;
+          bkGroup.add(board);
+        });
+
+        // 內頁白紙塊
+        const pages = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.52, 0.39), libPageCreamMat);
+        pages.position.z = -0.01;
+        bkGroup.add(pages);
+
+        bkGroup.castShadow = true;
+        libBuilding.add(bkGroup);
+      });
+
+      // 7. 藍色格子木框窗生成函式
+      function createLibWindow(w = 0.34, h = 0.52) {
+        const win = new THREE.Group();
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), libWoodDarkMat);
+        win.add(frame);
+
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(w - 0.07, h - 0.07, 0.06), libWinBlueMat);
+        win.add(glass);
+
+        // 十字窗櫺
+        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.025, h - 0.06, 0.07), libWoodDarkMat);
+        win.add(vBar);
+        [-h * 0.16, h * 0.16].forEach(hy => {
+          const hBar = new THREE.Mesh(new THREE.BoxGeometry(w - 0.06, 0.025, 0.07), libWoodDarkMat);
+          hBar.position.y = hy;
+          win.add(hBar);
+        });
+        return win;
+      }
+
+      // 正面左右上下共 8 扇窗
+      [-1.12, -0.72, 0.72, 1.12].forEach(wx => {
+        [0.92, 1.88].forEach(wy => {
+          const wFront = createLibWindow(0.32, 0.50);
+          wFront.position.set(wx, wy, bD / 2 + 0.015);
+          libBuilding.add(wFront);
+        });
+      });
+
+      // 左右兩側牆面各 2 層 × 4 扇長窗
+      [-0.75, -0.25, 0.25, 0.75].forEach(wz => {
+        [0.92, 1.88].forEach(wy => {
+          [-bW / 2 - 0.015, bW / 2 + 0.015].forEach(sx => {
+            const wSide = createLibWindow(0.30, 0.50);
+            wSide.rotation.y = Math.PI / 2;
+            wSide.position.set(sx, wy, wz);
+            libBuilding.add(wSide);
+          });
+        });
+      });
+
+      // 8. 門口兩側圓錐小綠樹
+      [-1.08, 1.08].forEach(tx => {
+        const treeGroup = new THREE.Group();
+        treeGroup.position.set(tx, 0.20, porchZ + 0.16);
+
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.22, 8), libWoodDarkMat);
+        trunk.position.y = 0.11;
+        treeGroup.add(trunk);
+
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.72, 12), libGrassMat);
+        cone.position.y = 0.54;
+        cone.castShadow = true;
+        treeGroup.add(cone);
+
+        libBuilding.add(treeGroup);
+      });
+
+      // 9. 統一朝向角度（0.55 弧度，與優良公民神殿、森林小木屋、福德神廟方位一致）
+      libBuilding.rotation.y = 0.55;
+      libBuilding.scale.setScalar(1.08);
+
+      stageReadingDome.add(libBuilding);
       stageReadingDome.position.set(0, 0, 0.2);
       stageReadingDome.visible = false;
       parentGroup.add(stageReadingDome);
-    }
 
     // ==========================================
     // 📚 閱讀島：建設階段外觀與抽屜進度即時刷新
