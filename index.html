@@ -6496,7 +6496,7 @@ function createCivicsLandmark() {
       });
 
       // ==========================================
-      // 3. 伸長脖頸與微笑大眼龜頭（無帽子、無領巾，還原純粹神韻）
+      // 3. 伸長脖頸與柔和漸層微笑龜頭（無拼接鋸齒、無露眼白）
       // ==========================================
       const neckCurve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(0, 0.85, 0.95),
@@ -6511,62 +6511,105 @@ function createCivicsLandmark() {
       const headGroup = new THREE.Group();
       headGroup.position.set(0, 1.44, 1.62);
 
-      // 藍綠上頭顱
-      const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.54, 20, 16), skinTealMat);
-      cranium.scale.set(1.04, 0.92, 1.12);
-      cranium.castShadow = true;
-      headGroup.add(cranium);
+      // 🎨 用 Canvas 繪製一體成形的「藍綠＋暖米黃鼻吻＋橘粉腮紅」臉部漸層貼圖
+      const faceCvs = document.createElement('canvas');
+      faceCvs.width = 512;
+      faceCvs.height = 256;
+      const fCtx = faceCvs.getContext('2d');
 
-      // 暖米黃下顎與嘴吻部（營造附圖漸層柔和嘴型）
-      const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 14), muzzleCreamMat);
-      muzzle.scale.set(1.02, 0.68, 1.08);
-      muzzle.position.set(0, -0.14, 0.10);
-      headGroup.add(muzzle);
+      // 1. 基底：柔和的藍綠色龜膚
+      fCtx.fillStyle = '#63897E';
+      fCtx.fillRect(0, 0, 512, 256);
 
-      // 雙頰暖橘紅暈
-      [-0.36, 0.36].forEach(cx => {
-        const blush = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), cheekWarmMat);
-        blush.scale.set(0.9, 0.6, 0.5);
-        blush.position.set(cx, -0.06, 0.44);
-        headGroup.add(blush);
+      // 2. 頭頂鱗片紋理
+      fCtx.strokeStyle = 'rgba(42, 62, 56, 0.35)';
+      fCtx.lineWidth = 3;
+      for (let sx = 190; sx <= 320; sx += 28) {
+        for (let sy = 20; sy <= 75; sy += 22) {
+          fCtx.beginPath();
+          fCtx.ellipse(sx + (sy % 44 === 0 ? 12 : 0), sy, 14, 10, 0, 0, Math.PI * 2);
+          fCtx.stroke();
+        }
+      }
+
+      // 3. 正臉中央（UV U=0.25 處對應 SphereGeometry 的 +Z 正前方）：暖米黃鼻樑與嘴吻漸層
+      const muzzleGrad = fCtx.createRadialGradient(128, 138, 12, 128, 138, 88);
+      muzzleGrad.addColorStop(0.0, 'rgba(235, 214, 168, 0.98)');
+      muzzleGrad.addColorStop(0.55, 'rgba(218, 198, 152, 0.72)');
+      muzzleGrad.addColorStop(1.0, 'rgba(99, 137, 126, 0.0)');
+      fCtx.fillStyle = muzzleGrad;
+      fCtx.beginPath();
+      fCtx.arc(128, 138, 92, 0, Math.PI * 2);
+      fCtx.fill();
+
+      // 4. 左右臉頰：柔和暈開的暖橘粉紅暈（取代原本突兀的幾何圓球）
+      [68, 188].forEach(bx => {
+        const blushGrad = fCtx.createRadialGradient(bx, 144, 4, bx, 144, 28);
+        blushGrad.addColorStop(0.0, 'rgba(232, 154, 118, 0.85)');
+        blushGrad.addColorStop(0.6, 'rgba(224, 148, 112, 0.35)');
+        blushGrad.addColorStop(1.0, 'rgba(99, 137, 126, 0.0)');
+        fCtx.fillStyle = blushGrad;
+        fCtx.beginPath();
+        fCtx.arc(bx, 144, 28, 0, Math.PI * 2);
+        fCtx.fill();
       });
 
-      // 兩顆小小鼻孔
-      [-0.06, 0.06].forEach(nx => {
-        const nostril = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), leatherStrapMat);
-        nostril.position.set(nx, 0.04, 0.58);
+      const faceTex = new THREE.CanvasTexture(faceCvs);
+      const smoothHeadMat = new THREE.MeshStandardMaterial({
+        map: faceTex,
+        roughness: 0.62
+      });
+
+      // 單一完整流線型頭顱（旋轉 Y 軸 -PI/2 讓贴圖 U=0.25 精準對齊正前方 +Z）
+      const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.55, 28, 22), smoothHeadMat);
+      headSphere.rotation.y = -Math.PI / 2;
+      headSphere.scale.set(1.12, 0.92, 1.04); // 橫向略寬、嘴吻微前凸的圓潤嬰兒肥比例
+      headSphere.castShadow = true;
+      headGroup.add(headSphere);
+
+      // 兩顆小巧微凹鼻孔（貼合在暖米黃鼻頭上）
+      [-0.055, 0.055].forEach(nx => {
+        const nostril = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), leatherStrapMat);
+        nostril.scale.set(0.8, 1.2, 0.5);
+        nostril.position.set(nx, 0.04, 0.605);
         headGroup.add(nostril);
       });
 
-      // 眉弓凸起與亮晶晶大黑眼珠＋眼眶
-      [-0.26, 0.26].forEach(ex => {
-        const brow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), skinTealMat);
-        brow.scale.set(1.1, 0.7, 0.9);
-        brow.position.set(ex, 0.18, 0.44);
+      // 溫柔圓潤的深棕大眼睛（移除露白眼眶，只留深邃瞳孔與雙高光點）
+      [-0.25, 0.25].forEach(ex => {
+        // 柔和的眉骨弧線
+        const brow = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.032, 8, 16, Math.PI * 0.85), skinTealMat);
+        brow.position.set(ex, 0.11, 0.49);
+        brow.rotation.z = Math.PI * 0.075;
+        brow.rotation.y = ex > 0 ? 0.35 : -0.35;
         headGroup.add(brow);
 
-        const eyeSocket = new THREE.Mesh(new THREE.SphereGeometry(0.155, 14, 12), muzzleCreamMat);
-        eyeSocket.position.set(ex, 0.10, 0.47);
-        headGroup.add(eyeSocket);
-
-        const eyeBall = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 12), eyeDarkMat);
-        eyeBall.position.set(ex, 0.10, 0.50);
+        // 深黑棕大眼珠（飽滿佔滿眼眶，眼神溫和無辜）
+        const eyeBall = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 14), eyeDarkMat);
+        eyeBall.scale.set(1.0, 1.05, 0.82);
+        eyeBall.position.set(ex, 0.09, 0.51);
         headGroup.add(eyeBall);
 
-        const shineBig = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), eyeWhiteMat);
-        shineBig.position.set(ex - 0.035, 0.14, 0.62);
+        // 左上方大高光點
+        const shineBig = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), eyeWhiteMat);
+        shineBig.position.set(ex - 0.035, 0.13, 0.61);
         headGroup.add(shineBig);
+
+        // 右下方小反光點
+        const shineSmall = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), eyeWhiteMat);
+        shineSmall.position.set(ex + 0.035, 0.05, 0.615);
+        headGroup.add(shineSmall);
       });
 
-      // 長長的弧形微笑嘴線
+      // 細緻自然的微笑嘴線（緊貼在暖米黃嘴部曲面上，兩端微翹出可愛嘴角窩）
       const smileCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.34, -0.10, 0.44),
-        new THREE.Vector3(-0.16, -0.20, 0.58),
-        new THREE.Vector3( 0.00, -0.22, 0.61),
-        new THREE.Vector3( 0.16, -0.20, 0.58),
-        new THREE.Vector3( 0.34, -0.10, 0.44)
+        new THREE.Vector3(-0.27, -0.09, 0.50),
+        new THREE.Vector3(-0.14, -0.16, 0.585),
+        new THREE.Vector3( 0.00, -0.175, 0.605),
+        new THREE.Vector3( 0.14, -0.16, 0.585),
+        new THREE.Vector3( 0.27, -0.09, 0.50)
       ]);
-      const smileLine = new THREE.Mesh(new THREE.TubeGeometry(smileCurve, 16, 0.016, 6, false), leatherStrapMat);
+      const smileLine = new THREE.Mesh(new THREE.TubeGeometry(smileCurve, 18, 0.011, 6, false), leatherStrapMat);
       headGroup.add(smileLine);
 
       turtleModel.add(headGroup);
