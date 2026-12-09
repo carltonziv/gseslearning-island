@@ -6652,7 +6652,7 @@ function createCivicsLandmark() {
       packGroup.add(lanternGroup);
       turtleModel.add(packGroup);
 
-      // 「Adventure Awaits」木牌旗幟（插在龜殼右後方）
+      // 「大富翁」繁體中文木牌旗幟（插在龜殼右後方）
       const flagGroup = new THREE.Group();
       flagGroup.position.set(-0.62, 1.65, -0.92);
       flagGroup.rotation.set(-0.12, 0.25, 0.12);
@@ -6671,12 +6671,13 @@ function createCivicsLandmark() {
       fCtx.strokeStyle = '#8C6239';
       fCtx.lineWidth = 8;
       fCtx.strokeRect(4, 4, 248, 136);
-      fCtx.font = 'bold 34px "Comic Sans MS", "PingFang TC", sans-serif';
+
+      // 繪製清晰醒目的「大富翁」三個繁體中文字
+      fCtx.font = '900 62px "PingFang TC", "Microsoft JhengHei", sans-serif';
       fCtx.textAlign = 'center';
       fCtx.textBaseline = 'middle';
       fCtx.fillStyle = '#3E2723';
-      fCtx.fillText('Adventure', 128, 50);
-      fCtx.fillText('Awaits 🌿', 128, 98);
+      fCtx.fillText('大富翁', 128, 74);
 
       const flagTex = new THREE.CanvasTexture(flagCvs);
       const flagBoard = new THREE.Mesh(
