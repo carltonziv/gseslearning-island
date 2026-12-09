@@ -9486,9 +9486,18 @@ let cabinBuilders = [];
       document.getElementById('npc-dlg-role').textContent = npcInfo.role;
       document.getElementById('npc-dlg-input').value = '';
 
-      const playerKey = (currentStudent && currentStudent.gender === 'girl') ? 'player_girl' : 'player_boy';
       const leftImg = document.getElementById('portrait-left-img');
-      if (leftImg) leftImg.src = PORTRAIT_DIR + PORTRAIT_FILES[playerKey];
+      if (leftImg) {
+        const pGender = (currentStudent && currentStudent.gender === 'girl') ? 'girl' : 'boy';
+        const pHair = (currentStudent && currentStudent.hairStyle) ? currentStudent.hairStyle : 'short';
+        const fallbackSrc = PORTRAIT_DIR + (pGender === 'girl' ? PORTRAIT_FILES.player_girl : PORTRAIT_FILES.player_boy);
+        
+        leftImg.onerror = function() {
+          this.onerror = null;
+          this.src = fallbackSrc;
+        };
+        leftImg.src = `${PORTRAIT_DIR}player_${pGender}_${pHair}.png`;
+      }
 
       const npcKey = PORTRAIT_FILES[npcInfo.portraitKey] ? npcInfo.portraitKey : 'ranger';
       const rightImg = document.getElementById('portrait-right-img');
@@ -14800,7 +14809,10 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       const query = new URLSearchParams({
         seat: String(currentStudent.seatNumber),
         name: String(currentStudent.name || '小探險家'),
-        coins: String(currentStudentCoins || 0)
+        avatar: String(currentStudent.avatar || '🐺'),
+        gender: String(currentStudent.gender || 'boy'),
+        hairStyle: String(currentStudent.hairStyle || 'short'),
+        buildEnergy: String(natSciBuildEnergy || 0)
       });
 
       const iframe = document.getElementById('shop-iframe');
