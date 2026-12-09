@@ -6404,398 +6404,267 @@ function createCivicsLandmark() {
       const group = new THREE.Group();
       const turtleModel = new THREE.Group();
 
-      // 專屬材質庫（嫩綠龜膚、橄欖綠龜甲、米白腹甲、探險帽、藍領巾、白牆藍瓦屋）
-      const skinGreenMat   = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xA3BE8C, roughness: 0.72 });
-      const cheekPinkMat   = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF4A29E, roughness: 0.8 });
-      const clawIvoryMat   = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xEFE6D5, roughness: 0.6 });
-      const shellOliveMat  = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x4F633B, roughness: 0.78, flatShading: true });
-      const shellPlateMat  = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x647A4B, roughness: 0.72, flatShading: true });
-      const plastronMat    = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xDFD3B8, roughness: 0.75 });
-      const hatBeigeMat    = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xE5D3B3, roughness: 0.75 });
-      const hatBandMat     = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x7A6248, roughness: 0.8 });
-      const scarfBlueMat   = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x4B6B88, roughness: 0.78 });
-      const leatherMat     = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x6E4730, roughness: 0.72 });
-      const brassGoldMat   = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xD4A84F, metalness: 0.75, roughness: 0.25 });
-      const cabinCreamMat  = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF3ECE0, roughness: 0.72 });
-      const cabinWoodMat   = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x8C6239, roughness: 0.8 });
-      const roofSlateMat   = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x4E6E7E, roughness: 0.68, flatShading: true });
-      const doorBlueMat    = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x3B6E8C, roughness: 0.55 });
-      const brickChimMat   = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xC8B598, roughness: 0.85, flatShading: true });
-      const leafGreenMat   = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x5C8244, roughness: 0.7 });
-      const lanternGlowMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFEF08A, emissive: 0xF59E0B, emissiveIntensity: 0.9 });
-      const eyeBlackMat    = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x111827, roughness: 0.15 });
-      const eyeWhiteMat    = SharedPool.getMaterial('MeshBasicMaterial', { color: 0xFFFFFF });
+      // 1. 程序化繪製深灰龜甲年輪紋理貼圖（還原附圖的細膩龜殼刻紋）
+      const shellCvs = document.createElement('canvas');
+      shellCvs.width = 256;
+      shellCvs.height = 256;
+      const sCtx = shellCvs.getContext('2d');
+      sCtx.fillStyle = '#3B4248';
+      sCtx.fillRect(0, 0, 256, 256);
+      sCtx.strokeStyle = '#252A2E';
+      sCtx.lineWidth = 3;
+      for (let r = 18; r < 140; r += 16) {
+        sCtx.beginPath();
+        sCtx.ellipse(128, 128, r * 1.1, r * 0.85, 0, 0, Math.PI * 2);
+        sCtx.stroke();
+      }
+      const shellTex = new THREE.CanvasTexture(shellCvs);
+
+      // 專屬材質庫（藍綠龜膚、暖黃嘴吻、深灰龜殼、暖棕腹甲、焦糖皮革與睡袋）
+      const skinTealMat     = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x5B7D73, roughness: 0.68 });
+      const muzzleCreamMat  = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xD2C49E, roughness: 0.65 });
+      const cheekWarmMat    = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xC88A6B, roughness: 0.75 });
+      const clawTanMat      = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xC49A6C, roughness: 0.55 });
+      const shellCharcoalMat= new THREE.MeshStandardMaterial({ map: shellTex, roughness: 0.72 });
+      const shellRimMat     = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x475057, roughness: 0.78 });
+      const plastronBrownMat= SharedPool.getMaterial('MeshStandardMaterial', { color: 0x9C6B43, roughness: 0.75 });
+      const leatherMainMat  = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x8F623E, roughness: 0.58 });
+      const leatherStrapMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x6E472B, roughness: 0.62 });
+      const bedrollKhakiMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xC79E74, roughness: 0.72 });
+      const buckleMetalMat  = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x94A3B8, metalness: 0.8, roughness: 0.25 });
+      const eyeDarkMat      = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x111827, roughness: 0.12 });
+      const eyeWhiteMat     = SharedPool.getMaterial('MeshBasicMaterial', { color: 0xFFFFFF });
 
       // ==========================================
-      // 1. 烏龜身體、龜甲與腹甲 (朝向 +Z 為正前方)
+      // 1. 暖棕厚實腹甲與高聳深灰岩紋龜殼
       // ==========================================
-      // 米白腹甲
-      const plastron = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.02, 0.34, 14), plastronMat);
-      plastron.scale.set(0.95, 1.0, 1.24);
-      plastron.position.set(0, 0.62, -0.05);
+      // 腹甲主體（前緣微翹護胸）
+      const plastron = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 0.94, 0.34, 16), plastronBrownMat);
+      plastron.scale.set(0.92, 1.0, 1.28);
+      plastron.position.set(0, 0.68, -0.05);
+      plastron.rotation.x = -0.06;
       plastron.castShadow = true;
       turtleModel.add(plastron);
 
-      // 橄欖綠主龜殼穹頂
+      // 龜殼裙邊（甲緣環圈）
+      const shellSkirt = new THREE.Mesh(new THREE.TorusGeometry(1.04, 0.13, 10, 24), shellRimMat);
+      shellSkirt.rotation.x = Math.PI / 2 - 0.06;
+      shellSkirt.scale.set(0.94, 1.28, 1.0);
+      shellSkirt.position.set(0, 0.86, -0.06);
+      shellSkirt.castShadow = true;
+      turtleModel.add(shellSkirt);
+
+      // 高聳圓潤主龜殼穹頂
       const shellDome = new THREE.Mesh(
-        new THREE.SphereGeometry(1.22, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52),
-        shellOliveMat
+        new THREE.SphereGeometry(1.16, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.54),
+        shellCharcoalMat
       );
-      shellDome.scale.set(0.98, 0.86, 1.26);
-      shellDome.position.set(0, 0.74, -0.08);
+      shellDome.scale.set(0.95, 0.96, 1.26);
+      shellDome.position.set(0, 0.84, -0.08);
       shellDome.castShadow = true;
       shellDome.receiveShadow = true;
       turtleModel.add(shellDome);
 
-      // 龜甲六角鱗甲塊裝飾
-      [
-        [0, 1.72, -0.08, 0.42],
-        [-0.78, 1.26,  0.35, 0.34],
-        [ 0.78, 1.26,  0.35, 0.34],
-        [-0.78, 1.26, -0.52, 0.34],
-        [ 0.78, 1.26, -0.52, 0.34]
-      ].forEach(([px, py, pz, pr]) => {
-        const scute = new THREE.Mesh(new THREE.CylinderGeometry(pr * 0.78, pr, 0.12, 6), shellPlateMat);
-        scute.position.set(px, py, pz);
-        scute.rotation.z = px > 0 ? -0.45 : (px < 0 ? 0.45 : 0);
-        turtleModel.add(scute);
-      });
-
-      // 四隻粗壯象腿與三顆米白小腳趾
-      const legCoords = [
-        { x: -0.78, z:  0.76, ry:  0.18 },
-        { x:  0.78, z:  0.76, ry: -0.18 },
-        { x: -0.76, z: -0.78, ry:  0.12 },
-        { x:  0.76, z: -0.78, ry: -0.12 }
+      // ==========================================
+      // 2. 四隻粗壯陸龜腳掌與四顆圓潤爪趾
+      // ==========================================
+      const legConfigs = [
+        { x: -0.74, z:  0.82, ry:  0.16, rx: -0.08 },
+        { x:  0.74, z:  0.82, ry: -0.16, rx: -0.08 },
+        { x: -0.72, z: -0.82, ry:  0.10, rx:  0.06 },
+        { x:  0.72, z: -0.82, ry: -0.10, rx:  0.06 }
       ];
-      legCoords.forEach(lc => {
+      legConfigs.forEach(lc => {
         const legGroup = new THREE.Group();
         legGroup.position.set(lc.x, 0, lc.z);
-        legGroup.rotation.y = lc.ry;
+        legGroup.rotation.set(lc.rx, lc.ry, 0);
 
-        const legCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.33, 0.68, 12), skinGreenMat);
-        legCyl.position.y = 0.34;
+        const legCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 0.78, 14), skinTealMat);
+        legCyl.position.y = 0.39;
         legCyl.castShadow = true;
         legGroup.add(legCyl);
 
-        [-0.14, 0, 0.14].forEach(tx => {
-          const toe = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), clawIvoryMat);
-          toe.scale.set(0.9, 0.75, 1.25);
-          toe.position.set(tx, 0.06, 0.31);
+        // 4 顆排列整齊的圓潤小腳趾
+        [-0.18, -0.06, 0.06, 0.18].forEach((tx, idx) => {
+          const toe = new THREE.Mesh(new THREE.SphereGeometry(0.068, 8, 8), clawTanMat);
+          toe.scale.set(0.85, 0.8, 1.3);
+          const zCurve = (idx === 1 || idx === 2) ? 0.32 : 0.28;
+          toe.position.set(tx, 0.06, zCurve);
           legGroup.add(toe);
         });
         turtleModel.add(legGroup);
       });
 
       // ==========================================
-      // 2. 可愛大眼龜頭、探險漁夫帽與藍色領巾
+      // 3. 伸長脖頸與微笑大眼龜頭（無帽子、無領巾，還原純粹神韻）
       // ==========================================
+      const neckCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.85, 0.95),
+        new THREE.Vector3(0, 1.06, 1.32),
+        new THREE.Vector3(0, 1.34, 1.54)
+      ]);
+      const neckGeo = new THREE.TubeGeometry(neckCurve, 14, 0.29, 12, false);
+      const neckMesh = new THREE.Mesh(neckGeo, skinTealMat);
+      neckMesh.castShadow = true;
+      turtleModel.add(neckMesh);
+
       const headGroup = new THREE.Group();
-      headGroup.position.set(0, 1.05, 1.48);
+      headGroup.position.set(0, 1.44, 1.62);
 
-      // 圓潤頭部與雙頰腮紅
-      const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.62, 18, 14), skinGreenMat);
-      headSphere.scale.set(1.04, 0.94, 1.08);
-      headSphere.castShadow = true;
-      headGroup.add(headSphere);
+      // 藍綠上頭顱
+      const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.54, 20, 16), skinTealMat);
+      cranium.scale.set(1.04, 0.92, 1.12);
+      cranium.castShadow = true;
+      headGroup.add(cranium);
 
-      [-0.38, 0.38].forEach(cx => {
-        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), cheekPinkMat);
-        cheek.scale.set(1.0, 0.65, 0.5);
-        cheek.position.set(cx, -0.08, 0.48);
-        headGroup.add(cheek);
+      // 暖米黃下顎與嘴吻部（營造附圖漸層柔和嘴型）
+      const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 14), muzzleCreamMat);
+      muzzle.scale.set(1.02, 0.68, 1.08);
+      muzzle.position.set(0, -0.14, 0.10);
+      headGroup.add(muzzle);
+
+      // 雙頰暖橘紅暈
+      [-0.36, 0.36].forEach(cx => {
+        const blush = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), cheekWarmMat);
+        blush.scale.set(0.9, 0.6, 0.5);
+        blush.position.set(cx, -0.06, 0.44);
+        headGroup.add(blush);
       });
 
-      // 亮晶晶大黑眼珠＋雙層高光
-      [-0.27, 0.27].forEach(ex => {
-        const eyeBall = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 12), eyeBlackMat);
-        eyeBall.position.set(ex, 0.08, 0.54);
+      // 兩顆小小鼻孔
+      [-0.06, 0.06].forEach(nx => {
+        const nostril = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), leatherStrapMat);
+        nostril.position.set(nx, 0.04, 0.58);
+        headGroup.add(nostril);
+      });
+
+      // 眉弓凸起與亮晶晶大黑眼珠＋眼眶
+      [-0.26, 0.26].forEach(ex => {
+        const brow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), skinTealMat);
+        brow.scale.set(1.1, 0.7, 0.9);
+        brow.position.set(ex, 0.18, 0.44);
+        headGroup.add(brow);
+
+        const eyeSocket = new THREE.Mesh(new THREE.SphereGeometry(0.155, 14, 12), muzzleCreamMat);
+        eyeSocket.position.set(ex, 0.10, 0.47);
+        headGroup.add(eyeSocket);
+
+        const eyeBall = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 12), eyeDarkMat);
+        eyeBall.position.set(ex, 0.10, 0.50);
         headGroup.add(eyeBall);
 
-        const shineBig = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), eyeWhiteMat);
-        shineBig.position.set(ex - 0.04, 0.13, 0.66);
+        const shineBig = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), eyeWhiteMat);
+        shineBig.position.set(ex - 0.035, 0.14, 0.62);
         headGroup.add(shineBig);
-
-        const shineSmall = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), eyeWhiteMat);
-        shineSmall.position.set(ex + 0.04, 0.04, 0.67);
-        headGroup.add(shineSmall);
       });
 
-      // 微笑嘴角曲線
-      const smileCurve = new THREE.QuadraticBezierCurve3(
-        new THREE.Vector3(-0.22, -0.15, 0.58),
-        new THREE.Vector3(0, -0.24, 0.65),
-        new THREE.Vector3(0.22, -0.15, 0.58)
-      );
-      const smileTube = new THREE.Mesh(new THREE.TubeGeometry(smileCurve, 12, 0.018, 6, false), hatBandMat);
-      headGroup.add(smileTube);
+      // 長長的弧形微笑嘴線
+      const smileCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.34, -0.10, 0.44),
+        new THREE.Vector3(-0.16, -0.20, 0.58),
+        new THREE.Vector3( 0.00, -0.22, 0.61),
+        new THREE.Vector3( 0.16, -0.20, 0.58),
+        new THREE.Vector3( 0.34, -0.10, 0.44)
+      ]);
+      const smileLine = new THREE.Mesh(new THREE.TubeGeometry(smileCurve, 16, 0.016, 6, false), leatherStrapMat);
+      headGroup.add(smileLine);
 
-      // 米色探險帽＋帽帶＋小綠葉裝飾
-      const hatGroup = new THREE.Group();
-      hatGroup.position.set(0, 0.42, -0.04);
-      hatGroup.rotation.x = -0.16;
-
-      const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.86, 0.07, 20), hatBeigeMat);
-      hatBrim.scale.set(1.05, 1.0, 1.12);
-      hatBrim.castShadow = true;
-      hatGroup.add(hatBrim);
-
-      const hatCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.54, 0.36, 18), hatBeigeMat);
-      hatCrown.position.y = 0.20;
-      hatCrown.castShadow = true;
-      hatGroup.add(hatCrown);
-
-      const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.545, 0.555, 0.08, 18), hatBandMat);
-      hatBand.position.y = 0.07;
-      hatGroup.add(hatBand);
-
-      // 帽帶側邊兩片小綠葉
-      [0.15, -0.25].forEach((rotZ, idx) => {
-        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), leafGreenMat);
-        leaf.scale.set(1.3, 0.35, 0.65);
-        leaf.position.set(-0.54, 0.14 + idx * 0.06, 0.12 + idx * 0.08);
-        leaf.rotation.z = rotZ;
-        hatGroup.add(leaf);
-      });
-      headGroup.add(hatGroup);
       turtleModel.add(headGroup);
 
-      // 頸部藍色探險領巾與胸前領巾結
-      const scarfCollar = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.11, 10, 20), scarfBlueMat);
-      scarfCollar.rotation.x = Math.PI / 2 - 0.32;
-      scarfCollar.position.set(0, 0.86, 1.16);
-      turtleModel.add(scarfCollar);
+      // ==========================================
+      // 4. 龜殼背負系統：兩捲並列睡袋捲 ＋ 左右立體皮革側背包 ＋ 胸背帶
+      // ==========================================
+      // (A) 龜殼頂部：兩捲前後並排的卡其色探險睡袋捲（帶皮革捆紮束帶）
+      [0.22, -0.28].forEach((rz, rIdx) => {
+        const rollGroup = new THREE.Group();
+        const rollY = (rIdx === 0) ? 1.94 : 1.98;
+        rollGroup.position.set(0, rollY, rz);
+        rollGroup.rotation.x = rIdx === 0 ? 0.12 : -0.15;
 
-      const scarfKnot = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), scarfBlueMat);
-      scarfKnot.position.set(0, 0.62, 1.62);
-      turtleModel.add(scarfKnot);
+        const rollCylGeo = new THREE.CylinderGeometry(0.21, 0.21, 1.32, 16);
+        rollCylGeo.rotateZ(Math.PI / 2);
+        const rollCyl = new THREE.Mesh(rollCylGeo, bedrollKhakiMat);
+        rollCyl.castShadow = true;
+        rollGroup.add(rollCyl);
 
-      [-0.08, 0.08].forEach((sx, idx) => {
-        const scarfTail = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.32, 6), scarfBlueMat);
-        scarfTail.position.set(sx, 0.44, 1.64);
-        scarfTail.rotation.z = idx === 0 ? 0.22 : -0.22;
-        scarfTail.rotation.x = 0.15;
-        turtleModel.add(scarfTail);
+        // 捲筒兩端同心螺旋紋理圈
+        [-0.665, 0.665].forEach(endX => {
+          const spiralRing = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.018, 6, 14), leatherStrapMat);
+          spiralRing.rotation.y = Math.PI / 2;
+          spiralRing.position.x = endX;
+          rollGroup.add(spiralRing);
+        });
+
+        // 兩條深棕皮革捆紮束帶
+        [-0.36, 0.36].forEach(bx => {
+          const strapLoop = new THREE.Mesh(new THREE.TorusGeometry(0.218, 0.026, 8, 16), leatherStrapMat);
+          strapLoop.rotation.y = Math.PI / 2;
+          strapLoop.position.x = bx;
+          rollGroup.add(strapLoop);
+        });
+
+        turtleModel.add(rollGroup);
       });
 
-      // ==========================================
-      // 3. 龜殼背帶、羅盤包與尾端行囊（睡袋＋提燈＋旗幟）
-      // ==========================================
-      // 皮革胸背帶與右側圓形金色羅盤包
-      const strapRing = new THREE.Mesh(new THREE.TorusGeometry(1.16, 0.065, 8, 24), leatherMat);
-      strapRing.scale.set(0.96, 0.72, 1.0);
-      strapRing.position.set(0, 0.88, 0.54);
-      strapRing.rotation.x = 0.38;
-      turtleModel.add(strapRing);
-
-      const compassPouch = new THREE.Group();
-      compassPouch.position.set(1.12, 0.62, 0.56);
-      compassPouch.rotation.y = Math.PI / 2 - 0.25;
-
-      const pouchBag = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.30, 0.16, 14), leatherMat);
-      pouchBag.rotation.x = Math.PI / 2;
-      compassPouch.add(pouchBag);
-
-      const compassRim = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.04, 16), brassGoldMat);
-      compassRim.rotation.x = Math.PI / 2;
-      compassRim.position.z = 0.08;
-      compassPouch.add(compassRim);
-
-      const compassDial = new THREE.Mesh(new THREE.CircleGeometry(0.18, 16), cabinCreamMat);
-      compassDial.position.z = 0.102;
-      compassPouch.add(compassDial);
-
-      const needle1 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.28, 0.01), hatBandMat);
-      needle1.position.z = 0.106;
-      compassPouch.add(needle1);
-      const needle2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.03, 0.01), hatBandMat);
-      needle2.position.z = 0.106;
-      compassPouch.add(needle2);
-      turtleModel.add(compassPouch);
-
-      // 龜殼後方大探險背包、捲起藍色睡袋與懸掛小提燈
-      const packGroup = new THREE.Group();
-      packGroup.position.set(0, 1.18, -1.32);
-
-      const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.66, 0.48), leatherMat);
-      backpack.castShadow = true;
-      packGroup.add(backpack);
-
-      // 睡袋捲筒（橫放於背包上方）
-      const bedrollGeo = new THREE.CylinderGeometry(0.21, 0.21, 0.96, 14);
-      bedrollGeo.rotateZ(Math.PI / 2);
-      const bedroll = new THREE.Mesh(bedrollGeo, scarfBlueMat);
-      bedroll.position.set(0, 0.46, 0.02);
-      bedroll.castShadow = true;
-      packGroup.add(bedroll);
-
-      [-0.26, 0.26].forEach(bx => {
-        const strap = new THREE.Mesh(new THREE.TorusGeometry(0.218, 0.022, 6, 14), leatherMat);
-        strap.rotation.y = Math.PI / 2;
-        strap.position.set(bx, 0.46, 0.02);
-        packGroup.add(strap);
-      });
-
-      // 背包後方發光小提燈
-      const lanternGroup = new THREE.Group();
-      lanternGroup.position.set(0, -0.16, -0.34);
-      const lanternCap = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.10, 8), hatBandMat);
-      lanternCap.position.y = 0.12;
-      lanternGroup.add(lanternCap);
-
-      const lanternBulb = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.16, 8), lanternGlowMat);
-      lanternGroup.add(lanternBulb);
-
-      const lanternBase = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.11, 0.05, 8), hatBandMat);
-      lanternBase.position.y = -0.10;
-      lanternGroup.add(lanternBase);
-      packGroup.add(lanternGroup);
-      turtleModel.add(packGroup);
-
-      // 「大富翁」繁體中文木牌旗幟（插在龜殼右後方）
-      const flagGroup = new THREE.Group();
-      flagGroup.position.set(-0.62, 1.65, -0.92);
-      flagGroup.rotation.set(-0.12, 0.25, 0.12);
-
-      const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.45, 8), cabinWoodMat);
-      flagPole.position.y = 0.55;
-      flagPole.castShadow = true;
-      flagGroup.add(flagPole);
-
-      const flagCvs = document.createElement('canvas');
-      flagCvs.width = 256;
-      flagCvs.height = 144;
-      const fCtx = flagCvs.getContext('2d');
-      fCtx.fillStyle = '#DFC9A6';
-      fCtx.fillRect(0, 0, 256, 144);
-      fCtx.strokeStyle = '#8C6239';
-      fCtx.lineWidth = 8;
-      fCtx.strokeRect(4, 4, 248, 136);
-
-      // 繪製清晰醒目的「大富翁」三個繁體中文字
-      fCtx.font = '900 62px "PingFang TC", "Microsoft JhengHei", sans-serif';
-      fCtx.textAlign = 'center';
-      fCtx.textBaseline = 'middle';
-      fCtx.fillStyle = '#3E2723';
-      fCtx.fillText('大富翁', 128, 74);
-
-      const flagTex = new THREE.CanvasTexture(flagCvs);
-      const flagBoard = new THREE.Mesh(
-        new THREE.BoxGeometry(0.96, 0.54, 0.04),
-        new THREE.MeshStandardMaterial({ map: flagTex, roughness: 0.75 })
-      );
-      flagBoard.position.set(-0.48, 0.92, 0);
-      flagBoard.castShadow = true;
-      flagGroup.add(flagBoard);
-      turtleModel.add(flagGroup);
-
-      // ==========================================
-      // 4. 龜背上的探險小木屋（白牆、灰藍瓦頂、圓拱藍門、煙囪與盆栽）
-      // ==========================================
-      const cabinGroup = new THREE.Group();
-      cabinGroup.position.set(0, 1.66, 0.05);
-
-      const cW = 1.18;
-      const cD = 1.24;
-
-      // 木棧陽台底座與立柱支撐
-      const deckFloor = new THREE.Mesh(new THREE.BoxGeometry(cW + 0.24, 0.10, cD + 0.42), cabinWoodMat);
-      deckFloor.position.set(0, 0.05, 0.14);
-      deckFloor.castShadow = true;
-      cabinGroup.add(deckFloor);
-
-      // 奶白色木屋牆體
-      const houseBox = new THREE.Mesh(new THREE.BoxGeometry(cW, 0.86, cD), cabinCreamMat);
-      houseBox.position.set(0, 0.52, 0);
-      houseBox.castShadow = true;
-      cabinGroup.add(houseBox);
-
-      // 四角深棕木框柱
-      [[-cW / 2, -cD / 2], [cW / 2, -cD / 2], [-cW / 2, cD / 2], [cW / 2, cD / 2]].forEach(([kx, kz]) => {
-        const beam = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.88, 0.08), cabinWoodMat);
-        beam.position.set(kx, 0.52, kz);
-        cabinGroup.add(beam);
-      });
-
-      // 三角山牆與灰藍色斜屋頂
-      const roofH = 0.62;
-      const gableS = new THREE.Shape();
-      gableS.moveTo(-cW / 2, 0);
-      gableS.lineTo(cW / 2, 0);
-      gableS.lineTo(0, roofH);
-      gableS.closePath();
-
-      const gableG = new THREE.ExtrudeGeometry(gableS, { depth: cD, bevelEnabled: false });
-      gableG.translate(0, 0, -cD / 2);
-      const gableM = new THREE.Mesh(gableG, cabinCreamMat);
-      gableM.position.y = 0.95;
-      cabinGroup.add(gableM);
-
-      // 山牆圓形十字氣窗
-      const roundVent = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 14), doorBlueMat);
-      roundVent.rotation.x = Math.PI / 2;
-      roundVent.position.set(0, 1.18, cD / 2 + 0.01);
-      cabinGroup.add(roundVent);
-
-      const ventRing = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 6, 16), cabinWoodMat);
-      ventRing.position.set(0, 1.18, cD / 2 + 0.03);
-      cabinGroup.add(ventRing);
-
-      // 灰藍斜瓦屋頂雙坡
-      const rHalfW = (cW + 0.24) / 2;
-      const rAngle = Math.atan2(roofH, rHalfW);
-      const rLen = Math.hypot(rHalfW, roofH) + 0.08;
+      // (B) 龜殼左右兩側：立體圓角皮革側背包（附翻蓋、束帶與金屬日字扣）
       [-1, 1].forEach(side => {
-        const rWing = new THREE.Mesh(new THREE.BoxGeometry(rLen, 0.08, cD + 0.24), roofSlateMat);
-        rWing.position.set(side * (rHalfW / 2), 0.95 + roofH / 2 + 0.02, 0);
-        rWing.rotation.z = side * -rAngle;
-        rWing.castShadow = true;
-        cabinGroup.add(rWing);
+        const bagGroup = new THREE.Group();
+        bagGroup.position.set(side * 1.04, 1.34, -0.26);
+        bagGroup.rotation.z = side * -0.24; // 順著龜殼弧度自然傾斜貼合
+
+        // 背包主袋身
+        const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.72, 0.76), leatherMainMat);
+        bagBody.castShadow = true;
+        bagGroup.add(bagBody);
+
+        // 頂部提把環
+        const topHandle = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.022, 6, 12, Math.PI), leatherStrapMat);
+        topHandle.rotation.y = Math.PI / 2;
+        topHandle.position.set(0, 0.36, 0);
+        bagGroup.add(topHandle);
+
+        // 圓弧包覆上翻蓋 (Flap)
+        const flap = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.80), leatherMainMat);
+        flap.position.set(side * 0.02, 0.24, 0);
+        bagGroup.add(flap);
+
+        const flapTrim = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.04, 0.81), leatherStrapMat);
+        flapTrim.position.set(side * 0.02, 0.10, 0);
+        bagGroup.add(flapTrim);
+
+        // 翻蓋中央垂直扣帶與金屬扣環
+        const centerBelt = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.44, 0.11), leatherStrapMat);
+        centerBelt.position.set(side * 0.22, 0.06, 0);
+        bagGroup.add(centerBelt);
+
+        const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.11, 0.14), buckleMetalMat);
+        buckle.position.set(side * 0.23, 0.04, 0);
+        bagGroup.add(buckle);
+
+        turtleModel.add(bagGroup);
       });
 
-      // 石砌煙囪
-      const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.66, 0.28), brickChimMat);
-      chimney.position.set(-0.34, 1.48, -0.26);
-      chimney.castShadow = true;
-      cabinGroup.add(chimney);
+      // (C) 貼合龜殼與胸前的皮革背負織帶（不穿模、不擋臉）
+      const chestHarness = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.055, 8, 24), leatherStrapMat);
+      chestHarness.scale.set(0.95, 0.72, 1.0);
+      chestHarness.position.set(0, 0.94, 0.56);
+      chestHarness.rotation.x = 0.42;
+      turtleModel.add(chestHarness);
 
-      const chimTop = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.36), brickChimMat);
-      chimTop.position.set(-0.34, 1.82, -0.26);
-      cabinGroup.add(chimTop);
-
-      // 正面圓拱形藍色木門與棕色門框
-      const doorArchFrame = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.07), cabinWoodMat);
-      doorArchFrame.position.set(0, 0.40, cD / 2 + 0.015);
-      cabinGroup.add(doorArchFrame);
-
-      const blueDoor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.56, 0.08), doorBlueMat);
-      blueDoor.position.set(0, 0.38, cD / 2 + 0.02);
-      cabinGroup.add(blueDoor);
-
-      // 左右側面方格小窗
-      [-cW / 2 - 0.015, cW / 2 + 0.015].forEach(wx => {
-        const sideWin = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.32, 0.34), doorBlueMat);
-        sideWin.position.set(wx, 0.54, 0.04);
-        cabinGroup.add(sideWin);
+      [-0.58, 0.58].forEach(sx => {
+        const shoulderCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(sx * 0.85, 0.92, 0.82),
+          new THREE.Vector3(sx * 1.15, 1.48, 0.42),
+          new THREE.Vector3(sx * 0.75, 1.92, 0.05)
+        ]);
+        const shoulderStrap = new THREE.Mesh(new THREE.TubeGeometry(shoulderCurve, 14, 0.045, 6, false), leatherStrapMat);
+        turtleModel.add(shoulderStrap);
       });
-
-      // 陽台小花盆與藤蔓綠葉點綴
-      [-0.44, 0.44].forEach(px => {
-        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.05, 0.12, 8), brickChimMat);
-        pot.position.set(px, 0.16, cD / 2 + 0.22);
-        cabinGroup.add(pot);
-
-        const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11, 0), leafGreenMat);
-        bush.position.set(px, 0.26, cD / 2 + 0.22);
-        cabinGroup.add(bush);
-      });
-
-      turtleModel.add(cabinGroup);
 
       // ==========================================
       // 5. 整體縮放與統一朝向角度（0.55 弧度，與其他地標同向）
       // ==========================================
-      turtleModel.scale.setScalar(1.38);
+      turtleModel.scale.setScalar(1.42);
       turtleModel.rotation.y = 0.55;
       group.add(turtleModel);
 
