@@ -564,14 +564,22 @@
       name: params.get('name') || '小探險家',
       avatar: params.get('avatar') || '🐺',
       gender: params.get('gender') || 'boy',
+      hairStyle: params.get('hairStyle') || 'short',
       buildEnergy: Number(params.get('buildEnergy')) || 0
     };
 
-    // 初始化頂部資訊與立繪
+    // 初始化頂部資訊與立繪（自動對應性別＋髮型，找不到時自動退回預設男/女立繪）
     document.getElementById('student-badge').textContent = `${studentInfo.avatar} ${studentInfo.seatNumber}號 ${studentInfo.name}`;
-    document.getElementById('img-player').src = (studentInfo.gender === 'girl')
+    const playerImgEl = document.getElementById('img-player');
+    const fallbackPlayerSrc = (studentInfo.gender === 'girl')
       ? './portraits/player_girl.png'
       : './portraits/player_boy.png';
+
+    playerImgEl.onerror = function() {
+      this.onerror = null;
+      this.src = fallbackPlayerSrc;
+    };
+    playerImgEl.src = `./portraits/player_${studentInfo.gender}_${studentInfo.hairStyle}.png`;
     document.getElementById('img-curator').src = './portraits/nature_g.png';
 
     updateBuildBanner(studentInfo.buildEnergy);
