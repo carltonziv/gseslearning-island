@@ -12755,7 +12755,7 @@ function updateSantaSleighAnimation(time) {
         const zzzSprite = createSleepZzzSprite();
         person.add(zzzSprite);
 
-        const currentIslandIdx = (i % 4) + 1;
+        const currentIslandIdx = Math.floor(i / 4) + 1;
         const curIsland = ISLAND_CONFIG[currentIslandIdx];
         const ang = Math.random() * Math.PI * 2;
         const rad = 2.5 + Math.random() * (curIsland.radius - 3.4);
