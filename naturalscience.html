@@ -58,7 +58,7 @@
       background: rgba(20, 83, 45, 0.65);
     }
 
-    /* 主容器：底部留白從 260px 加大到 340px，確保捲動到底部時完全不被遮擋 */
+    /* 主容器：底部留白確保捲動到底部時完全不被遮擋 */
     .main-stage {
       max-width: 980px;
       margin: 0 auto;
@@ -110,7 +110,7 @@
       transition: width 0.5s ease;
     }
 
-    /* 四大主題選擇網格 */
+    /* 四大主題 & 子題型選擇網格 */
     .topic-section {
       display: none;
       animation: fadeIn 0.35s ease;
@@ -156,6 +156,7 @@
     }
     .topic-icon { font-size: 2.6rem; margin-bottom: 8px; display: block; }
     .topic-title { font-size: 1.15rem; font-weight: 900; color: #fff; margin-bottom: 6px; }
+    .topic-desc { font-size: 0.82rem; color: #cbd5e1; margin-bottom: 10px; line-height: 1.4; }
     .topic-tag {
       display: inline-block;
       font-size: 0.75rem;
@@ -165,6 +166,25 @@
     }
     .tag-open { background: #16a34a; color: #fff; }
     .tag-lock { background: #475569; color: #cbd5e1; }
+
+    .submode-nav {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+    .btn-back-dark {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1.5px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-back-dark:hover {
+      background: rgba(56, 189, 248, 0.2);
+    }
 
     /* 實驗題目與互動表格區 */
     .quiz-section {
@@ -303,7 +323,7 @@
     .btn-submit-exp:disabled { opacity: 0.6; cursor: not-allowed; }
 
     /* ==========================================
-       2D 雙立繪 RPG 對話舞台 (與主頁一致風格)
+       2D 雙立繪 RPG 對話舞台
        ========================================== */
     .rpg-stage {
       position: fixed;
@@ -484,14 +504,45 @@
       </div>
     </div>
 
-    <!-- 畫面 B：「奇妙的溶解」實驗觀察紀錄表與題目 -->
+    <!-- 畫面 A-2：「奇妙的溶解」三大題型挑戰選單 -->
+    <div id="dissolve-menu-section" class="topic-section">
+      <div class="submode-nav">
+        <button type="button" class="btn-back-dark" onclick="backToTopics()">◂ 返回四大主題</button>
+      </div>
+      <div class="topic-header">
+        <h2>🧪 【奇妙的溶解】請選擇挑戰模式</h2>
+        <p>挑選一種實驗挑戰方式，測試你對物質溶解現象的觀察與理解！</p>
+      </div>
+      <div class="topic-grid">
+        <div class="topic-card" onclick="selectDissolveSubMode('truefalse')">
+          <span class="topic-icon">⭕❌</span>
+          <div class="topic-title">是非快問快答</div>
+          <p class="topic-desc">快速判斷生活與實驗中的溶解觀念是否正確</p>
+          <span class="topic-tag tag-lock">🔧 題庫準備中</span>
+        </div>
+        <div class="topic-card" onclick="selectDissolveSubMode('choice')">
+          <span class="topic-icon">🎯</span>
+          <div class="topic-title">選擇最佳</div>
+          <p class="topic-desc">面對不同的實驗情境，選出最合理的科學推論</p>
+          <span class="topic-tag tag-lock">🔧 題庫準備中</span>
+        </div>
+        <div class="topic-card available" onclick="selectDissolveSubMode('fill')">
+          <span class="topic-icon">📝</span>
+          <div class="topic-title">填充解謎</div>
+          <p class="topic-desc">完成 6 種物質的觀察紀錄表與統整理解挑戰</p>
+          <span class="topic-tag tag-open">✨ 開放挑戰中 (+10 EXP)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 畫面 B：「奇妙的溶解 - 填充解謎」實驗觀察紀錄表與題目 -->
     <div id="quiz-section" class="quiz-section">
       <div class="quiz-top">
         <div class="quiz-title-box">
-          <h3>🧪 溶解實驗觀察紀錄表：不同物質在水中的變化</h3>
+          <h3>📝 填充解謎・溶解實驗觀察紀錄表</h3>
           <span>請根據課本與實驗觀察結果，選出每一個格子的正確紀錄！</span>
         </div>
-        <button type="button" class="btn-back" onclick="backToTopics()">◂ 返回主題選單</button>
+        <button type="button" class="btn-back" onclick="backToDissolveMenu()">◂ 返回挑戰模式選單</button>
       </div>
 
       <div class="table-wrap">
@@ -564,29 +615,21 @@
       name: params.get('name') || '小探險家',
       avatar: params.get('avatar') || '🐺',
       gender: params.get('gender') || 'boy',
-      hairStyle: params.get('hairStyle') || 'short',
       buildEnergy: Number(params.get('buildEnergy')) || 0
     };
 
-    // 初始化頂部資訊與立繪（自動對應性別＋髮型，找不到時自動退回預設男/女立繪）
+    // 初始化頂部資訊與立繪
     document.getElementById('student-badge').textContent = `${studentInfo.avatar} ${studentInfo.seatNumber}號 ${studentInfo.name}`;
-    const playerImgEl = document.getElementById('img-player');
-    const fallbackPlayerSrc = (studentInfo.gender === 'girl')
+    document.getElementById('img-player').src = (studentInfo.gender === 'girl')
       ? './portraits/player_girl.png'
       : './portraits/player_boy.png';
-
-    playerImgEl.onerror = function() {
-      this.onerror = null;
-      this.src = fallbackPlayerSrc;
-    };
-    playerImgEl.src = `./portraits/player_${studentInfo.gender}_${studentInfo.hairStyle}.png`;
     document.getElementById('img-curator').src = './portraits/nature_g.png';
 
     updateBuildBanner(studentInfo.buildEnergy);
 
     function updateBuildBanner(energy) {
       const safeEnergy = Math.min(1000, Math.max(0, Number(energy) || 0));
-      const pct = Math.floor((safeEnergy / 1000) * 100); // 依 1000 為 100% 換算比例
+      const pct = Math.floor((safeEnergy / 1000) * 100);
 
       const stages = [
         { min: 0,    name: '🏜️ 原始探索營地' },
@@ -601,12 +644,11 @@
         if (safeEnergy >= s.min) currentStage = s;
       }
       document.getElementById('stage-name-label').textContent = currentStage.name;
-      // 同時顯示「累積能量 / 1000 (百分比%)」
       document.getElementById('build-energy-text').textContent = `${safeEnergy} / 1000 (${pct}%)`;
       document.getElementById('build-fill-bar').style.width = `${pct}%`;
     }
 
-    // 每日獎勵領取檢查 (每天限領 1 次 +10 EXP，可重複練習)
+    // 每日獎勵領取檢查
     function getTodayKey() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -691,7 +733,6 @@
       }
     }
 
-    // 開場引導對話（介紹中心功能，並同步向試算表 [NPC聊天提示詞] 取得館長招呼語）
     const introLines = [
       `嗨 ${studentInfo.name}！歡迎來到「自然科學探索島」的實驗與觀察紀錄中心，我是館長鈞鈞！`,
       "我們在這裡專門研究生活中的物理現象與自然生態，並把實驗觀察的發現運用在日常生活中。",
@@ -707,7 +748,7 @@
     });
 
     // ==========================================
-    // 3. 主題選擇與「奇妙的溶解」引導語 (3句以內)
+    // 3. 主題選擇與「奇妙的溶解」三種題型切換
     // ==========================================
     function selectTopic(topicId) {
       if (topicId !== 'dissolve') {
@@ -716,25 +757,48 @@
       }
 
       document.getElementById('topic-section').classList.remove('active');
-      const dissolveIntro3Lines = [
-        "歡迎來到【奇妙的溶解】實驗室！當物質放進水裡攪拌後均勻散開、看不見顆粒，就是「溶解」現象喔。",
-        "請仔細回憶實驗課的觀察，完成表格中的實驗紀錄，並寫下你的統整發現吧！"
-      ];
+      document.getElementById('dissolve-menu-section').classList.add('active');
+      playText("歡迎來到【奇妙的溶解】實驗室！這裡有三種不同的挑戰方式，請選擇你想進行的項目吧！");
+    }
 
-      startDialogueSequence(dissolveIntro3Lines, () => {
-        document.getElementById('quiz-section').classList.add('active');
-        // ✅ 進入題目作答區時，自動切換為精簡模式（收起立繪不擋畫面）
-        document.querySelector('.rpg-stage').classList.add('quiz-mode');
-        playText("填寫完成後，點擊綠色按鈕交給我批改，就能獲得 +10 點島嶼建設能量喔！");
-      });
+    function selectDissolveSubMode(mode) {
+      if (mode === 'truefalse') {
+        playText("⭕❌ 【是非快問快答】的實驗題庫還在整理中，請先挑戰【填充解謎】喔！");
+        return;
+      }
+      if (mode === 'choice') {
+        playText("🎯 【選擇最佳】的實驗情境題還在準備中，請先挑戰【填充解謎】喔！");
+        return;
+      }
+
+      if (mode === 'fill') {
+        document.getElementById('dissolve-menu-section').classList.remove('active');
+        const dissolveIntroLines = [
+          "歡迎進入【填充解謎】！當物質放進水裡攪拌後均勻散開、看不見顆粒，就是「溶解」現象喔。",
+          "請仔細回憶實驗課的觀察，完成表格中的實驗紀錄，並寫下你的統整發現吧！"
+        ];
+
+        startDialogueSequence(dissolveIntroLines, () => {
+          document.getElementById('quiz-section').classList.add('active');
+          document.querySelector('.rpg-stage').classList.add('quiz-mode');
+          playText("填寫完成後，點擊綠色按鈕交給我批改，就能獲得 +10 點島嶼建設能量喔！");
+        });
+      }
     }
 
     function backToTopics() {
       document.getElementById('quiz-section').classList.remove('active');
+      document.getElementById('dissolve-menu-section').classList.remove('active');
       document.getElementById('topic-section').classList.add('active');
-      // ✅ 返回主題選單時，恢復顯示雙人立繪
       document.querySelector('.rpg-stage').classList.remove('quiz-mode');
       playText("想換個主題看看嗎？目前【奇妙的溶解】已經開放實驗挑戰囉！");
+    }
+
+    function backToDissolveMenu() {
+      document.getElementById('quiz-section').classList.remove('active');
+      document.getElementById('dissolve-menu-section').classList.add('active');
+      document.querySelector('.rpg-stage').classList.remove('quiz-mode');
+      playText("已返回【奇妙的溶解】挑戰選單，目前【填充解謎】已經開放挑戰囉！");
     }
 
     // ==========================================
@@ -902,7 +966,6 @@
             studentInfo.buildEnergy = nextBuild;
             updateBuildBanner(nextBuild);
 
-            // 通知主網頁 index 同步發放 +10 能量與推進島嶼建設
             if (window.parent) {
               window.parent.postMessage({
                 type: 'NATSCI_TASK_COMPLETE',
@@ -935,7 +998,7 @@
     }
 
     // ==========================================
-    // 6. 與館長【鈞鈞】自由互動聊天 (讀取 [NPC聊天提示詞] 分頁)
+    // 6. 與館長【鈞鈞】自由互動聊天
     // ==========================================
     async function sendCuratorChat() {
       const input = document.getElementById('curator-chat-input');
