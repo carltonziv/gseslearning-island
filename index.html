@@ -6761,9 +6761,10 @@ function createCivicsLandmark() {
         trailGroup.add(stepUnit);
       });
 
-      // (B) 步道右側標誌性的「青苔大圓石」（呼應附圖右下角的圓潤苔石）
+      // (B) 步道右後方外緣的「青苔大圓石」（退至杉木林旁，完全不擋石階步道）
       const mossyBoulderGroup = new THREE.Group();
-      mossyBoulderGroup.position.set(1.55, 0.32, 1.35);
+      mossyBoulderGroup.position.set(1.95, 0.26, -0.95);
+      mossyBoulderGroup.scale.setScalar(0.82);
 
       const boulderCore = new THREE.Mesh(new THREE.DodecahedronGeometry(0.62, 1), stoneDarkMat);
       boulderCore.scale.set(1.12, 0.85, 1.05);
@@ -6780,10 +6781,10 @@ function createCivicsLandmark() {
       boulderMossTop.position.y = 0.03;
       mossyBoulderGroup.add(boulderMossTop);
 
-      // 旁邊一顆小青苔陪石
+      // 旁邊一顆小青苔陪石（擺在巨石外側，遠離步道）
       const smallStone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 1), stoneGrayMat);
       smallStone.scale.set(1.2, 0.7, 1.0);
-      smallStone.position.set(0.52, -0.15, 0.45);
+      smallStone.position.set(0.48, -0.15, 0.35);
       smallStone.castShadow = true;
       mossyBoulderGroup.add(smallStone);
 
