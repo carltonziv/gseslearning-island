@@ -529,11 +529,11 @@
       <span id="build-energy-text" style="font-size:0.85rem; font-weight:800; color:#bae6fd;">0 / 1000</span>
     </div>
 
-<!-- 畫面 A：四大探索主題選擇 -->
+<!-- 畫面 A：四大探索主題選擇（恢復 4 張卡片） -->
     <div id="topic-section" class="topic-section">
       <div class="topic-header">
         <h2>🧭 請選擇你要探索的自然科學主題（翰林三上）</h2>
-        <p>完成實驗紀錄與統整思考，可替自己與全班注入 +10 點建設能量！（可重複練習，每日限領 1 次能量）</p>
+        <p>完成實驗紀錄與統整思考，可替自己與全班注入建設能量！（可重複練習，每日限領 1 次能量）</p>
       </div>
       <div class="topic-grid">
         <div class="topic-card" onclick="selectTopic('plant')">
@@ -554,17 +554,35 @@
         <div class="topic-card available" onclick="selectTopic('dissolve')">
           <span class="topic-icon">🧪</span>
           <div class="topic-title">奇妙的溶解</div>
-          <span class="topic-tag tag-open">✨ 開放實驗中 (+10 EXP)</span>
-        </div>
-        <div class="topic-card available" onclick="selectTopic('truefalse')">
-          <span class="topic-icon">⭕❌</span>
-          <div class="topic-title">是非快問快答</div>
-          <p style="font-size:0.8rem; color:#cbd5e1; margin-bottom:8px;">快速判斷生活與實驗中的溶解觀念是否正確</p>
-          <span class="topic-tag tag-open">⚡ 挑戰開始 (+5 EXP)</span>
+          <span class="topic-tag tag-open">✨ 開放挑戰中</span>
         </div>
       </div>
     </div>
 
+    <!-- 畫面 A-2：「奇妙的溶解」單元內挑戰模式選擇 -->
+    <div id="dissolve-sub-section" class="topic-section">
+      <div class="topic-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; text-align:left;">
+        <div>
+          <h2>🧪 奇妙的溶解・請選擇挑戰模式</h2>
+          <p>你可以進行實驗觀察紀錄表填寫，或直接挑戰是非快問快答！</p>
+        </div>
+        <button type="button" class="btn-back" onclick="backToTopics()">◂ 返回本館起始頁</button>
+      </div>
+      <div class="topic-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+        <div class="topic-card available" onclick="openDissolveLab()">
+          <span class="topic-icon">📋</span>
+          <div class="topic-title">實驗觀察紀錄表</div>
+          <p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:10px;">完成 6 種物質在水中的溶解觀察表格與統整發現</p>
+          <span class="topic-tag tag-open">✨ 開放實驗中 (+10 EXP)</span>
+        </div>
+        <div class="topic-card available" onclick="openDissolveTrueFalse()">
+          <span class="topic-icon">⭕❌</span>
+          <div class="topic-title">是非快問快答</div>
+          <p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:10px;">快速判斷生活與實驗中的溶解觀念是否正確</p>
+          <span class="topic-tag tag-open">⚡ 開始挑戰 (+5 EXP)</span>
+        </div>
+      </div>
+    </div>
     <!-- 畫面 B：「奇妙的溶解」實驗觀察紀錄表與題目 -->
     <div id="quiz-section" class="quiz-section">
       <div class="quiz-top">
@@ -815,32 +833,21 @@
       isAnswering: false
     };
 
+// 點擊主選單【奇妙的溶解】-> 進入該單元的挑戰模式選擇
     function selectTopic(topicId) {
-      if (topicId === 'truefalse') {
-        document.getElementById('topic-section').classList.remove('active');
-        document.getElementById('quiz-section').classList.remove('active');
-        document.getElementById('tf-quiz-section').classList.remove('active');
-        document.querySelector('.rpg-stage').classList.remove('quiz-mode');
-
-        // 館長介紹玩家已進入是非題挑戰，並在對話框顯示 [開始挑戰] 按鈕
-        dialogueQueue = [];
-        dialogueCallback = () => {
-          startTrueFalseChallenge();
-        };
-        playText(`歡迎來到【是非快問快答】挑戰！規則很簡單：每回最多 10 題，1 次 1 題，全部答對就能獲得 +5 點能量！準備好了就點擊右下角「開始挑戰」吧！`);
-        const nextBtn = document.getElementById('btn-dlg-next');
-        nextBtn.textContent = '開始挑戰 ▸';
-        nextBtn.style.display = 'inline-block';
-        document.getElementById('chat-input-wrap').style.display = 'none';
-        return;
-      }
-
       if (topicId !== 'dissolve') {
-        playText("🧪 這個實驗室還在準備器材中，請先挑戰【奇妙的溶解】或【是非快問快答】喔！");
+        playText("🧪 這個實驗室還在準備器材中，請先點選【奇妙的溶解】進行挑戰喔！");
         return;
       }
 
       document.getElementById('topic-section').classList.remove('active');
+      document.getElementById('dissolve-sub-section').classList.add('active');
+      playText("歡迎來到【奇妙的溶解】單元！請選擇要進行「實驗觀察紀錄表」或是「是非快問快答」挑戰！");
+    }
+
+    // 選擇 1：進入「實驗觀察紀錄表」
+    function openDissolveLab() {
+      document.getElementById('dissolve-sub-section').classList.remove('active');
       const dissolveIntro3Lines = [
         "歡迎來到【奇妙的溶解】實驗室！當物質放進水裡攪拌後均勻散開、看不見顆粒，就是「溶解」現象喔。",
         "請仔細回憶實驗課的觀察，完成表格中的實驗紀錄，並寫下你的統整發現吧！"
@@ -848,21 +855,39 @@
 
       startDialogueSequence(dissolveIntro3Lines, () => {
         document.getElementById('quiz-section').classList.add('active');
-        // ✅ 進入題目作答區時，自動切換為精簡模式（收起立繪不擋畫面）
         document.querySelector('.rpg-stage').classList.add('quiz-mode');
         playText("填寫完成後，點擊綠色按鈕交給我批改，就能獲得 +10 點島嶼建設能量喔！");
       });
     }
 
+    // 選擇 2：進入「是非快問快答」-> 館長介紹並顯示 [開始挑戰] 按鈕
+    function openDissolveTrueFalse() {
+      document.getElementById('dissolve-sub-section').classList.remove('active');
+      document.getElementById('quiz-section').classList.remove('active');
+      document.getElementById('tf-quiz-section').classList.remove('active');
+      document.querySelector('.rpg-stage').classList.remove('quiz-mode');
+
+      dialogueQueue = [];
+      dialogueCallback = () => {
+        startTrueFalseChallenge();
+      };
+      playText("你已進入【是非題挑戰】！每回共 10 題（1 次 1 題），全部答對可獲得 +5 點能量，點擊下方「開始挑戰」就開始出題囉！");
+      const nextBtn = document.getElementById('btn-dlg-next');
+      nextBtn.textContent = '開始挑戰 ▸';
+      nextBtn.style.display = 'inline-block';
+      document.getElementById('chat-input-wrap').style.display = 'none';
+    }
+
+    // 統一返回本館起始頁（四大主題選單）
     function backToTopics() {
+      document.getElementById('dissolve-sub-section').classList.remove('active');
       document.getElementById('quiz-section').classList.remove('active');
       document.getElementById('tf-quiz-section').classList.remove('active');
       document.getElementById('topic-section').classList.add('active');
-      // ✅ 返回主題選單時，恢復顯示雙人立繪
       document.querySelector('.rpg-stage').classList.remove('quiz-mode');
       document.getElementById('btn-dlg-next').style.display = 'none';
       document.getElementById('chat-input-wrap').style.display = 'flex';
-      playText("歡迎回到自然科學探索島起始頁！請選擇你想挑戰的項目吧！");
+      playText("歡迎回到自然科學探索島起始頁！請從上方四個主題中選擇吧！");
     }
 
     // 解析 CSV 單行（避免題目內含逗號導致切錯欄）
