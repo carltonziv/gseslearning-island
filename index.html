@@ -1919,22 +1919,50 @@
     let stageMeshRuinTemple = null;
     let stageMeshNewTemple = null;
 
-// ❄️ 全域積雪控制參數（0.0 = 無積雪, 1.0 = 完整微積雪）
+// ❄️ 全域積雪控制參數（0.0 = 無積雪, 0.5 = 微積雪, 1.0 = 標準積雪, 1.5 = 厚雪）
     const GLOBAL_SNOW_UNIFORM = {
-      uSnowAmount: { value: 0.0 }
+      uSnowAmount: { value: 0.0 },     // 雪色覆蓋濃度 (0.0 ~ 1.0)
+      uSnowThickness: { value: 0.0 }   // 物理膨脹厚度與雪線擴張係數 (0.0 ~ 1.5)
     };
 
-function injectTopSnowShader(material) {
+    // ❄️ 統一設定全島積雪厚度（未來可隨時呼叫此函式調整）
+    function setIslandSnowThickness(thickness = 0.6) {
+      const clamped = Math.max(0.0, Math.min(1.5, Number(thickness) || 0));
+      GLOBAL_SNOW_UNIFORM.uSnowThickness.value = clamped;
+      GLOBAL_SNOW_UNIFORM.uSnowAmount.value = clamped > 0.01 ? Math.min(1.0, 0.65 + clamped * 0.35) : 0.0;
+    }
+
+    function injectTopSnowShader(material) {
       if (!material || material.transparent || material.isMeshBasicMaterial) return material;
 
       material.onBeforeCompile = (shader) => {
         shader.uniforms.uSnowAmount = GLOBAL_SNOW_UNIFORM.uSnowAmount;
+        shader.uniforms.uSnowThickness = GLOBAL_SNOW_UNIFORM.uSnowThickness;
 
+        // 1. 頂點著色器：計算朝上表面並向上隆起物理雪層厚度
         shader.vertexShader = shader.vertexShader
           .replace(
             '#include <common>',
             `#include <common>
+             uniform float uSnowThickness;
              varying vec3 vSnowWorldPos;`
+          )
+          .replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+             if (uSnowThickness > 0.01) {
+               vec3 localN = normalize(objectNormal);
+               #ifdef USE_INSTANCING
+                 vec3 worldVertN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * localN);
+               #else
+                 vec3 worldVertN = normalize(mat3(modelMatrix) * localN);
+               #endif
+               // 僅讓朝上的屋頂/平台表面產生向上膨脹隆起，避免垂直牆壁變胖
+               float upFactor = smoothstep(0.35, 0.85, worldVertN.y);
+               float puffHeight = upFactor * uSnowThickness * 0.065;
+               transformed += localN * (puffHeight * 0.35);
+               transformed.y += puffHeight * 0.65;
+             }`
           )
           .replace(
             '#include <worldpos_vertex>',
@@ -1947,11 +1975,13 @@ function injectTopSnowShader(material) {
              vSnowWorldPos = snowWp.xyz;`
           );
 
+        // 2. 片段著色器：根據 uSnowThickness 動態擴張雪線範圍並混合立體高光雪色
         shader.fragmentShader = shader.fragmentShader
           .replace(
             '#include <common>',
             `#include <common>
              uniform float uSnowAmount;
+             uniform float uSnowThickness;
              varying vec3 vSnowWorldPos;`
           )
           .replace(
@@ -1961,14 +1991,20 @@ function injectTopSnowShader(material) {
                vec3 worldN = normalize(mat3(viewMatrix[0].xyz, viewMatrix[1].xyz, viewMatrix[2].xyz) * normal);
                float upDot = worldN.y;
                float snowNoise = sin(vSnowWorldPos.x * 4.5) * cos(vSnowWorldPos.z * 4.5) * 0.08;
-               float snowMask = smoothstep(0.45 + snowNoise, 0.78 + snowNoise, upDot) * uSnowAmount;
-               vec3 snowColor = vec3(0.95, 0.98, 1.0);
-               diffuseColor.rgb = mix(diffuseColor.rgb, snowColor, snowMask * 0.88);
+               
+               // 厚度越大，雪線越往斜坡下方延伸
+               float slopeExpand = clamp(uSnowThickness * 0.22, 0.0, 0.35);
+               float snowMask = smoothstep(0.55 - slopeExpand + snowNoise, 0.82 - slopeExpand + snowNoise, upDot) * uSnowAmount;
+
+               // 加入微幅明暗層次讓隆起雪堆更有立體蓬鬆感
+               float fluffShade = 0.94 + 0.06 * sin(vSnowWorldPos.x * 9.0 + vSnowWorldPos.z * 9.0);
+               vec3 snowColor = vec3(0.95, 0.98, 1.0) * fluffShade;
+               diffuseColor.rgb = mix(diffuseColor.rgb, snowColor, snowMask * 0.92);
              }`
           );
       };
 
-      material.customProgramCacheKey = () => 'top_snow_shader_v2';
+      material.customProgramCacheKey = () => 'top_snow_shader_v3';
       return material;
     }
 
@@ -9981,7 +10017,7 @@ function getMascotLocalResponse(userText) {
 
     function applySnowWeather() {
       currentWeather = { type: 'snowy', text: '❄️ 冬季飄雪限定中', isRaining: false };
-      GLOBAL_SNOW_UNIFORM.uSnowAmount.value = 1.0;
+      setIslandSnowThickness(0.65);
       if (rainSystem) rainSystem.visible = false;
       if (snowSystem) snowSystem.visible = true;
       if (scene && scene.fog) {
@@ -10027,7 +10063,7 @@ function getMascotLocalResponse(userText) {
         return;
       }
       if (snowSystem) snowSystem.visible = false;
-      GLOBAL_SNOW_UNIFORM.uSnowAmount.value = 0.0;
+      setIslandSnowThickness(0.0);
       if (!wData) return;
       currentWeather = wData;
 
@@ -14235,7 +14271,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
           // 跨過 2027/01/02 00:00 時自動停雪並恢復原氣候系統
           if (!isSnowSeasonActive()) {
             snowSystem.visible = false;
-            GLOBAL_SNOW_UNIFORM.uSnowAmount.value = 0.0;
+            setIslandSnowThickness(0.0);
             fetchCurrentWeatherAfterLogin();
           } else {
             const positions = snowGeo.attributes.position.array;
