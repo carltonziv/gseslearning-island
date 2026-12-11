@@ -15037,7 +15037,12 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
           });
         }
 
-        const subTaskId = (payload.taskTitle && payload.taskTitle.includes('是非題')) ? 'wasteland_nw_tf' : 'wasteland_nw';
+        let subTaskId = 'wasteland_nw';
+        if (payload.taskTitle && payload.taskTitle.includes('是非題')) {
+          subTaskId = 'wasteland_nw_tf';
+        } else if (payload.taskTitle && payload.taskTitle.includes('選擇題')) {
+          subTaskId = 'wasteland_nw_mc';
+        }
         rewardCheckin(subTaskId, '自然科學探索島', msg, {
           type: 'task_complete',
           seatNumber: currentStudent.seatNumber,
