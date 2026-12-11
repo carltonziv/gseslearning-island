@@ -377,6 +377,42 @@
     .btn-tf:active { transform: translateY(3px); }
     .btn-tf:disabled { opacity: 0.55; cursor: not-allowed; }
 
+    /* 選擇題選項按鈕網格 */
+    .mc-options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .btn-mc-opt {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 2px solid #38bdf8;
+      background: rgba(30, 41, 59, 0.95);
+      color: #f8fafc;
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-mc-opt:hover:not(:disabled) {
+      background: rgba(2, 132, 199, 0.35);
+      transform: translateX(4px);
+    }
+    .btn-mc-opt:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-mc-opt.correct {
+      background: #15803d;
+      border-color: #86efac;
+      color: #fff;
+    }
+    .btn-mc-opt.wrong {
+      background: #b91c1c;
+      border-color: #fca5a5;
+      color: #fff;
+    }
+
     /* ==========================================
        2D 雙立繪 RPG 對話舞台 (與主頁一致風格)
        ========================================== */
@@ -575,11 +611,11 @@
           <p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:10px;">完成 6 種物質在水中的溶解觀察表格與統整發現</p>
           <span class="topic-tag tag-open">✨ 開放實驗中 (+10 EXP)</span>
         </div>
-        <div class="topic-card" onclick="openDissolveMultipleChoice()">
+        <div class="topic-card available" onclick="openDissolveMultipleChoice()">
           <span class="topic-icon">📝</span>
           <div class="topic-title">觀念選擇題挑戰</div>
           <p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:10px;">精選生活情境與實驗操作單選題測驗</p>
-          <span class="topic-tag tag-lock">🔧 題庫準備中</span>
+          <span class="topic-tag tag-open">⚡ 開始挑戰 (+5 EXP)</span>
         </div>
         <div class="topic-card available" onclick="openDissolveTrueFalse()">
           <span class="topic-icon">⭕❌</span>
@@ -650,6 +686,26 @@
           ❌
           <span>錯誤 (×)</span>
         </button>
+      </div>
+    </div>
+
+    <!-- 畫面 D：「觀念選擇題」挑戰區 -->
+    <div id="mc-quiz-section" class="tf-quiz-section">
+      <div class="quiz-top" style="border-bottom-color:#334155;">
+        <div class="quiz-title-box">
+          <h3 style="color:#38bdf8;">📝 觀念選擇題挑戰</h3>
+          <span style="color:#94a3b8;">每回最多 10 題，全部答對可獲得 +5 點能量！</span>
+        </div>
+        <button type="button" class="btn-back" onclick="backToTopics()">◂ 返回本館起始頁</button>
+      </div>
+
+      <div class="tf-question-card">
+        <div class="tf-progress-tag" id="mc-progress-label">第 1 / 10 題 ｜ 目前答對：0 題</div>
+        <div class="tf-question-text" id="mc-question-text">準備出題中...</div>
+      </div>
+
+      <div class="mc-options-grid" id="mc-options-container">
+        <!-- 選項按鈕由 JS 動態生成 -->
       </div>
     </div>
   </div>
@@ -884,9 +940,252 @@
       document.getElementById('chat-input-wrap').style.display = 'none';
     }
 
-    // 選擇 3：點擊「觀念選擇題挑戰」卡片的回應
+// ==========================================
+    // 3-2. 「觀念選擇題」完整挑戰系統（比照是非題模式）
+    // ==========================================
+    let mcQuizSession = {
+      questions: [],
+      currentIndex: 0,
+      correctCount: 0,
+      isAnswering: false
+    };
+
+    // 點擊「觀念選擇題挑戰」-> 館長介紹並顯示 [開始挑戰] 按鈕
     function openDissolveMultipleChoice() {
-      playText("📝 觀念選擇題挑戰的題庫正在準備中，先來挑戰【實驗觀察紀錄表】或【是非快問快答】吧！");
+      document.getElementById('dissolve-sub-section').classList.remove('active');
+      document.getElementById('quiz-section').classList.remove('active');
+      document.getElementById('tf-quiz-section').classList.remove('active');
+      document.getElementById('mc-quiz-section').classList.remove('active');
+      document.querySelector('.rpg-stage').classList.remove('quiz-mode');
+
+      dialogueQueue = [];
+      dialogueCallback = () => {
+        startMultipleChoiceChallenge();
+      };
+      playText("你已進入【觀念選擇題挑戰】！每回共 10 題（1 次 1 題），全部答對可獲得 +5 點能量，點擊下方「開始挑戰」就開始出題囉！");
+      const nextBtn = document.getElementById('btn-dlg-next');
+      nextBtn.textContent = '開始挑戰 ▸';
+      nextBtn.style.display = 'inline-block';
+      document.getElementById('chat-input-wrap').style.display = 'none';
+    }
+
+    // 將試算表選項字串（如 "①食鹽 ②細沙 ③砂糖 ④以上皆不能"）拆成陣列
+    function splitMcOptions(rawOptStr) {
+      const cleaned = String(rawOptStr || '').replace(/^"|"$/g, '').trim();
+      const parts = cleaned.split(/(?=[①②③④⑤])/).map(s => s.trim()).filter(Boolean);
+      return parts.length >= 2 ? parts : cleaned.split(/\s+/).filter(Boolean);
+    }
+
+    // 點擊 [開始挑戰] 後：讀取試算表 [選擇題] 分頁並由 Groq 隨機抽題
+    async function startMultipleChoiceChallenge() {
+      document.getElementById('mc-quiz-section').classList.add('active');
+      document.querySelector('.rpg-stage').classList.add('quiz-mode');
+      document.getElementById('mc-question-text').textContent = "⏳ 館長鈞鈞正在從題庫隨機抽取選擇題，請稍候...";
+      document.getElementById('mc-progress-label').textContent = "題庫載入中...";
+      document.getElementById('mc-options-container').innerHTML = '';
+
+      try {
+        const csvUrl = `https://docs.google.com/spreadsheets/d/${TF_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('選擇題')}`;
+        const csvRes = await fetch(csvUrl);
+        const csvText = await csvRes.text();
+        const rows = csvText.split(/\r?\n/).filter(r => r.trim() !== '');
+
+        const bank = [];
+        for (let i = 1; i < rows.length; i++) {
+          const cols = parseCsvLine(rows[i]);
+          // 欄位：0:題號, 1:題目性質, 2:題目, 3:選項, 4:解答(數字1~4)
+          const qText = (cols[2] || '').replace(/^"|"$/g, '').trim();
+          const optsArr = splitMcOptions(cols[3]);
+          const ansNum = parseInt((cols[4] || '').replace(/^"|"$/g, '').trim(), 10);
+
+          if (qText && optsArr.length >= 2 && !isNaN(ansNum) && ansNum >= 1 && ansNum <= optsArr.length) {
+            bank.push({
+              id: cols[0] || String(i),
+              question: qText,
+              options: optsArr,
+              answerIndex: ansNum, // 1-based 索引
+              answerText: optsArr[ansNum - 1]
+            });
+          }
+        }
+
+        if (bank.length === 0) {
+          playText("⚠️ 試算表【選擇題】分頁目前沒有題目，先帶你回到本館起始頁喔！");
+          setTimeout(backToTopics, 2000);
+          return;
+        }
+
+        const targetCount = Math.min(10, bank.length);
+        let selectedQuestions = [];
+
+        // 交由 Groq 隨機抽選題目
+        try {
+          const groqRes = await fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              type: 'natsci_tf_pick',
+              count: targetCount,
+              bank: bank
+            })
+          });
+          const groqData = await groqRes.json();
+          if (groqData && Array.isArray(groqData.questions) && groqData.questions.length > 0) {
+            selectedQuestions = groqData.questions.slice(0, targetCount);
+          }
+        } catch (e) {
+          console.warn("Groq 抽題改用本機隨機洗牌備援:", e);
+        }
+
+        if (selectedQuestions.length === 0) {
+          const shuffled = [...bank].sort(() => Math.random() - 0.5);
+          selectedQuestions = shuffled.slice(0, targetCount);
+        }
+
+        mcQuizSession = {
+          questions: selectedQuestions,
+          currentIndex: 0,
+          correctCount: 0,
+          isAnswering: false
+        };
+
+        renderCurrentMcQuestion();
+      } catch (err) {
+        playText("⚠️ 讀取試算表選擇題題庫失敗，請檢查網路後再試一次！");
+        setTimeout(backToTopics, 2200);
+      }
+    }
+
+    function renderCurrentMcQuestion() {
+      const total = mcQuizSession.questions.length;
+      const idx = mcQuizSession.currentIndex;
+      const item = mcQuizSession.questions[idx];
+
+      document.getElementById('mc-progress-label').textContent = `第 ${idx + 1} / ${total} 題 ｜ 目前答對：${mcQuizSession.correctCount} 題`;
+      document.getElementById('mc-question-text').textContent = item.question;
+
+      const container = document.getElementById('mc-options-container');
+      container.innerHTML = item.options.map((optText, i) => `
+        <button type="button" class="btn-mc-opt" id="mc-opt-${i + 1}" onclick="submitMultipleChoiceAnswer(${i + 1})">
+          ${optText}
+        </button>
+      `).join('');
+
+      mcQuizSession.isAnswering = false;
+      playText(`第 ${idx + 1} 題來囉！請選出最正確的答案！`);
+    }
+
+    async function submitMultipleChoiceAnswer(choiceIndex) {
+      if (mcQuizSession.isAnswering) return;
+      mcQuizSession.isAnswering = true;
+
+      const total = mcQuizSession.questions.length;
+      const item = mcQuizSession.questions[mcQuizSession.currentIndex];
+      const isCorrect = (choiceIndex === item.answerIndex);
+
+      // 鎖定所有選項並標示對錯顏色
+      item.options.forEach((_, i) => {
+        const btn = document.getElementById(`mc-opt-${i + 1}`);
+        if (btn) {
+          btn.disabled = true;
+          if (i + 1 === item.answerIndex) btn.classList.add('correct');
+          else if (i + 1 === choiceIndex && !isCorrect) btn.classList.add('wrong');
+        }
+      });
+
+      document.getElementById('mc-progress-label').textContent = `第 ${mcQuizSession.currentIndex + 1} / ${total} 題 ｜ 目前答對：${isCorrect ? mcQuizSession.correctCount + 1 : mcQuizSession.correctCount} 題`;
+
+      if (isCorrect) {
+        mcQuizSession.correctCount++;
+        playText(`⭕ 答對了！正確答案就是「${item.answerText}」，非常棒喔！`);
+        setTimeout(() => {
+          advanceMultipleChoiceQuestion();
+        }, 1500);
+      } else {
+        const userChoiceText = item.options[choiceIndex - 1] || `選項 ${choiceIndex}`;
+        playText(`❌ 可惜答錯囉！正確答案應該是「${item.answerText}」。館長鈞鈞正在整理小解析...`);
+
+        let explanation = "";
+        try {
+          const res = await fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              type: 'natsci_tf_explain',
+              question: `${item.question}（選項：${item.options.join('、')}）`,
+              userChoice: userChoiceText,
+              correctAnswer: item.answerText
+            })
+          });
+          const data = await res.json();
+          if (data && data.explanation) {
+            explanation = data.explanation.trim();
+          }
+        } catch (err) {
+          console.warn("Groq 解釋取得失敗:", err);
+        }
+
+        const finalMsg = explanation
+          ? `❌ 可惜答錯囉！正確答案是「${item.answerText}」。${explanation}`
+          : `❌ 可惜答錯囉！這題的正確答案應該是「${item.answerText}」，記起來下次一定會對！`;
+        playText(finalMsg);
+
+        dialogueQueue = [];
+        dialogueCallback = () => {
+          document.getElementById('btn-dlg-next').style.display = 'none';
+          document.getElementById('chat-input-wrap').style.display = 'flex';
+          advanceMultipleChoiceQuestion();
+        };
+        const nextBtn = document.getElementById('btn-dlg-next');
+        nextBtn.textContent = (mcQuizSession.currentIndex + 1 < total) ? '下一題 ▸' : '查看結果 ▸';
+        nextBtn.style.display = 'inline-block';
+        document.getElementById('chat-input-wrap').style.display = 'none';
+      }
+    }
+
+    function advanceMultipleChoiceQuestion() {
+      const total = mcQuizSession.questions.length;
+      mcQuizSession.currentIndex++;
+      if (mcQuizSession.currentIndex < total) {
+        renderCurrentMcQuestion();
+      } else {
+        finishMultipleChoiceChallenge();
+      }
+    }
+
+    function finishMultipleChoiceChallenge() {
+      const total = mcQuizSession.questions.length;
+      const correct = mcQuizSession.correctCount;
+      const isAllCorrect = (correct === total && total > 0);
+
+      if (isAllCorrect) {
+        confetti({ particleCount: 110, spread: 85, origin: { y: 0.65 } });
+        const nextBuild = Math.min(1000, studentInfo.buildEnergy + 5);
+        studentInfo.buildEnergy = nextBuild;
+        updateBuildBanner(nextBuild);
+
+        // 寫回主頁個人累積能量 +5
+        if (window.parent) {
+          window.parent.postMessage({
+            type: 'NATSCI_TASK_COMPLETE',
+            payload: {
+              points: 5,
+              message: `完成自然科學探索島【觀念選擇題】全對 (${correct}/${total})`,
+              taskTitle: '自然觀念選擇題：全對挑戰',
+              detail1: `共 ${total} 題全部答對`,
+              detail2: '獲得 +5 能量',
+              verifier: '館長鈞鈞認證'
+            }
+          }, '*');
+        }
+        playText(`🎉 太厲害了！${total} 題選擇題全部答對！已為你的個人累積能量加上 +5 點，現在帶你回到本館起始頁！`);
+      } else {
+        playText(`💪 挑戰結束，你答對了 ${correct} / ${total} 題！差一點就全對了，別氣餒，繼續嘗試一定能拿到 +5 能量喔！現在回到本館起始頁～`);
+      }
+
+      setTimeout(() => {
+        backToTopics();
+      }, 3200);
     }
 
     // 統一返回本館起始頁（四大主題選單）
@@ -894,6 +1193,7 @@
       document.getElementById('dissolve-sub-section').classList.remove('active');
       document.getElementById('quiz-section').classList.remove('active');
       document.getElementById('tf-quiz-section').classList.remove('active');
+      document.getElementById('mc-quiz-section').classList.remove('active');
       document.getElementById('topic-section').classList.add('active');
       document.querySelector('.rpg-stage').classList.remove('quiz-mode');
       document.getElementById('btn-dlg-next').style.display = 'none';
@@ -1010,7 +1310,7 @@
       playText(`第 ${idx + 1} 題來囉！請判斷這個敘述是正確（○）還是錯誤（×）呢？`);
     }
 
-    function submitTrueFalseAnswer(userChoice) {
+async function submitTrueFalseAnswer(userChoice) {
       if (tfQuizSession.isAnswering) return;
       tfQuizSession.isAnswering = true;
       document.getElementById('btn-tf-o').disabled = true;
@@ -1020,23 +1320,67 @@
       const item = tfQuizSession.questions[tfQuizSession.currentIndex];
       const isCorrect = (userChoice === item.answer);
 
+      document.getElementById('tf-progress-label').textContent = `第 ${tfQuizSession.currentIndex + 1} / ${total} 題 ｜ 目前答對：${isCorrect ? tfQuizSession.correctCount + 1 : tfQuizSession.correctCount} 題`;
+
       if (isCorrect) {
         tfQuizSession.correctCount++;
         playText(`⭕ 答對了！正確答案就是「${item.answer}」，觀念非常清楚喔！`);
+
+        setTimeout(() => {
+          advanceTrueFalseQuestion();
+        }, 1500);
       } else {
-        playText(`❌ 可惜答錯囉！這題的正確答案應該是「${item.answer}」，記起來下次一定會對！`);
-      }
+        // 先顯示一般答錯回應與載入提示
+        playText(`❌ 可惜答錯囉！這題的正確答案應該是「${item.answer}」。館長鈞鈞正在整理小解析...`);
 
-      document.getElementById('tf-progress-label').textContent = `第 ${tfQuizSession.currentIndex + 1} / ${total} 題 ｜ 目前答對：${tfQuizSession.correctCount} 題`;
-
-      setTimeout(() => {
-        tfQuizSession.currentIndex++;
-        if (tfQuizSession.currentIndex < total) {
-          renderCurrentTrueFalseQuestion();
-        } else {
-          finishTrueFalseChallenge();
+        let explanation = "";
+        try {
+          const res = await fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              type: 'natsci_tf_explain',
+              question: item.question,
+              userChoice: userChoice,
+              correctAnswer: item.answer
+            })
+          });
+          const data = await res.json();
+          if (data && data.explanation) {
+            explanation = data.explanation.trim();
+          }
+        } catch (err) {
+          console.warn("Groq 解釋取得失敗，改用預設鼓勵語:", err);
         }
-      }, 1500);
+
+        // 在一般回應之後，接上 Groq 的 3 句話以內解釋
+        const finalMsg = explanation
+          ? `❌ 可惜答錯囉！正確答案是「${item.answer}」。${explanation}`
+          : `❌ 可惜答錯囉！這題的正確答案應該是「${item.answer}」，記起來下次一定會對！`;
+        playText(finalMsg);
+
+        // 顯示「下一題 ▸」按鈕，讓學生看完解釋後再點擊繼續
+        dialogueQueue = [];
+        dialogueCallback = () => {
+          document.getElementById('btn-dlg-next').style.display = 'none';
+          document.getElementById('chat-input-wrap').style.display = 'flex';
+          advanceTrueFalseQuestion();
+        };
+        const nextBtn = document.getElementById('btn-dlg-next');
+        nextBtn.textContent = (tfQuizSession.currentIndex + 1 < total) ? '下一題 ▸' : '查看結果 ▸';
+        nextBtn.style.display = 'inline-block';
+        document.getElementById('chat-input-wrap').style.display = 'none';
+      }
+    }
+
+    function advanceTrueFalseQuestion() {
+      const total = tfQuizSession.questions.length;
+      tfQuizSession.currentIndex++;
+      if (tfQuizSession.currentIndex < total) {
+        renderCurrentTrueFalseQuestion();
+      } else {
+        finishTrueFalseChallenge();
+      }
     }
 
     function finishTrueFalseChallenge() {
