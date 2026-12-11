@@ -58,7 +58,7 @@
       background: rgba(20, 83, 45, 0.65);
     }
 
-    /* 主容器：底部留白確保捲動到底部時完全不被遮擋 */
+    /* 主容器：底部留白從 260px 加大到 340px，確保捲動到底部時完全不被遮擋 */
     .main-stage {
       max-width: 980px;
       margin: 0 auto;
@@ -110,7 +110,7 @@
       transition: width 0.5s ease;
     }
 
-    /* 四大主題 & 子題型選擇網格 */
+    /* 四大主題選擇網格 */
     .topic-section {
       display: none;
       animation: fadeIn 0.35s ease;
@@ -156,7 +156,6 @@
     }
     .topic-icon { font-size: 2.6rem; margin-bottom: 8px; display: block; }
     .topic-title { font-size: 1.15rem; font-weight: 900; color: #fff; margin-bottom: 6px; }
-    .topic-desc { font-size: 0.82rem; color: #cbd5e1; margin-bottom: 10px; line-height: 1.4; }
     .topic-tag {
       display: inline-block;
       font-size: 0.75rem;
@@ -166,25 +165,6 @@
     }
     .tag-open { background: #16a34a; color: #fff; }
     .tag-lock { background: #475569; color: #cbd5e1; }
-
-    .submode-nav {
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 12px;
-    }
-    .btn-back-dark {
-      background: rgba(30, 41, 59, 0.9);
-      border: 1.5px solid #38bdf8;
-      color: #e0f2fe;
-      padding: 6px 14px;
-      border-radius: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    .btn-back-dark:hover {
-      background: rgba(56, 189, 248, 0.2);
-    }
 
     /* 實驗題目與互動表格區 */
     .quiz-section {
@@ -322,8 +302,83 @@
     .btn-submit-exp:active { transform: translateY(2px); }
     .btn-submit-exp:disabled { opacity: 0.6; cursor: not-allowed; }
 
+    /* 是非快問快答挑戰區 */
+    .tf-quiz-section {
+      display: none;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 20px;
+      padding: 24px 20px;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.35s ease;
+    }
+    .tf-quiz-section.active { display: block; }
+    .tf-question-card {
+      background: rgba(30, 41, 59, 0.95);
+      border: 2px solid #475569;
+      border-radius: 16px;
+      padding: 24px 18px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    .tf-progress-tag {
+      display: inline-block;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+    .tf-question-text {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.65;
+      color: #f8fafc;
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tf-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .btn-tf {
+      padding: 18px 12px;
+      border-radius: 16px;
+      border: 3px solid transparent;
+      font-size: 1.8rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-tf span { font-size: 0.9rem; font-weight: 800; }
+    .btn-tf-o {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      border-color: #86efac;
+      box-shadow: 0 5px 0 #14532d;
+    }
+    .btn-tf-x {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #fff;
+      border-color: #fca5a5;
+      box-shadow: 0 5px 0 #7f1d1d;
+    }
+    .btn-tf:active { transform: translateY(3px); }
+    .btn-tf:disabled { opacity: 0.55; cursor: not-allowed; }
+
     /* ==========================================
-       2D 雙立繪 RPG 對話舞台
+       2D 雙立繪 RPG 對話舞台 (與主頁一致風格)
        ========================================== */
     .rpg-stage {
       position: fixed;
@@ -501,48 +556,23 @@
           <div class="topic-title">奇妙的溶解</div>
           <span class="topic-tag tag-open">✨ 開放實驗中 (+10 EXP)</span>
         </div>
-      </div>
-    </div>
-
-    <!-- 畫面 A-2：「奇妙的溶解」三大題型挑戰選單 -->
-    <div id="dissolve-menu-section" class="topic-section">
-      <div class="submode-nav">
-        <button type="button" class="btn-back-dark" onclick="backToTopics()">◂ 返回四大主題</button>
-      </div>
-      <div class="topic-header">
-        <h2>🧪 【奇妙的溶解】請選擇挑戰模式</h2>
-        <p>挑選一種實驗挑戰方式，測試你對物質溶解現象的觀察與理解！</p>
-      </div>
-      <div class="topic-grid">
-        <div class="topic-card" onclick="selectDissolveSubMode('truefalse')">
+        <div class="topic-card available" onclick="selectTopic('truefalse')">
           <span class="topic-icon">⭕❌</span>
           <div class="topic-title">是非快問快答</div>
-          <p class="topic-desc">快速判斷生活與實驗中的溶解觀念是否正確</p>
-          <span class="topic-tag tag-lock">🔧 題庫準備中</span>
-        </div>
-        <div class="topic-card" onclick="selectDissolveSubMode('choice')">
-          <span class="topic-icon">🎯</span>
-          <div class="topic-title">選擇最佳</div>
-          <p class="topic-desc">面對不同的實驗情境，選出最合理的科學推論</p>
-          <span class="topic-tag tag-lock">🔧 題庫準備中</span>
-        </div>
-        <div class="topic-card available" onclick="selectDissolveSubMode('fill')">
-          <span class="topic-icon">📝</span>
-          <div class="topic-title">填充解謎</div>
-          <p class="topic-desc">完成 6 種物質的觀察紀錄表與統整理解挑戰</p>
-          <span class="topic-tag tag-open">✨ 開放挑戰中 (+10 EXP)</span>
+          <p style="font-size:0.8rem; color:#cbd5e1; margin-bottom:8px;">快速判斷生活與實驗中的溶解觀念是否正確</p>
+          <span class="topic-tag tag-open">⚡ 挑戰開始 (+5 EXP)</span>
         </div>
       </div>
     </div>
 
-    <!-- 畫面 B：「奇妙的溶解 - 填充解謎」實驗觀察紀錄表與題目 -->
+    <!-- 畫面 B：「奇妙的溶解」實驗觀察紀錄表與題目 -->
     <div id="quiz-section" class="quiz-section">
       <div class="quiz-top">
         <div class="quiz-title-box">
-          <h3>📝 填充解謎・溶解實驗觀察紀錄表</h3>
+          <h3>🧪 溶解實驗觀察紀錄表：不同物質在水中的變化</h3>
           <span>請根據課本與實驗觀察結果，選出每一個格子的正確紀錄！</span>
         </div>
-        <button type="button" class="btn-back" onclick="backToDissolveMenu()">◂ 返回挑戰模式選單</button>
+        <button type="button" class="btn-back" onclick="backToTopics()">◂ 返回主題選單</button>
       </div>
 
       <div class="table-wrap">
@@ -570,6 +600,33 @@
       <button type="button" class="btn-submit-exp" id="btn-submit-exp" onclick="submitDissolveExperiment()">
         🔬 送交館長【鈞鈞】檢核實驗紀錄
       </button>
+    </div>
+
+    <!-- 畫面 C：「是非快問快答」挑戰區 -->
+    <div id="tf-quiz-section" class="tf-quiz-section">
+      <div class="quiz-top" style="border-bottom-color:#334155;">
+        <div class="quiz-title-box">
+          <h3 style="color:#38bdf8;">⭕❌ 是非快問快答挑戰</h3>
+          <span style="color:#94a3b8;">每回最多 10 題，全部答對可獲得 +5 點能量！</span>
+        </div>
+        <button type="button" class="btn-back" onclick="backToTopics()">◂ 返回本館起始頁</button>
+      </div>
+
+      <div class="tf-question-card">
+        <div class="tf-progress-tag" id="tf-progress-label">第 1 / 10 題 ｜ 目前答對：0 題</div>
+        <div class="tf-question-text" id="tf-question-text">準備出題中...</div>
+      </div>
+
+      <div class="tf-btn-row">
+        <button type="button" class="btn-tf btn-tf-o" id="btn-tf-o" onclick="submitTrueFalseAnswer('○')" disabled>
+          ⭕
+          <span>正確 (○)</span>
+        </button>
+        <button type="button" class="btn-tf btn-tf-x" id="btn-tf-x" onclick="submitTrueFalseAnswer('×')" disabled>
+          ❌
+          <span>錯誤 (×)</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -629,7 +686,7 @@
 
     function updateBuildBanner(energy) {
       const safeEnergy = Math.min(1000, Math.max(0, Number(energy) || 0));
-      const pct = Math.floor((safeEnergy / 1000) * 100);
+      const pct = Math.floor((safeEnergy / 1000) * 100); // 依 1000 為 100% 換算比例
 
       const stages = [
         { min: 0,    name: '🏜️ 原始探索營地' },
@@ -644,11 +701,12 @@
         if (safeEnergy >= s.min) currentStage = s;
       }
       document.getElementById('stage-name-label').textContent = currentStage.name;
+      // 同時顯示「累積能量 / 1000 (百分比%)」
       document.getElementById('build-energy-text').textContent = `${safeEnergy} / 1000 (${pct}%)`;
       document.getElementById('build-fill-bar').style.width = `${pct}%`;
     }
 
-    // 每日獎勵領取檢查
+    // 每日獎勵領取檢查 (每天限領 1 次 +10 EXP，可重複練習)
     function getTodayKey() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -733,72 +791,252 @@
       }
     }
 
+    // 開場引導對話（已將原本 3 句分開的引導語合併為 1 次說完）
     const introLines = [
-      `嗨 ${studentInfo.name}！歡迎來到「自然科學探索島」的實驗與觀察紀錄中心，我是館長鈞鈞！`,
-      "我們在這裡專門研究生活中的物理現象與自然生態，並把實驗觀察的發現運用在日常生活中。",
-      "準備好了嗎？現在就來挑選一個三年級自然科學主題，一起動手做紀錄吧！"
+      `嗨 ${studentInfo.name}！歡迎來到「自然科學探索島」的實驗與觀察紀錄中心，我是館長鈞鈞！我們在這裡專門研究生活中的物理現象與自然生態，準備好了嗎？現在就來挑選一個主題一起挑戰吧！`
     ];
 
     window.addEventListener('DOMContentLoaded', () => {
       renderDissolveTable();
       startDialogueSequence(introLines, () => {
         document.getElementById('topic-section').classList.add('active');
-        playText("請從上方四個主題中，點選你想挑戰的實驗室吧！");
+        playText("請從上方主題中，點選你想挑戰的項目吧！");
       });
     });
 
     // ==========================================
-    // 3. 主題選擇與「奇妙的溶解」三種題型切換
+    // 3. 主題選擇與「是非快問快答」挑戰系統
     // ==========================================
+    const TF_SHEET_ID = "1cDp3TFZ_r7iSVi-zpTRYjt57k6NwhCq82U9NsbNZaZI";
+    let tfQuizSession = {
+      questions: [],
+      currentIndex: 0,
+      correctCount: 0,
+      isAnswering: false
+    };
+
     function selectTopic(topicId) {
+      if (topicId === 'truefalse') {
+        document.getElementById('topic-section').classList.remove('active');
+        document.getElementById('quiz-section').classList.remove('active');
+        document.getElementById('tf-quiz-section').classList.remove('active');
+        document.querySelector('.rpg-stage').classList.remove('quiz-mode');
+
+        // 館長介紹玩家已進入是非題挑戰，並在對話框顯示 [開始挑戰] 按鈕
+        dialogueQueue = [];
+        dialogueCallback = () => {
+          startTrueFalseChallenge();
+        };
+        playText(`歡迎來到【是非快問快答】挑戰！規則很簡單：每回最多 10 題，1 次 1 題，全部答對就能獲得 +5 點能量！準備好了就點擊右下角「開始挑戰」吧！`);
+        const nextBtn = document.getElementById('btn-dlg-next');
+        nextBtn.textContent = '開始挑戰 ▸';
+        nextBtn.style.display = 'inline-block';
+        document.getElementById('chat-input-wrap').style.display = 'none';
+        return;
+      }
+
       if (topicId !== 'dissolve') {
-        playText("🧪 這個實驗室還在準備器材中，請先挑戰【奇妙的溶解】喔！");
+        playText("🧪 這個實驗室還在準備器材中，請先挑戰【奇妙的溶解】或【是非快問快答】喔！");
         return;
       }
 
       document.getElementById('topic-section').classList.remove('active');
-      document.getElementById('dissolve-menu-section').classList.add('active');
-      playText("歡迎來到【奇妙的溶解】實驗室！這裡有三種不同的挑戰方式，請選擇你想進行的項目吧！");
-    }
+      const dissolveIntro3Lines = [
+        "歡迎來到【奇妙的溶解】實驗室！當物質放進水裡攪拌後均勻散開、看不見顆粒，就是「溶解」現象喔。",
+        "請仔細回憶實驗課的觀察，完成表格中的實驗紀錄，並寫下你的統整發現吧！"
+      ];
 
-    function selectDissolveSubMode(mode) {
-      if (mode === 'truefalse') {
-        playText("⭕❌ 【是非快問快答】的實驗題庫還在整理中，請先挑戰【填充解謎】喔！");
-        return;
-      }
-      if (mode === 'choice') {
-        playText("🎯 【選擇最佳】的實驗情境題還在準備中，請先挑戰【填充解謎】喔！");
-        return;
-      }
-
-      if (mode === 'fill') {
-        document.getElementById('dissolve-menu-section').classList.remove('active');
-        const dissolveIntroLines = [
-          "歡迎進入【填充解謎】！當物質放進水裡攪拌後均勻散開、看不見顆粒，就是「溶解」現象喔。",
-          "請仔細回憶實驗課的觀察，完成表格中的實驗紀錄，並寫下你的統整發現吧！"
-        ];
-
-        startDialogueSequence(dissolveIntroLines, () => {
-          document.getElementById('quiz-section').classList.add('active');
-          document.querySelector('.rpg-stage').classList.add('quiz-mode');
-          playText("填寫完成後，點擊綠色按鈕交給我批改，就能獲得 +10 點島嶼建設能量喔！");
-        });
-      }
+      startDialogueSequence(dissolveIntro3Lines, () => {
+        document.getElementById('quiz-section').classList.add('active');
+        // ✅ 進入題目作答區時，自動切換為精簡模式（收起立繪不擋畫面）
+        document.querySelector('.rpg-stage').classList.add('quiz-mode');
+        playText("填寫完成後，點擊綠色按鈕交給我批改，就能獲得 +10 點島嶼建設能量喔！");
+      });
     }
 
     function backToTopics() {
       document.getElementById('quiz-section').classList.remove('active');
-      document.getElementById('dissolve-menu-section').classList.remove('active');
+      document.getElementById('tf-quiz-section').classList.remove('active');
       document.getElementById('topic-section').classList.add('active');
+      // ✅ 返回主題選單時，恢復顯示雙人立繪
       document.querySelector('.rpg-stage').classList.remove('quiz-mode');
-      playText("想換個主題看看嗎？目前【奇妙的溶解】已經開放實驗挑戰囉！");
+      document.getElementById('btn-dlg-next').style.display = 'none';
+      document.getElementById('chat-input-wrap').style.display = 'flex';
+      playText("歡迎回到自然科學探索島起始頁！請選擇你想挑戰的項目吧！");
     }
 
-    function backToDissolveMenu() {
-      document.getElementById('quiz-section').classList.remove('active');
-      document.getElementById('dissolve-menu-section').classList.add('active');
-      document.querySelector('.rpg-stage').classList.remove('quiz-mode');
-      playText("已返回【奇妙的溶解】挑戰選單，目前【填充解謎】已經開放挑戰囉！");
+    // 解析 CSV 單行（避免題目內含逗號導致切錯欄）
+    function parseCsvLine(line) {
+      const result = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          result.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur.trim());
+      return result;
+    }
+
+    // 點擊對話框 [開始挑戰] 後執行：抓取試算表 [是非題] 分頁並由 Groq 隨機抽題
+    async function startTrueFalseChallenge() {
+      document.getElementById('tf-quiz-section').classList.add('active');
+      document.querySelector('.rpg-stage').classList.add('quiz-mode');
+      document.getElementById('tf-question-text').textContent = "⏳ 館長鈞鈞正在從題庫隨機抽取是非題，請稍候...";
+      document.getElementById('tf-progress-label').textContent = "題庫載入中...";
+      document.getElementById('btn-tf-o').disabled = true;
+      document.getElementById('btn-tf-x').disabled = true;
+
+      try {
+        // 1. 讀取試算表 [是非題] 分頁 CSV
+        const csvUrl = `https://docs.google.com/spreadsheets/d/${TF_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('是非題')}`;
+        const csvRes = await fetch(csvUrl);
+        const csvText = await csvRes.text();
+        const rows = csvText.split(/\r?\n/).filter(r => r.trim() !== '');
+
+        const bank = [];
+        for (let i = 1; i < rows.length; i++) {
+          const cols = parseCsvLine(rows[i]);
+          // 欄位：0:題號, 1:題型, 2:題目, 3:選項, 4:解答
+          const qText = (cols[2] || '').replace(/^"|"$/g, '').trim();
+          const ansRaw = (cols[4] || '').replace(/^"|"$/g, '').trim();
+          if (qText && (ansRaw === '○' || ansRaw === '×' || ansRaw.toUpperCase() === 'O' || ansRaw.toUpperCase() === 'X')) {
+            const normAns = (ansRaw === '○' || ansRaw.toUpperCase() === 'O') ? '○' : '×';
+            bank.push({ id: cols[0] || String(i), question: qText, answer: normAns });
+          }
+        }
+
+        if (bank.length === 0) {
+          playText("⚠️ 試算表【是非題】分頁目前沒有題目，先帶你回到本館起始頁喔！");
+          setTimeout(backToTopics, 2000);
+          return;
+        }
+
+        const targetCount = Math.min(10, bank.length);
+        let selectedQuestions = [];
+
+        // 2. 交由 Groq 隨機抽選題目（若網路逾時則自動啟用本機洗牌備援，確保不中斷）
+        try {
+          const groqRes = await fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              type: 'natsci_tf_pick',
+              count: targetCount,
+              bank: bank
+            })
+          });
+          const groqData = await groqRes.json();
+          if (groqData && Array.isArray(groqData.questions) && groqData.questions.length > 0) {
+            selectedQuestions = groqData.questions.slice(0, targetCount);
+          }
+        } catch (e) {
+          console.warn("Groq 抽題改用本機隨機洗牌備援:", e);
+        }
+
+        // 若後端尚未實作 natsci_tf_pick 或回傳為空，本機隨機抽取不重複題目
+        if (selectedQuestions.length === 0) {
+          const shuffled = [...bank].sort(() => Math.random() - 0.5);
+          selectedQuestions = shuffled.slice(0, targetCount);
+        }
+
+        tfQuizSession = {
+          questions: selectedQuestions,
+          currentIndex: 0,
+          correctCount: 0,
+          isAnswering: false
+        };
+
+        renderCurrentTrueFalseQuestion();
+      } catch (err) {
+        playText("⚠️ 讀取試算表題庫失敗，請檢查網路後再試一次！");
+        setTimeout(backToTopics, 2200);
+      }
+    }
+
+    function renderCurrentTrueFalseQuestion() {
+      const total = tfQuizSession.questions.length;
+      const idx = tfQuizSession.currentIndex;
+      const item = tfQuizSession.questions[idx];
+
+      document.getElementById('tf-progress-label').textContent = `第 ${idx + 1} / ${total} 題 ｜ 目前答對：${tfQuizSession.correctCount} 題`;
+      document.getElementById('tf-question-text').textContent = item.question;
+      document.getElementById('btn-tf-o').disabled = false;
+      document.getElementById('btn-tf-x').disabled = false;
+      tfQuizSession.isAnswering = false;
+      playText(`第 ${idx + 1} 題來囉！請判斷這個敘述是正確（○）還是錯誤（×）呢？`);
+    }
+
+    function submitTrueFalseAnswer(userChoice) {
+      if (tfQuizSession.isAnswering) return;
+      tfQuizSession.isAnswering = true;
+      document.getElementById('btn-tf-o').disabled = true;
+      document.getElementById('btn-tf-x').disabled = true;
+
+      const total = tfQuizSession.questions.length;
+      const item = tfQuizSession.questions[tfQuizSession.currentIndex];
+      const isCorrect = (userChoice === item.answer);
+
+      if (isCorrect) {
+        tfQuizSession.correctCount++;
+        playText(`⭕ 答對了！正確答案就是「${item.answer}」，觀念非常清楚喔！`);
+      } else {
+        playText(`❌ 可惜答錯囉！這題的正確答案應該是「${item.answer}」，記起來下次一定會對！`);
+      }
+
+      document.getElementById('tf-progress-label').textContent = `第 ${tfQuizSession.currentIndex + 1} / ${total} 題 ｜ 目前答對：${tfQuizSession.correctCount} 題`;
+
+      setTimeout(() => {
+        tfQuizSession.currentIndex++;
+        if (tfQuizSession.currentIndex < total) {
+          renderCurrentTrueFalseQuestion();
+        } else {
+          finishTrueFalseChallenge();
+        }
+      }, 1500);
+    }
+
+    function finishTrueFalseChallenge() {
+      const total = tfQuizSession.questions.length;
+      const correct = tfQuizSession.correctCount;
+      const isAllCorrect = (correct === total && total > 0);
+
+      if (isAllCorrect) {
+        confetti({ particleCount: 110, spread: 85, origin: { y: 0.65 } });
+        const nextBuild = Math.min(1000, studentInfo.buildEnergy + 5);
+        studentInfo.buildEnergy = nextBuild;
+        updateBuildBanner(nextBuild);
+
+        // 通知主頁 index 寫回個人累積能量 +5
+        if (window.parent) {
+          window.parent.postMessage({
+            type: 'NATSCI_TASK_COMPLETE',
+            payload: {
+              points: 5,
+              message: `完成自然科學探索島【是非快問快答】全對 (${correct}/${total})`,
+              taskTitle: '自然快問快答：是非題全對',
+              detail1: `共 ${total} 題全部答對`,
+              detail2: '獲得 +5 能量',
+              verifier: '館長鈞鈞認證'
+            }
+          }, '*');
+        }
+        playText(`🎉 太厲害了！${total} 題全部答對！已為你的個人累積能量加上 +5 點，現在帶你回到本館起始頁！`);
+      } else {
+        playText(`💪 挑戰結束，你答對了 ${correct} / ${total} 題！差一點就全對了，別氣餒，繼續嘗試一定能拿到 +5 能量喔！現在回到本館起始頁～`);
+      }
+
+      // 答題結束後自動回到本館起始頁
+      setTimeout(() => {
+        backToTopics();
+      }, 3200);
     }
 
     // ==========================================
@@ -966,6 +1204,7 @@
             studentInfo.buildEnergy = nextBuild;
             updateBuildBanner(nextBuild);
 
+            // 通知主網頁 index 同步發放 +10 能量與推進島嶼建設
             if (window.parent) {
               window.parent.postMessage({
                 type: 'NATSCI_TASK_COMPLETE',
@@ -998,7 +1237,7 @@
     }
 
     // ==========================================
-    // 6. 與館長【鈞鈞】自由互動聊天
+    // 6. 與館長【鈞鈞】自由互動聊天 (讀取 [NPC聊天提示詞] 分頁)
     // ==========================================
     async function sendCuratorChat() {
       const input = document.getElementById('curator-chat-input');
