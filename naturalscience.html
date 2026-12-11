@@ -559,21 +559,27 @@
       </div>
     </div>
 
-    <!-- 畫面 A-2：「奇妙的溶解」單元內挑戰模式選擇 -->
+<!-- 畫面 A-2：「奇妙的溶解」單元內挑戰模式選擇（三張卡片並排） -->
     <div id="dissolve-sub-section" class="topic-section">
       <div class="topic-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; text-align:left;">
         <div>
           <h2>🧪 奇妙的溶解・請選擇挑戰模式</h2>
-          <p>你可以進行實驗觀察紀錄表填寫，或直接挑戰是非快問快答！</p>
+          <p>你可以進行實驗觀察紀錄表、選擇題挑戰，或是非快問快答！</p>
         </div>
         <button type="button" class="btn-back" onclick="backToTopics()">◂ 返回本館起始頁</button>
       </div>
-      <div class="topic-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+      <div class="topic-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
         <div class="topic-card available" onclick="openDissolveLab()">
           <span class="topic-icon">📋</span>
           <div class="topic-title">實驗觀察紀錄表</div>
           <p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:10px;">完成 6 種物質在水中的溶解觀察表格與統整發現</p>
           <span class="topic-tag tag-open">✨ 開放實驗中 (+10 EXP)</span>
+        </div>
+        <div class="topic-card" onclick="openDissolveMultipleChoice()">
+          <span class="topic-icon">📝</span>
+          <div class="topic-title">觀念選擇題挑戰</div>
+          <p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:10px;">精選生活情境與實驗操作單選題測驗</p>
+          <span class="topic-tag tag-lock">🔧 題庫準備中</span>
         </div>
         <div class="topic-card available" onclick="openDissolveTrueFalse()">
           <span class="topic-icon">⭕❌</span>
@@ -876,6 +882,11 @@
       nextBtn.textContent = '開始挑戰 ▸';
       nextBtn.style.display = 'inline-block';
       document.getElementById('chat-input-wrap').style.display = 'none';
+    }
+
+    // 選擇 3：點擊「觀念選擇題挑戰」卡片的回應
+    function openDissolveMultipleChoice() {
+      playText("📝 觀念選擇題挑戰的題庫正在準備中，先來挑戰【實驗觀察紀錄表】或【是非快問快答】吧！");
     }
 
     // 統一返回本館起始頁（四大主題選單）
