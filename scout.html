@@ -2,9 +2,8 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>繩結示範</title>
-  <!-- 引入思源黑體與 Noto Serif TC 提升閱讀質感 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
@@ -14,38 +13,40 @@
       /* 大地色系變數定義 */
       --bg-base: #F8F3E8;         /* 溫潤暖米白背景 */
       --bg-card: #EFE8D8;         /* 卡片底色 */
-      --bg-card-hover: #E5DBC6;   /* 卡片懸停底色 */
+      --bg-card-active: #E3D8C1;  /* 觸控按壓底色 */
       --accent-earth: #7B7261;    /* 大地陶土褐 */
       --accent-dark: #4A4338;     /* 深木棕 */
-      --text-primary: #2C2823;    /* 主要深炭棕文字（高對比易讀） */
+      --text-primary: #2C2823;    /* 主要深炭棕文字 */
       --text-secondary: #686053;  /* 次要說明文字 */
       --border-subtle: #D5CBB8;   /* 細緻邊框線 */
-      --modal-backdrop: rgba(44, 40, 35, 0.72);
+      --modal-backdrop: rgba(36, 32, 28, 0.82);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent; /* 移除 iPad 點擊時的預設藍色高光 */
     }
 
     body {
       background-color: var(--bg-base);
       color: var(--text-primary);
       font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 2.5rem 1.5rem;
+      padding: 2rem 2rem;
       line-height: 1.6;
+      touch-action: manipulation;
     }
 
-    /* 頁面主容器 */
+    /* 頁面主容器：針對 iPad 寬度最佳化 */
     .container {
       width: 100%;
-      max-width: 960px;
+      max-width: 1040px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -54,21 +55,20 @@
     /* 上方中央標題區 */
     header {
       text-align: center;
-      margin-bottom: 3.5rem;
-      position: relative;
+      margin-bottom: 3rem;
     }
 
     header h1 {
       font-family: 'Noto Serif TC', serif;
-      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-size: clamp(2.15rem, 3.8vw, 2.85rem);
       font-weight: 700;
       color: var(--text-primary);
       letter-spacing: 0.18em;
-      padding-left: 0.18em; /* 平衡字距造成的視覺偏移 */
+      padding-left: 0.18em;
     }
 
     header .divider {
-      width: 48px;
+      width: 56px;
       height: 3px;
       background-color: var(--accent-earth);
       margin: 1rem auto 0;
@@ -83,106 +83,118 @@
       width: 100%;
     }
 
-    /* 區塊按鈕設計（無插畫，以排版、編號與質感呈現設計感） */
+    /* 卡片區塊：無插畫，強化觸控面積與播放按鈕引導 */
     .knot-card {
       appearance: none;
       background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 2.75rem 1.75rem;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 2.5rem 1.75rem 2rem;
       text-align: left;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 220px;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-                  background-color 0.25s ease,
-                  box-shadow 0.25s ease,
-                  border-color 0.25s ease;
+      min-height: 250px;
+      transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
       position: relative;
       overflow: hidden;
     }
 
-    /* 左側大地色裝飾細條 */
+    /* 左側大地色裝飾線 */
     .knot-card::before {
       content: "";
       position: absolute;
       left: 0;
       top: 0;
       bottom: 0;
-      width: 4px;
+      width: 5px;
       background-color: var(--accent-earth);
-      opacity: 0.45;
-      transition: opacity 0.25s ease, width 0.25s ease;
+      opacity: 0.55;
+      transition: opacity 0.2s ease;
     }
 
-    .knot-card:hover,
-    .knot-card:focus-visible {
-      background-color: var(--bg-card-hover);
-      border-color: var(--accent-earth);
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px -8px rgba(74, 67, 56, 0.15);
-      outline: none;
+    @media (hover: hover) {
+      .knot-card:hover {
+        border-color: var(--accent-earth);
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px -8px rgba(74, 67, 56, 0.16);
+      }
+      .knot-card:hover::before {
+        opacity: 1;
+      }
+      .knot-card:hover .play-pill {
+        background-color: var(--accent-dark);
+      }
     }
 
-    .knot-card:hover::before,
-    .knot-card:focus-visible::before {
-      opacity: 1;
-      width: 6px;
-    }
-
+    /* iPad 觸控按壓即時回饋 */
     .knot-card:active {
-      transform: translateY(-1px);
+      background-color: var(--bg-card-active);
+      border-color: var(--accent-earth);
+      transform: scale(0.98);
     }
 
     .knot-index {
-      font-size: 0.875rem;
+      font-size: 0.95rem;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       color: var(--accent-earth);
-      margin-bottom: 1.25rem;
+      margin-bottom: 1rem;
       display: block;
     }
 
     .knot-title {
-      font-size: 1.5rem;
+      font-size: 1.65rem;
       font-weight: 700;
       color: var(--text-primary);
       letter-spacing: 0.06em;
-      margin-bottom: 0.75rem;
+      margin-bottom: 1.5rem;
     }
 
-    .knot-action {
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: var(--text-secondary);
+    /* 實體感觸控播放按鈕（適合平板一眼辨識與點擊） */
+    .play-pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
+      justify-content: center;
+      gap: 0.6rem;
+      background-color: var(--accent-earth);
+      color: #F8F3E8;
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      padding: 0.75rem 1.25rem;
+      min-height: 48px; /* 符合 iPad 最佳觸控高度 */
+      border-radius: 10px;
+      width: 100%;
       margin-top: auto;
-      padding-top: 1.25rem;
-      transition: color 0.2s ease;
+      transition: background-color 0.2s ease;
     }
 
-    .knot-card:hover .knot-action {
-      color: var(--accent-dark);
+    .play-icon {
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 6px 0 6px 10px;
+      border-color: transparent transparent transparent #F8F3E8;
+      display: inline-block;
     }
 
-    /* 影片播放子框 (Modal) */
+    /* iPad 最佳化影片播放子框 (Modal) */
     .modal-overlay {
       position: fixed;
       inset: 0;
       background-color: var(--modal-backdrop);
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 1.5rem;
+      padding: 1.25rem;
       z-index: 1000;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.25s ease, visibility 0.25s ease;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
     }
 
     .modal-overlay.active {
@@ -192,14 +204,17 @@
 
     .modal-window {
       background-color: var(--bg-base);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      width: 100%;
-      max-width: 840px;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 18px;
+      /* 針對 iPad 橫向與直向自動延展至最大舒適比例 */
+      width: min(94vw, 1080px);
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.38);
       overflow: hidden;
       transform: scale(0.96);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .modal-overlay.active .modal-window {
@@ -210,45 +225,53 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 1.1rem 1.5rem;
+      padding: 0.9rem 1.5rem;
       background-color: var(--bg-card);
       border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
     }
 
     .modal-title {
-      font-size: 1.2rem;
+      font-size: 1.35rem;
       font-weight: 700;
       color: var(--text-primary);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
     }
 
+    /* 加大觸控熱區的關閉按鈕 */
     .close-btn {
       appearance: none;
-      background-color: transparent;
-      border: 1px solid var(--accent-earth);
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 500;
-      padding: 0.4rem 0.95rem;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .close-btn:hover,
-    .close-btn:focus-visible {
       background-color: var(--accent-earth);
-      color: #FFFFFF;
-      outline: none;
+      border: none;
+      color: #F8F3E8;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 0.65rem 1.35rem;
+      min-height: 48px;
+      min-width: 108px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: background-color 0.2s ease, transform 0.15s ease;
     }
 
-    /* 16:9 響應式影片容器 */
+    .close-btn:active {
+      background-color: var(--accent-dark);
+      transform: scale(0.96);
+    }
+
+    /* 影片容器：兼顧 16:9 比例與 iPad 螢幕高度上限，避免超出畫面 */
     .video-wrapper {
       position: relative;
       width: 100%;
-      padding-top: 56.25%; /* 16:9 比例 */
-      background-color: #1E1C19;
+      aspect-ratio: 16 / 9;
+      max-height: calc(92dvh - 76px);
+      background-color: #1A1815;
     }
 
     .video-wrapper iframe {
@@ -259,20 +282,62 @@
       border: none;
     }
 
-    /* 平板與手機版面調整 */
-    @media (max-width: 768px) {
+    /* iPad 直向 (Portrait, 寬度約 768px~834px) 專屬微調 */
+    @media (max-width: 850px) and (orientation: portrait) {
       .knot-grid {
         grid-template-columns: 1fr;
-        gap: 1.25rem;
+        max-width: 540px;
+        gap: 1.35rem;
       }
 
       .knot-card {
-        min-height: 150px;
-        padding: 1.75rem 1.5rem;
+        min-height: auto;
+        flex-direction: row;
+        align-items: center;
+        padding: 1.65rem 1.75rem;
+        gap: 1.5rem;
       }
 
-      header {
-        margin-bottom: 2.25rem;
+      .knot-title {
+        margin-bottom: 0;
+        font-size: 1.55rem;
+      }
+
+      .knot-index {
+        margin-bottom: 0.35rem;
+      }
+
+      .play-pill {
+        width: auto;
+        min-width: 148px;
+        margin-top: 0;
+        flex-shrink: 0;
+      }
+    }
+
+    /* 手機窄螢幕適配 */
+    @media (max-width: 560px) {
+      body {
+        padding: 1.5rem 1.15rem;
+      }
+
+      .knot-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .knot-card {
+        flex-direction: column;
+        align-items: stretch;
+        min-height: auto;
+        padding: 1.65rem 1.4rem;
+      }
+
+      .knot-title {
+        margin-bottom: 1.25rem;
+      }
+
+      .play-pill {
+        width: 100%;
       }
     }
   </style>
@@ -293,7 +358,10 @@
           <span class="knot-index">01</span>
           <h2 class="knot-title">營繩結</h2>
         </div>
-        <span class="knot-action">點擊觀看示範影片 →</span>
+        <span class="play-pill">
+          <span class="play-icon" aria-hidden="true"></span>
+          播放示範
+        </span>
       </button>
 
       <button type="button" class="knot-card" data-title="剪力結" data-video-id="1HhYFQ2ePn58X3IIr2sSvQAyiu7hzimyB">
@@ -301,7 +369,10 @@
           <span class="knot-index">02</span>
           <h2 class="knot-title">剪力結</h2>
         </div>
-        <span class="knot-action">點擊觀看示範影片 →</span>
+        <span class="play-pill">
+          <span class="play-icon" aria-hidden="true"></span>
+          播放示範
+        </span>
       </button>
 
       <button type="button" class="knot-card" data-title="帳篷孔繩結" data-video-id="1jX-3e1m3OLjHW6TriGq4myMfHD5rPOGB">
@@ -309,7 +380,10 @@
           <span class="knot-index">03</span>
           <h2 class="knot-title">帳篷孔繩結</h2>
         </div>
-        <span class="knot-action">點擊觀看示範影片 →</span>
+        <span class="play-pill">
+          <span class="play-icon" aria-hidden="true"></span>
+          播放示範
+        </span>
       </button>
     </section>
   </main>
@@ -337,16 +411,13 @@
     // 開啟影片子框
     function openVideoModal(title, videoId) {
       modalTitle.textContent = title;
-      // 使用 Google Drive 內嵌預覽網址格式
       videoFrame.src = `https://drive.google.com/file/d/${videoId}/preview`;
       modal.classList.add('active');
-      closeModalBtn.focus();
     }
 
     // 關閉影片子框並停止播放
     function closeVideoModal() {
       modal.classList.remove('active');
-      // 延遲清空 src 確保動畫順暢且徹底中斷影片聲音
       setTimeout(() => {
         videoFrame.src = '';
       }, 200);
