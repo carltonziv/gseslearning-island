@@ -4473,8 +4473,8 @@ async function adminSetExactGameCoins() {
     }
     let isExchangingCoins = false;
 
-    async function confirmExchangeEnergyToCoins() {
-      if (isExchangingCoins) return; // 🛡️ 防止連續點擊重複兌換
+async function confirmExchangeEnergyToCoins() {
+      if (isExchangingCoins) return;
       if (!currentStudent || !currentStudent.seatNumber || currentStudent.seatNumber === '訪客') {
         alert('🎒 訪客探險家無法使用雲端金幣銀行，請先以 301 班級座號登入喔！');
         return;
@@ -4504,29 +4504,39 @@ async function adminSetExactGameCoins() {
 
       isExchangingCoins = true;
       try {
-        // 1. 計算扣除後的最新個人能量並立即更新畫面與快取（最低為 0，絕不產生負數）
+        const seat = currentStudent.seatNumber;
+        const walletRef = db.ref(`game_wallets/seat_${seat}`);
+
+        // 1. 先從雲端讀取最新金幣餘額並計算新總額，確保首次建立節點也能 100% 寫入成功
+        const snap = await walletRef.once('value');
+        const currentCloudCoins = Number(snap.val()) || 0;
+        const nextCoins = currentCloudCoins + gainedCoins;
+        await walletRef.set(nextCoins);
+
+        // 2. 確認金幣已成功入帳後，才扣除個人能量並同步畫面與雲端
+        currentStudentCoins = nextCoins;
+        const coinText = document.getElementById('my-coins-text');
+        if (coinText) coinText.textContent = `${currentStudentCoins} 枚`;
+
         const nextEnergy = Math.max(0, availEnergy - spendEnergy);
         currentStudent.myPoints = nextEnergy;
         sessionStorage.setItem('island_student_data_session', JSON.stringify(currentStudent));
         clearTodayRosterCache();
 
         if (Array.isArray(rosterList)) {
-          const matched = rosterList.find(s => String(s.seatNumber) === String(currentStudent.seatNumber));
+          const matched = rosterList.find(s => String(s.seatNumber) === String(seat));
           if (matched) matched.points = nextEnergy;
         }
         updateHudProfile();
         refreshCoinBankDrawerUI();
 
-        // 2. 寫入 Firebase 個人能量節點 ＋ 通用錢包（雙重即時保障）
-        await syncPersonalEnergyToCloud(currentStudent.seatNumber, nextEnergy);
-        const walletRef = db.ref(`game_wallets/seat_${currentStudent.seatNumber}`);
-        await walletRef.transaction(curr => (curr || 0) + gainedCoins);
+        await syncPersonalEnergyToCloud(seat, nextEnergy);
 
         // 3. 寫入異動紀錄並同步扣除 Google 試算表「學生名冊」中的個人能量
-        db.ref('game_coin_logs').push({
-          target: currentStudent.seatNumber,
+        await db.ref('game_coin_logs').push({
+          target: seat,
           amount: gainedCoins,
-          reason: `學生自主以 ${spendEnergy} EXP 兌換`,
+          reason: `學生自主以 ${spendEnergy} EXP 兌換 (${currentCloudCoins} -> ${nextCoins})`,
           timestamp: firebase.database.ServerValue.TIMESTAMP
         });
 
@@ -4535,7 +4545,7 @@ async function adminSetExactGameCoins() {
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             type: 'task_complete',
-            seatNumber: currentStudent.seatNumber,
+            seatNumber: seat,
             studentName: `${currentStudent.avatar} ${currentStudent.name}`,
             islandTitle: '通用金幣銀行',
             taskTitle: '個人能量兌換金幣',
@@ -4550,7 +4560,7 @@ async function adminSetExactGameCoins() {
         confetti({ particleCount: 65, spread: 70, origin: { x: 0.15, y: 0.5 } });
         showLiveBanner(`🪙 兌換成功！已扣除 ${spendEnergy} EXP，獲得 ${gainedCoins} 枚通用遊戲金幣！`);
       } catch (err) {
-        alert('兌換失敗，請檢查網路：' + err.message);
+        alert('⚠️ 兌換未完成，你的能量未被扣除！請檢查網路或 Firebase 權限設定：' + err.message);
       } finally {
         isExchangingCoins = false;
       }
