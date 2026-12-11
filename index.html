@@ -9988,11 +9988,11 @@ function getMascotLocalResponse(userText) {
     function setupSnowSystem() {
       const snowCoords = [];
       snowDriftPhases.length = 0;
-      for (let i = 0; i < SNOW_COUNT; i++) {
+     for (let i = 0; i < SNOW_COUNT; i++) {
         snowCoords.push(
-          (Math.random() - 0.5) * 65,
-          Math.random() * 26 + 1,
-          (Math.random() - 0.5) * 65
+          (Math.random() - 0.5) * 75,
+          Math.random() * 45 + 1,
+          (Math.random() - 0.5) * 75
         );
         snowDriftPhases.push(Math.random() * Math.PI * 2);
       }
@@ -10021,6 +10021,7 @@ function getMascotLocalResponse(userText) {
       });
 
       snowSystem = new THREE.Points(snowGeo, snowMat);
+      snowSystem.frustumCulled = false;
       snowSystem.visible = false;
       scene.add(snowSystem);
     }
@@ -14290,7 +14291,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
               positions[idx + 1] -= 0.14; // 雪花輕柔緩降速度
               positions[idx] += Math.sin(time * 1.8 + snowDriftPhases[i]) * 0.035; // 左右微風搖曳
               if (positions[idx + 1] < 0) {
-                positions[idx + 1] = 26;
+                positions[idx + 1] = 45;
               }
             }
             snowGeo.attributes.position.needsUpdate = true;
