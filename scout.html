@@ -1,1 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>繩結示範</title>
+  <!-- 引入思源黑體與 Noto Serif TC 提升閱讀質感 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      /* 大地色系變數定義 */
+      --bg-base: #F8F3E8;         /* 溫潤暖米白背景 */
+      --bg-card: #EFE8D8;         /* 卡片底色 */
+      --bg-card-hover: #E5DBC6;   /* 卡片懸停底色 */
+      --accent-earth: #7B7261;    /* 大地陶土褐 */
+      --accent-dark: #4A4338;     /* 深木棕 */
+      --text-primary: #2C2823;    /* 主要深炭棕文字（高對比易讀） */
+      --text-secondary: #686053;  /* 次要說明文字 */
+      --border-subtle: #D5CBB8;   /* 細緻邊框線 */
+      --modal-backdrop: rgba(44, 40, 35, 0.72);
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1.5rem;
+      line-height: 1.6;
+    }
+
+    /* 頁面主容器 */
+    .container {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 上方中央標題區 */
+    header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+      position: relative;
+    }
+
+    header h1 {
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.18em;
+      padding-left: 0.18em; /* 平衡字距造成的視覺偏移 */
+    }
+
+    header .divider {
+      width: 48px;
+      height: 3px;
+      background-color: var(--accent-earth);
+      margin: 1rem auto 0;
+      border-radius: 2px;
+    }
+
+    /* 中央三個可點擊區塊網格 */
+    .knot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.75rem;
+      width: 100%;
+    }
+
+    /* 區塊按鈕設計（無插畫，以排版、編號與質感呈現設計感） */
+    .knot-card {
+      appearance: none;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 2.75rem 1.75rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 220px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.25s ease,
+                  box-shadow 0.25s ease,
+                  border-color 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 左側大地色裝飾細條 */
+    .knot-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background-color: var(--accent-earth);
+      opacity: 0.45;
+      transition: opacity 0.25s ease, width 0.25s ease;
+    }
+
+    .knot-card:hover,
+    .knot-card:focus-visible {
+      background-color: var(--bg-card-hover);
+      border-color: var(--accent-earth);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(74, 67, 56, 0.15);
+      outline: none;
+    }
+
+    .knot-card:hover::before,
+    .knot-card:focus-visible::before {
+      opacity: 1;
+      width: 6px;
+    }
+
+    .knot-card:active {
+      transform: translateY(-1px);
+    }
+
+    .knot-index {
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent-earth);
+      margin-bottom: 1.25rem;
+      display: block;
+    }
+
+    .knot-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.06em;
+      margin-bottom: 0.75rem;
+    }
+
+    .knot-action {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: auto;
+      padding-top: 1.25rem;
+      transition: color 0.2s ease;
+    }
+
+    .knot-card:hover .knot-action {
+      color: var(--accent-dark);
+    }
+
+    /* 影片播放子框 (Modal) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--modal-backdrop);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-window {
+      background-color: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 840px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      transform: scale(0.96);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-overlay.active .modal-window {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 1.5rem;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.05em;
+    }
+
+    .close-btn {
+      appearance: none;
+      background-color: transparent;
+      border: 1px solid var(--accent-earth);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.4rem 0.95rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .close-btn:hover,
+    .close-btn:focus-visible {
+      background-color: var(--accent-earth);
+      color: #FFFFFF;
+      outline: none;
+    }
+
+    /* 16:9 響應式影片容器 */
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%; /* 16:9 比例 */
+      background-color: #1E1C19;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* 平板與手機版面調整 */
+    @media (max-width: 768px) {
+      .knot-grid {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+
+      .knot-card {
+        min-height: 150px;
+        padding: 1.75rem 1.5rem;
+      }
+
+      header {
+        margin-bottom: 2.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <!-- 畫面上方中央標題 -->
+    <header>
+      <h1>繩結示範</h1>
+      <div class="divider"></div>
+    </header>
+
+    <!-- 畫面中央三個可點擊區塊 -->
+    <section class="knot-grid" aria-label="繩結示範選單">
+      <button type="button" class="knot-card" data-title="營繩結" data-video-id="16jyJIQTjRFTxnYha5fk6w6TAYcVmSik5">
+        <div>
+          <span class="knot-index">01</span>
+          <h2 class="knot-title">營繩結</h2>
+        </div>
+        <span class="knot-action">點擊觀看示範影片 →</span>
+      </button>
+
+      <button type="button" class="knot-card" data-title="剪力結" data-video-id="1HhYFQ2ePn58X3IIr2sSvQAyiu7hzimyB">
+        <div>
+          <span class="knot-index">02</span>
+          <h2 class="knot-title">剪力結</h2>
+        </div>
+        <span class="knot-action">點擊觀看示範影片 →</span>
+      </button>
+
+      <button type="button" class="knot-card" data-title="帳篷孔繩結" data-video-id="1jX-3e1m3OLjHW6TriGq4myMfHD5rPOGB">
+        <div>
+          <span class="knot-index">03</span>
+          <h2 class="knot-title">帳篷孔繩結</h2>
+        </div>
+        <span class="knot-action">點擊觀看示範影片 →</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- 網頁子框：影片播放器 -->
+  <div class="modal-overlay" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">繩結示範</h3>
+        <button type="button" class="close-btn" id="closeModalBtn" aria-label="關閉影片視窗">關閉 ✕</button>
+      </div>
+      <div class="video-wrapper">
+        <iframe id="videoFrame" src="" allow="autoplay; fullscreen" allowfullscreen title="繩結教學影片"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('videoModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const videoFrame = document.getElementById('videoFrame');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const knotCards = document.querySelectorAll('.knot-card');
+
+    // 開啟影片子框
+    function openVideoModal(title, videoId) {
+      modalTitle.textContent = title;
+      // 使用 Google Drive 內嵌預覽網址格式
+      videoFrame.src = `https://drive.google.com/file/d/${videoId}/preview`;
+      modal.classList.add('active');
+      closeModalBtn.focus();
+    }
+
+    // 關閉影片子框並停止播放
+    function closeVideoModal() {
+      modal.classList.remove('active');
+      // 延遲清空 src 確保動畫順暢且徹底中斷影片聲音
+      setTimeout(() => {
+        videoFrame.src = '';
+      }, 200);
+    }
+
+    // 綁定三個區塊的點擊事件
+    knotCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const title = card.getAttribute('data-title');
+        const videoId = card.getAttribute('data-video-id');
+        openVideoModal(title, videoId);
+      });
+    });
+
+    // 點擊關閉按鈕
+    closeModalBtn.addEventListener('click', closeVideoModal);
+
+    // 點擊子框外部遮罩區域關閉
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) {
+        closeVideoModal();
+      }
+    });
+
+    // 按下 Esc 鍵關閉
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && modal.classList.contains('active')) {
+        closeVideoModal();
+      }
+    });
+  </script>
+
+</body>
+</html>
