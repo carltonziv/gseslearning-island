@@ -10013,10 +10013,10 @@ function getMascotLocalResponse(userText) {
 
       const snowMat = new THREE.PointsMaterial({
         color: 0xffffff,
-        size: 0.32,
+        size: 0.58,
         map: new THREE.CanvasTexture(cvs),
         transparent: true,
-        opacity: 0.92,
+        opacity: 0.96,
         depthWrite: false
       });
 
@@ -10027,7 +10027,7 @@ function getMascotLocalResponse(userText) {
 
     function applySnowWeather() {
       currentWeather = { type: 'snowy', text: '❄️ 冬季飄雪限定中', isRaining: false };
-      setIslandSnowThickness(0.65);
+      setIslandSnowThickness(1.35);
       if (rainSystem) rainSystem.visible = false;
       if (snowSystem) snowSystem.visible = true;
       if (scene && scene.fog) {
@@ -14287,8 +14287,8 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
             const positions = snowGeo.attributes.position.array;
             for (let i = 0; i < SNOW_COUNT; i++) {
               const idx = i * 3;
-              positions[idx + 1] -= 0.085; // 雪花輕柔緩降速度
-              positions[idx] += Math.sin(time * 1.4 + snowDriftPhases[i]) * 0.018; // 左右微風搖曳
+              positions[idx + 1] -= 0.14; // 雪花輕柔緩降速度
+              positions[idx] += Math.sin(time * 1.8 + snowDriftPhases[i]) * 0.035; // 左右微風搖曳
               if (positions[idx + 1] < 0) {
                 positions[idx + 1] = 26;
               }
