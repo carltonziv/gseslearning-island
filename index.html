@@ -15031,12 +15031,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         const pts = Number(payload.points) || 5;
         const msg = payload.message || '完成了自然科學實驗與手作紀錄';
         
-        if (natSciBuildEnergyRef) {
-          natSciBuildEnergyRef.transaction(curr => {
-            let next = (curr || 0) + pts;
-            return (next >= 1000) ? 1000 : next;
-          });
-        }
+        
 
         let subTaskId = 'wasteland_nw';
         if (payload.taskTitle && payload.taskTitle.includes('是非題')) {
