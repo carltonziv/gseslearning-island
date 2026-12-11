@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>自然科學探索島・實驗觀察與手作紀錄中心</title>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -764,6 +766,43 @@
 
     updateBuildBanner(studentInfo.buildEnergy);
 
+    // 🔌 直接連線 Firebase 即時讀取與更新「自然科學探索島建設進度 (0~1000)」
+    const firebaseConfig = {
+      apiKey: "AIzaSyAiQtbWb4ewd3322xfMo5eKQ3S-rG4Xfmg",
+      authDomain: "gseslearning-island.firebaseapp.com",
+      databaseURL: "https://gseslearning-island-default-rtdb.firebaseio.com",
+      projectId: "gseslearning-island",
+      storageBucket: "gseslearning-island.firebasestorage.app",
+      messagingSenderId: "47110742027",
+      appId: "1:47110742027:web:e3781ccb0d5d71b442270e"
+    };
+    let natSciBuildRef = null;
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      natSciBuildRef = firebase.database().ref('island_stats/nat_sci_build_energy');
+      natSciBuildRef.on('value', snap => {
+        const cloudEnergy = Number(snap.val()) || 0;
+        studentInfo.buildEnergy = cloudEnergy;
+        updateBuildBanner(cloudEnergy);
+      });
+    } catch (e) {
+      console.warn("Firebase 進度條連線提示:", e);
+    }
+
+    function addNatSciBuildEnergy(addPts) {
+      const pts = Number(addPts) || 0;
+      if (pts <= 0) return;
+      if (natSciBuildRef) {
+        natSciBuildRef.transaction(curr => {
+          const next = (Number(curr) || 0) + pts;
+          return next >= 1000 ? 1000 : next;
+        });
+      } else {
+        studentInfo.buildEnergy = Math.min(1000, studentInfo.buildEnergy + pts);
+        updateBuildBanner(studentInfo.buildEnergy);
+      }
+    }
+
     function updateBuildBanner(energy) {
       const safeEnergy = Math.min(1000, Math.max(0, Number(energy) || 0));
       const pct = Math.floor((safeEnergy / 1000) * 100); // 依 1000 為 100% 換算比例
@@ -1185,7 +1224,7 @@
       if (isAllCorrect) {
         confetti({ particleCount: 110, spread: 85, origin: { y: 0.65 } });
         const nextBuild = Math.min(1000, studentInfo.buildEnergy + 5);
-        studentInfo.buildEnergy = nextBuild;
+        addNatSciBuildEnergy(5);
         updateBuildBanner(nextBuild);
 
         // 寫回主頁個人累積能量 +5
@@ -1437,7 +1476,7 @@ async function submitTrueFalseAnswer(userChoice) {
       if (isAllCorrect) {
         confetti({ particleCount: 110, spread: 85, origin: { y: 0.65 } });
         const nextBuild = Math.min(1000, studentInfo.buildEnergy + 5);
-        studentInfo.buildEnergy = nextBuild;
+        addNatSciBuildEnergy(5);
         updateBuildBanner(nextBuild);
 
         // 通知主頁 index 寫回個人累積能量 +5
@@ -1627,7 +1666,7 @@ async function submitTrueFalseAnswer(userChoice) {
           if (!hasClaimedToday() && studentInfo.seatNumber !== '訪客') {
             markClaimedToday();
             const nextBuild = Math.min(1000, studentInfo.buildEnergy + 10);
-            studentInfo.buildEnergy = nextBuild;
+            addNatSciBuildEnergy(10);
             updateBuildBanner(nextBuild);
 
             // 通知主網頁 index 同步發放 +10 能量與推進島嶼建設
