@@ -1924,7 +1924,7 @@
       uSnowAmount: { value: 0.0 }
     };
 
-    function injectTopSnowShader(material) {
+function injectTopSnowShader(material) {
       if (!material || material.transparent || material.isMeshBasicMaterial) return material;
 
       material.onBeforeCompile = (shader) => {
@@ -1955,10 +1955,10 @@
              varying vec3 vSnowWorldPos;`
           )
           .replace(
-            '#include <color_fragment>',
-            `#include <color_fragment>
+            '#include <normal_fragment_maps>',
+            `#include <normal_fragment_maps>
              if (uSnowAmount > 0.01) {
-               vec3 worldN = normalize(mat3(viewMatrix[0].xyz, viewMatrix[1].xyz, viewMatrix[2].xyz) * vNormal);
+               vec3 worldN = normalize(mat3(viewMatrix[0].xyz, viewMatrix[1].xyz, viewMatrix[2].xyz) * normal);
                float upDot = worldN.y;
                float snowNoise = sin(vSnowWorldPos.x * 4.5) * cos(vSnowWorldPos.z * 4.5) * 0.08;
                float snowMask = smoothstep(0.45 + snowNoise, 0.78 + snowNoise, upDot) * uSnowAmount;
@@ -1968,7 +1968,7 @@
           );
       };
 
-      material.customProgramCacheKey = () => 'top_snow_shader_v1';
+      material.customProgramCacheKey = () => 'top_snow_shader_v2';
       return material;
     }
 
