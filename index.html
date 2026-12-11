@@ -1919,9 +1919,59 @@
     let stageMeshRuinTemple = null;
     let stageMeshNewTemple = null;
 
-    // ==========================================
-    // ⚡ Phase 1 優化：幾何體與材質池化及記憶體清理器
-    // ==========================================
+// ❄️ 全域積雪控制參數（0.0 = 無積雪, 1.0 = 完整微積雪）
+    const GLOBAL_SNOW_UNIFORM = {
+      uSnowAmount: { value: 0.0 }
+    };
+
+    function injectTopSnowShader(material) {
+      if (!material || material.transparent || material.isMeshBasicMaterial) return material;
+
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.uSnowAmount = GLOBAL_SNOW_UNIFORM.uSnowAmount;
+
+        shader.vertexShader = shader.vertexShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+             varying vec3 vSnowWorldPos;`
+          )
+          .replace(
+            '#include <worldpos_vertex>',
+            `#include <worldpos_vertex>
+             vec4 snowWp = vec4(transformed, 1.0);
+             #ifdef USE_INSTANCING
+               snowWp = instanceMatrix * snowWp;
+             #endif
+             snowWp = modelMatrix * snowWp;
+             vSnowWorldPos = snowWp.xyz;`
+          );
+
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+             uniform float uSnowAmount;
+             varying vec3 vSnowWorldPos;`
+          )
+          .replace(
+            '#include <color_fragment>',
+            `#include <color_fragment>
+             if (uSnowAmount > 0.01) {
+               vec3 worldN = normalize(mat3(viewMatrix[0].xyz, viewMatrix[1].xyz, viewMatrix[2].xyz) * vNormal);
+               float upDot = worldN.y;
+               float snowNoise = sin(vSnowWorldPos.x * 4.5) * cos(vSnowWorldPos.z * 4.5) * 0.08;
+               float snowMask = smoothstep(0.45 + snowNoise, 0.78 + snowNoise, upDot) * uSnowAmount;
+               vec3 snowColor = vec3(0.95, 0.98, 1.0);
+               diffuseColor.rgb = mix(diffuseColor.rgb, snowColor, snowMask * 0.88);
+             }`
+          );
+      };
+
+      material.customProgramCacheKey = () => 'top_snow_shader_v1';
+      return material;
+    }
+
     const SharedPool = {
       materials: new Map(),
       geometries: {
@@ -1941,7 +1991,12 @@
       getMaterial(type, params) {
         const key = `${type}_${JSON.stringify(params)}`;
         if (!this.materials.has(key)) {
-          this.materials.set(key, new THREE[type](params));
+          const { noSnow, ...threeParams } = params;
+          const mat = new THREE[type](threeParams);
+          if (type === 'MeshStandardMaterial' && !noSnow) {
+            injectTopSnowShader(mat);
+          }
+          this.materials.set(key, mat);
         }
         return this.materials.get(key);
       }
@@ -5092,9 +5147,10 @@ const HAIR_STYLES = ['short', 'spiky', 'ponytail', 'bob', 'pigtails', 'bun'];
 function createHairMesh(style, hairColorHex) {
   const hairGroup = new THREE.Group();
   const hairMat = SharedPool.getMaterial('MeshStandardMaterial', { 
-    color: hairColorHex, 
-    roughness: 0.8 
-  });
+        color: hairColorHex, 
+        roughness: 0.8,
+        noSnow: true
+      });
 
   // 1. 基礎頭頂髮蓋（所有髮型共用的頭頂與後腦勺基底）
   const topCap = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.11, 0.38), hairMat);
@@ -5183,9 +5239,9 @@ function createHairMesh(style, hairColorHex) {
       const defaultPool = isSkirt ? ['ponytail', 'bob', 'pigtails', 'bun'] : ['short', 'spiky', 'bun'];
       const hStyle = customHairStyle || getRandomItem(defaultPool);
 
-      const skinMat = SharedPool.getMaterial('MeshStandardMaterial', { color: skinColor, roughness: 0.65 });
-      const clothMat = SharedPool.getMaterial('MeshStandardMaterial', { color: cColor, roughness: 0.7 });
-      const bottomMat = SharedPool.getMaterial('MeshStandardMaterial', { color: bColor, roughness: 0.75 });
+      const skinMat = SharedPool.getMaterial('MeshStandardMaterial', { color: skinColor, roughness: 0.65, noSnow: true });
+      const clothMat = SharedPool.getMaterial('MeshStandardMaterial', { color: cColor, roughness: 0.7, noSnow: true });
+      const bottomMat = SharedPool.getMaterial('MeshStandardMaterial', { color: bColor, roughness: 0.75, noSnow: true });
       const eyeMat = SharedPool.getMaterial('MeshBasicMaterial', { color: 0x111827 });
 
       const torso = new THREE.Mesh(SharedPool.geometries.humanTorso, clothMat);
@@ -9925,6 +9981,7 @@ function getMascotLocalResponse(userText) {
 
     function applySnowWeather() {
       currentWeather = { type: 'snowy', text: '❄️ 冬季飄雪限定中', isRaining: false };
+      GLOBAL_SNOW_UNIFORM.uSnowAmount.value = 1.0;
       if (rainSystem) rainSystem.visible = false;
       if (snowSystem) snowSystem.visible = true;
       if (scene && scene.fog) {
@@ -9964,12 +10021,13 @@ function getMascotLocalResponse(userText) {
       scene.add(rainSystem);
     }
 
-    function applyWeatherEffect(wData) {
+    function applyWeatherEffect(wData) {      
       if (isSnowSeasonActive()) {
         applySnowWeather();
         return;
       }
       if (snowSystem) snowSystem.visible = false;
+      GLOBAL_SNOW_UNIFORM.uSnowAmount.value = 0.0;
       if (!wData) return;
       currentWeather = wData;
 
@@ -14177,6 +14235,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
           // 跨過 2027/01/02 00:00 時自動停雪並恢復原氣候系統
           if (!isSnowSeasonActive()) {
             snowSystem.visible = false;
+            GLOBAL_SNOW_UNIFORM.uSnowAmount.value = 0.0;
             fetchCurrentWeatherAfterLogin();
           } else {
             const positions = snowGeo.attributes.position.array;
