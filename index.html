@@ -15037,7 +15037,8 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
           });
         }
 
-        rewardCheckin('wasteland_nw', '自然科學探索島', msg, {
+        const subTaskId = (payload.taskTitle && payload.taskTitle.includes('是非題')) ? 'wasteland_nw_tf' : 'wasteland_nw';
+        rewardCheckin(subTaskId, '自然科學探索島', msg, {
           type: 'task_complete',
           seatNumber: currentStudent.seatNumber,
           studentName: `${currentStudent.avatar} ${currentStudent.name}`,
