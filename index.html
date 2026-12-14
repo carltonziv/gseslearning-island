@@ -13507,7 +13507,8 @@ document.addEventListener('visibilitychange', () => {
             const currentAngle = time * (r.speed * 0.45) + r.phase;
             r.mesh.position.x = Math.cos(currentAngle) * r.laneRadius;
             r.mesh.position.z = Math.sin(currentAngle) * r.laneRadius;
-            r.mesh.rotation.y = -currentAngle + Math.PI / 2;
+            // 移除多餘的 + Math.PI / 2，讓角色正面 (+Z) 精準沿著圓周切線向前奔跑
+            r.mesh.rotation.y = -currentAngle;
 
             // 跑步時手腳協調擺動
             const runCycle = time * (r.speed * 4.5) + r.phase;
@@ -13519,7 +13520,7 @@ document.addEventListener('visibilitychange', () => {
               limbs.leftArm.rotation.x = -swing;
               limbs.rightArm.rotation.x = swing;
             }
-            r.mesh.position.y = 0.06 + Math.abs(Math.sin(runCycle)) * 0.05;
+            r.mesh.position.y = 0.18 + Math.abs(Math.sin(runCycle)) * 0.05;
           });
         }
 
