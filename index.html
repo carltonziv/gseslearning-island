@@ -8901,24 +8901,33 @@ let cabinBuilders = [];
       // 階段 5 (100% - 700分): 彩色 PU 跑道 (雙色環形跑道 + 2 位奔跑小NPC)
       // ------------------------------------------
       stageSportTrack = new THREE.Group();
+      // 啟用深度偏移防止與草皮、積雪層重疊破圖
+      [puBlueMat, puRedMat, whiteLineMat].forEach(mat => {
+        if (mat) {
+          mat.polygonOffset = true;
+          mat.polygonOffsetFactor = -2;
+          mat.polygonOffsetUnits = -2;
+        }
+      });
+
       // 外圈藍色 PU 跑道
       const trackOuter = new THREE.Mesh(new THREE.RingGeometry(1.85, 2.7, 32), puBlueMat);
       trackOuter.rotation.x = -Math.PI / 2;
-      trackOuter.position.y = 0.05;
+      trackOuter.position.y = 0.15;
       trackOuter.receiveShadow = true;
       stageSportTrack.add(trackOuter);
 
       // 內圈紅色 PU 跑道
       const trackInner = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.85, 32), puRedMat);
       trackInner.rotation.x = -Math.PI / 2;
-      trackInner.position.y = 0.051;
+      trackInner.position.y = 0.165;
       trackInner.receiveShadow = true;
       stageSportTrack.add(trackInner);
 
       // 白色分道線與起跑標線
       const laneLine = new THREE.Mesh(new THREE.RingGeometry(1.83, 1.87, 32), whiteLineMat);
       laneLine.rotation.x = -Math.PI / 2;
-      laneLine.position.y = 0.055;
+      laneLine.position.y = 0.18;
       stageSportTrack.add(laneLine);
 
       // 🌟 生成 2 位小尺寸跑者 (縮小至 0.55 倍)
@@ -8931,7 +8940,7 @@ let cabinBuilders = [];
       runnerConfigs.forEach(cfg => {
         const runnerMesh = createCharacterMesh(cfg.isGirl, undefined, cfg.clothes);
         runnerMesh.scale.setScalar(0.55);
-        runnerMesh.position.set(cfg.laneRadius, 0.06, 0);
+        runnerMesh.position.set(cfg.laneRadius, 0.18, 0);
         stageSportTrack.add(runnerMesh);
 
         sportTrackRunners.push({
