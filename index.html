@@ -15052,6 +15052,8 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         } else if (payload.taskTitle && payload.taskTitle.includes('記憶考驗')) {
           subTaskId = 'wasteland_nw_wind_fib';
         }
+        // 🛡️ 雲端每日上限雙重防呆：若今日已領取過該分項獎勵，直接略過不重複加分
+        if (getDailyCount(subTaskId) >= 1) return;
         rewardCheckin(subTaskId, '自然科學探索島', msg, {
           type: 'task_complete',
           seatNumber: currentStudent.seatNumber,
