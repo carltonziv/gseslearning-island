@@ -409,6 +409,11 @@
       border-color: #86efac;
       color: #fff;
     }
+    .btn-mc-opt.wrong {
+      background: #b91c1c;
+      border-color: #fca5a5;
+      color: #fff;
+    }
     /* 記憶考驗（填空題）輸入區 */
     .fib-hints-box {
       display: flex;
@@ -1090,6 +1095,7 @@
 
     // 選擇 1：進入「實驗觀察紀錄表」
     function openDissolveLab() {
+      currentUnitTopic = 'dissolve';
       document.getElementById('dissolve-sub-section').classList.remove('active');
       const dissolveIntro3Lines = [
         "歡迎來到【奇妙的溶解】實驗室！當物質放進水裡攪拌後均勻散開、看不見顆粒，就是「溶解」現象喔。",
@@ -1105,6 +1111,7 @@
 
     // 選擇 2：進入「是非快問快答」-> 館長介紹並顯示 [開始挑戰] 按鈕
     function openDissolveTrueFalse() {
+      currentUnitTopic = 'dissolve';
       document.getElementById('dissolve-sub-section').classList.remove('active');
       document.getElementById('quiz-section').classList.remove('active');
       document.getElementById('tf-quiz-section').classList.remove('active');
@@ -1134,6 +1141,7 @@
 
     // 點擊「觀念選擇題挑戰」-> 館長介紹並顯示 [開始挑戰] 按鈕
     function openDissolveMultipleChoice() {
+      currentUnitTopic = 'dissolve';
       document.getElementById('dissolve-sub-section').classList.remove('active');
       document.getElementById('quiz-section').classList.remove('active');
       document.getElementById('tf-quiz-section').classList.remove('active');
@@ -1375,6 +1383,10 @@
       const correct = mcQuizSession.correctCount;
       const isAllCorrect = (correct === total && total > 0);
 
+      const unitPrefix = (currentUnitTopic === 'wind') ? '風與空氣-' : '奇妙的溶解-';
+      const unitLabel = (currentUnitTopic === 'wind') ? '風與空氣' : '奇妙的溶解';
+
+     
       // 傳送選擇題作答與錯題明細給 GAS 寫入試算表
       fetch(GAS_API_URL, {
         method: 'POST',
@@ -1383,13 +1395,12 @@
           type: 'natsci_quiz_log',
           seatNumber: studentInfo.seatNumber,
           studentName: `${studentInfo.avatar} ${studentInfo.name}`,
-          quizType: '選擇題',
+          quizType: `${unitPrefix}選擇題`,
           totalCount: total,
           correctCount: correct,
           wrongList: mcQuizSession.wrongList
         })
       }).catch(err => console.warn("選擇題錯題紀錄寫入失敗:", err));
-
       if (isAllCorrect) {
         confetti({ particleCount: 110, spread: 85, origin: { y: 0.65 } });
         const nextBuild = Math.min(1000, studentInfo.buildEnergy + 5);
@@ -1402,8 +1413,8 @@
             type: 'NATSCI_TASK_COMPLETE',
             payload: {
               points: 5,
-              message: `完成自然科學探索島【觀念選擇題】全對 (${correct}/${total})`,
-              taskTitle: '自然觀念選擇題：全對挑戰',
+              message: `完成自然科學探索島【${unitLabel}・是非快問快答】全對 (${correct}/${total})`,
+              taskTitle: `自然快問快答：${unitLabel}是非題全對`,
               detail1: `共 ${total} 題全部答對`,
               detail2: '獲得 +5 能量',
               verifier: '館長鈞鈞認證'
@@ -1644,6 +1655,9 @@ async function submitTrueFalseAnswer(userChoice) {
       const total = tfQuizSession.questions.length;
       const correct = tfQuizSession.correctCount;
       const isAllCorrect = (correct === total && total > 0);
+
+      const unitPrefix = (currentUnitTopic === 'wind') ? '風與空氣-' : '奇妙的溶解-';
+      const unitLabel = (currentUnitTopic === 'wind') ? '風與空氣' : '奇妙的溶解';
 
       // 傳送是非題作答與錯題明細給 GAS 寫入試算表
       fetch(GAS_API_URL, {
@@ -1944,8 +1958,8 @@ async function submitTrueFalseAnswer(userChoice) {
             type: 'NATSCI_TASK_COMPLETE',
             payload: {
               points: 5,
-              message: `完成自然科學探索島【風與空氣・記憶考驗】全對 (${correct}/${total})`,
-              taskTitle: '自然記憶考驗：風與空氣填空全對',
+              message: `完成自然科學探索島【${unitLabel}・是非快問快答】全對 (${correct}/${total})`,
+              taskTitle: `自然快問快答：${unitLabel}是非題全對`,
               detail1: `共 ${total} 題全部答對`,
               detail2: '獲得 +5 能量',
               verifier: '館長鈞鈞認證'
