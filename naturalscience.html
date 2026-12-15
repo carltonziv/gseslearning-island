@@ -1694,27 +1694,6 @@ async function submitTrueFalseAnswer(userChoice) {
             }
           }, '*');
         }
-
-      if (isAllCorrect) {
-        confetti({ particleCount: 110, spread: 85, origin: { y: 0.65 } });
-        const nextBuild = Math.min(1000, studentInfo.buildEnergy + 5);
-        addNatSciBuildEnergy(5);
-        updateBuildBanner(nextBuild);
-
-        // 通知主頁 index 寫回個人累積能量 +5
-        if (window.parent) {
-          window.parent.postMessage({
-            type: 'NATSCI_TASK_COMPLETE',
-            payload: {
-              points: 5,
-              message: `完成自然科學探索島【是非快問快答】全對 (${correct}/${total})`,
-              taskTitle: '自然快問快答：是非題全對',
-              detail1: `共 ${total} 題全部答對`,
-              detail2: '獲得 +5 能量',
-              verifier: '館長鈞鈞認證'
-            }
-          }, '*');
-        }
         playText(`🎉 太厲害了！${total} 題全部答對！已為你的個人累積能量加上 +5 點，現在帶你回到本館起始頁！`);
       } else {
         playText(`💪 挑戰結束，你答對了 ${correct} / ${total} 題！差一點就全對了，別氣餒，繼續嘗試一定能拿到 +5 能量喔！現在回到本館起始頁～`);
