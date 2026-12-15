@@ -1407,14 +1407,16 @@
         addNatSciBuildEnergy(5);
         updateBuildBanner(nextBuild);
 
+        
+       
         // 寫回主頁個人累積能量 +5
         if (window.parent) {
           window.parent.postMessage({
             type: 'NATSCI_TASK_COMPLETE',
             payload: {
               points: 5,
-              message: `完成自然科學探索島【${unitLabel}・是非快問快答】全對 (${correct}/${total})`,
-              taskTitle: `自然快問快答：${unitLabel}是非題全對`,
+              message: `完成自然科學探索島【${unitLabel}・觀念選擇題】全對 (${correct}/${total})`,
+              taskTitle: `自然觀念選擇題：${unitLabel}全對挑戰`,
               detail1: `共 ${total} 題全部答對`,
               detail2: '獲得 +5 能量',
               verifier: '館長鈞鈞認證'
@@ -1667,12 +1669,31 @@ async function submitTrueFalseAnswer(userChoice) {
           type: 'natsci_quiz_log',
           seatNumber: studentInfo.seatNumber,
           studentName: `${studentInfo.avatar} ${studentInfo.name}`,
-          quizType: '是非題',
+          quizType: `${unitPrefix}是非題`,
           totalCount: total,
           correctCount: correct,
           wrongList: tfQuizSession.wrongList
         })
       }).catch(err => console.warn("是非題錯題紀錄寫入失敗:", err));
+
+      if (isAllCorrect) {
+        confetti({ particleCount: 110, spread: 85, origin: { y: 0.65 } });
+        addNatSciBuildEnergy(5);
+
+        // 通知主頁 index 寫回個人累積能量 +5
+        if (window.parent) {
+          window.parent.postMessage({
+            type: 'NATSCI_TASK_COMPLETE',
+            payload: {
+              points: 5,
+              message: `完成自然科學探索島【${unitLabel}・是非快問快答】全對 (${correct}/${total})`,
+              taskTitle: `自然快問快答：${unitLabel}是非題全對`,
+              detail1: `共 ${total} 題全部答對`,
+              detail2: '獲得 +5 能量',
+              verifier: '館長鈞鈞認證'
+            }
+          }, '*');
+        }
 
       if (isAllCorrect) {
         confetti({ particleCount: 110, spread: 85, origin: { y: 0.65 } });
@@ -1958,8 +1979,8 @@ async function submitTrueFalseAnswer(userChoice) {
             type: 'NATSCI_TASK_COMPLETE',
             payload: {
               points: 5,
-              message: `完成自然科學探索島【${unitLabel}・是非快問快答】全對 (${correct}/${total})`,
-              taskTitle: `自然快問快答：${unitLabel}是非題全對`,
+              message: `完成自然科學探索島【風與空氣・記憶考驗】全對 (${correct}/${total})`,
+              taskTitle: '自然記憶考驗：風與空氣填空全對',
               detail1: `共 ${total} 題全部答對`,
               detail2: '獲得 +5 能量',
               verifier: '館長鈞鈞認證'
