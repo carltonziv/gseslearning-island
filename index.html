@@ -15043,11 +15043,14 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         
         
 
-        let subTaskId = 'wasteland_nw';
+        const isWindTask = (payload.message && payload.message.includes('風與空氣')) || (payload.taskTitle && payload.taskTitle.includes('風與空氣'));
+        let subTaskId = isWindTask ? 'wasteland_nw_wind' : 'wasteland_nw';
         if (payload.taskTitle && payload.taskTitle.includes('是非題')) {
-          subTaskId = 'wasteland_nw_tf';
+          subTaskId = isWindTask ? 'wasteland_nw_wind_tf' : 'wasteland_nw_tf';
         } else if (payload.taskTitle && payload.taskTitle.includes('選擇題')) {
-          subTaskId = 'wasteland_nw_mc';
+          subTaskId = isWindTask ? 'wasteland_nw_wind_mc' : 'wasteland_nw_mc';
+        } else if (payload.taskTitle && payload.taskTitle.includes('記憶考驗')) {
+          subTaskId = 'wasteland_nw_wind_fib';
         }
         rewardCheckin(subTaskId, '自然科學探索島', msg, {
           type: 'task_complete',
