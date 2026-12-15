@@ -409,11 +409,56 @@
       border-color: #86efac;
       color: #fff;
     }
-    .btn-mc-opt.wrong {
-      background: #b91c1c;
-      border-color: #fca5a5;
-      color: #fff;
+    /* 記憶考驗（填空題）輸入區 */
+    .fib-hints-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
     }
+    .fib-hint-pill {
+      background: rgba(2, 132, 199, 0.25);
+      border: 1.5px solid #38bdf8;
+      color: #bae6fd;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+    .fib-inputs-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 12px 0 16px 0;
+    }
+    .fib-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(30, 41, 59, 0.95);
+      border: 2px solid #38bdf8;
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+    .fib-input-row label {
+      font-weight: 900;
+      color: #7dd3fc;
+      white-space: nowrap;
+      font-size: 0.95rem;
+    }
+    .fib-input-row input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      outline: none;
+    }
+    .fib-input-row input:focus { border-color: #38bdf8; }
 
     /* ==========================================
        2D 雙立繪 RPG 對話舞台 (與主頁一致風格)
@@ -584,10 +629,10 @@
           <div class="topic-title">磁鐵好好玩</div>
           <span class="topic-tag tag-lock">🔧 器材準備中</span>
         </div>
-        <div class="topic-card" onclick="selectTopic('wind')">
+        <div class="topic-card available" onclick="selectTopic('wind')">
           <span class="topic-icon">🌪️</span>
           <div class="topic-title">風與空氣</div>
-          <span class="topic-tag tag-lock">🔧 器材準備中</span>
+          <span class="topic-tag tag-open">✨ 開放挑戰中</span>
         </div>
         <div class="topic-card available" onclick="selectTopic('dissolve')">
           <span class="topic-icon">🧪</span>
@@ -623,6 +668,36 @@
           <span class="topic-icon">⭕❌</span>
           <div class="topic-title">是非快問快答</div>
           <p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:10px;">快速判斷生活與實驗中的溶解觀念是否正確</p>
+          <span class="topic-tag tag-open">⚡ 開始挑戰 (+5 EXP)</span>
+        </div>
+      </div>
+    </div>
+    <!-- 畫面 A-3：「風與空氣」單元內挑戰模式選擇（三張卡片並排） -->
+    <div id="wind-sub-section" class="topic-section">
+      <div class="topic-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; text-align:left;">
+        <div>
+          <h2>🌪️ 風與空氣・請選擇挑戰模式</h2>
+          <p>你可以挑戰是非快問快答、觀念選擇挑戰，或是記憶考驗填空題！</p>
+        </div>
+        <button type="button" class="btn-back" onclick="backToTopics()">◂ 返回本館起始頁</button>
+      </div>
+      <div class="topic-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+        <div class="topic-card available" onclick="openWindChallenge('tf')">
+          <span class="topic-icon">⭕❌</span>
+          <div class="topic-title">是非快問快答</div>
+          <p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:10px;">快速判斷風力、風向與空氣特性的觀念是否正確</p>
+          <span class="topic-tag tag-open">⚡ 開始挑戰 (+5 EXP)</span>
+        </div>
+        <div class="topic-card available" onclick="openWindChallenge('mc')">
+          <span class="topic-icon">📝</span>
+          <div class="topic-title">觀念選擇挑戰</div>
+          <p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:10px;">精選指北針、風力風向計與空氣應用單選題</p>
+          <span class="topic-tag tag-open">⚡ 開始挑戰 (+5 EXP)</span>
+        </div>
+        <div class="topic-card available" onclick="openWindChallenge('fib')">
+          <span class="topic-icon">🧠</span>
+          <div class="topic-title">記憶考驗</div>
+          <p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:10px;">根據實驗記憶與提示，填入正確的關鍵科學語詞</p>
           <span class="topic-tag tag-open">⚡ 開始挑戰 (+5 EXP)</span>
         </div>
       </div>
@@ -691,7 +766,7 @@
       </div>
     </div>
 
-    <!-- 畫面 D：「觀念選擇題」挑戰區 -->
+<!-- 畫面 D：「觀念選擇題」挑戰區 -->
     <div id="mc-quiz-section" class="tf-quiz-section">
       <div class="quiz-top" style="border-bottom-color:#334155;">
         <div class="quiz-title-box">
@@ -709,6 +784,31 @@
       <div class="mc-options-grid" id="mc-options-container">
         <!-- 選項按鈕由 JS 動態生成 -->
       </div>
+    </div>
+
+    <!-- 畫面 E：「記憶考驗（填空題）」挑戰區 -->
+    <div id="fib-quiz-section" class="tf-quiz-section">
+      <div class="quiz-top" style="border-bottom-color:#334155;">
+        <div class="quiz-title-box">
+          <h3 style="color:#38bdf8;">🧠 記憶考驗（填空題挑戰）</h3>
+          <span style="color:#94a3b8;">每回最多 10 題，全部答對可獲得 +5 點能量！</span>
+        </div>
+        <button type="button" class="btn-back" onclick="backToTopics()">◂ 返回本館起始頁</button>
+      </div>
+
+      <div class="tf-question-card">
+        <div class="tf-progress-tag" id="fib-progress-label">第 1 / 10 題 ｜ 目前答對：0 題</div>
+        <div class="fib-hints-box" id="fib-hints-container"></div>
+        <div class="tf-question-text" id="fib-question-text">準備出題中...</div>
+      </div>
+
+      <div class="fib-inputs-wrap" id="fib-inputs-container">
+        <!-- 填空輸入框由 JS 動態生成 -->
+      </div>
+
+      <button type="button" class="btn-submit-exp" id="btn-submit-fib" onclick="submitFillInBlankAnswer()">
+        ✨ 送出答案
+      </button>
     </div>
   </div>
 
@@ -927,6 +1027,8 @@
     // 3. 主題選擇與「是非快問快答」挑戰系統
     // ==========================================
     const TF_SHEET_ID = "1cDp3TFZ_r7iSVi-zpTRYjt57k6NwhCq82U9NsbNZaZI";
+    const WIND_SHEET_ID = "1ZsJTzjGjE-kwoK62VNQxc1dUj9SF15vm";
+    let currentUnitTopic = "dissolve"; // 'dissolve' 或 'wind'
     let tfQuizSession = {
       questions: [],
       currentIndex: 0,
@@ -935,16 +1037,55 @@
       isAnswering: false
     };
 
-// 點擊主選單【奇妙的溶解】-> 進入該單元的挑戰模式選擇
+// 點擊主選單主題 -> 進入該單元的挑戰模式選擇
     function selectTopic(topicId) {
-      if (topicId !== 'dissolve') {
-        playText("🧪 這個實驗室還在準備器材中，請先點選【奇妙的溶解】進行挑戰喔！");
+      if (topicId === 'dissolve') {
+        currentUnitTopic = 'dissolve';
+        document.getElementById('topic-section').classList.remove('active');
+        document.getElementById('dissolve-sub-section').classList.add('active');
+        playText("歡迎來到【奇妙的溶解】單元！請選擇你要挑戰的模式吧！");
         return;
       }
 
-      document.getElementById('topic-section').classList.remove('active');
-      document.getElementById('dissolve-sub-section').classList.add('active');
-      playText("歡迎來到【奇妙的溶解】單元！請選擇要進行「實驗觀察紀錄表」或是「是非快問快答」挑戰！");
+      if (topicId === 'wind') {
+        currentUnitTopic = 'wind';
+        document.getElementById('topic-section').classList.remove('active');
+        document.getElementById('wind-sub-section').classList.add('active');
+        playText("歡迎來到【風與空氣】單元！這裡有「是非快問快答」、「觀念選擇挑戰」和「記憶考驗」，快選一個來挑戰吧！");
+        return;
+      }
+
+      playText("🧪 這個實驗室還在準備器材中，請先點選【風與空氣】或【奇妙的溶解】進行挑戰喔！");
+    }
+
+    // 點擊【風與空氣】的三個選項 -> 館長介紹並顯示 [開始挑戰 ▸] 按鈕
+    function openWindChallenge(mode) {
+      currentUnitTopic = 'wind';
+      document.getElementById('wind-sub-section').classList.remove('active');
+      document.getElementById('quiz-section').classList.remove('active');
+      document.getElementById('tf-quiz-section').classList.remove('active');
+      document.getElementById('mc-quiz-section').classList.remove('active');
+      document.getElementById('fib-quiz-section').classList.remove('active');
+      document.querySelector('.rpg-stage').classList.remove('quiz-mode');
+
+      const modeTitleMap = {
+        tf: '是非快問快答',
+        mc: '觀念選擇挑戰',
+        fib: '記憶考驗'
+      };
+
+      dialogueQueue = [];
+      dialogueCallback = () => {
+        if (mode === 'tf') startTrueFalseChallenge();
+        else if (mode === 'mc') startMultipleChoiceChallenge();
+        else if (mode === 'fib') startFillInBlankChallenge();
+      };
+
+      playText(`你已進入【風與空氣・${modeTitleMap[mode]}】！每回最多 10 題（1 次 1 題），全部答對可獲得 +5 點能量，點擊下方「開始挑戰」就開始出題囉！`);
+      const nextBtn = document.getElementById('btn-dlg-next');
+      nextBtn.textContent = '開始挑戰 ▸';
+      nextBtn.style.display = 'inline-block';
+      document.getElementById('chat-input-wrap').style.display = 'none';
     }
 
     // 選擇 1：進入「實驗觀察紀錄表」
@@ -1026,27 +1167,55 @@
       document.getElementById('mc-options-container').innerHTML = '';
 
       try {
-        const csvUrl = `https://docs.google.com/spreadsheets/d/${TF_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('選擇題')}`;
+        const isWind = (currentUnitTopic === 'wind');
+        const csvUrl = isWind
+          ? `https://docs.google.com/spreadsheets/d/${WIND_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('題庫明細')}`
+          : `https://docs.google.com/spreadsheets/d/${TF_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('選擇題')}`;
+
         const csvRes = await fetch(csvUrl);
         const csvText = await csvRes.text();
         const rows = csvText.split(/\r?\n/).filter(r => r.trim() !== '');
 
         const bank = [];
+        const circledMap = { '①': 1, '②': 2, '③': 3, '④': 4, '⑤': 5 };
+
         for (let i = 1; i < rows.length; i++) {
           const cols = parseCsvLine(rows[i]);
-          // 欄位：0:題號, 1:題目性質, 2:題目, 3:選項, 4:解答(數字1~4)
-          const qText = (cols[2] || '').replace(/^"|"$/g, '').trim();
-          const optsArr = splitMcOptions(cols[3]);
-          const ansNum = parseInt((cols[4] || '').replace(/^"|"$/g, '').trim(), 10);
+          if (isWind) {
+            // 空氣與風試算表：0:類型, 1:題號, 2:題目內容, 3:選項1, 4:選項2, 5:選項3, 6:選項4, 7:參考答案
+            const rowType = (cols[0] || '').replace(/^"|"$/g, '').trim();
+            if (rowType !== '選擇題') continue;
+            const qText = (cols[2] || '').replace(/^"|"$/g, '').trim();
+            const optsArr = [cols[3], cols[4], cols[5], cols[6]]
+              .map(o => (o || '').replace(/^"|"$/g, '').trim())
+              .filter(Boolean);
+            const rawAns = (cols[7] || '').replace(/^"|"$/g, '').trim();
+            const ansNum = circledMap[rawAns] || parseInt(rawAns, 10);
 
-          if (qText && optsArr.length >= 2 && !isNaN(ansNum) && ansNum >= 1 && ansNum <= optsArr.length) {
-            bank.push({
-              id: cols[0] || String(i),
-              question: qText,
-              options: optsArr,
-              answerIndex: ansNum, // 1-based 索引
-              answerText: optsArr[ansNum - 1]
-            });
+            if (qText && optsArr.length >= 2 && !isNaN(ansNum) && ansNum >= 1 && ansNum <= optsArr.length) {
+              bank.push({
+                id: `風-選擇-${cols[1] || i}`,
+                question: qText,
+                options: optsArr,
+                answerIndex: ansNum,
+                answerText: optsArr[ansNum - 1]
+              });
+            }
+          } else {
+            const qText = (cols[2] || '').replace(/^"|"$/g, '').trim();
+            const optsArr = splitMcOptions(cols[3]);
+            const rawAns = (cols[4] || '').replace(/^"|"$/g, '').trim();
+            const ansNum = circledMap[rawAns] || parseInt(rawAns, 10);
+
+            if (qText && optsArr.length >= 2 && !isNaN(ansNum) && ansNum >= 1 && ansNum <= optsArr.length) {
+              bank.push({
+                id: cols[0] || String(i),
+                question: qText,
+                options: optsArr,
+                answerIndex: ansNum,
+                answerText: optsArr[ansNum - 1]
+              });
+            }
           }
         }
 
@@ -1254,9 +1423,11 @@
     // 統一返回本館起始頁（四大主題選單）
     function backToTopics() {
       document.getElementById('dissolve-sub-section').classList.remove('active');
+      document.getElementById('wind-sub-section').classList.remove('active');
       document.getElementById('quiz-section').classList.remove('active');
       document.getElementById('tf-quiz-section').classList.remove('active');
       document.getElementById('mc-quiz-section').classList.remove('active');
+      document.getElementById('fib-quiz-section').classList.remove('active');
       document.getElementById('topic-section').classList.add('active');
       document.querySelector('.rpg-stage').classList.remove('quiz-mode');
       document.getElementById('btn-dlg-next').style.display = 'none';
@@ -1294,8 +1465,12 @@
       document.getElementById('btn-tf-x').disabled = true;
 
       try {
-        // 1. 讀取試算表 [是非題] 分頁 CSV
-        const csvUrl = `https://docs.google.com/spreadsheets/d/${TF_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('是非題')}`;
+        // 1. 依目前單元讀取對應試算表是非題
+        const isWind = (currentUnitTopic === 'wind');
+        const csvUrl = isWind
+          ? `https://docs.google.com/spreadsheets/d/${WIND_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('題庫明細')}`
+          : `https://docs.google.com/spreadsheets/d/${TF_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('是非題')}`;
+
         const csvRes = await fetch(csvUrl);
         const csvText = await csvRes.text();
         const rows = csvText.split(/\r?\n/).filter(r => r.trim() !== '');
@@ -1303,12 +1478,24 @@
         const bank = [];
         for (let i = 1; i < rows.length; i++) {
           const cols = parseCsvLine(rows[i]);
-          // 欄位：0:題號, 1:題型, 2:題目, 3:選項, 4:解答
-          const qText = (cols[2] || '').replace(/^"|"$/g, '').trim();
-          const ansRaw = (cols[4] || '').replace(/^"|"$/g, '').trim();
-          if (qText && (ansRaw === '○' || ansRaw === '×' || ansRaw.toUpperCase() === 'O' || ansRaw.toUpperCase() === 'X')) {
-            const normAns = (ansRaw === '○' || ansRaw.toUpperCase() === 'O') ? '○' : '×';
-            bank.push({ id: cols[0] || String(i), question: qText, answer: normAns });
+          if (isWind) {
+            // 空氣與風試算表：0:類型, 1:題號, 2:題目內容, 3~6:選項1~4, 7:參考答案
+            const rowType = (cols[0] || '').replace(/^"|"$/g, '').trim();
+            if (rowType !== '是非題') continue;
+            const qText = (cols[2] || '').replace(/^"|"$/g, '').trim();
+            const ansRaw = (cols[7] || '').replace(/^"|"$/g, '').trim();
+            if (qText && (ansRaw === '○' || ansRaw === '×' || ansRaw === '✕' || ansRaw.toUpperCase() === 'O' || ansRaw.toUpperCase() === 'X')) {
+              const normAns = (ansRaw === '○' || ansRaw.toUpperCase() === 'O') ? '○' : '×';
+              bank.push({ id: `風-是非-${cols[1] || i}`, question: qText, answer: normAns });
+            }
+          } else {
+            // 奇妙的溶解試算表：0:題號, 1:題型, 2:題目, 3:選項, 4:解答
+            const qText = (cols[2] || '').replace(/^"|"$/g, '').trim();
+            const ansRaw = (cols[4] || '').replace(/^"|"$/g, '').trim();
+            if (qText && (ansRaw === '○' || ansRaw === '×' || ansRaw === '✕' || ansRaw.toUpperCase() === 'O' || ansRaw.toUpperCase() === 'X')) {
+              const normAns = (ansRaw === '○' || ansRaw.toUpperCase() === 'O') ? '○' : '×';
+              bank.push({ id: cols[0] || String(i), question: qText, answer: normAns });
+            }
           }
         }
 
@@ -1499,6 +1686,277 @@ async function submitTrueFalseAnswer(userChoice) {
       }
 
       // 答題結束後自動回到本館起始頁
+      setTimeout(() => {
+        backToTopics();
+      }, 3200);
+    }
+
+    // ==========================================
+    // 3-3. 「記憶考驗（填空題）」完整挑戰系統
+    // ==========================================
+    let fibQuizSession = {
+      questions: [],
+      currentIndex: 0,
+      correctCount: 0,
+      wrongList: [],
+      isAnswering: false
+    };
+
+    async function startFillInBlankChallenge() {
+      document.getElementById('fib-quiz-section').classList.add('active');
+      document.querySelector('.rpg-stage').classList.add('quiz-mode');
+      document.getElementById('fib-question-text').textContent = "⏳ 館長鈞鈞正在從題庫隨機抽取記憶考驗題目，請稍候...";
+      document.getElementById('fib-progress-label').textContent = "題庫載入中...";
+      document.getElementById('fib-hints-container').innerHTML = '';
+      document.getElementById('fib-inputs-container').innerHTML = '';
+      document.getElementById('btn-submit-fib').disabled = true;
+
+      try {
+        const csvUrl = `https://docs.google.com/spreadsheets/d/${WIND_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('題庫明細')}`;
+        const csvRes = await fetch(csvUrl);
+        const csvText = await csvRes.text();
+        const rows = csvText.split(/\r?\n/).filter(r => r.trim() !== '');
+
+        const bank = [];
+        for (let i = 1; i < rows.length; i++) {
+          const cols = parseCsvLine(rows[i]);
+          // 欄位：0:類型, 1:題號, 2:題目內容, 3~6:選項1~4(填空提示), 7:參考答案
+          const rowType = (cols[0] || '').replace(/^"|"$/g, '').trim();
+          if (rowType !== '填空題') continue;
+
+          const qText = (cols[2] || '').replace(/^"|"$/g, '').trim();
+          const hintsArr = [cols[3], cols[4], cols[5], cols[6]]
+            .map(h => (h || '').replace(/^"|"$/g, '').trim())
+            .filter(Boolean);
+          const rawAns = (cols[7] || '').replace(/^"|"$/g, '').trim();
+
+          // 支援全形分號「；」或半形分號「;」分隔多格答案（如 "小；上"）
+          const ansParts = rawAns.split(/[；;]/).map(a => a.trim()).filter(Boolean);
+
+          if (qText && ansParts.length > 0) {
+            bank.push({
+              id: `風-填空-${cols[1] || i}`,
+              question: qText,
+              hints: hintsArr,
+              answers: ansParts,
+              answerText: ansParts.join('、')
+            });
+          }
+        }
+
+        if (bank.length === 0) {
+          playText("⚠️ 試算表目前沒有填空題題目，先帶你回到本館起始頁喔！");
+          setTimeout(backToTopics, 2000);
+          return;
+        }
+
+        const targetCount = Math.min(10, bank.length);
+        let selectedQuestions = [];
+
+        try {
+          const groqRes = await fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              type: 'natsci_tf_pick',
+              count: targetCount,
+              bank: bank
+            })
+          });
+          const groqData = await groqRes.json();
+          if (groqData && Array.isArray(groqData.questions) && groqData.questions.length > 0) {
+            selectedQuestions = groqData.questions.slice(0, targetCount);
+          }
+        } catch (e) {
+          console.warn("Groq 抽題改用本機隨機洗牌備援:", e);
+        }
+
+        if (selectedQuestions.length === 0) {
+          const shuffled = [...bank].sort(() => Math.random() - 0.5);
+          selectedQuestions = shuffled.slice(0, targetCount);
+        }
+
+        fibQuizSession = {
+          questions: selectedQuestions,
+          currentIndex: 0,
+          correctCount: 0,
+          wrongList: [],
+          isAnswering: false
+        };
+
+        renderCurrentFibQuestion();
+      } catch (err) {
+        playText("⚠️ 讀取試算表填空題題庫失敗，請檢查網路後再試一次！");
+        setTimeout(backToTopics, 2200);
+      }
+    }
+
+    function renderCurrentFibQuestion() {
+      const total = fibQuizSession.questions.length;
+      const idx = fibQuizSession.currentIndex;
+      const item = fibQuizSession.questions[idx];
+
+      document.getElementById('fib-progress-label').textContent = `第 ${idx + 1} / ${total} 題 ｜ 目前答對：${fibQuizSession.correctCount} 題`;
+      document.getElementById('fib-question-text').textContent = item.question;
+
+      // 顯示提示標籤（如「第一格：大 / 小」、「第二格：上 / 下」）
+      const hintsBox = document.getElementById('fib-hints-container');
+      hintsBox.innerHTML = item.hints.map(h => `<span class="fib-hint-pill">💡 ${h}</span>`).join('');
+
+      // 依答案格數動態產生對應數量的輸入框
+      const inputsBox = document.getElementById('fib-inputs-container');
+      inputsBox.innerHTML = item.answers.map((_, i) => `
+        <div class="fib-input-row">
+          <label for="fib-ans-${i}">第 ${i + 1} 格答案：</label>
+          <input type="text" id="fib-ans-${i}" placeholder="請輸入第 ${i + 1} 格的答案..."
+                 onkeydown="if(event.key==='Enter') submitFillInBlankAnswer()">
+        </div>
+      `).join('');
+
+      const submitBtn = document.getElementById('btn-submit-fib');
+      submitBtn.disabled = false;
+      fibQuizSession.isAnswering = false;
+      playText(`第 ${idx + 1} 題記憶考驗來囉！請參考提示，填入正確的答案！`);
+    }
+
+    async function submitFillInBlankAnswer() {
+      if (fibQuizSession.isAnswering) return;
+
+      const total = fibQuizSession.questions.length;
+      const item = fibQuizSession.questions[fibQuizSession.currentIndex];
+      const userInputs = [];
+
+      for (let i = 0; i < item.answers.length; i++) {
+        const el = document.getElementById(`fib-ans-${i}`);
+        const val = el ? el.value.trim() : '';
+        if (!val) {
+          playText(`📝 還有第 ${i + 1} 格還沒填寫喔！填完再按送出答案吧！`);
+          if (el) el.focus();
+          return;
+        }
+        userInputs.push(val);
+      }
+
+      fibQuizSession.isAnswering = true;
+      document.getElementById('btn-submit-fib').disabled = true;
+      item.answers.forEach((_, i) => {
+        const el = document.getElementById(`fib-ans-${i}`);
+        if (el) el.disabled = true;
+      });
+
+      // 逐格比對答案（忽略全半形空白差異）
+      const isCorrect = item.answers.every((ans, i) => userInputs[i] === ans);
+      document.getElementById('fib-progress-label').textContent = `第 ${fibQuizSession.currentIndex + 1} / ${total} 題 ｜ 目前答對：${isCorrect ? fibQuizSession.correctCount + 1 : fibQuizSession.correctCount} 題`;
+
+      if (isCorrect) {
+        fibQuizSession.correctCount++;
+        playText(`⭕ 答對了！正確答案就是「${item.answerText}」，記憶力超棒喔！`);
+        setTimeout(() => {
+          advanceFillInBlankQuestion();
+        }, 1500);
+      } else {
+        const userJoined = userInputs.join('、');
+        fibQuizSession.wrongList.push({
+          id: item.id,
+          question: item.question,
+          userChoice: userJoined,
+          correctAnswer: item.answerText
+        });
+        playText(`❌ 可惜答錯囉！正確答案應該是「${item.answerText}」。館長鈞鈞正在整理小解析...`);
+
+        let explanation = "";
+        try {
+          const res = await fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              type: 'natsci_tf_explain',
+              question: item.question,
+              userChoice: userJoined,
+              correctAnswer: item.answerText
+            })
+          });
+          const data = await res.json();
+          if (data && data.explanation) {
+            explanation = data.explanation.trim();
+          }
+        } catch (err) {
+          console.warn("Groq 解釋取得失敗:", err);
+        }
+
+        const finalMsg = explanation
+          ? `❌ 可惜答錯囉！正確答案是「${item.answerText}」。${explanation}`
+          : `❌ 可惜答錯囉！這題的正確答案應該是「${item.answerText}」，記起來下次一定會對！`;
+        playText(finalMsg);
+
+        dialogueQueue = [];
+        dialogueCallback = () => {
+          document.getElementById('btn-dlg-next').style.display = 'none';
+          document.getElementById('chat-input-wrap').style.display = 'flex';
+          advanceFillInBlankQuestion();
+        };
+        const nextBtn = document.getElementById('btn-dlg-next');
+        nextBtn.textContent = (fibQuizSession.currentIndex + 1 < total) ? '下一題 ▸' : '查看結果 ▸';
+        nextBtn.style.display = 'inline-block';
+        document.getElementById('chat-input-wrap').style.display = 'none';
+      }
+    }
+
+    function advanceFillInBlankQuestion() {
+      const total = fibQuizSession.questions.length;
+      fibQuizSession.currentIndex++;
+      if (fibQuizSession.currentIndex < total) {
+        renderCurrentFibQuestion();
+      } else {
+        finishFillInBlankChallenge();
+      }
+    }
+
+    function finishFillInBlankChallenge() {
+      const total = fibQuizSession.questions.length;
+      const correct = fibQuizSession.correctCount;
+      const isAllCorrect = (correct === total && total > 0);
+
+      // 將填空題錯題寫入試算表「自然科學錯題統計」
+      if (fibQuizSession.wrongList.length > 0) {
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            type: 'natsci_quiz_log',
+            seatNumber: studentInfo.seatNumber,
+            studentName: `${studentInfo.avatar} ${studentInfo.name}`,
+            quizType: '風與空氣-記憶考驗',
+            totalCount: total,
+            correctCount: correct,
+            wrongList: fibQuizSession.wrongList
+          })
+        }).catch(err => console.warn("填空題錯題紀錄寫入失敗:", err));
+      }
+
+      if (isAllCorrect) {
+        confetti({ particleCount: 110, spread: 85, origin: { y: 0.65 } });
+        addNatSciBuildEnergy(5);
+
+        if (window.parent) {
+          window.parent.postMessage({
+            type: 'NATSCI_TASK_COMPLETE',
+            payload: {
+              points: 5,
+              message: `完成自然科學探索島【風與空氣・記憶考驗】全對 (${correct}/${total})`,
+              taskTitle: '自然記憶考驗：風與空氣填空全對',
+              detail1: `共 ${total} 題全部答對`,
+              detail2: '獲得 +5 能量',
+              verifier: '館長鈞鈞認證'
+            }
+          }, '*');
+        }
+        playText(`🎉 太厲害了！${total} 題記憶考驗全部答對！已為你的個人累積能量與島嶼建設加上 +5 點，現在帶你回到本館起始頁！`);
+      } else {
+        playText(`💪 挑戰結束，你答對了 ${correct} / ${total} 題！差一點就全對了，別氣餒，繼續嘗試一定能拿到 +5 能量喔！現在回到本館起始頁～`);
+      }
+
       setTimeout(() => {
         backToTopics();
       }, 3200);
