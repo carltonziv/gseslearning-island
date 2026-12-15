@@ -935,14 +935,14 @@
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
-    function hasClaimedToday() {
-      const key = `natsci_reward_${studentInfo.seatNumber}_${getTodayKey()}`;
+    function hasClaimedToday(modeKey = 'dissolve_lab') {
+      const key = `natsci_reward_${studentInfo.seatNumber}_${modeKey}_${getTodayKey()}`;
       return localStorage.getItem(key) === '1';
     }
-    function markClaimedToday() {
-      const key = `natsci_reward_${studentInfo.seatNumber}_${getTodayKey()}`;
+    function markClaimedToday(modeKey = 'dissolve_lab') {
+      const key = `natsci_reward_${studentInfo.seatNumber}_${modeKey}_${getTodayKey()}`;
       localStorage.setItem(key, '1');
-      refreshRewardBadge();
+      if (modeKey === 'dissolve_lab') refreshRewardBadge();
     }
     function refreshRewardBadge() {
       const badge = document.getElementById('daily-reward-badge');
@@ -1403,27 +1403,29 @@
       }).catch(err => console.warn("選擇題錯題紀錄寫入失敗:", err));
       if (isAllCorrect) {
         confetti({ particleCount: 110, spread: 85, origin: { y: 0.65 } });
-        const nextBuild = Math.min(1000, studentInfo.buildEnergy + 5);
-        addNatSciBuildEnergy(5);
-        updateBuildBanner(nextBuild);
+        const modeKey = `${currentUnitTopic}_mc`;
 
-        
-       
-        // 寫回主頁個人累積能量 +5
-        if (window.parent) {
-          window.parent.postMessage({
-            type: 'NATSCI_TASK_COMPLETE',
-            payload: {
-              points: 5,
-              message: `完成自然科學探索島【${unitLabel}・觀念選擇題】全對 (${correct}/${total})`,
-              taskTitle: `自然觀念選擇題：${unitLabel}全對挑戰`,
-              detail1: `共 ${total} 題全部答對`,
-              detail2: '獲得 +5 能量',
-              verifier: '館長鈞鈞認證'
-            }
-          }, '*');
+        if (!hasClaimedToday(modeKey) && studentInfo.seatNumber !== '訪客') {
+          markClaimedToday(modeKey);
+          addNatSciBuildEnergy(5);
+
+          if (window.parent) {
+            window.parent.postMessage({
+              type: 'NATSCI_TASK_COMPLETE',
+              payload: {
+                points: 5,
+                message: `完成自然科學探索島【${unitLabel}・觀念選擇題】全對 (${correct}/${total})`,
+                taskTitle: `自然觀念選擇題：${unitLabel}全對挑戰`,
+                detail1: `共 ${total} 題全部答對`,
+                detail2: '獲得 +5 能量',
+                verifier: '館長鈞鈞認證'
+              }
+            }, '*');
+          }
+          playText(`🎉 太厲害了！${total} 題選擇題全部答對！已為你的個人累積能量與島嶼建設加上 +5 點，現在帶你回到本館起始頁！`);
+        } else {
+          playText(`🎉 太厲害了！${total} 題選擇題全部答對！（今日此項挑戰的 +5 能量已領取過，這次是很棒的複習喔！）`);
         }
-        playText(`🎉 太厲害了！${total} 題選擇題全部答對！已為你的個人累積能量加上 +5 點，現在帶你回到本館起始頁！`);
       } else {
         playText(`💪 挑戰結束，你答對了 ${correct} / ${total} 題！差一點就全對了，別氣餒，繼續嘗試一定能拿到 +5 能量喔！現在回到本館起始頁～`);
       }
@@ -1678,23 +1680,29 @@ async function submitTrueFalseAnswer(userChoice) {
 
       if (isAllCorrect) {
         confetti({ particleCount: 110, spread: 85, origin: { y: 0.65 } });
-        addNatSciBuildEnergy(5);
+        const modeKey = `${currentUnitTopic}_tf`;
 
-        // 通知主頁 index 寫回個人累積能量 +5
-        if (window.parent) {
-          window.parent.postMessage({
-            type: 'NATSCI_TASK_COMPLETE',
-            payload: {
-              points: 5,
-              message: `完成自然科學探索島【${unitLabel}・是非快問快答】全對 (${correct}/${total})`,
-              taskTitle: `自然快問快答：${unitLabel}是非題全對`,
-              detail1: `共 ${total} 題全部答對`,
-              detail2: '獲得 +5 能量',
-              verifier: '館長鈞鈞認證'
-            }
-          }, '*');
+        if (!hasClaimedToday(modeKey) && studentInfo.seatNumber !== '訪客') {
+          markClaimedToday(modeKey);
+          addNatSciBuildEnergy(5);
+
+          if (window.parent) {
+            window.parent.postMessage({
+              type: 'NATSCI_TASK_COMPLETE',
+              payload: {
+                points: 5,
+                message: `完成自然科學探索島【${unitLabel}・是非快問快答】全對 (${correct}/${total})`,
+                taskTitle: `自然快問快答：${unitLabel}是非題全對`,
+                detail1: `共 ${total} 題全部答對`,
+                detail2: '獲得 +5 能量',
+                verifier: '館長鈞鈞認證'
+              }
+            }, '*');
+          }
+          playText(`🎉 太厲害了！${total} 題是非題全部答對！已為你的個人累積能量與島嶼建設加上 +5 點，現在帶你回到本館起始頁！`);
+        } else {
+          playText(`🎉 太厲害了！${total} 題是非題全部答對！（今日此項挑戰的 +5 能量已領取過，這次是很棒的複習喔！）`);
         }
-        playText(`🎉 太厲害了！${total} 題全部答對！已為你的個人累積能量加上 +5 點，現在帶你回到本館起始頁！`);
       } else {
         playText(`💪 挑戰結束，你答對了 ${correct} / ${total} 題！差一點就全對了，別氣餒，繼續嘗試一定能拿到 +5 能量喔！現在回到本館起始頁～`);
       }
@@ -1950,24 +1958,31 @@ async function submitTrueFalseAnswer(userChoice) {
       }
 
       if (isAllCorrect) {
-        confetti({ particleCount: 110, spread: 85, origin: { y: 0.65 } });
-        addNatSciBuildEnergy(5);
+   confetti({ particleCount: 110, spread: 85, origin: { y: 0.65 } });
+   const modeKey = 'wind_fib';
 
-        if (window.parent) {
-          window.parent.postMessage({
-            type: 'NATSCI_TASK_COMPLETE',
-            payload: {
-              points: 5,
-              message: `完成自然科學探索島【風與空氣・記憶考驗】全對 (${correct}/${total})`,
-              taskTitle: '自然記憶考驗：風與空氣填空全對',
-              detail1: `共 ${total} 題全部答對`,
-              detail2: '獲得 +5 能量',
-              verifier: '館長鈞鈞認證'
-            }
-          }, '*');
-        }
-        playText(`🎉 太厲害了！${total} 題記憶考驗全部答對！已為你的個人累積能量與島嶼建設加上 +5 點，現在帶你回到本館起始頁！`);
-      } else {
+   if (!hasClaimedToday(modeKey) && studentInfo.seatNumber !== '訪客') {
+     markClaimedToday(modeKey);
+     addNatSciBuildEnergy(5);
+
+     if (window.parent) {
+       window.parent.postMessage({
+         type: 'NATSCI_TASK_COMPLETE',
+         payload: {
+           points: 5,
+           message: `完成自然科學探索島【風與空氣・記憶考驗】全對 (${correct}/${total})`,
+           taskTitle: '自然記憶考驗：風與空氣填空全對',
+           detail1: `共 ${total} 題全部答對`,
+           detail2: '獲得 +5 能量',
+           verifier: '館長鈞鈞認證'
+         }
+       }, '*');
+     }
+     playText(`🎉 太厲害了！${total} 題記憶考驗全部答對！已為你的個人累積能量與島嶼建設加上 +5 點，現在帶你回到本館起始頁！`);
+   } else {
+     playText(`🎉 太厲害了！${total} 題記憶考驗全部答對！（今日此項挑戰的 +5 能量已領取過，這次是很棒的複習喔！）`);
+   }
+ } else {
         playText(`💪 挑戰結束，你答對了 ${correct} / ${total} 題！差一點就全對了，別氣餒，繼續嘗試一定能拿到 +5 能量喔！現在回到本館起始頁～`);
       }
 
