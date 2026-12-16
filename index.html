@@ -1806,6 +1806,15 @@
         <input type="datetime-local" id="admin-bb-deadline">
         <button class="btn-action btn-blue" style="margin-top:8px;" onclick="adminSaveDeadline()">儲存截止時間</button>
         <button class="btn-action btn-purple" style="margin-top:8px;" onclick="adminGenerateBracket()">🎲 截止報名並生成賽程</button>
+        <!-- 🗑️ 戰鬥陀螺大賽報名選手管理清單 -->
+        <div style="margin-top:12px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:10px;">
+          <label style="font-size:0.85rem; font-weight:800; color:#334155; display:block; margin-bottom:6px;">
+            📋 目前已報名選手管理（<span id="admin-bb-player-count">0</span> 位）
+          </label>
+          <div id="admin-bb-player-list" style="max-height:160px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
+            <p style="color:#94a3b8; font-size:0.82rem; text-align:center;">目前尚無報名選手</p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -3770,6 +3779,7 @@ if (isCompleted) {
       bbRef.on('value', snap => {
         bbState = snap.val() || { isOpen: false, deadline: '', status: 'closed', players: {}, matches: [] };
         renderBeybladeUI();
+        if (typeof renderAdminBeybladePlayers === 'function') renderAdminBeybladePlayers();
         updateBeybladeIslandDormancy();
         updateNightClosedState();
         updateMinimapStatus();
@@ -4730,6 +4740,48 @@ async function confirmExchangeEnergyToCoins() {
       bbRef.child('deadline').set(dl);
       bbRef.child('status').set('registering');
       alert('已更新報名截止時間！');
+    }
+
+    // 渲染教師後台的陀螺大賽報名選手清單
+    function renderAdminBeybladePlayers() {
+      const container = document.getElementById('admin-bb-player-list');
+      const countEl = document.getElementById('admin-bb-player-count');
+      if (!container || !countEl) return;
+
+      const playersObj = bbState.players || {};
+      const keys = Object.keys(playersObj);
+      countEl.textContent = keys.length;
+
+      if (keys.length === 0) {
+        container.innerHTML = '<p style="color:#94a3b8; font-size:0.82rem; text-align:center;">目前尚無報名選手</p>';
+        return;
+      }
+
+      container.innerHTML = keys.map(pKey => {
+        const p = playersObj[pKey];
+        return `
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:6px 10px; display:flex; justify-content:space-between; align-items:center; font-size:0.84rem; color:#1e293b;">
+            <span><strong>${escapeHTML(p.seatNumber)}號 ${escapeHTML(p.studentName)}</strong>（${escapeHTML(p.bladeName)}）</span>
+            <button type="button" onclick="adminRemoveBeybladePlayer('${escapeHTML(pKey)}', '${escapeHTML(p.studentName)}')" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:3px 9px; font-weight:800; font-size:0.78rem; cursor:pointer;">
+              刪除
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 教師從後台刪除指定報名選手
+    function adminRemoveBeybladePlayer(playerKey, studentName) {
+      if (!db || !bbRef) return;
+      if (!confirm(`確定要移除【${studentName}】的戰鬥陀螺大賽報名資格嗎？`)) return;
+
+      bbRef.child('players').child(playerKey).remove()
+        .then(() => {
+          showLiveBanner(`🗑️ 已從賽程名單移除【${studentName}】`);
+        })
+        .catch(err => {
+          alert('刪除失敗：' + err.message);
+        });
     }
 
     function adminGenerateBracket() {
