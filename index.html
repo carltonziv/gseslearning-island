@@ -3906,7 +3906,9 @@ function updateBeybladeIslandDormancy() {
       if (!bname) { alert('請填寫你的陀螺名稱！'); return; }
       if (!bbRef) return;
 
-      const pKey = `seat_${currentStudent.seatNumber}`;
+      const pKey = currentStudent.seatNumber === '訪客'
+        ? (currentStudent.guestId || `guest_${Date.now()}`)
+        : `seat_${currentStudent.seatNumber}`;
       bbRef.child('players').child(pKey).set({
         seatNumber: currentStudent.seatNumber,
         studentName: `${currentStudent.avatar} ${currentStudent.name}`,
