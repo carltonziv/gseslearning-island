@@ -1815,6 +1815,15 @@
             <p style="color:#94a3b8; font-size:0.82rem; text-align:center;">目前尚無報名選手</p>
           </div>
         </div>
+        <!-- ⚔️ 教師專屬：戰鬥陀螺賽程勝負判定 -->
+        <div style="margin-top:12px; background:#fffbeb; border:1.5px solid #f59e0b; border-radius:12px; padding:10px;">
+          <label style="font-size:0.85rem; font-weight:800; color:#b45309; display:block; margin-bottom:6px;">
+            🏆 賽程對戰勝負判定（點擊「勝」直接晉級）
+          </label>
+          <div id="admin-bb-match-list" style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;">
+            <p style="color:#94a3b8; font-size:0.82rem; text-align:center;">目前尚未生成對戰賽程</p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -3927,6 +3936,18 @@ function updateBeybladeIslandDormancy() {
       document.getElementById('bb-blade-name').value = '';
     }
 
+    // 取得選手唯一識別字串（避免多位「訪客」撞名）
+    function getPlayerWinnerKey(player) {
+      if (!player) return '';
+      return `${player.seatNumber}_${player.studentName}`;
+    }
+
+    // 判斷該選手是否為這場比賽的勝者（相容舊資料）
+    function isMatchWinner(match, player) {
+      if (!match || !match.winner || !player) return false;
+      return match.winner === getPlayerWinnerKey(player) || match.winner === player.seatNumber;
+    }
+
     function renderBracketSidebarContent() {
       const root = document.getElementById('bracket-tree-root');
       if (!root) return;
@@ -3976,20 +3997,20 @@ function updateBeybladeIslandDormancy() {
                 </span>
               </div>
 
-              <div class="bracket-slot ${m.winner && m.p1 && m.winner === m.p1.seatNumber ? 'winner' : ''}">
+              <div class="bracket-slot ${isMatchWinner(m, m.p1) ? 'winner' : ''}">
                 <div>
                   <span class="slot-name">${m.p1 ? `${escapeHTML(m.p1.seatNumber)}號 ${escapeHTML(m.p1.studentName)}` : '（虛位待定）'}</span>
                   ${m.p1 ? `<span class="slot-blade">【${escapeHTML(m.p1.bladeName)}】</span>` : ''}
                 </div>
-                ${!m.winner && m.p1 && m.p2 ? `<button class="btn-win-sm" onclick="adminPickWinner(${m.index}, 1)">勝</button>` : ''}
+               
               </div>
 
-              <div class="bracket-slot ${m.winner && m.p2 && m.winner === m.p2.seatNumber ? 'winner' : ''}">
+              <div class="bracket-slot ${isMatchWinner(m, m.p2) ? 'winner' : ''}">
                 <div>
                   <span class="slot-name">${m.p2 ? `${escapeHTML(m.p2.seatNumber)}號 ${escapeHTML(m.p2.studentName)}` : (m.p1 ? '（輪空・直接晉級）' : '（虛位待定）')}</span>
                   ${m.p2 ? `<span class="slot-blade">【${escapeHTML(m.p2.bladeName)}】</span>` : ''}
                 </div>
-                ${!m.winner && m.p1 && m.p2 ? `<button class="btn-win-sm" onclick="adminPickWinner(${m.index}, 2)">勝</button>` : ''}
+                
               </div>
             </div>
           `;
@@ -3997,6 +4018,7 @@ function updateBeybladeIslandDormancy() {
         html += `</div>`;
       }
       root.innerHTML = html;
+      if (typeof renderAdminBeybladeMatches === 'function') renderAdminBeybladeMatches();
     }
 
     async function verifyTeacherPasswordWithBackend(inputPassword) {
@@ -4018,20 +4040,57 @@ function updateBeybladeIslandDormancy() {
   }
 }
     
-    async function adminPickWinner(matchIdx, playerNum) {
-      const pwd = prompt('請輸入教師密碼以認證賽果：');
-      if (pwd === null) return;
+// 渲染教師後台的戰鬥陀螺對戰勝負判定清單
+    function renderAdminBeybladeMatches() {
+      const container = document.getElementById('admin-bb-match-list');
+      if (!container) return;
 
-      showLiveBanner("🔒 正在驗證賽果認證權限...");
-      const isAuth = await verifyTeacherPasswordWithBackend(pwd);
-      if (!isAuth) { 
-        alert('❌ 密碼錯誤，無權限判定賽果！'); 
-        return; 
+      const matches = bbState.matches || [];
+      if (matches.length === 0) {
+        container.innerHTML = '<p style="color:#94a3b8; font-size:0.82rem; text-align:center;">目前尚未生成對戰賽程</p>';
+        return;
+      }
+
+      container.innerHTML = matches.map((m, idx) => {
+        const isFinished = !!m.winner;
+        const isActive = !isFinished && m.p1 && m.p2;
+        const p1Label = m.p1 ? `${escapeHTML(m.p1.seatNumber)}號 ${escapeHTML(m.p1.studentName)}（${escapeHTML(m.p1.bladeName)}）` : '（虛位待定）';
+        const p2Label = m.p2 ? `${escapeHTML(m.p2.seatNumber)}號 ${escapeHTML(m.p2.studentName)}（${escapeHTML(m.p2.bladeName)}）` : (m.p1 ? '（輪空晉級）' : '（虛位待定）');
+
+        return `
+          <div style="background:#ffffff; border:1.5px solid ${isFinished ? '#22c55e' : (isActive ? '#f59e0b' : '#cbd5e1')}; border-radius:8px; padding:8px; font-size:0.82rem;">
+            <div style="display:flex; justify-content:space-between; font-weight:800; color:#475569; margin-bottom:5px;">
+              <span>${escapeHTML(m.stageName || `第 ${idx + 1} 場`)}</span>
+              <span style="color:${isFinished ? '#16a34a' : (isActive ? '#d97706' : '#94a3b8')};">${isFinished ? '✓ 已完賽' : (isActive ? '🔥 進行中' : '⏳ 等待中')}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0;">
+              <span style="${isMatchWinner(m, m.p1) ? 'color:#15803d; font-weight:900;' : 'color:#1e293b;'}">${p1Label}</span>
+              ${isActive ? `<button type="button" class="btn-win-sm" onclick="adminPickWinner(${idx}, 1)">勝</button>` : ''}
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-top:1px dashed #e2e8f0;">
+              <span style="${isMatchWinner(m, m.p2) ? 'color:#15803d; font-weight:900;' : 'color:#1e293b;'}">${p2Label}</span>
+              ${isActive ? `<button type="button" class="btn-win-sm" onclick="adminPickWinner(${idx}, 2)">勝</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 教師從控制台判定勝負並自動晉級
+    async function adminPickWinner(matchIdx, playerNum) {
+      const currentUser = firebase.auth && firebase.auth().currentUser;
+      if (!currentUser || !ALLOWED_ADMIN_EMAILS.includes(currentUser.email)) {
+        alert('❌ 請先透過右上角「控制台」完成 Google 管理員登入後再判定賽果！');
+        return;
       }
 
       const match = bbState.matches[matchIdx];
       const winner = playerNum === 1 ? match.p1 : match.p2;
-      match.winner = winner.seatNumber;
+      if (!winner) return;
+
+      if (!confirm(`確定判定【${winner.seatNumber}號 ${winner.studentName}】獲勝晉級嗎？`)) return;
+
+      match.winner = getPlayerWinnerKey(winner);
 
       if (match.nextWinMatch !== undefined && match.nextWinMatch >= 0) {
         const nextM = bbState.matches.find(m => m.id === match.nextWinMatch);
@@ -4845,7 +4904,7 @@ async function confirmExchangeEnergyToCoins() {
         firstRound[matchIdx].p2 = p2;
 
         if (p1 && !p2) {
-          firstRound[matchIdx].winner = p1.seatNumber;
+          firstRound[matchIdx].winner = getPlayerWinnerKey(p1);
           const nextMId = firstRound[matchIdx].nextWinMatch;
           const nextSlot = firstRound[matchIdx].nextSlot;
           for (let r = 1; r < totalRounds; r++) {
