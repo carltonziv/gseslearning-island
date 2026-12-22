@@ -464,8 +464,21 @@ const PLAYER = {
 document.getElementById('playerNameLabel').textContent = `${PLAYER.seat !== '0' ? PLAYER.seat + '號 ' : ''}${PLAYER.name}`;
 if (PLAYER.avatar) {
   const sm = document.getElementById('playerAvatarSm');
-  sm.src = PLAYER.avatar;
-  document.getElementById('playerPortrait').innerHTML = `<img src="${PLAYER.avatar}" alt="${PLAYER.name}">`;
+  const portrait = document.getElementById('playerPortrait');
+  const isImageUrl = /^(https?:\/\/|\.\/|\/|data:image)/.test(PLAYER.avatar);
+
+  if (isImageUrl) {
+    sm.src = PLAYER.avatar;
+    portrait.innerHTML = `<img src="${PLAYER.avatar}" alt="${PLAYER.name}">`;
+  } else {
+    // 若為 Emoji（例如 🐺），改用 span 置中顯示，避免 <img> 破圖
+    const emojiSpan = document.createElement('span');
+    emojiSpan.className = 'player-avatar-sm';
+    emojiSpan.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;font-size:1.35rem;';
+    emojiSpan.textContent = PLAYER.avatar;
+    sm.replaceWith(emojiSpan);
+    portrait.textContent = PLAYER.avatar;
+  }
 }
 
 // ================= Firebase 連線與監聽 =================
