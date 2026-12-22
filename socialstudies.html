@@ -16,7 +16,7 @@
       user-select: none;
     }
 
-    /* 頂部導覽列（比照自然島 .top-bar） */
+    /* 頂部導覽列 */
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -81,7 +81,7 @@
       font-size: 0.9rem;
     }
 
-    /* 階段進度條卡片（完全比照自然島 .build-banner） */
+    /* 階段進度條卡片 */
     .build-banner {
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.2));
       border: 2px solid #f59e0b;
@@ -294,7 +294,7 @@
     .btn-mc:disabled { cursor: not-allowed; }
 
     /* ==========================================
-       2D 雙立繪 RPG 對話舞台 (完全比照自然島)
+       2D 雙立繪 RPG 對話舞台
        ========================================== */
     .rpg-stage {
       position: fixed;
@@ -530,7 +530,7 @@
 
   <script>
     // ==========================================
-    // 1. 基礎參數與雲端 API 設定（沿用 nature1209.txt GAS 網址）
+    // 1. 基礎參數與雲端 API 設定
     // ==========================================
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxpgYPXZQAyR2Qn1OLejnUMekxvOW1Bf9-U6DyBwFoaw-st0tkQT7K8yxsU3zyXhrGj/exec";
     const SOCIAL_SHEET_ID = "1uj0bXjaE06VqWXv2HP1yysoorO4CSI3b";
@@ -549,7 +549,6 @@
     document.getElementById('img-player').src = (studentInfo.gender === 'girl')
       ? './portraits/player_girl.png'
       : './portraits/player_boy.png';
-    // 社會研究島館長立繪
     document.getElementById('img-curator').src = './portraits/socialstudies.png';
 
     updateBuildBanner(studentInfo.buildEnergy);
@@ -726,17 +725,27 @@
       playText("歡迎回到社會研究島起始頁！請選擇要挑戰的模式吧！");
     }
 
-    function parseCsvLine(line) {
-      const result = [];
-      let cur = '', inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') inQuotes = !inQuotes;
-        else if (ch === ',' && !inQuotes) { result.push(cur.trim()); cur = ''; }
-        else cur += ch;
+    // 完整 CSV 解析器（支援儲存格內包含換行符號與逗號）
+    function parseFullCSV(text) {
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === ',' && !inQuotes) { row.push(cell.trim()); cell = ''; }
+        else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell.trim());
+          if (row.some(c => c !== '')) rows.push(row);
+          row = []; cell = '';
+        } else { cell += ch; }
       }
-      result.push(cur.trim());
-      return result;
+      if (cell.length || row.length) {
+        row.push(cell.trim());
+        if (row.some(c => c !== '')) rows.push(row);
+      }
+      return rows;
     }
 
     function normalizeTFAnswer(raw) {
@@ -765,39 +774,60 @@
       document.getElementById('mc-options-col').style.display = 'none';
 
       try {
-        const csvUrl = `https://docs.google.com/spreadsheets/d/${SOCIAL_SHEET_ID}/gviz/tq?tqx=out:csv`;
+        // 指定讀取「是非題」或「選擇題」分頁
+        const sheetName = mode === 'tf' ? '是非題' : '選擇題';
+        const csvUrl = `https://docs.google.com/spreadsheets/d/${SOCIAL_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
         const csvRes = await fetch(csvUrl);
         const csvText = await csvRes.text();
-        const rows = csvText.split(/\r?\n/).filter(r => r.trim() !== '');
+        const rows = parseFullCSV(csvText);
+        if (rows.length < 2) throw new Error('題庫沒有資料列');
 
-        const tfBank = [];
-        const mcBank = [];
+        // 依第一列標題自動判斷每一欄的位置
+        const headers = rows[0].map(h => h.trim());
+        const findCol = (keywords) => headers.findIndex(h => keywords.some(k => h.includes(k)));
+
+        const idxId   = findCol(['題號', '編號', 'ID', 'id']);
+        const idxQ    = findCol(['題目', '問題', '題幹']);
+        const idxOpt  = findCol(['選項']);
+        const idxAns  = findCol(['解答', '答案', '正確']);
+
+        // 支援分開四欄放選項的格式 (選項A、選項B、選項C、選項D)
+        const idxOptA = findCol(['選項A', 'A']);
+        const idxOptB = findCol(['選項B', 'B']);
+        const idxOptC = findCol(['選項C', 'C']);
+        const idxOptD = findCol(['選項D', 'D']);
+
+        const bank = [];
 
         for (let i = 1; i < rows.length; i++) {
-          const cols = parseCsvLine(rows[i]).map(c => c.replace(/^"|"$/g, '').trim());
-          if (!cols[0] && !cols[2]) continue;
+          const cols = rows[i];
+          const qId    = (idxId >= 0 ? cols[idxId] : cols[0]) || String(i);
+          const qText  = (idxQ >= 0 ? cols[idxQ] : cols[2]) || '';
+          const ansRaw = (idxAns >= 0 ? cols[idxAns] : cols[4]) || '';
 
-          // 自動辨識：若第 2 欄有標示題型或第 4 欄有選項
-          const typeCol = cols[1] || '';
-          const qText = cols[2] || cols[0] || '';
-          const optRaw = cols[3] || '';
-          const ansRaw = cols[4] || cols[1] || '';
+          if (!qText || !ansRaw) continue;
 
-          const isTF = typeCol.includes('是非') || ['○', '×', 'O', 'X', '對', '錯', '是', '否'].includes(ansRaw.toUpperCase());
-          if (isTF) {
+          if (mode === 'tf') {
             const norm = normalizeTFAnswer(ansRaw);
-            if (qText && (norm === '○' || norm === '×')) {
-              tfBank.push({ id: cols[0] || String(i), question: qText, answer: norm });
+            if (norm === '○' || norm === '×') {
+              bank.push({ id: qId, question: qText, answer: norm });
             }
           } else {
-            const opts = optRaw ? optRaw.split(/[|/\n]/).map(s => s.trim()).filter(Boolean) : [cols[2], cols[3], cols[4], cols[5]].filter(Boolean);
-            if (qText && ansRaw) {
-              mcBank.push({ id: cols[0] || String(i), question: qText, options: opts, answer: ansRaw });
+            let opts = [];
+            if (idxOptA >= 0 && idxOptB >= 0) {
+              opts = [cols[idxOptA], cols[idxOptB], cols[idxOptC], cols[idxOptD]].filter(Boolean);
+            } else {
+              const optRaw = (idxOpt >= 0 ? cols[idxOpt] : cols[3]) || '';
+              opts = optRaw
+                ? optRaw.split(/\s*[|/\n；;]\s*|\s+(?=\(?[A-D1-4][).、.])/).map(s => s.trim()).filter(Boolean)
+                : [];
+            }
+            if (opts.length > 0) {
+              bank.push({ id: qId, question: qText, options: opts, answer: ansRaw });
             }
           }
         }
 
-        const bank = mode === 'tf' ? tfBank : mcBank;
         if (bank.length === 0) {
           playText("⚠️ 試算表目前還沒有這個題型的題目，先帶你回到起始頁喔！");
           setTimeout(backToTopics, 2200);
