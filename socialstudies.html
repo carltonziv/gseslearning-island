@@ -794,11 +794,11 @@
         const idxOpt  = findCol(['選項']);
         const idxAns  = findCol(['解答', '答案', '正確']);
 
-        // 支援分開四欄放選項的格式 (選項A、選項B、選項C、選項D)
-        const idxOptA = findCol(['選項A', 'A']);
-        const idxOptB = findCol(['選項B', 'B']);
-        const idxOptC = findCol(['選項C', 'C']);
-        const idxOptD = findCol(['選項D', 'D']);
+        // 僅在標題明確寫「選項A / 選項1」時才視為分欄模式，避免誤判
+        const idxOptA = findCol(['選項A', '選項1']);
+        const idxOptB = findCol(['選項B', '選項2']);
+        const idxOptC = findCol(['選項C', '選項3']);
+        const idxOptD = findCol(['選項D', '選項4']);
 
         const bank = [];
 
@@ -822,8 +822,15 @@
             } else {
               const optRaw = (idxOpt >= 0 ? cols[idxOpt] : cols[3]) || '';
               opts = optRaw
-                ? optRaw.split(/\s*[|/\n；;]\s*|\s+(?=\(?[A-D1-4][).、.])/).map(s => s.trim()).filter(Boolean)
+                ? optRaw
+                    .split(/\s*[|｜/／\n；;]\s*|\s+(?=\(?[A-Da-d1-4①②③④][).、.）])/)
+                    .map(s => s.trim())
+                    .filter(Boolean)
                 : [];
+              // 若仍未切出多項，直接把原始選項當單一項目或用逗號嘗試切割
+              if (opts.length <= 1 && optRaw.includes('、')) {
+                opts = optRaw.split('、').map(s => s.trim()).filter(Boolean);
+              }
             }
             if (opts.length > 0) {
               bank.push({ id: qId, question: qText, options: opts, answer: ansRaw });
