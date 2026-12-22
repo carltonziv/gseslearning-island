@@ -899,7 +899,10 @@
   </div>
 
   <div id="minimap-panel" class="minimap-container" style="height: 135px;">
-    <svg class="minimap-svg" viewBox="-26 -28 52 56">
+    <svg class="minimap-svg" viewBox="-36 -30 62 58">
+      <polygon id="mini-social_studies" class="minimap-island minimap-open" 
+               points="-21.0,-15.59 -24.0,-10.39 -30.0,-10.39 -33.0,-15.59 -30.0,-20.78 -24.0,-20.78" 
+               onclick="focusOnIsland(ISLAND_CONFIG[9])" />
       <polygon id="mini-wasteland_nw" class="minimap-island minimap-open" 
                points="-12.0,-10.39 -15.0,-5.2 -21.0,-5.2 -24.0,-10.39 -21.0,-15.59 -15.0,-15.59" 
                onclick="focusOnIsland(ISLAND_CONFIG[7])" />
@@ -1679,6 +1682,20 @@
       <iframe id="naturalscience-iframe" src="about:blank" style="flex: 1; width: 100%; height: 100%; border: none; border-radius: 10px; background: #ffffff;"></iframe>
     </div>
   </div>
+
+  <!-- 🏛️ 社會研究島：人文地理與社區探索視窗 -->
+  <div id="modal-socialstudies" class="modal-overlay hidden" style="z-index: 300000; padding: 12px;">
+    <div class="modal-card" style="width: 95vw; max-width: 1120px; height: 88vh; max-height: 820px; display: flex; flex-direction: column; padding: 12px; background: #1c1917; border: 3px solid #f59e0b; overflow: hidden;">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1.5px solid rgba(245, 158, 11, 0.35);">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 1.35rem;">🗺️</span>
+          <h2 style="color: #fcd34d; font-size: 1.15rem; font-weight: 900;">社會研究島・人文地理與社區探索</h2>
+        </div>
+        <button type="button" class="drawer-close" style="background: #dc2626; color: #fff; font-weight: bold;" onclick="closeSocialStudiesModal()" title="離開社會研究島">×</button>
+      </div>
+      <iframe id="socialstudies-iframe" src="about:blank" style="flex: 1; width: 100%; height: 100%; border: none; border-radius: 10px; background: #ffffff;"></iframe>
+    </div>
+  </div>
   
   <!-- 教師控制台彈窗 -->
   <div id="modal-teacher" class="modal-overlay hidden">
@@ -1854,7 +1871,9 @@
       { id: 'wasteland_n', title: '龜山福德神廟島', subtitle: '全班自主開墾建立・能量流轉', color: 0x7FB069, pos: [0, 0, -9.0], radius: 4.8 },
       { id: 'wasteland_s', title: '龜山探險島', subtitle: '龜山探險・擲骰子享受龜山秘境', color: 0x6D9B4C, pos: [0, 0, 9.0], radius: 4.8 },
       { id: 'wasteland_nw', title: '自然科學探索島', subtitle: '自然領域實驗觀察與手作紀錄', color: 0x6EE7B7, pos: [-15.6, 0, -9.0], radius: 4.8 },
-      { id: 'wood_cabin', title: '森林小木屋', subtitle: '山林雜貨小屋', color: 0xC49566, pos: [-7.8, 0, -13.5], radius: 4.8 }
+      { id: 'wood_cabin', title: '森林小木屋', subtitle: '山林雜貨小屋', color: 0xC49566, pos: [-7.8, 0, -13.5], radius: 4.8 },
+      { id: 'wood_cabin', title: '森林小木屋', subtitle: '山林雜貨小屋', color: 0xC49566, pos: [-7.8, 0, -13.5], radius: 4.8 },
+      { id: 'social_studies', title: '社會研究島', subtitle: '人文地理、歷史文化與社區探索', color: 0xF59E0B, pos: [-23.4, 0, -13.5], radius: 4.8 }
     ];
 
     // ==========================================
@@ -1920,6 +1939,15 @@
     let stageNatSciTornado = null;  // 階段 3 (600分): 龍捲風 (含旋轉動畫)
     let stageNatSciMagnet = null;   // 階段 4 (800分): 長方體磁鐵
     let stageNatSciEarth = null;    // 階段 5 (1000分): 一顆旋轉的地球 (含自轉動畫)
+    // 🗺️ 社會研究島分階段建設專屬變數 (0~1000，共5階段)
+    let socialBuildEnergy = 0;
+    let socialBuildEnergyRef = null;
+    let socialOriginalLandmark = null;
+    let stageSocialSignpost = null; // 階段 1 (200分): 社區方位路標
+    let stageSocialGlobe = null;    // 階段 2 (400分): 古典木質地球儀/羅盤台
+    let stageSocialPavilion = null; // 階段 3 (600分): 在地文史涼亭
+    let stageSocialArch = null;     // 階段 4 (800分): 歷史牌樓/拱門
+    let stageSocialMuseum = null;   // 階段 5 (1000分): 人文歷史博物館
     let currentMathQuestion = null;
     let isPlayerFarming = false;
     // 🐙 海怪奇襲時段排程 (2026/11/11 07:30 ~ 2026/11/16 12:00) 與 100 點能量設定
@@ -2168,6 +2196,7 @@ const ISLAND_AUDIO_MAP = {
       cart: new Audio('./sounds/cart.mp3'),
       boat: new Audio('./sounds/boat.mp3'),
       submarine: new Audio('./sounds/submarine.mp3'),
+      social_studies: new Audio('./sounds/socialstudies.mp3'),
       wood_cabin: new Audio('./sounds/wood.mp3')
     };
 
@@ -3109,7 +3138,12 @@ const islands = [
       setInterval(checkMonsterEventStatus, 60000);
       readingBuildEnergyRef = db.ref('island_stats/reading_build_energy');
       sportBuildEnergyRef = db.ref('island_stats/sport_build_energy');
-      natSciBuildEnergyRef = db.ref('island_stats/nat_sci_build_energy'); // ✅ 1. 新增節點參考
+      natSciBuildEnergyRef = db.ref('island_stats/nat_sci_build_energy'); // 
+      socialBuildEnergyRef = db.ref('island_stats/social_build_energy');
+      socialBuildEnergyRef.on('value', snap => {
+        const val = snap.val() || 0;
+        updateSocialIslandVisuals(val);
+      });
 
       sportBuildEnergyRef.on('value', snap => {
         const val = snap.val() || 0;
@@ -9371,6 +9405,153 @@ let cabinBuilders = [];
       return shape;
     }
 
+    // ==========================================
+    // 🗺️ 社會研究島：五階段 Low-Poly 具象化地標工廠 (0~1000，共5階段)
+    // ==========================================
+    function createSocialLandmarkStages(parentGroup) {
+      const woodMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x92400E, roughness: 0.8 });
+      const stoneMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xCBD5E1, roughness: 0.85, flatShading: true });
+      const roofRedMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xB91C1C, roughness: 0.65 });
+      const goldMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF59E0B, metalness: 0.75, roughness: 0.25 });
+      const creamWallMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFEF3C7, roughness: 0.7 });
+
+      // 階段 1 (200分): 社區方位路標
+      stageSocialSignpost = new THREE.Group();
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.2, 8), woodMat);
+      post.position.y = 1.1;
+      post.castShadow = true;
+      stageSocialSignpost.add(post);
+
+      const signAngles = [0, 1.8, -1.2];
+      const signHeights = [1.9, 1.5, 1.1];
+      signAngles.forEach((ang, i) => {
+        const board = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.24, 0.08), i % 2 === 0 ? creamWallMat : goldMat);
+        board.position.set(0.35, signHeights[i], 0);
+        const pivot = new THREE.Group();
+        pivot.rotation.y = ang;
+        pivot.add(board);
+        stageSocialSignpost.add(pivot);
+      });
+      stageSocialSignpost.visible = false;
+      parentGroup.add(stageSocialSignpost);
+
+      // 階段 2 (400分): 古典羅盤石台
+      stageSocialGlobe = new THREE.Group();
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.6, 0.35, 12), stoneMat);
+      ped.position.y = 0.175;
+      stageSocialGlobe.add(ped);
+
+      const compassRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 8, 24), goldMat);
+      compassRing.rotation.x = Math.PI / 2;
+      compassRing.position.y = 0.38;
+      stageSocialGlobe.add(compassRing);
+
+      const needleN = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.0, 4), roofRedMat);
+      needleN.rotation.x = Math.PI / 2;
+      needleN.position.set(0, 0.48, 0.45);
+      stageSocialGlobe.add(needleN);
+
+      const needleS = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.0, 4), SharedPool.getMaterial('MeshStandardMaterial', { color: 0x1D4ED8 }));
+      needleS.rotation.x = -Math.PI / 2;
+      needleS.position.set(0, 0.48, -0.45);
+      stageSocialGlobe.add(needleS);
+
+      stageSocialGlobe.visible = false;
+      parentGroup.add(stageSocialGlobe);
+
+      // 階段 3 (600分): 在地文史涼亭
+      stageSocialPavilion = new THREE.Group();
+      const pavBase = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.85, 0.25, 6), stoneMat);
+      pavBase.position.y = 0.125;
+      stageSocialPavilion.add(pavBase);
+
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+        const pCol = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.7, 8), roofRedMat);
+        pCol.position.set(Math.cos(a) * 1.1, 1.0, Math.sin(a) * 1.1);
+        stageSocialPavilion.add(pCol);
+      }
+      const pavRoof = new THREE.Mesh(new THREE.ConeGeometry(2.1, 0.95, 6), woodMat);
+      pavRoof.position.y = 2.25;
+      pavRoof.castShadow = true;
+      stageSocialPavilion.add(pavRoof);
+
+      stageSocialPavilion.visible = false;
+      parentGroup.add(stageSocialPavilion);
+
+      // 階段 4 (800分): 歷史牌樓拱門
+      stageSocialArch = new THREE.Group();
+      [-1.3, 1.3].forEach(px => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.4, 0.32), roofRedMat);
+        pillar.position.set(px, 1.2, 0);
+        pillar.castShadow = true;
+        stageSocialArch.add(pillar);
+
+        const baseBox = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.32, 0.46), stoneMat);
+        baseBox.position.set(px, 0.16, 0);
+        stageSocialArch.add(baseBox);
+      });
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.34, 0.4), goldMat);
+      beam.position.set(0, 2.25, 0);
+      stageSocialArch.add(beam);
+
+      const topRoof = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.25, 0.75), woodMat);
+      topRoof.position.set(0, 2.58, 0);
+      stageSocialArch.add(topRoof);
+
+      stageSocialArch.rotation.y = 0.45;
+      stageSocialArch.visible = false;
+      parentGroup.add(stageSocialArch);
+
+      // 階段 5 (1000分): 圓頂人文歷史博物館
+      stageSocialMuseum = new THREE.Group();
+      const musBase = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.3, 2.4), stoneMat);
+      musBase.position.y = 0.15;
+      stageSocialMuseum.add(musBase);
+
+      const musBody = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.5, 2.0), creamWallMat);
+      musBody.position.y = 1.05;
+      musBody.castShadow = true;
+      stageSocialMuseum.add(musBody);
+
+      [-0.9, -0.3, 0.3, 0.9].forEach(cx => {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 1.45, 10), stoneMat);
+        col.position.set(cx, 1.02, 1.08);
+        stageSocialMuseum.add(col);
+      });
+
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(1.05, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5),
+        goldMat
+      );
+      dome.position.y = 1.8;
+      dome.castShadow = true;
+      stageSocialMuseum.add(dome);
+
+      stageSocialMuseum.rotation.y = 0.45;
+      stageSocialMuseum.visible = false;
+      parentGroup.add(stageSocialMuseum);
+    }
+
+    // 🗺️ 社會研究島：五階段外觀切換刷新
+    function updateSocialIslandVisuals(energy) {
+      socialBuildEnergy = Math.min(Math.max(energy, 0), 1000);
+
+      const isStage0 = socialBuildEnergy < 200;
+      const isStage1 = socialBuildEnergy >= 200 && socialBuildEnergy < 400;
+      const isStage2 = socialBuildEnergy >= 400 && socialBuildEnergy < 600;
+      const isStage3 = socialBuildEnergy >= 600 && socialBuildEnergy < 800;
+      const isStage4 = socialBuildEnergy >= 800 && socialBuildEnergy < 1000;
+      const isStage5 = socialBuildEnergy >= 1000;
+
+      if (socialOriginalLandmark) socialOriginalLandmark.visible = isStage0;
+      if (stageSocialSignpost) stageSocialSignpost.visible = isStage1;
+      if (stageSocialGlobe) stageSocialGlobe.visible = isStage2;
+      if (stageSocialPavilion) stageSocialPavilion.visible = isStage3;
+      if (stageSocialArch) stageSocialArch.visible = isStage4;
+      if (stageSocialMuseum) stageSocialMuseum.visible = isStage5;
+    }
+
     let mascotLeader = null;
 
     // ==========================================
@@ -12811,6 +12992,9 @@ function updateSantaSleighAnimation(time) {
         } else if (cfg.id === 'wasteland_nw') {
           landmark = createWastelandLandmark(cfg.id);
           natSciOriginalLandmark = landmark; // ✅ 1. 記錄原始岩石地標
+        } else if (cfg.id === 'social_studies') {
+          landmark = createWastelandLandmark(cfg.id);
+          socialOriginalLandmark = landmark;
         } else if (cfg.id === 'wasteland_s') {
           landmark = createTurtleHillLandmark();
         } else if (cfg.id === 'wood_cabin') {
@@ -12834,6 +13018,10 @@ function updateSantaSleighAnimation(time) {
         // ✅ 2. 掛載自然科學島五階段模型
         if (cfg.id === 'wasteland_nw') {
           createNatSciLandmarkStages(group);
+        }
+
+        if (cfg.id === 'social_studies') {
+          createSocialLandmarkStages(group);
         }
 
         if (cfg.id === 'sport') {
@@ -12898,6 +13086,10 @@ function updateSantaSleighAnimation(time) {
             { x: -2.9, z: -1.7, scale: 0.90 }, // 森林小木屋兩側與後方
             { x:  2.9, z: -1.7, scale: 0.88 },
             { x:  0.0, z: -3.2, scale: 0.85 }
+          ],
+          social_studies: [
+            { x: -2.7, z: -1.6, scale: 0.84 },
+            { x:  2.7, z:  1.7, scale: 0.82 }
           ]
         };
 
@@ -12964,6 +13156,7 @@ function updateSantaSleighAnimation(time) {
       updateReadingIslandVisuals(readingBuildEnergy);
       updateSportIslandVisuals(sportBuildEnergy); // 🌟 開局同步運動島進度外觀
       updateNatSciIslandVisuals(natSciBuildEnergy); // ✅ 新增：開局同步自然科學島外觀
+      updateSocialIslandVisuals(socialBuildEnergy);
 
       // 初始化 16 位常駐村民
       const totalVillagers = 16;
@@ -14865,6 +15058,12 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         return;
       }
 
+      // 🗺️ 點擊「社會研究島」直接開啟 socialstudies.html 中央視窗
+      if (islandData.id === 'social_studies') {
+        openSocialStudiesModal();
+        return;
+      }
+
       isFocusing = true;
 
       if (islandData.id === 'sport' || islandData.id === 'nature') {
@@ -15126,6 +15325,59 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       }
     }
 
+    // 🗺️ 開啟與關閉社會研究島專屬視窗
+    function openSocialStudiesModal() {
+      if (!currentStudent || !currentStudent.seatNumber) {
+        alert('🎒 請先選擇你的座號身分登入後，再進入社會研究島喔！');
+        return;
+      }
+
+      const isTournamentActive = bbState.isOpen || bbState.status === 'bracket_ready';
+      if (isTournamentActive) {
+        alert('⚔️ 目前為戰鬥陀螺大賽期間，社會研究島暫停開放，請前往中央戰鬥陀螺島應援參賽！');
+        return;
+      }
+
+      const currentHour = new Date().getHours();
+      if (currentHour >= 22 || currentHour < 7) {
+        alert('🌙 夜間休息時間（22:00 - 07:00），社會研究島已關閉，請明天 07:00 後再來探索！');
+        return;
+      }
+
+      isMainLoopPaused = true;
+      if (controls) controls.enabled = false;
+      if (typeof closeDrawer === 'function') {
+        document.getElementById('side-drawer').classList.remove('open');
+      }
+
+      const query = new URLSearchParams({
+        seat: String(currentStudent.seatNumber),
+        name: String(currentStudent.name || '小探險家'),
+        avatar: String(currentStudent.avatar || '🐺'),
+        gender: String(currentStudent.gender || 'boy'),
+        buildEnergy: String(socialBuildEnergy || 0)
+      });
+
+      const iframe = document.getElementById('socialstudies-iframe');
+      const modal = document.getElementById('modal-socialstudies');
+      iframe.src = `./socialstudies.html?${query.toString()}`;
+      modal.classList.remove('hidden');
+    }
+
+    function closeSocialStudiesModal() {
+      const modal = document.getElementById('modal-socialstudies');
+      const iframe = document.getElementById('socialstudies-iframe');
+      if (modal) modal.classList.add('hidden');
+      if (iframe) iframe.src = 'about:blank';
+
+      if (controls && !isRidingCart && !isRidingBoat && !isRidingBalloon && !isRidingSubmarine) {
+        controls.enabled = true;
+      }
+      if (typeof resumeMainLoopFn === 'function') {
+        resumeMainLoopFn();
+      }
+    }
+
     // 🐢 監聽來自 monopoly.html / shop.html / naturalscience.html 的即時同步訊息
     window.addEventListener('message', (event) => {
       if (event.origin !== window.location.origin && event.origin !== 'null') return;
@@ -15133,6 +15385,48 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       const { type, payload } = event.data || {};
       if (type === 'SHOP_CLOSE') {
         closeShopModal();
+        return;
+      }
+
+      // 🗺️ 監聽 socialstudies.html 關閉與完成任務加分
+      if (type === 'SOCIAL_CLOSE') {
+        closeSocialStudiesModal();
+        return;
+      }
+
+      if (type === 'SOCIAL_TASK_COMPLETE' && payload) {
+        const currentHour = new Date().getHours();
+        const isTournamentActive = bbState.isOpen || bbState.status === 'bracket_ready';
+        if (isTournamentActive || currentHour >= 22 || currentHour < 7) {
+          alert('🌙 目前為休眠或大賽暫停時段，無法記錄此次社會探索數據喔！');
+          return;
+        }
+
+        const pts = Number(payload.points) || 5;
+        const msg = payload.message || '完成了社會研究島探索任務';
+        const subTaskId = payload.taskId || 'social_studies';
+
+        if (getDailyCount(subTaskId) >= 1) return;
+
+        // 同步推進社會研究島建設能量 (上限 1000)
+        if (currentStudent.seatNumber !== '訪客' && socialBuildEnergyRef) {
+          socialBuildEnergyRef.transaction(curr => {
+            const next = (curr || 0) + pts;
+            return (next >= 1000) ? 1000 : next;
+          });
+        }
+
+        rewardCheckin(subTaskId, '社會研究島', msg, {
+          type: 'task_complete',
+          seatNumber: currentStudent.seatNumber,
+          studentName: `${currentStudent.avatar} ${currentStudent.name}`,
+          islandTitle: '社會研究島',
+          taskTitle: payload.taskTitle || '人文地理與社區探索',
+          points: pts,
+          detail1: payload.detail1 || '',
+          detail2: payload.detail2 || '',
+          verifier: payload.verifier || '系統認證'
+        }, pts);
         return;
       }
 
