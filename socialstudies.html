@@ -523,6 +523,7 @@
                  onkeydown="if(event.key==='Enter') sendCuratorChat()">
           <button type="button" class="btn-rpg" id="btn-send-chat" onclick="sendCuratorChat()">發問</button>
         </div>
+        <button type="button" class="btn-rpg" id="btn-back-lobby" onclick="backToTopics()" style="display:none; background:#475569; border-color:#cbd5e1;">◂ 回到社會研究島大廳</button>
         <button type="button" class="btn-rpg next" id="btn-dlg-next" onclick="handleNextDialogue()">繼續 ▸</button>
       </div>
     </div>
@@ -659,6 +660,7 @@
       dialogueCallback = onFinish || null;
       document.getElementById('btn-dlg-next').style.display = 'inline-block';
       document.getElementById('chat-input-wrap').style.display = 'none';
+      document.getElementById('btn-back-lobby').style.display = 'inline-block';
       handleNextDialogue();
     }
 
@@ -669,6 +671,7 @@
         document.getElementById('btn-dlg-next').textContent = (dialogueQueue.length > 0) ? '繼續 ▸' : '開始探索 ▸';
       } else {
         document.getElementById('btn-dlg-next').style.display = 'none';
+        document.getElementById('btn-back-lobby').style.display = 'none';
         document.getElementById('chat-input-wrap').style.display = 'flex';
         if (typeof dialogueCallback === 'function') {
           const cb = dialogueCallback;
