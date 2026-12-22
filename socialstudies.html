@@ -816,23 +816,20 @@
               bank.push({ id: qId, question: qText, answer: norm });
             }
           } else {
-            // 針對 B 欄內含「題幹 + 換行 + ① ② ③ ④」的格式解析
-            const lines = qText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-            const stemLines = [];
+            // 同時支援「換行」或「同一行空白分隔」的 ① ② ③ ④ 選項格式
+            const parts = qText.split(/(?=[①②③④])/);
+            const stem = (parts[0] || '').trim();
             const opts = [];
 
-            for (const line of lines) {
-              if (/^[①②③④1-4][.、．\s)]/.test(line)) {
-                opts.push(line.replace(/^[①②③④1-4][.、．\s)]+/, '').trim());
-              } else {
-                stemLines.push(line);
-              }
+            for (let p = 1; p < parts.length; p++) {
+              const cleaned = parts[p].replace(/^[①②③④][.、．\s)]*/, '').trim();
+              if (cleaned) opts.push(cleaned);
             }
 
             if (opts.length > 0) {
               bank.push({
                 id: qId,
-                question: stemLines.join('\n') || qText,
+                question: stem || qText,
                 options: opts,
                 answer: ansRaw
               });
