@@ -506,7 +506,7 @@
         <img id="img-player" src="./portraits/player_boy.png" alt="探險家立繪" onerror="this.style.opacity='0.2'">
       </div>
       <div id="portrait-right" class="portrait-box right active">
-        <img id="img-curator" src="./portraits/nature_g.png" alt="社會研究島館長" onerror="this.style.opacity='0.2'">
+        <img id="img-curator" src="./portraits/socialstudies.png" alt="社會研究島館長" onerror="this.style.opacity='0.2'">
       </div>
     </div>
 
@@ -549,8 +549,8 @@
     document.getElementById('img-player').src = (studentInfo.gender === 'girl')
       ? './portraits/player_girl.png'
       : './portraits/player_boy.png';
-    // 若之後有專屬社會館長立繪，修改此行路徑即可
-    document.getElementById('img-curator').src = './portraits/nature_g.png';
+    // 社會研究島館長立繪
+    document.getElementById('img-curator').src = './portraits/socialstudies.png';
 
     updateBuildBanner(studentInfo.buildEnergy);
 
