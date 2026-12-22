@@ -1,1 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>社會研究島｜龜山301學習島</title>
+<style>
+  :root {
+    --bg-dark: #0f172a;
+    --panel-bg: rgba(15, 23, 42, 0.88);
+    --card-bg: rgba(30, 41, 59, 0.9);
+    --border-color: rgba(245, 158, 11, 0.35);
+    --accent: #f59e0b;      /* 社會島主題色：琥珀金 */
+    --accent-hover: #d97706;
+    --accent-glow: rgba(245, 158, 11, 0.25);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --success: #10b981;
+    --danger: #ef4444;
+  }
 
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 70%, #020617 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== 頂部狀態列 ===== */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: rgba(2, 6, 23, 0.85);
+    border-bottom: 1px solid var(--border-color);
+    backdrop-filter: blur(8px);
+    z-index: 20;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .player-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .player-avatar-sm {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    object-fit: cover;
+    background: #1e293b;
+  }
+  .player-name { font-weight: 700; font-size: 0.95rem; color: #fef3c7; }
+  .island-title { font-size: 1.1rem; font-weight: 800; color: var(--accent); letter-spacing: 1px; }
+
+  .build-progress-wrap {
+    flex: 1;
+    min-width: 180px;
+    max-width: 320px;
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px;
+    padding: 4px 10px;
+  }
+  .build-progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: #fde68a;
+    margin-bottom: 3px;
+  }
+  .build-bar-bg {
+    height: 8px;
+    background: #0f172a;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .build-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f59e0b, #fbbf24, #34d399);
+    border-radius: 999px;
+    transition: width 0.5s ease;
+  }
+
+  .btn-close {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .btn-close:hover { background: #ef4444; color: #fff; }
+
+  /* ===== 主容器 ===== */
+  .main-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  /* ===== 模式選擇卡片區 ===== */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .mode-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+  .mode-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 10px 28px var(--accent-glow);
+  }
+  .mode-icon { font-size: 2.2rem; }
+  .mode-title { font-size: 1.2rem; font-weight: 800; color: #fef3c7; }
+  .mode-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; }
+  .mode-badge {
+    align-self: flex-start;
+    margin-top: auto;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.2);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+  }
+  .mode-badge.done {
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.4);
+  }
+
+  /* ===== RPG 雙立繪對話舞台 ===== */
+  .rpg-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 360px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(30,41,59,0.5) 0%, rgba(15,23,42,0.95) 100%);
+    border: 1px solid var(--border-color);
+    padding: 16px;
+    overflow: hidden;
+  }
+  .portraits-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 0 16px;
+    margin-bottom: -18px;
+    pointer-events: none;
+    transition: all 0.3s ease;
+  }
+  .portrait {
+    width: 140px;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.6));
+    transition: transform 0.3s, opacity 0.3s;
+  }
+  .portrait img {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 16px;
+    object-fit: cover;
+  }
+  .portrait.dim { opacity: 0.45; transform: scale(0.92); }
+  .portrait.active { opacity: 1; transform: scale(1.05); }
+
+  /* 精簡答題模式 .quiz-mode */
+  .rpg-stage.quiz-mode { min-height: auto; }
+  .rpg-stage.quiz-mode .portraits-row {
+    height: 68px;
+    margin-bottom: 8px;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  .rpg-stage.quiz-mode .portrait {
+    width: 56px;
+    height: 56px;
+    font-size: 2.2rem;
+  }
+  .rpg-stage.quiz-mode .portrait-player { display: none; }
+
+  .dialog-box {
+    position: relative;
+    z-index: 5;
+    background: var(--panel-bg);
+    border: 2px solid var(--accent);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  .speaker-tag {
+    display: inline-block;
+    background: var(--accent);
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 0.82rem;
+    padding: 3px 12px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+  .dialog-text {
+    font-size: 1.08rem;
+    line-height: 1.65;
+    color: #f8fafc;
+    white-space: pre-wrap;
+    min-height: 52px;
+  }
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #fcd34d;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  /* 選項與按鈕 */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .options-grid.mc-mode {
+    grid-template-columns: 1fr;
+  }
+  .btn-option, .btn-action {
+    background: rgba(30, 41, 59, 0.95);
+    color: #f8fafc;
+    border: 1.5px solid rgba(245, 158, 11, 0.45);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .btn-option.tf-btn { text-align: center; font-size: 1.2rem; padding: 14px; }
+  .btn-option:hover:not(:disabled) {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: var(--accent);
+  }
+  .btn-option.correct {
+    background: rgba(16, 185, 129, 0.25);
+    border-color: var(--success);
+    color: #a7f3d0;
+  }
+  .btn-option.wrong {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: var(--danger);
+    color: #fecaca;
+  }
+  .btn-option:disabled { cursor: not-allowed; opacity: 0.85; }
+
+  .actions-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn-action {
+    background: var(--accent);
+    color: #0f172a;
+    border: none;
+    text-align: center;
+    padding: 10px 20px;
+  }
+  .btn-action:hover { background: var(--accent-hover); color: #fff; }
+  .btn-secondary {
+    background: rgba(71, 85, 105, 0.6);
+    color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+  }
+  .btn-secondary:hover { background: rgba(100, 116, 139, 0.8); color: #fff; }
+
+  .explain-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.14);
+    border-left: 4px solid var(--danger);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #fee2e2;
+  }
+  .explain-box.success {
+    background: rgba(16, 185, 129, 0.14);
+    border-left-color: var(--success);
+    color: #d1fae5;
+  }
+
+  .hidden { display: none !important; }
+
+  /* 煙火畫布 */
+  #fireworksCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fireworksCanvas"></canvas>
+
+<!-- 頂部狀態列 -->
+<header class="top-bar">
+  <div class="player-info">
+    <img id="playerAvatarSm" class="player-avatar-sm" src="" alt="avatar" onerror="this.style.display='none'">
+    <div>
+      <div id="playerNameLabel" class="player-name">探險家</div>
+      <div class="island-title">🏛️ 社會研究島</div>
+    </div>
+  </div>
+
+  <div class="build-progress-wrap">
+    <div class="build-progress-label">
+      <span id="buildStageLabel">階段 1：考古營地</span>
+      <span id="buildEnergyText">0 / 1000</span>
+    </div>
+    <div class="build-bar-bg">
+      <div id="buildBarFill" class="build-bar-fill"></div>
+    </div>
+  </div>
+
+  <button class="btn-close" onclick="closeIsland()">✕ 返回主島</button>
+</header>
+
+<!-- 主內容區 -->
+<main class="main-container">
+  <!-- 歡迎與模式選擇畫面 -->
+  <section id="lobbySection">
+    <div class="mode-grid">
+      <div class="mode-card" onclick="selectMode('tf')">
+        <div class="mode-icon">⭕❌</div>
+        <div class="mode-title">是非快問快答</div>
+        <div class="mode-desc">快速判斷社會觀念是非對錯，隨機抽選最多 10 題。全對即可獲得 +5 能量！</div>
+        <div id="badge-tf" class="mode-badge">今日尚未領取 (+5 EXP)</div>
+      </div>
+
+      <div class="mode-card" onclick="selectMode('mc')">
+        <div class="mode-icon">📝</div>
+        <div class="mode-title">觀念選擇挑戰</div>
+        <div class="mode-desc">精選社會研究選擇題，隨機抽選最多 10 題。全對即可獲得 +5 能量！</div>
+        <div id="badge-mc" class="mode-badge">今日尚未領取 (+5 EXP)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RPG 雙立繪對話與答題舞台 -->
+  <section id="stageSection" class="rpg-stage hidden">
+    <div class="portraits-row">
+      <div id="npcPortrait" class="portrait active">🏛️</div>
+      <div id="playerPortrait" class="portrait portrait-player dim">🧑‍🎓</div>
+    </div>
+
+    <div class="dialog-box">
+      <div id="quizMeta" class="quiz-meta hidden">
+        <span id="quizProgress">第 1 / 10 題</span>
+        <span id="quizScore">目前答對：0 題</span>
+      </div>
+      <div id="speakerTag" class="speaker-tag">社會館長</div>
+      <div id="dialogText" class="dialog-text">歡迎來到社會研究島！請選擇上方的挑戰模式開始探險吧！</div>
+
+      <!-- 動態選項區 -->
+      <div id="optionsContainer" class="options-grid hidden"></div>
+
+      <!-- 解析提示區 -->
+      <div id="explainBox" class="explain-box hidden"></div>
+
+      <!-- 操作按鈕列 -->
+      <div id="actionsRow" class="actions-row">
+        <button id="btnStartChallenge" class="btn-action hidden" onclick="startQuiz()">開始挑戰 ▸</button>
+        <button id="btnNextQuestion" class="btn-action hidden" onclick="nextQuestion()">下一題 ▸</button>
+        <button id="btnBackLobby" class="btn-action btn-secondary hidden" onclick="backToLobby()">回到挑戰大廳</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Firebase SDK (compat 版) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+// ================= 設定區（請替換為你原本的 Firebase 與 GAS 設定） =================
+const CONFIG = {
+  SHEET_ID: '1uj0bXjaE06VqWXv2HP1yysoorO4CSI3b',
+  // TODO: 請複製 naturalscience.html 內的 GAS_URL 貼於此處
+  GAS_URL: 'https://script.google.com/macros/s/你的GAS部署ID/exec',
+  // TODO: 請複製 naturalscience.html 內的 firebaseConfig 貼於此處
+  FIREBASE_CONFIG: {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    databaseURL: "https://YOUR_PROJECT-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "YOUR_PROJECT",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "000000000000",
+    appId: "YOUR_APP_ID"
+  },
+  BUILD_NODE: 'island_stats/social_build_energy',
+  BUILD_MAX: 1000,
+  REWARD_EXP: 5,
+  MAX_QUESTIONS: 10
+};
+
+const BUILD_STAGES = [
+  { min: 0, name: '階段 1：考古營地' },
+  { min: 200, name: '階段 2：人文資料館' },
+  { min: 400, name: '階段 3：社區議事堂' },
+  { min: 600, name: '階段 4：歷史文化廣場' },
+  { min: 800, name: '階段 5：世界文明殿堂' }
+];
+
+// ================= 讀取網址參數 =================
+const params = new URLSearchParams(window.location.search);
+const PLAYER = {
+  seat: params.get('seat') || '0',
+  name: params.get('name') || '探險家',
+  avatar: params.get('avatar') || '',
+  gender: params.get('gender') || '',
+  buildEnergy: Number(params.get('buildEnergy') || 0)
+};
+
+// 初始化介面玩家資訊
+document.getElementById('playerNameLabel').textContent = `${PLAYER.seat !== '0' ? PLAYER.seat + '號 ' : ''}${PLAYER.name}`;
+if (PLAYER.avatar) {
+  const sm = document.getElementById('playerAvatarSm');
+  sm.src = PLAYER.avatar;
+  document.getElementById('playerPortrait').innerHTML = `<img src="${PLAYER.avatar}" alt="${PLAYER.name}">`;
+}
+
+// ================= Firebase 連線與監聽 =================
+let db = null;
+try {
+  if (CONFIG.FIREBASE_CONFIG.apiKey && CONFIG.FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY") {
+    firebase.initializeApp(CONFIG.FIREBASE_CONFIG);
+    db = firebase.database();
+    db.ref(CONFIG.BUILD_NODE).on('value', snap => {
+      const val = Number(snap.val() || 0);
+      updateBuildUI(val);
+    });
+  } else {
+    updateBuildUI(PLAYER.buildEnergy);
+  }
+} catch (err) {
+  console.warn('Firebase 初始化略過:', err);
+  updateBuildUI(PLAYER.buildEnergy);
+}
+
+function updateBuildUI(val) {
+  const clamped = Math.max(0, Math.min(CONFIG.BUILD_MAX, val));
+  const pct = (clamped / CONFIG.BUILD_MAX) * 100;
+  document.getElementById('buildBarFill').style.width = `${pct}%`;
+  document.getElementById('buildEnergyText').textContent = `${val} / ${CONFIG.BUILD_MAX}`;
+  let stageName = BUILD_STAGES[0].name;
+  for (const s of BUILD_STAGES) {
+    if (val >= s.min) stageName = s.name;
+  }
+  document.getElementById('buildStageLabel').textContent = stageName;
+}
+
+function addSocialBuildEnergy(amount) {
+  if (!db) return;
+  db.ref(CONFIG.BUILD_NODE).transaction(current => (Number(current) || 0) + amount);
+}
+
+// ================= 每日限領 1 次防呆 (localStorage) =================
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+function hasClaimedToday(mode) {
+  const key = mode === 'tf' ? 'social_tf' : 'social_mc';
+  return localStorage.getItem(key) === getTodayKey();
+}
+function markClaimedToday(mode) {
+  const key = mode === 'tf' ? 'social_tf' : 'social_mc';
+  localStorage.setItem(key, getTodayKey());
+  refreshBadges();
+}
+function refreshBadges() {
+  ['tf', 'mc'].forEach(mode => {
+    const el = document.getElementById(`badge-${mode}`);
+    if (hasClaimedToday(mode)) {
+      el.textContent = '今日已領取 +5 能量 ✅';
+      el.classList.add('done');
+    } else {
+      el.textContent = '今日尚未領取 (+5 EXP)';
+      el.classList.remove('done');
+    }
+  });
+}
+refreshBadges();
+
+// ================= 題庫讀取 (Google Visualization CSV) =================
+let allTF = [];
+let allMC = [];
+let questionLoaded = false;
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cell = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+    if (ch === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+    else if (ch === '"') { inQuotes = !inQuotes; }
+    else if (ch === ',' && !inQuotes) { row.push(cell.trim()); cell = ''; }
+    else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+      if (ch === '\r' && next === '\n') i++;
+      row.push(cell.trim());
+      if (row.some(c => c !== '')) rows.push(row);
+      row = []; cell = '';
+    } else { cell += ch; }
+  }
+  if (cell.length || row.length) {
+    row.push(cell.trim());
+    if (row.some(c => c !== '')) rows.push(row);
+  }
+  return rows;
+}
+
+async function loadQuestionsFromSheet() {
+  if (questionLoaded && (allTF.length > 0 || allMC.length > 0)) return;
+  const csvUrl = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:csv`;
+  const res = await fetch(csvUrl);
+  const text = await res.text();
+  const rows = parseCSV(text);
+  if (rows.length < 2) return;
+
+  allTF = [];
+  allMC = [];
+  const header = rows[0].map(h => h.toLowerCase());
+
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r[0] && !r[1]) continue;
+
+    // 彈性偵測欄位：支援常見格式
+    // 常見 A: [題目, 答案, 選項A, 選項B, 選項C, 選項D] 或 [題型, 題目, 選項A, 選項B, 選項C, 選項D, 答案]
+    const fullLine = r.join('|');
+    const col0 = r[0] || '';
+    const isTyped = col0.includes('是非') || col0.includes('選擇');
+
+    let qText = '', ans = '', options = [], type = '';
+
+    if (isTyped) {
+      type = col0.includes('是非') ? 'tf' : 'mc';
+      qText = r[1] || '';
+      if (type === 'tf') {
+        ans = normalizeTFAnswer(r[2] || r[6] || '');
+      } else {
+        options = [r[2], r[3], r[4], r[5]].filter(Boolean);
+        ans = (r[6] || r[2] || '').trim();
+      }
+    } else {
+      // 自動辨識：如果有 3 個以上非空選項欄，視為選擇題；否則視為是非題
+      qText = r[0] || '';
+      const maybeOpts = [r[2], r[3], r[4], r[5]].filter(Boolean);
+      const ansCol = r[1] || '';
+      if (maybeOpts.length >= 2) {
+        type = 'mc';
+        options = maybeOpts;
+        ans = ansCol.trim();
+      } else {
+        type = 'tf';
+        ans = normalizeTFAnswer(ansCol);
+      }
+    }
+
+    if (!qText || !ans) continue;
+    if (type === 'tf') {
+      allTF.push({ question: qText, answer: ans, options: ['O', 'X'] });
+    } else {
+      allMC.push({ question: qText, answer: ans, options });
+    }
+  }
+  questionLoaded = true;
+}
+
+function normalizeTFAnswer(raw) {
+  const s = String(raw).trim().toUpperCase();
+  if (['O', '○', '⭕', '對', '是', 'TRUE', '1', 'V'].includes(s)) return 'O';
+  if (['X', '✕', '❌', '錯', '否', 'FALSE', '0'].includes(s)) return 'X';
+  return s;
+}
+
+// 本機 Fisher-Yates 洗牌備援
+function fisherYatesShuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ================= 測驗流程控制 =================
+let currentMode = ''; // 'tf' | 'mc'
+let quizList = [];
+let currentIndex = 0;
+let correctCount = 0;
+let wrongList = [];
+
+function selectMode(mode) {
+  currentMode = mode;
+  document.getElementById('lobbySection').classList.add('hidden');
+  const stage = document.getElementById('stageSection');
+  stage.classList.remove('hidden', 'quiz-mode');
+  document.getElementById('quizMeta').classList.add('hidden');
+  document.getElementById('optionsContainer').classList.add('hidden');
+  document.getElementById('explainBox').classList.add('hidden');
+  document.getElementById('btnNextQuestion').classList.add('hidden');
+  document.getElementById('btnBackLobby').classList.remove('hidden');
+  document.getElementById('btnStartChallenge').classList.remove('hidden');
+
+  const label = mode === 'tf' ? '⭕❌ 是非快問快答' : '📝 觀念選擇挑戰';
+  document.getElementById('speakerTag').textContent = '社會館長';
+  document.getElementById('dialogText').textContent =
+    `太棒了！你選擇了【${label}】！\n待會會從題庫中隨機抽出最多 10 題，全部答對就能幫自己和全班累積 +5 能量喔！\n準備好了嗎？點擊下方按鈕就出發！`;
+}
+
+function backToLobby() {
+  document.getElementById('stageSection').classList.add('hidden');
+  document.getElementById('lobbySection').classList.remove('hidden');
+}
+
+async function startQuiz() {
+  document.getElementById('btnStartChallenge').classList.add('hidden');
+  document.getElementById('btnBackLobby').classList.add('hidden');
+  document.getElementById('dialogText').textContent = '正在為你整理社會研究題庫，請稍候...';
+
+  try {
+    await loadQuestionsFromSheet();
+  } catch (e) {
+    document.getElementById('dialogText').textContent = '讀取試算表題庫失敗，請確認試算表權限已設為「知道連結的使用者皆可檢視」。';
+    document.getElementById('btnBackLobby').classList.remove('hidden');
+    return;
+  }
+
+  const pool = currentMode === 'tf' ? allTF : allMC;
+  if (!pool.length) {
+    document.getElementById('dialogText').textContent = '目前這個模式在試算表中還沒有題目喔！';
+    document.getElementById('btnBackLobby').classList.remove('hidden');
+    return;
+  }
+
+  // 優先交由 GAS natsci_tf_pick 抽題，失敗則本機 Fisher-Yates 洗牌備援
+  let picked = null;
+  if (CONFIG.GAS_URL && !CONFIG.GAS_URL.includes('你的GAS部署ID')) {
+    try {
+      const resp = await fetch(CONFIG.GAS_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'natsci_tf_pick',
+          count: CONFIG.MAX_QUESTIONS,
+          questions: pool
+        })
+      });
+      const data = await resp.json();
+      if (data && Array.isArray(data.picked) && data.picked.length > 0) {
+        picked = data.picked.slice(0, CONFIG.MAX_QUESTIONS);
+      }
+    } catch (err) {
+      console.warn('GAS 抽題失敗，改用本機洗牌備援:', err);
+    }
+  }
+  quizList = picked || fisherYatesShuffle(pool).slice(0, CONFIG.MAX_QUESTIONS);
+
+  currentIndex = 0;
+  correctCount = 0;
+  wrongList = [];
+  document.getElementById('stageSection').classList.add('quiz-mode');
+  document.getElementById('quizMeta').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizList[currentIndex];
+  document.getElementById('quizProgress').textContent = `第 ${currentIndex + 1} / ${quizList.length} 題`;
+  document.getElementById('quizScore').textContent = `目前答對：${correctCount} 題`;
+  document.getElementById('speakerTag').textContent = currentMode === 'tf' ? '是非題' : '選擇題';
+  document.getElementById('dialogText').textContent = q.question;
+  document.getElementById('explainBox').classList.add('hidden');
+  document.getElementById('btnNextQuestion').classList.add('hidden');
+
+  const optContainer = document.getElementById('optionsContainer');
+  optContainer.innerHTML = '';
+  optContainer.classList.remove('hidden');
+  optContainer.className = currentMode === 'tf' ? 'options-grid' : 'options-grid mc-mode';
+
+  if (currentMode === 'tf') {
+    ['O', 'X'].forEach(choice => {
+      const btn = document.createElement('button');
+      btn.className = 'btn-option tf-btn';
+      btn.textContent = choice === 'O' ? '⭕ 是（對）' : '❌ 非（錯）';
+      btn.onclick = () => checkAnswer(choice, btn);
+      optContainer.appendChild(btn);
+    });
+  } else {
+    q.options.forEach((opt, idx) => {
+      const letter = String.fromCharCode(65 + idx);
+      const btn = document.createElement('button');
+      btn.className = 'btn-option';
+      btn.textContent = `${letter}. ${opt}`;
+      btn.onclick = () => checkAnswer(opt, btn, letter);
+      optContainer.appendChild(btn);
+    });
+  }
+}
+
+async function checkAnswer(userChoice, clickedBtn, letter = '') {
+  const q = quizList[currentIndex];
+  const allBtns = document.querySelectorAll('#optionsContainer .btn-option');
+  allBtns.forEach(b => b.disabled = true);
+
+  let isCorrect = false;
+  if (currentMode === 'tf') {
+    isCorrect = (normalizeTFAnswer(userChoice) === normalizeTFAnswer(q.answer));
+  } else {
+    const cleanAns = String(q.answer).trim();
+    isCorrect = (userChoice === cleanAns || letter === cleanAns.toUpperCase());
+  }
+
+  const explainBox = document.getElementById('explainBox');
+  explainBox.classList.remove('hidden', 'success');
+
+  if (isCorrect) {
+    correctCount++;
+    clickedBtn.classList.add('correct');
+    explainBox.classList.add('success');
+    explainBox.textContent = '🎉 答對了！觀念非常清楚！';
+    document.getElementById('quizScore').textContent = `目前答對：${correctCount} 題`;
+    document.getElementById('btnNextQuestion').classList.remove('hidden');
+  } else {
+    clickedBtn.classList.add('wrong');
+    wrongList.push({
+      question: q.question,
+      answer: q.answer,
+      userChoice: userChoice
+    });
+    explainBox.textContent = '哎呀答錯了～正在請館長用簡單的話解釋給你聽...';
+
+    // 呼叫 GAS natsci_tf_explain 取得 3 句話以內的國小三年級白話解析
+    let explainText = `正確答案是「${q.answer}」。記得再多觀察題目裡的社會生活線索喔！`;
+    if (CONFIG.GAS_URL && !CONFIG.GAS_URL.includes('你的GAS部署ID')) {
+      try {
+        const resp = await fetch(CONFIG.GAS_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'natsci_tf_explain',
+            question: q.question,
+            answer: q.answer,
+            userAnswer: userChoice
+          })
+        });
+        const data = await resp.json();
+        if (data && data.explanation) explainText = data.explanation;
+      } catch (err) {
+        console.warn('解析取得失敗:', err);
+      }
+    }
+    explainBox.textContent = `💡 館長小解析：${explainText}`;
+    document.getElementById('btnNextQuestion').classList.remove('hidden');
+  }
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex < quizList.length) {
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+async function finishQuiz() {
+  document.getElementById('stageSection').classList.remove('quiz-mode');
+  document.getElementById('optionsContainer').classList.add('hidden');
+  document.getElementById('explainBox').classList.add('hidden');
+  document.getElementById('btnNextQuestion').classList.add('hidden');
+  document.getElementById('btnBackLobby').classList.remove('hidden');
+
+  const isPerfect = (correctCount === quizList.length && quizList.length > 0);
+  const quizTypeLabel = currentMode === 'tf' ? '社會研究-是非題' : '社會研究-選擇題';
+
+  // 若有錯題，呼叫現有 GAS 的 natsci_quiz_log 記錄
+  if (wrongList.length > 0 && CONFIG.GAS_URL && !CONFIG.GAS_URL.includes('你的GAS部署ID')) {
+    try {
+      fetch(CONFIG.GAS_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'natsci_quiz_log',
+          quizType: quizTypeLabel,
+          seat: PLAYER.seat,
+          name: PLAYER.name,
+          wrongList: wrongList
+        })
+      });
+    } catch (e) { console.warn('錯題紀錄失敗:', e); }
+  }
+
+  if (isPerfect) {
+    launchFireworks();
+    if (hasClaimedToday(currentMode)) {
+      document.getElementById('dialogText').textContent =
+        `太厲害了！你又一次全部答對（${correctCount} / ${quizList.length}）！🎉\n\n（今日此項挑戰的 +5 能量已領取過，明天再來挑戰吧！）`;
+    } else {
+      markClaimedToday(currentMode);
+      addSocialBuildEnergy(CONFIG.REWARD_EXP);
+      window.parent.postMessage({
+        type: 'SOCIAL_TASK_COMPLETE',
+        mode: currentMode,
+        subTaskId: currentMode === 'tf' ? 'social_studies_tf' : 'social_studies_mc',
+        exp: CONFIG.REWARD_EXP
+      }, '*');
+      document.getElementById('dialogText').textContent =
+        `恭喜你全部答對（${correctCount} / ${quizList.length}）！🎆\n獲得個人、全班與社會研究島建設 +${CONFIG.REWARD_EXP} 能量！`;
+    }
+  } else {
+    document.getElementById('dialogText').textContent =
+      `挑戰完成！這次答對了 ${correctCount} / ${quizList.length} 題。\n館長已經幫你記下容易弄錯的地方，休息一下再挑戰拿滿分吧！`;
+  }
+}
+
+function closeIsland() {
+  window.parent.postMessage({ type: 'SOCIAL_CLOSE' }, '*');
+}
+
+// ================= 簡易煙火特效 =================
+function launchFireworks() {
+  const canvas = document.getElementById('fireworksCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const particles = [];
+  const colors = ['#f59e0b', '#fbbf24', '#34d399', '#60a5fa', '#f472b6', '#ffffff'];
+
+  for (let burst = 0; burst < 4; burst++) {
+    const cx = canvas.width * (0.2 + Math.random() * 0.6);
+    const cy = canvas.height * (0.2 + Math.random() * 0.35);
+    for (let i = 0; i < 45; i++) {
+      const angle = (Math.PI * 2 * i) / 45;
+      const speed = 2 + Math.random() * 4.5;
+      particles.push({
+        x: cx, y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        alpha: 1,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    particles.forEach(p => {
+      if (p.alpha <= 0) return;
+      alive = true;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.08;
+      p.alpha -= 0.018;
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    if (alive) requestAnimationFrame(animate);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  animate();
+}
+</script>
+</body>
+</html>
