@@ -816,22 +816,28 @@
               bank.push({ id: qId, question: qText, answer: norm });
             }
           } else {
-            let opts = [];
-            if (idxOptA >= 0 && idxOptB >= 0) {
-              opts = [cols[idxOptA], cols[idxOptB], cols[idxOptC], cols[idxOptD]].filter(Boolean);
-            } else {
-              const optRaw = (idxOpt >= 0 ? cols[idxOpt] : cols[3]) || '';
-              opts = optRaw
-                ? optRaw
-                    .split(/\s*[|｜/／\n；;]\s*|\s+(?=\(?[A-Da-d1-4①②③④][).、.）])/)
-                    .map(s => s.trim())
-                    .filter(Boolean)
-                : [];
-              // 若仍未切出多項，直接把原始選項當單一項目或用逗號嘗試切割
-              if (opts.length <= 1 && optRaw.includes('、')) {
-                opts = optRaw.split('、').map(s => s.trim()).filter(Boolean);
+            // 針對 B 欄內含「題幹 + 換行 + ① ② ③ ④」的格式解析
+            const lines = qText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const stemLines = [];
+            const opts = [];
+
+            for (const line of lines) {
+              if (/^[①②③④1-4][.、．\s)]/.test(line)) {
+                opts.push(line.replace(/^[①②③④1-4][.、．\s)]+/, '').trim());
+              } else {
+                stemLines.push(line);
               }
             }
+
+            if (opts.length > 0) {
+              bank.push({
+                id: qId,
+                question: stemLines.join('\n') || qText,
+                options: opts,
+                answer: ansRaw
+              });
+            }
+          }
             if (opts.length > 0) {
               bank.push({ id: qId, question: qText, options: opts, answer: ansRaw });
             }
@@ -906,12 +912,13 @@
         const col = document.getElementById('mc-options-col');
         col.style.display = 'flex';
         col.innerHTML = '';
+        const circles = ['①', '②', '③', '④'];
         (item.options || []).forEach((opt, i) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'btn-mc';
-          btn.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
-          btn.onclick = () => submitAnswer(opt, btn);
+          btn.textContent = `${circles[i] || (i + 1)} ${opt}`;
+          btn.onclick = () => submitAnswer(String(i + 1), btn);
           col.appendChild(btn);
         });
         playText(`第 ${idx + 1} 題來囉！請選出最正確的答案！`);
