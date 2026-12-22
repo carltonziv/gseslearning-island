@@ -858,13 +858,24 @@ async function finishQuiz() {
         `太厲害了！你又一次全部答對（${correctCount} / ${quizList.length}）！🎉\n\n（今日此項挑戰的 +5 能量已領取過，明天再來挑戰吧！）`;
     } else {
       markClaimedToday(currentMode);
-      addSocialBuildEnergy(CONFIG.REWARD_EXP);
+      const isTF = (currentMode === 'tf');
+      const taskId = isTF ? 'social_studies_tf' : 'social_studies_mc';
+      const taskTitle = isTF ? '是非快問快答' : '觀念選擇挑戰';
+
+      // 建設能量統一由主島收到 SOCIAL_TASK_COMPLETE 後透過 socialBuildEnergyRef.transaction 累加，此處不重複呼叫
       window.parent.postMessage({
         type: 'SOCIAL_TASK_COMPLETE',
-        mode: currentMode,
-        subTaskId: currentMode === 'tf' ? 'social_studies_tf' : 'social_studies_mc',
-        exp: CONFIG.REWARD_EXP
+        payload: {
+          taskId: taskId,
+          points: CONFIG.REWARD_EXP,
+          taskTitle: taskTitle,
+          message: `在社會研究島完成「${taskTitle}」全對（${correctCount}/${quizList.length}）！`,
+          detail1: `題數：${quizList.length} 題全對`,
+          detail2: `模式：${taskTitle}`,
+          verifier: '社會館長'
+        }
       }, '*');
+
       document.getElementById('dialogText').textContent =
         `恭喜你全部答對（${correctCount} / ${quizList.length}）！🎆\n獲得個人、全班與社會研究島建設 +${CONFIG.REWARD_EXP} 能量！`;
     }
