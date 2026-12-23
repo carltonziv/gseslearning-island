@@ -11327,8 +11327,8 @@ else if (mode === 'submarine') {
         new THREE.Vector3(0, BOAT_Y, 23.5),
         new THREE.Vector3(-18.0, BOAT_Y, 19.5),
         new THREE.Vector3(-26.5, BOAT_Y, 8.0),
-        new THREE.Vector3(-26.5, BOAT_Y, -8.0),
-        new THREE.Vector3(-18.0, BOAT_Y, -19.5)
+        new THREE.Vector3(-32.5, BOAT_Y, -11.0), // 👈 往西外海拉寬，避開社會研究島
+        new THREE.Vector3(-23.5, BOAT_Y, -22.5)  // 👈 往西北外海拉寬，順暢繞過島緣
       ];
       boatCurve = new THREE.CatmullRomCurve3(boatWaypoints, true, 'centripetal', 0.3);
 
@@ -11632,8 +11632,8 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
         new THREE.Vector3(0, SUB_Y, 29.5),
         new THREE.Vector3(-22.0, SUB_Y, 24.5),
         new THREE.Vector3(-31.5, SUB_Y, 10.0),
-        new THREE.Vector3(-31.5, SUB_Y, -10.0),
-        new THREE.Vector3(-22.0, SUB_Y, -24.5)
+        new THREE.Vector3(-35.5, SUB_Y, -12.0), // 👈 往西外海拉寬，避開社會研究島
+        new THREE.Vector3(-26.5, SUB_Y, -26.5)  // 👈 往西北外海拉寬，順暢繞過島嶼底座
       ];
       subCurve = new THREE.CatmullRomCurve3(subWaypoints, true, 'centripetal', 0.3);
 
