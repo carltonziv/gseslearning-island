@@ -512,7 +512,7 @@
 
     <div class="dialogue-box">
       <div class="dlg-header">
-        <span id="speaker-tag" class="speaker-tag">【社會研究島館長】</span>
+        <span id="speaker-tag" class="speaker-tag">【社會研究島館長．瑤瑤】</span>
         <span style="font-size:0.78rem; color:#fde68a;">人文地理與社區探索中心</span>
       </div>
       <div id="dlg-text" class="dlg-text"></div>
@@ -638,7 +638,7 @@
       } else {
         right.className = 'portrait-box right active';
         left.className = 'portrait-box left dim';
-        tag.textContent = '【社會研究島館長】';
+        tag.textContent = '【社會研究島館長．瑤瑤】';
       }
     }
 
@@ -683,7 +683,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       const introLines = [
-        `嗨 ${studentInfo.name}！歡迎來到「社會研究島」的人文地理與社區探索中心！準備好了嗎？現在就來挑選一個模式一起挑戰吧！`
+        `嗨 ${studentInfo.name}！歡迎來到「社會研究島」的人文地理與社區探索中心！我是館長瑤瑤，請挑選一個模式一起挑戰吧！`
       ];
       startDialogueSequence(introLines, () => {
         document.getElementById('topic-section').classList.add('active');
@@ -1064,7 +1064,7 @@
           body: JSON.stringify({
             type: 'npc_chat',
             npcId: 'social_g',
-            npcName: '社會研究島館長',
+            npcName: '社會研究島館長．瑤瑤',
             npcRole: '社會領域人文地理與社區探索館長',
             seatNumber: studentInfo.seatNumber,
             studentName: studentInfo.name,
