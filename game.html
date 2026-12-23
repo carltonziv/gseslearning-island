@@ -1,1 +1,1562 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>龜山 301 學習島 — 小遊戲島</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #07091a;
+      --bg-panel: #0f1430;
+      --bg-card: #131a3d;
+      --neon-cyan: #00f0ff;
+      --neon-pink: #ff2e93;
+      --neon-yellow: #ffe600;
+      --neon-green: #00ff9c;
+      --neon-purple: #b54cff;
+      --text-main: #f4f7ff;
+      --text-muted: #93a0c7;
+      --pixel-font: "Press Start 2P", "Noto Sans TC", monospace;
+      --sans-font: "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    }
 
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 18% 22%, rgba(0, 240, 255, 0.14), transparent 36%),
+        radial-gradient(circle at 82% 18%, rgba(255, 46, 147, 0.14), transparent 34%),
+        radial-gradient(circle at 50% 88%, rgba(181, 76, 255, 0.12), transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text-main);
+      font-family: var(--sans-font);
+      overflow-x: hidden;
+    }
+
+    /* CRT 微掃描線質感 */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.18) 3px,
+        rgba(0, 0, 0, 0.18) 4px
+      );
+      z-index: 9999;
+      opacity: 0.45;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 100vh;
+    }
+
+    /* 頂部資訊列 */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: linear-gradient(135deg, rgba(16, 22, 54, 0.94), rgba(10, 14, 38, 0.96));
+      border: 2px solid var(--neon-cyan);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.28), inset 0 0 12px rgba(0, 240, 255, 0.1);
+      border-radius: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+      box-shadow: 0 0 12px rgba(255, 46, 147, 0.55);
+      font-size: 22px;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--neon-yellow);
+      text-shadow: 0 0 8px rgba(255, 230, 0, 0.45);
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-family: var(--pixel-font);
+      font-size: 0.58rem;
+      color: var(--neon-cyan);
+      letter-spacing: 0.08em;
+      margin-top: 3px;
+    }
+
+    .hud-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .player-pill, .coin-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(7, 10, 26, 0.85);
+      border: 1.5px solid rgba(0, 240, 255, 0.45);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .player-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      overflow: hidden;
+    }
+
+    .player-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .coin-pill {
+      border-color: var(--neon-yellow);
+      color: var(--neon-yellow);
+      box-shadow: 0 0 10px rgba(255, 230, 0, 0.25);
+    }
+
+    .coin-value {
+      font-family: var(--pixel-font);
+      font-size: 0.8rem;
+    }
+
+    .sound-btn {
+      background: rgba(19, 26, 61, 0.9);
+      color: var(--neon-cyan);
+      border: 1.5px solid var(--neon-cyan);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .sound-btn:hover {
+      background: rgba(0, 240, 255, 0.15);
+    }
+
+    .sound-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 大廳主佈局：桌機雙欄（左立繪 + 右 4x2 遊戲區） */
+    .lobby-layout {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 18px;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    /* 左側：館長芝芝立繪迎賓看板 */
+    .host-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 46, 147, 0.26), transparent 60%),
+        radial-gradient(circle at 50% 75%, rgba(0, 240, 255, 0.22), transparent 55%),
+        linear-gradient(180deg, rgba(20, 26, 66, 0.92), rgba(9, 13, 34, 0.96));
+      border: 2px solid var(--neon-pink);
+      border-radius: 16px;
+      padding: 16px 14px 14px;
+      box-shadow: 0 0 22px rgba(255, 46, 147, 0.24), inset 0 0 18px rgba(255, 46, 147, 0.1);
+      overflow: hidden;
+      min-height: 520px;
+    }
+
+    .host-stage-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(7, 10, 28, 0.85);
+      border: 1.5px solid var(--neon-pink);
+      color: #ff99c8;
+      font-size: 0.78rem;
+      font-weight: 700;
+      z-index: 3;
+    }
+
+    .host-portrait-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-height: 330px;
+      margin-top: 22px;
+      margin-bottom: -10px;
+      z-index: 1;
+    }
+
+    /* 立繪腳下霓虹底座光環 */
+    .host-pedestal {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 82%;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0, 240, 255, 0.55) 0%, rgba(255, 46, 147, 0.25) 55%, transparent 78%);
+      filter: blur(4px);
+      z-index: 0;
+    }
+
+    .host-portrait-img {
+      position: relative;
+      z-index: 1;
+      max-width: 100%;
+      max-height: 390px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      object-position: bottom center;
+      filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.35)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+      animation: hostFloat 3.6s ease-in-out infinite;
+    }
+
+    @keyframes hostFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .host-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 260px;
+      color: var(--neon-cyan);
+      font-size: 4.5rem;
+      text-shadow: 0 0 18px rgba(0, 240, 255, 0.5);
+    }
+
+    .host-fallback span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.5);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px dashed rgba(0, 240, 255, 0.4);
+    }
+
+    .host-dialogue {
+      position: relative;
+      z-index: 2;
+      background: rgba(8, 12, 34, 0.94);
+      border: 2px solid var(--neon-cyan);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
+    }
+
+    .host-dialogue-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .host-name {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--neon-yellow);
+    }
+
+    .host-fee-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 230, 0, 0.14);
+      border: 1px solid var(--neon-yellow);
+      color: var(--neon-yellow);
+    }
+
+    .host-text {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    /* 右側：4x2 遊戲機台大廳 */
+    .arcade-panel {
+      background: rgba(12, 16, 42, 0.88);
+      border: 2px solid rgba(0, 240, 255, 0.55);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.14);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.25);
+      padding-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--neon-cyan);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      flex: 1;
+    }
+
+    .game-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 12px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #161f4a, #0d1330);
+      border: 2px solid rgba(147, 160, 199, 0.25);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      min-height: 205px;
+    }
+
+    .game-card.playable {
+      border-color: var(--neon-green);
+      box-shadow: 0 0 16px rgba(0, 255, 156, 0.22), inset 0 0 14px rgba(0, 255, 156, 0.08);
+      cursor: pointer;
+    }
+
+    .game-card.playable:hover {
+      transform: translateY(-4px);
+      border-color: var(--neon-yellow);
+      box-shadow: 0 8px 24px rgba(0, 255, 156, 0.35), 0 0 12px rgba(255, 230, 0, 0.35);
+    }
+
+    .game-card.locked {
+      opacity: 0.72;
+      background: linear-gradient(160deg, #11152c, #0a0d1f);
+      border-style: dashed;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .cabinet-no {
+      font-family: var(--pixel-font);
+      font-size: 0.6rem;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-open {
+      background: rgba(0, 255, 156, 0.16);
+      color: var(--neon-green);
+      border: 1px solid var(--neon-green);
+    }
+
+    .status-soon {
+      background: rgba(147, 160, 199, 0.14);
+      color: var(--text-muted);
+      border: 1px solid rgba(147, 160, 199, 0.35);
+    }
+
+    .card-icon {
+      font-size: 2.5rem;
+      text-align: center;
+      margin: 12px 0 8px;
+      filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.3));
+    }
+
+    .game-card.locked .card-icon {
+      filter: grayscale(0.65);
+      opacity: 0.65;
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+      text-align: center;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.4;
+      margin-bottom: 10px;
+      min-height: 32px;
+    }
+
+    .play-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      font-family: var(--sans-font);
+      font-size: 0.82rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.15s;
+    }
+
+    .game-card.playable .play-btn {
+      background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+      color: #06101c;
+      box-shadow: 0 0 12px rgba(0, 255, 156, 0.4);
+    }
+
+    .game-card.playable .play-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .game-card.playable .play-btn:active {
+      transform: scale(0.96);
+    }
+
+    .game-card.locked .play-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    /* 遊戲執行視圖 */
+    .game-view {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: rgba(10, 14, 34, 0.95);
+      border: 2px solid var(--neon-cyan);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.25);
+    }
+
+    .game-view.active {
+      display: flex;
+    }
+
+    .game-header {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .back-btn {
+      background: rgba(255, 46, 147, 0.16);
+      color: #ff99c8;
+      border: 1.5px solid var(--neon-pink);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 46, 147, 0.28);
+    }
+
+    .game-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--pixel-font);
+      font-size: 0.72rem;
+    }
+
+    .stat-score { color: var(--neon-yellow); }
+    .stat-high { color: var(--neon-cyan); }
+    .stat-wave { color: var(--neon-green); }
+    .stat-lives { color: var(--neon-pink); }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 3 / 4;
+      background: #040611;
+      border: 3px solid var(--neon-purple);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 24px rgba(181, 76, 255, 0.35);
+    }
+
+    #galaxianCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 8, 22, 0.84);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .game-overlay.active {
+      display: flex;
+    }
+
+    .overlay-title {
+      font-family: var(--pixel-font);
+      font-size: 1.25rem;
+      color: var(--neon-pink);
+      text-shadow: 0 0 12px rgba(255, 46, 147, 0.65);
+    }
+
+    .overlay-score {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--neon-yellow);
+    }
+
+    .overlay-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .cta-btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .cta-primary {
+      background: linear-gradient(90deg, var(--neon-yellow), var(--neon-green));
+      color: #06101c;
+    }
+
+    .cta-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+    }
+
+    /* 手機 / 平板觸控虛擬按鍵 */
+    .touch-controls {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .touch-dir {
+      display: flex;
+      gap: 10px;
+    }
+
+    .touch-btn {
+      width: 64px;
+      height: 52px;
+      border-radius: 12px;
+      background: rgba(0, 240, 255, 0.14);
+      border: 2px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      font-size: 1.35rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      touch-action: none;
+    }
+
+    .touch-btn.fire {
+      width: 112px;
+      background: rgba(255, 46, 147, 0.2);
+      border-color: var(--neon-pink);
+      color: #ff99c8;
+      font-size: 0.95rem;
+    }
+
+    .touch-btn:active {
+      background: rgba(0, 240, 255, 0.35);
+      transform: scale(0.95);
+    }
+
+    .touch-btn.fire:active {
+      background: rgba(255, 46, 147, 0.45);
+    }
+
+    /* Toast 提示訊息 */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(12, 18, 46, 0.96);
+      border: 2px solid var(--neon-yellow);
+      color: var(--neon-yellow);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 0 18px rgba(255, 230, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s, transform 0.22s;
+      z-index: 10000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 響應式斷點 */
+    @media (max-width: 1080px) {
+      .lobby-layout {
+        grid-template-columns: 280px 1fr;
+      }
+      .game-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .lobby-layout {
+        grid-template-columns: 1fr;
+      }
+      .host-panel {
+        min-height: auto;
+        padding: 14px;
+      }
+      .host-portrait-wrap {
+        min-height: 220px;
+        margin-top: 26px;
+        margin-bottom: -6px;
+      }
+      .host-portrait-img {
+        max-height: 260px;
+      }
+      .game-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .game-card {
+        min-height: 185px;
+        padding: 12px 10px;
+      }
+      .brand-title {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部資訊列 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">🕹️</div>
+        <div>
+          <div class="brand-title">龜山 301 學習島 — 小遊戲島</div>
+          <div class="brand-sub">RETRO ARCADE & NEON PIXEL</div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="player-pill" id="playerInfoPill">
+          <div class="player-avatar" id="playerAvatar">🧑‍🚀</div>
+          <span id="playerNameLabel">訪客玩家</span>
+        </div>
+        <div class="coin-pill" title="目前金幣餘額">
+          <span>🪙</span>
+          <span class="coin-value" id="coinBalance">0</span>
+        </div>
+        <button class="sound-btn" id="soundToggleBtn" type="button">🔊 音效：開</button>
+      </div>
+    </header>
+
+    <!-- 大廳視圖：左館長立繪 + 右 4×2 機台網格 -->
+    <main class="lobby-layout" id="lobbyView">
+      <aside class="host-panel" aria-label="遊戲館長芝芝">
+        <div class="host-stage-tag">✨ 遊戲館長｜芝芝</div>
+        <div class="host-portrait-wrap">
+          <div class="host-pedestal"></div>
+          <img
+            src="portraits/game.png"
+            alt="遊戲館長芝芝立繪"
+            class="host-portrait-img"
+            id="hostPortraitImg"
+          />
+          <div class="host-fallback" id="hostFallback">
+            <div>👧🏻🕹️</div>
+            <span>portraits/game.png 預留立繪位</span>
+          </div>
+        </div>
+
+        <div class="host-dialogue">
+          <div class="host-dialogue-header">
+            <span class="host-name">【芝芝】</span>
+            <span class="host-fee-badge">🪙 5 枚 / 次</span>
+          </div>
+          <p class="host-text" id="hostSpeechText">
+            嗨！歡迎來到芝芝的復古遊樂場，玩一次只要 5 枚金幣喔！
+          </p>
+        </div>
+      </aside>
+
+      <section class="arcade-panel" aria-label="遊戲機台大廳">
+        <div class="section-head">
+          <div class="section-title">👾 街機大廳（4 × 2 機台）</div>
+          <div class="section-hint">選擇機台並投幣 5 枚即可開始遊玩</div>
+        </div>
+        <div class="game-grid" id="gameGrid"></div>
+      </section>
+    </main>
+
+    <!-- 遊戲執行視圖：經典小蜜蜂 -->
+    <section class="game-view" id="gameView" aria-label="小遊戲畫面">
+      <div class="game-header">
+        <button class="back-btn" id="backToLobbyBtn" type="button">⬅ 返回大廳</button>
+        <div class="game-stats">
+          <span class="stat-score">SCORE <span id="scoreVal">0</span></span>
+          <span class="stat-high">BEST <span id="highScoreVal">0</span></span>
+          <span class="stat-wave">WAVE <span id="waveVal">1</span></span>
+          <span class="stat-lives">LIVES <span id="livesVal">3</span></span>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="galaxianCanvas" width="480" height="640"></canvas>
+        <div class="game-overlay" id="gameOverOverlay">
+          <div class="overlay-title">GAME OVER</div>
+          <div class="overlay-score" id="finalScoreText">本次得分：0</div>
+          <div class="overlay-actions">
+            <button class="cta-btn cta-primary" id="retryBtn" type="button">🪙 再玩一次（5 金幣）</button>
+            <button class="cta-btn cta-secondary" id="overlayBackBtn" type="button">返回大廳</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="touch-controls">
+        <div class="touch-dir">
+          <button class="touch-btn" id="btnLeft" type="button" aria-label="向左移動">◀</button>
+          <button class="touch-btn" id="btnRight" type="button" aria-label="向右移動">▶</button>
+        </div>
+        <button class="touch-btn fire" id="btnFire" type="button" aria-label="發射子彈">🔥 射擊</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =====================================================================
+       1. 模組化 8 格遊戲目錄（未來新增遊戲只需擴充此陣列與 launchGameById）
+       ===================================================================== */
+    const PLAY_FEE = 5;
+
+    const GAME_CATALOG = [
+      {
+        id: 'galaxian',
+        cabinetNo: '01',
+        title: '經典小蜜蜂',
+        subtitle: 'Galaxian',
+        icon: '🐝',
+        desc: '閃避俯衝敵機、擊破編隊奪高分！',
+        status: 'open',
+      },
+      {
+        id: 'slot_02',
+        cabinetNo: '02',
+        title: '敬請期待',
+        subtitle: 'Coming Soon',
+        icon: '🐍',
+        desc: '機台建置中，即將開放。',
+        status: 'locked',
+      },
+      {
+        id: 'slot_03',
+        cabinetNo: '03',
+        title: '敬請期待',
+        subtitle: 'Coming Soon',
+        icon: '🧱',
+        desc: '機台建置中，即將開放。',
+        status: 'locked',
+      },
+      {
+        id: 'slot_04',
+        cabinetNo: '04',
+        title: '敬請期待',
+        subtitle: 'Coming Soon',
+        icon: '👾',
+        desc: '機台建置中，即將開放。',
+        status: 'locked',
+      },
+      {
+        id: 'slot_05',
+        cabinetNo: '05',
+        title: '敬請期待',
+        subtitle: 'Coming Soon',
+        icon: '🏎️',
+        desc: '機台建置中，即將開放。',
+        status: 'locked',
+      },
+      {
+        id: 'slot_06',
+        cabinetNo: '06',
+        title: '敬請期待',
+        subtitle: 'Coming Soon',
+        icon: '🎯',
+        desc: '機台建置中，即將開放。',
+        status: 'locked',
+      },
+      {
+        id: 'slot_07',
+        cabinetNo: '07',
+        title: '敬請期待',
+        subtitle: 'Coming Soon',
+        icon: '🧩',
+        desc: '機台建置中，即將開放。',
+        status: 'locked',
+      },
+      {
+        id: 'slot_08',
+        cabinetNo: '08',
+        title: '敬請期待',
+        subtitle: 'Coming Soon',
+        icon: '⭐',
+        desc: '機台建置中，即將開放。',
+        status: 'locked',
+      },
+    ];
+
+    /* =====================================================================
+       2. 讀取網址參數 & 與主視窗 (index.html) 的金幣通訊協定
+       ===================================================================== */
+    const params = new URLSearchParams(window.location.search);
+    const playerState = {
+      seat: params.get('seat') || '',
+      name: params.get('name') || '訪客玩家',
+      avatar: params.get('avatar') || '🧑‍🚀',
+      coins: Number.isFinite(Number(params.get('coins'))) && params.get('coins') !== null
+        ? Number(params.get('coins'))
+        : 50, // 單機直接開啟時預設給 50 枚方便測試
+    };
+
+    const isInIframe = window.parent && window.parent !== window;
+    let pendingStartCallback = null;
+    let feeRequestTimer = null;
+
+    function updatePlayerHUD() {
+      const label = playerState.seat ? `${playerState.seat}號 ${playerState.name}` : playerState.name;
+      document.getElementById('playerNameLabel').textContent = label;
+      document.getElementById('coinBalance').textContent = playerState.coins;
+
+      const avatarEl = document.getElementById('playerAvatar');
+      if (/^https?:\/\/|^\.\/|^\//i.test(playerState.avatar) || playerState.avatar.endsWith('.png') || playerState.avatar.endsWith('.jpg')) {
+        avatarEl.innerHTML = `<img src="${playerState.avatar}" alt="頭像" onerror="this.parentElement.textContent='🧑‍🚀'" />`;
+      } else {
+        avatarEl.textContent = playerState.avatar || '🧑‍🚀';
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function setHostSpeech(text) {
+      document.getElementById('hostSpeechText').textContent = text;
+    }
+
+    /**
+     * 「先扣幣、再遊玩」核心函式
+     * 一律先向主網頁發送 MINIGAME_PLAY_FEE，等待主網頁回覆允許後才執行 startCallback
+     */
+    function requestPlayGame(gameTitle, startCallback) {
+      pendingStartCallback = startCallback;
+
+      if (isInIframe) {
+        window.parent.postMessage({ type: 'MINIGAME_PLAY_FEE', gameTitle }, '*');
+        showToast('正在向主系統確認扣幣...');
+
+        clearTimeout(feeRequestTimer);
+        feeRequestTimer = setTimeout(() => {
+          if (pendingStartCallback) {
+            showToast('等待主系統回應逾時，請稍後再試。');
+            pendingStartCallback = null;
+          }
+        }, 5000);
+      } else {
+        // 單機預覽模式：自動模擬扣幣以便直接測試遊戲
+        if (playerState.coins < PLAY_FEE) {
+          showToast('金幣不足喔！至少需要 5 枚金幣。');
+          setHostSpeech('哎呀～你的金幣不夠 5 枚囉，快去完成學習任務賺金幣吧！');
+          pendingStartCallback = null;
+          return;
+        }
+        playerState.coins -= PLAY_FEE;
+        updatePlayerHUD();
+        showToast(`（預覽模式）已扣除 ${PLAY_FEE} 枚金幣，祝你玩得開心！`);
+        const cb = pendingStartCallback;
+        pendingStartCallback = null;
+        if (typeof cb === 'function') cb();
+      }
+    }
+
+    // 監聽主視窗回傳的扣幣結果或餘額更新
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data || typeof data !== 'object') return;
+
+      if (typeof data.coins === 'number') {
+        playerState.coins = data.coins;
+        updatePlayerHUD();
+      }
+
+      if (
+        data.type === 'MINIGAME_PLAY_FEE_RESULT' ||
+        data.type === 'MINIGAME_FEE_RESULT' ||
+        data.type === 'MINIGAME_START_OK'
+      ) {
+        clearTimeout(feeRequestTimer);
+        const allowed = data.ok !== false && data.allowed !== false && data.success !== false;
+        if (allowed) {
+          const cb = pendingStartCallback;
+          pendingStartCallback = null;
+          if (typeof cb === 'function') cb();
+        } else {
+          pendingStartCallback = null;
+          const reason = data.message || '金幣不足，無法開始遊戲！';
+          showToast(reason);
+          setHostSpeech('哎呀～金幣不夠 5 枚囉，去學習島賺點金幣再來找芝芝玩吧！');
+        }
+      }
+    });
+
+    /* =====================================================================
+       3. 館長立繪備援處理 & 渲染 4×2 遊戲大廳
+       ===================================================================== */
+    const hostPortraitImg = document.getElementById('hostPortraitImg');
+    const hostFallback = document.getElementById('hostFallback');
+    hostPortraitImg.addEventListener('error', () => {
+      hostPortraitImg.style.display = 'none';
+      hostFallback.style.display = 'flex';
+    });
+
+    function renderGameGrid() {
+      const grid = document.getElementById('gameGrid');
+      grid.innerHTML = '';
+
+      GAME_CATALOG.forEach((game) => {
+        const isOpen = game.status === 'open';
+        const card = document.createElement('div');
+        card.className = `game-card ${isOpen ? 'playable' : 'locked'}`;
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="cabinet-no">NO.${game.cabinetNo}</span>
+              <span class="status-badge ${isOpen ? 'status-open' : 'status-soon'}">
+                ${isOpen ? '開放遊玩' : '敬請期待'}
+              </span>
+            </div>
+            <div class="card-icon">${game.icon}</div>
+            <div class="card-title">${game.title}</div>
+            <div class="card-desc">${game.desc}</div>
+          </div>
+          <button class="play-btn" type="button" ${isOpen ? '' : 'disabled'}>
+            ${isOpen ? '🪙 投幣遊玩 (5)' : '🔒 建置中'}
+          </button>
+        `;
+
+        if (isOpen) {
+          card.addEventListener('click', () => {
+            requestPlayGame(game.title, () => launchGameById(game.id));
+          });
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    function launchGameById(id) {
+      switch (id) {
+        case 'galaxian':
+          openGameView();
+          startGalaxianGame();
+          break;
+        default:
+          showToast('此機台尚未開放，敬請期待！');
+      }
+    }
+
+    function openGameView() {
+      document.getElementById('lobbyView').classList.add('hidden');
+      document.getElementById('gameView').classList.add('active');
+    }
+
+    function backToLobby() {
+      stopGalaxianGame();
+      document.getElementById('gameView').classList.remove('active');
+      document.getElementById('lobbyView').classList.remove('hidden');
+      setHostSpeech('玩得開心嗎？還想挑戰的話，隨時都能再投 5 枚金幣喔！');
+    }
+
+    document.getElementById('backToLobbyBtn').addEventListener('click', backToLobby);
+    document.getElementById('overlayBackBtn').addEventListener('click', backToLobby);
+    document.getElementById('retryBtn').addEventListener('click', () => {
+      requestPlayGame('經典小蜜蜂', () => startGalaxianGame());
+    });
+
+    /* =====================================================================
+       4. 簡易 8-bit Web Audio 音效合成器
+       ===================================================================== */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.08, type = 'square', endFreq = null) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + duration);
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+    });
+
+    /* =====================================================================
+       5. 第 1 款遊戲：【經典小蜜蜂（Galaxian）】
+       ===================================================================== */
+    const canvas = document.getElementById('galaxianCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    const HIGH_SCORE_KEY = 'gs301_galaxian_best';
+
+    let animId = null;
+    let gameRunning = false;
+    let score = 0;
+    let highScore = Number(localStorage.getItem(HIGH_SCORE_KEY) || 0);
+    let wave = 1;
+    let lives = 3;
+    let shootCooldown = 0;
+    let diveTimer = 90;
+    let formationDir = 1;
+    let formationOffsetX = 0;
+
+    const keys = { left: false, right: false, fire: false };
+    const stars = Array.from({ length: 70 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      s: Math.random() * 2 + 1,
+      v: Math.random() * 1.4 + 0.4,
+      c: ['#ffffff', '#00f0ff', '#ff99c8', '#ffe600'][Math.floor(Math.random() * 4)],
+    }));
+
+    let player = { x: W / 2, y: H - 52, w: 34, h: 28, speed: 5.2, invuln: 0 };
+    let bullets = [];
+    let enemyBullets = [];
+    let enemies = [];
+    let particles = [];
+
+    function updateGameHUD() {
+      document.getElementById('scoreVal').textContent = score;
+      document.getElementById('highScoreVal').textContent = highScore;
+      document.getElementById('waveVal').textContent = wave;
+      document.getElementById('livesVal').textContent = lives;
+    }
+
+    function spawnWave() {
+      enemies = [];
+      const rows = 4;
+      const cols = 7;
+      const colors = ['#ffe600', '#ff2e93', '#00f0ff', '#00ff9c'];
+      const points = [150, 120, 80, 50];
+      formationOffsetX = 0;
+      formationDir = 1;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const baseX = 72 + c * 56;
+          const baseY = 74 + r * 46;
+          enemies.push({
+            baseX,
+            baseY,
+            x: baseX,
+            y: baseY,
+            w: 30,
+            h: 22,
+            color: colors[r],
+            pts: points[r],
+            alive: true,
+            diving: false,
+            vx: 0,
+            vy: 0,
+            diveAngle: 0,
+          });
+        }
+      }
+    }
+
+    function spawnExplosion(x, y, color) {
+      for (let i = 0; i < 12; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 3.2 + 1;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 24 + Math.random() * 14,
+          color,
+        });
+      }
+    }
+
+    function startGalaxianGame() {
+      stopGalaxianGame();
+      document.getElementById('gameOverOverlay').classList.remove('active');
+      score = 0;
+      wave = 1;
+      lives = 3;
+      bullets = [];
+      enemyBullets = [];
+      particles = [];
+      player = { x: W / 2, y: H - 52, w: 34, h: 28, speed: 5.2, invuln: 40 };
+      diveTimer = 85;
+      spawnWave();
+      updateGameHUD();
+      gameRunning = true;
+      loop();
+    }
+
+    function stopGalaxianGame() {
+      gameRunning = false;
+      if (animId) {
+        cancelAnimationFrame(animId);
+        animId = null;
+      }
+    }
+
+    function triggerGameOver() {
+      stopGalaxianGame();
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem(HIGH_SCORE_KEY, String(highScore));
+      }
+      updateGameHUD();
+      document.getElementById('finalScoreText').textContent = `本次得分：${score} 分`;
+      document.getElementById('gameOverOverlay').classList.add('active');
+      playTone(220, 0.28, 'sawtooth', 80);
+    }
+
+    function update() {
+      // 星空捲動
+      stars.forEach((st) => {
+        st.y += st.v;
+        if (st.y > H) {
+          st.y = -4;
+          st.x = Math.random() * W;
+        }
+      });
+
+      // 玩家移動
+      if (keys.left) player.x -= player.speed;
+      if (keys.right) player.x += player.speed;
+      player.x = Math.max(player.w / 2 + 8, Math.min(W - player.w / 2 - 8, player.x));
+      if (player.invuln > 0) player.invuln--;
+
+      // 射擊
+      if (shootCooldown > 0) shootCooldown--;
+      if (keys.fire && shootCooldown === 0) {
+        bullets.push({ x: player.x, y: player.y - 16, vy: -8.5 });
+        shootCooldown = 14;
+        playTone(760, 0.06, 'square', 420);
+      }
+
+      // 編隊擺動
+      const speedBoost = 1 + (wave - 1) * 0.12;
+      formationOffsetX += formationDir * 0.9 * speedBoost;
+      if (formationOffsetX > 36 || formationOffsetX < -36) {
+        formationDir *= -1;
+      }
+
+      // 隨機敵機俯衝
+      diveTimer--;
+      if (diveTimer <= 0) {
+        const aliveList = enemies.filter((e) => e.alive && !e.diving);
+        if (aliveList.length > 0) {
+          const diver = aliveList[Math.floor(Math.random() * aliveList.length)];
+          diver.diving = true;
+          const dx = player.x - diver.x;
+          diver.vx = Math.max(-2.6, Math.min(2.6, dx / 70));
+          diver.vy = 2.8 + Math.min(2.2, wave * 0.25);
+          enemyBullets.push({ x: diver.x, y: diver.y + 12, vy: 4.2 + wave * 0.2 });
+        }
+        diveTimer = Math.max(38, 95 - wave * 6);
+      }
+
+      // 更新敵機
+      enemies.forEach((e) => {
+        if (!e.alive) return;
+        if (!e.diving) {
+          e.x = e.baseX + formationOffsetX;
+          e.y = e.baseY;
+        } else {
+          e.x += e.vx + Math.sin(e.diveAngle) * 1.4;
+          e.y += e.vy;
+          e.diveAngle += 0.12;
+          if (e.y > H + 30) {
+            e.diving = false;
+            e.x = e.baseX + formationOffsetX;
+            e.y = -20;
+            e.diveAngle = 0;
+          }
+        }
+      });
+
+      // 更新玩家子彈
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.y += b.vy;
+        if (b.y < -12) {
+          bullets.splice(i, 1);
+          continue;
+        }
+        for (let j = 0; j < enemies.length; j++) {
+          const e = enemies[j];
+          if (!e.alive) continue;
+          if (Math.abs(b.x - e.x) < e.w / 2 + 4 && Math.abs(b.y - e.y) < e.h / 2 + 6) {
+            e.alive = false;
+            bullets.splice(i, 1);
+            score += e.diving ? e.pts * 2 : e.pts;
+            spawnExplosion(e.x, e.y, e.color);
+            playTone(520, 0.08, 'triangle', 140);
+            updateGameHUD();
+            break;
+          }
+        }
+      }
+
+      // 更新敵機子彈與撞擊判定
+      for (let i = enemyBullets.length - 1; i >= 0; i--) {
+        const eb = enemyBullets[i];
+        eb.y += eb.vy;
+        if (eb.y > H + 12) {
+          enemyBullets.splice(i, 1);
+          continue;
+        }
+        if (
+          player.invuln === 0 &&
+          Math.abs(eb.x - player.x) < player.w / 2 &&
+          Math.abs(eb.y - player.y) < player.h / 2
+        ) {
+          enemyBullets.splice(i, 1);
+          handlePlayerHit();
+        }
+      }
+
+      if (player.invuln === 0) {
+        for (const e of enemies) {
+          if (!e.alive) continue;
+          if (Math.abs(e.x - player.x) < (e.w + player.w) * 0.42 && Math.abs(e.y - player.y) < (e.h + player.h) * 0.42) {
+            e.alive = false;
+            spawnExplosion(e.x, e.y, e.color);
+            handlePlayerHit();
+            break;
+          }
+        }
+      }
+
+      // 粒子更新
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      // 過關檢查
+      if (enemies.every((e) => !e.alive)) {
+        wave++;
+        spawnWave();
+        updateGameHUD();
+        playTone(440, 0.1, 'square', 880);
+      }
+    }
+
+    function handlePlayerHit() {
+      lives--;
+      spawnExplosion(player.x, player.y, '#00f0ff');
+      playTone(180, 0.22, 'sawtooth', 60);
+      updateGameHUD();
+      if (lives <= 0) {
+        triggerGameOver();
+      } else {
+        player.invuln = 90;
+      }
+    }
+
+    function draw() {
+      ctx.fillStyle = '#040611';
+      ctx.fillRect(0, 0, W, H);
+
+      // 星空
+      stars.forEach((st) => {
+        ctx.fillStyle = st.c;
+        ctx.globalAlpha = 0.7;
+        ctx.fillRect(st.x, st.y, st.s, st.s);
+      });
+      ctx.globalAlpha = 1;
+
+      // 敵機（復古小蜜蜂造型）
+      enemies.forEach((e) => {
+        if (!e.alive) return;
+        ctx.save();
+        ctx.translate(e.x, e.y);
+        ctx.fillStyle = e.color;
+        ctx.shadowColor = e.color;
+        ctx.shadowBlur = 8;
+        // 機身
+        ctx.fillRect(-10, -7, 20, 10);
+        // 翅膀
+        ctx.fillRect(-15, -3, 6, 8);
+        ctx.fillRect(9, -3, 6, 8);
+        // 觸角/尾翼
+        ctx.fillRect(-6, -11, 4, 4);
+        ctx.fillRect(2, -11, 4, 4);
+        ctx.fillRect(-5, 3, 10, 5);
+        // 眼睛
+        ctx.fillStyle = '#040611';
+        ctx.fillRect(-6, -4, 4, 4);
+        ctx.fillRect(2, -4, 4, 4);
+        ctx.restore();
+      });
+
+      // 玩家戰機
+      if (player.invuln % 10 < 6) {
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        ctx.fillStyle = '#00f0ff';
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.moveTo(0, -16);
+        ctx.lineTo(16, 12);
+        ctx.lineTo(6, 12);
+        ctx.lineTo(0, 6);
+        ctx.lineTo(-6, 12);
+        ctx.lineTo(-16, 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffe600';
+        ctx.fillRect(-3, -4, 6, 8);
+        ctx.restore();
+      }
+
+      // 玩家子彈
+      ctx.fillStyle = '#ffe600';
+      bullets.forEach((b) => {
+        ctx.fillRect(b.x - 2, b.y - 8, 4, 14);
+      });
+
+      // 敵機子彈
+      ctx.fillStyle = '#ff2e93';
+      enemyBullets.forEach((eb) => {
+        ctx.beginPath();
+        ctx.arc(eb.x, eb.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 爆炸粒子
+      particles.forEach((p) => {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life / 32);
+        ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function loop() {
+      if (!gameRunning) return;
+      update();
+      draw();
+      animId = requestAnimationFrame(loop);
+    }
+
+    // 鍵盤操作
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowLeft', 'ArrowRight', 'Space', ' '].includes(e.key) && gameRunning) {
+        e.preventDefault();
+      }
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+      if (e.key === ' ' || e.key === 'Space') keys.fire = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+      if (e.key === ' ' || e.key === 'Space') keys.fire = false;
+    });
+
+    // 觸控虛擬按鍵綁定
+    function bindHoldButton(id, keyName) {
+      const btn = document.getElementById(id);
+      const start = (e) => {
+        e.preventDefault();
+        keys[keyName] = true;
+      };
+      const end = (e) => {
+        e.preventDefault();
+        keys[keyName] = false;
+      };
+      btn.addEventListener('pointerdown', start);
+      btn.addEventListener('pointerup', end);
+      btn.addEventListener('pointercancel', end);
+      btn.addEventListener('pointerleave', end);
+    }
+
+    bindHoldButton('btnLeft', 'left');
+    bindHoldButton('btnRight', 'right');
+    bindHoldButton('btnFire', 'fire');
+
+    /* =====================================================================
+       6. 初始化頁面
+       ===================================================================== */
+    updatePlayerHUD();
+    updateGameHUD();
+    renderGameGrid();
+  </script>
+</body>
+</html>
