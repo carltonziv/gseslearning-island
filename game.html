@@ -808,6 +808,67 @@
       cursor: not-allowed;
     }
 
+    /* RPG 戰鬥演出動畫 */
+    .rpg-unit {
+      position: relative;
+    }
+
+    .rpg-fx {
+      position: absolute;
+      inset: -12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 5;
+    }
+
+    @keyframes heroAttackMove {
+      0%   { transform: translateX(0); }
+      35%  { transform: translateX(-56px) scale(1.12); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes enemyAttackMove {
+      0%   { transform: translateX(0); }
+      35%  { transform: translateX(56px) scale(1.12); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes unitHitShake {
+      0%, 100% { transform: translateX(0); filter: none; }
+      20% { transform: translateX(-8px); filter: brightness(2) sepia(1) hue-rotate(-50deg) saturate(5); }
+      45% { transform: translateX(8px); filter: brightness(1.8) sepia(1) hue-rotate(-50deg) saturate(5); }
+      70% { transform: translateX(-5px); }
+    }
+
+    @keyframes healSparkle {
+      0%   { opacity: 0; transform: translateY(16px) scale(0.6); }
+      40%  { opacity: 1; transform: translateY(-6px) scale(1.2); filter: drop-shadow(0 0 12px #00ff9c); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.35); }
+    }
+
+    @keyframes fireBurst {
+      0%   { opacity: 0; transform: scale(0.5); }
+      40%  { opacity: 1; transform: scale(1.35); filter: drop-shadow(0 0 16px #ff5a00); }
+      100% { opacity: 0; transform: scale(1.7); }
+    }
+
+    @keyframes shieldGlow {
+      0%   { opacity: 0; transform: scale(0.7); }
+      45%  { opacity: 1; transform: scale(1.2); filter: drop-shadow(0 0 14px #00f0ff); }
+      100% { opacity: 0; transform: scale(1.35); }
+    }
+
+    .anim-hero-atk  { animation: heroAttackMove 0.42s ease-out; }
+    .anim-enemy-atk { animation: enemyAttackMove 0.42s ease-out; }
+    .anim-hit       { animation: unitHitShake 0.4s ease-in-out; }
+    .anim-fx-heal   { animation: healSparkle 0.75s ease-out forwards; }
+    .anim-fx-fire   { animation: fireBurst 0.55s ease-out forwards; }
+    .anim-fx-shield { animation: shieldGlow 0.6s ease-out forwards; }
+
     /* 館長恭喜全破彈窗 */
     .clear-modal {
       position: fixed;
@@ -1041,13 +1102,15 @@
           </div>
 
           <div class="rpg-stage">
-            <div class="rpg-unit">
+            <div class="rpg-unit" id="rpgEnemyUnit">
+              <div class="rpg-fx" id="rpgEnemyFx"></div>
               <div class="rpg-sprite" id="rpgEnemySprite">🟢</div>
               <div class="rpg-unit-name" id="rpgEnemyName">史萊姆</div>
               <div class="rpg-hpbar"><div class="rpg-hpbar-fill" id="rpgEnemyHpBar" style="width:100%;"></div></div>
             </div>
-            <div class="rpg-unit">
-              <div class="rpg-sprite">🧙‍♂️</div>
+            <div class="rpg-unit" id="rpgHeroUnit">
+              <div class="rpg-fx" id="rpgHeroFx"></div>
+              <div class="rpg-sprite" id="rpgHeroSprite">🧙‍♂️</div>
               <div class="rpg-unit-name">勇者</div>
               <div class="rpg-hpbar"><div class="rpg-hpbar-fill" id="rpgHeroHpBar" style="width:100%;"></div></div>
             </div>
@@ -2175,6 +2238,23 @@
         `${Math.max(0, (rpgHero.hp / rpgHero.maxHp) * 100)}%`;
     }
 
+    function playRpgAnim(elId, className) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove(className);
+      void el.offsetWidth; // 強制重繪以利連續觸發動畫
+      el.classList.add(className);
+    }
+
+    function playRpgFx(fxId, symbol, animClass) {
+      const fx = document.getElementById(fxId);
+      if (!fx) return;
+      fx.textContent = symbol;
+      fx.classList.remove('anim-fx-heal', 'anim-fx-fire', 'anim-fx-shield');
+      void fx.offsetWidth;
+      fx.classList.add(animClass);
+    }
+
     function rpgPlayerAction(cmd) {
       if (!rpgInBattle || rpgBusy || !rpgEnemy) return;
       rpgBusy = true;
@@ -2184,6 +2264,9 @@
       if (cmd === 'attack') {
         const crit = Math.random() < 0.2;
         const dmg = Math.floor((14 + Math.random() * 6) * (crit ? 1.6 : 1));
+        playRpgAnim('rpgHeroUnit', 'anim-hero-atk');
+     playRpgAnim('rpgEnemyUnit', 'anim-hit');
+     playRpgFx('rpgEnemyFx', crit ? '💥' : '⚔️', 'anim-fx-fire');
         rpgEnemy.hp -= dmg;
         msg = crit ? `會心一擊！對 ${rpgEnemy.name} 造成 ${dmg} 點傷害！` : `勇者攻擊！造成 ${dmg} 點傷害。`;
         playTone(620, 0.08, 'square', 240);
@@ -2195,6 +2278,9 @@
         }
         rpgHero.mp -= 5;
         const dmg = 26 + Math.floor(Math.random() * 8);
+        playRpgAnim('rpgHeroUnit', 'anim-hero-atk');
+     playRpgAnim('rpgEnemyUnit', 'anim-hit');
+     playRpgFx('rpgEnemyFx', '🔥💥', 'anim-fx-fire');
         rpgEnemy.hp -= dmg;
         msg = `🔥 火球術！對 ${rpgEnemy.name} 造成 ${dmg} 點火焰傷害！`;
         playTone(440, 0.14, 'sawtooth', 880);
@@ -2206,12 +2292,14 @@
         }
         rpgHero.mp -= 4;
         const heal = 26;
+        playRpgFx('rpgHeroFx', '✨💚✨', 'anim-fx-heal');
         rpgHero.hp = Math.min(rpgHero.maxHp, rpgHero.hp + heal);
         msg = `💚 治癒術！回復了 ${heal} 點 HP！`;
         playTone(520, 0.14, 'triangle', 920);
       } else if (cmd === 'defend') {
         rpgHero.def = true;
         rpgHero.mp = Math.min(rpgHero.maxMp, rpgHero.mp + 3);
+        playRpgFx('rpgHeroFx', '🛡️', 'anim-fx-shield');
         msg = '🛡️ 勇者擺出防禦姿勢，並回復 3 點 MP！';
         playTone(300, 0.1, 'triangle');
       }
@@ -2240,6 +2328,8 @@
         let dmg = Math.max(2, rpgEnemy.atk + Math.floor(Math.random() * 5) - 2);
         if (rpgHero.def) dmg = Math.max(1, Math.floor(dmg * 0.45));
         rpgHero.hp -= dmg;
+        playRpgAnim('rpgEnemyUnit', 'anim-enemy-atk');
+     playRpgAnim('rpgHeroUnit', 'anim-hit');
         playTone(180, 0.14, 'sawtooth', 90);
         updateRpgBattleUI(`${rpgEnemy.name} 發動攻擊，造成 ${dmg} 點傷害！`);
 
