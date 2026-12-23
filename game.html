@@ -698,6 +698,116 @@
       color: var(--text-muted);
     }
 
+    /* RPG 專屬藍底白框戰鬥介面 */
+    .rpg-battle-ui {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      background: linear-gradient(180deg, #0b194d 0%, #050a24 100%);
+      z-index: 8;
+    }
+
+    .rpg-battle-ui.active {
+      display: flex;
+    }
+
+    .rpg-box {
+      background: #0a1b5c;
+      border: 3px solid #f4f7ff;
+      border-radius: 10px;
+      box-shadow: inset 0 0 0 2px #2c52b3;
+      padding: 10px 12px;
+      color: #f4f7ff;
+    }
+
+    .rpg-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      margin: 10px 0;
+      background: radial-gradient(circle at 50% 60%, rgba(0, 240, 255, 0.14), transparent 65%);
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .rpg-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rpg-sprite {
+      font-size: 3.4rem;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6));
+      animation: hostFloat 2.4s ease-in-out infinite;
+    }
+
+    .rpg-unit-name {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--neon-yellow);
+    }
+
+    .rpg-hpbar {
+      width: 110px;
+      height: 10px;
+      background: #1a223f;
+      border: 1.5px solid #f4f7ff;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .rpg-hpbar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00ff9c, #ffe600);
+      transition: width 0.2s ease;
+    }
+
+    .rpg-log {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      min-height: 44px;
+      margin-bottom: 10px;
+    }
+
+    .rpg-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .rpg-cmd-btn {
+      background: #102a7a;
+      color: #f4f7ff;
+      border: 2px solid #f4f7ff;
+      border-radius: 8px;
+      padding: 9px 8px;
+      font-family: var(--sans-font);
+      font-size: 0.88rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: background 0.12s, transform 0.08s;
+    }
+
+    .rpg-cmd-btn:hover:not(:disabled) {
+      background: #1d43b5;
+      border-color: var(--neon-yellow);
+    }
+
+    .rpg-cmd-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .rpg-cmd-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     /* 館長恭喜全破彈窗 */
     .clear-modal {
       position: fixed;
@@ -923,6 +1033,36 @@
 
       <div class="canvas-wrap">
         <canvas id="gameCanvas" width="480" height="640"></canvas>
+        <!-- 迷你勇者 RPG 藍底白框戰鬥畫面 -->
+        <div class="rpg-battle-ui" id="rpgBattleUI">
+          <div class="rpg-box" style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:700;">
+            <span id="rpgHeroStat">勇者 HP 60/60｜MP 20/20</span>
+            <span id="rpgFloorStat">第 1 層</span>
+          </div>
+
+          <div class="rpg-stage">
+            <div class="rpg-unit">
+              <div class="rpg-sprite" id="rpgEnemySprite">🟢</div>
+              <div class="rpg-unit-name" id="rpgEnemyName">史萊姆</div>
+              <div class="rpg-hpbar"><div class="rpg-hpbar-fill" id="rpgEnemyHpBar" style="width:100%;"></div></div>
+            </div>
+            <div class="rpg-unit">
+              <div class="rpg-sprite">🧙‍♂️</div>
+              <div class="rpg-unit-name">勇者</div>
+              <div class="rpg-hpbar"><div class="rpg-hpbar-fill" id="rpgHeroHpBar" style="width:100%;"></div></div>
+            </div>
+          </div>
+
+          <div class="rpg-box">
+            <div class="rpg-log" id="rpgLog">遭遇敵人了！請選擇行動：</div>
+            <div class="rpg-actions">
+              <button class="rpg-cmd-btn" type="button" onclick="rpgPlayerAction('attack')">⚔️ 攻擊</button>
+              <button class="rpg-cmd-btn" type="button" onclick="rpgPlayerAction('fire')">🔥 火球術 (5MP)</button>
+              <button class="rpg-cmd-btn" type="button" onclick="rpgPlayerAction('heal')">💚 治癒術 (4MP)</button>
+              <button class="rpg-cmd-btn" type="button" onclick="rpgPlayerAction('defend')">🛡️ 防禦</button>
+            </div>
+          </div>
+        </div>
         <div class="game-overlay" id="gameOverOverlay">
           <div class="overlay-title">GAME OVER</div>
           <div class="overlay-score" id="finalScoreText">本次得分：0</div>
@@ -936,6 +1076,8 @@
       <div class="touch-controls">
         <div class="touch-dir">
           <button class="touch-btn" id="btnLeft" type="button" aria-label="向左移動">◀</button>
+          <button class="touch-btn hidden" id="btnUp" type="button" aria-label="向上移動">▲</button>
+          <button class="touch-btn hidden" id="btnDown" type="button" aria-label="向下移動">▼</button>
           <button class="touch-btn" id="btnRight" type="button" aria-label="向右移動">▶</button>
         </div>
         <button class="touch-btn fire" id="btnFire" type="button" aria-label="發射子彈">🔥 射擊</button>
@@ -991,13 +1133,13 @@
         status: 'open',
       },
       {
-        id: 'slot_03',
+        id: 'minirpg',
         cabinetNo: '03',
-        title: '敬請期待',
-        subtitle: 'Coming Soon',
-        icon: '🐍',
-        desc: '機台建置中，即將開放。',
-        status: 'locked',
+        title: '迷你勇者 RPG',
+        subtitle: 'Mini Dungeon',
+        icon: '⚔️',
+        desc: '走迷宮遇敵、經典藍底白框 3 層冒險！',
+        status: 'open',
       },
       {
         id: 'slot_04',
@@ -1242,14 +1384,26 @@
         case 'galaxian':
           fireBtn.classList.remove('hidden');
           breakoutHint.classList.add('hidden');
+          document.getElementById('btnUp').classList.add('hidden');
+          document.getElementById('btnDown').classList.add('hidden');
           openGameView();
           startGalaxianGame();
           break;
         case 'breakout':
           fireBtn.classList.add('hidden');
           breakoutHint.classList.remove('hidden');
+          document.getElementById('btnUp').classList.add('hidden');
+          document.getElementById('btnDown').classList.add('hidden');
           openGameView();
           startBreakoutGame();
+          break;
+          case 'minirpg':
+          fireBtn.classList.add('hidden');
+          breakoutHint.classList.add('hidden');
+          document.getElementById('btnUp').classList.remove('hidden');
+          document.getElementById('btnDown').classList.remove('hidden');
+          openGameView();
+          startMiniRpgGame();
           break;
         default:
           showToast('此機台尚未開放，敬請期待！');
@@ -1263,6 +1417,9 @@
 
     function backToLobby() {
       stopActiveGame();
+      document.getElementById('rpgBattleUI').classList.remove('active');
+      document.getElementById('btnUp').classList.add('hidden');
+      document.getElementById('btnDown').classList.add('hidden');
       document.getElementById('gameView').classList.remove('active');
       document.getElementById('lobbyView').classList.remove('hidden');
       setHostSpeech('玩得開心嗎？還想挑戰的話，隨時都能再投 5 枚金幣喔！');
@@ -1858,10 +2015,319 @@
     });
     canvas.addEventListener('pointerdown', (e) => movePaddleByPointer(e.clientX));
 
+    /* =====================================================================
+       7.5 第 3 款遊戲：【迷你勇者 RPG（走迷宮＋藍底白框回合制戰鬥）】
+       ===================================================================== */
+    const MINIRPG_BEST_KEY = 'gs301_minirpg_best';
+    const RPG_MAPS = [
+      [
+        '##########',
+        '#S..#....#',
+        '#.#.#.##.#',
+        '#.#...#..#',
+        '#.#####.##',
+        '#........#',
+        '###.##.#.#',
+        '#...#..#.#',
+        '#.#...##G#',
+        '##########',
+      ],
+      [
+        '##########',
+        '#S....#..#',
+        '#.###.#.##',
+        '#...#.#..#',
+        '###.#.##.#',
+        '#...#....#',
+        '#.######.#',
+        '#.#....#.#',
+        '#...##..G#',
+        '##########',
+      ],
+      [
+        '##########',
+        '#S.#.....#',
+        '#..#.###.#',
+        '##.#...#.#',
+        '#..###.#.#',
+        '#.##...#.#',
+        '#....###.#',
+        '#.####...#',
+        '#......BG#',
+        '##########',
+      ],
+    ];
+
+    const RPG_ENEMIES = [
+      [
+        { name: '史萊姆', sprite: '🟢', hp: 28, atk: 7, pts: 120 },
+        { name: '哥布林', sprite: '👺', hp: 34, atk: 9, pts: 150 },
+      ],
+      [
+        { name: '骷髏戰士', sprite: '💀', hp: 46, atk: 12, pts: 220 },
+        { name: '暗黑法師', sprite: '🧙', hp: 42, atk: 14, pts: 240 },
+      ],
+      [
+        { name: '暗影守衛', sprite: '🛡️', hp: 56, atk: 15, pts: 300 },
+      ],
+    ];
+    const RPG_BOSS = { name: '紅龍 Boss', sprite: '🐉', hp: 85, atk: 18, pts: 600, isBoss: true };
+
+    let rpgHero = null;
+    let rpgInBattle = false;
+    let rpgEnemy = null;
+    let rpgBusy = false;
+    let rpgMoveCooldown = 0;
+
+    function findMapChar(floorIdx, ch) {
+      const m = RPG_MAPS[floorIdx];
+      for (let r = 0; r < m.length; r++) {
+        const c = m[r].indexOf(ch);
+        if (c !== -1) return { x: c, y: r };
+      }
+      return { x: 1, y: 1 };
+    }
+
+    function startMiniRpgGame() {
+      stopActiveGame();
+      document.getElementById('gameOverOverlay').classList.remove('active');
+      document.getElementById('rpgBattleUI').classList.remove('active');
+      highScore = Number(localStorage.getItem(MINIRPG_BEST_KEY) || 0);
+      score = 0;
+      wave = 1;
+      lives = 3;
+      stageRewardClaimed = false;
+      const startPos = findMapChar(0, 'S');
+      rpgHero = { x: startPos.x, y: startPos.y, hp: 60, maxHp: 60, mp: 20, maxMp: 20, def: false, steps: 0 };
+      rpgInBattle = false;
+      rpgBusy = false;
+      rpgEnemy = null;
+      rpgMoveCooldown = 0;
+      updateGameHUD();
+      gameRunning = true;
+      miniRpgLoop();
+    }
+
+    function rpgTryMove(dx, dy) {
+      if (!gameRunning || currentGameId !== 'minirpg' || rpgInBattle || !rpgHero) return;
+      const m = RPG_MAPS[wave - 1];
+      const nx = rpgHero.x + dx;
+      const ny = rpgHero.y + dy;
+      if (ny < 0 || ny >= m.length || nx < 0 || nx >= m[0].length) return;
+      const tile = m[ny][nx];
+      if (tile === '#') return;
+
+      rpgHero.x = nx;
+      rpgHero.y = ny;
+      rpgHero.steps++;
+      playTone(320, 0.04, 'square');
+
+      if (tile === 'B') {
+        enterRpgBattle({ ...RPG_BOSS, maxHp: RPG_BOSS.hp });
+        return;
+      }
+      if (tile === 'G') {
+        if (wave === 3) {
+          if (checkWaveReward(wave)) return;
+        } else {
+          wave++;
+          const sp = findMapChar(wave - 1, 'S');
+          rpgHero.x = sp.x;
+          rpgHero.y = sp.y;
+          rpgHero.hp = Math.min(rpgHero.maxHp, rpgHero.hp + 20);
+          rpgHero.mp = Math.min(rpgHero.maxMp, rpgHero.mp + 10);
+          updateGameHUD();
+          showToast(`🪜 進入第 ${wave} 層迷宮！HP/MP 小幅回復`);
+          playTone(520, 0.12, 'triangle', 880);
+        }
+        return;
+      }
+
+      // 走格子隨機遇敵（機率隨層數略升）
+      const encounterRate = wave === 1 ? 0.2 : wave === 2 ? 0.26 : 0.22;
+      if (rpgHero.steps > 2 && Math.random() < encounterRate) {
+        const pool = RPG_ENEMIES[wave - 1] || RPG_ENEMIES[0];
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        enterRpgBattle({ ...picked, maxHp: picked.hp });
+      }
+    }
+
+    function enterRpgBattle(enemyObj) {
+      rpgInBattle = true;
+      rpgBusy = false;
+      rpgEnemy = enemyObj;
+      rpgHero.def = false;
+      playTone(220, 0.14, 'sawtooth', 480);
+      document.getElementById('rpgBattleUI').classList.add('active');
+      updateRpgBattleUI(`遭遇了 ${rpgEnemy.name}！請選擇行動：`);
+    }
+
+    function updateRpgBattleUI(logText) {
+      if (logText) document.getElementById('rpgLog').textContent = logText;
+      document.getElementById('rpgHeroStat').textContent =
+        `勇者 HP ${rpgHero.hp}/${rpgHero.maxHp}｜MP ${rpgHero.mp}/${rpgHero.maxMp}`;
+      document.getElementById('rpgFloorStat').textContent = `第 ${wave} 層`;
+      document.getElementById('rpgEnemySprite').textContent = rpgEnemy.sprite;
+      document.getElementById('rpgEnemyName').textContent = rpgEnemy.name;
+      document.getElementById('rpgEnemyHpBar').style.width =
+        `${Math.max(0, (rpgEnemy.hp / rpgEnemy.maxHp) * 100)}%`;
+      document.getElementById('rpgHeroHpBar').style.width =
+        `${Math.max(0, (rpgHero.hp / rpgHero.maxHp) * 100)}%`;
+    }
+
+    function rpgPlayerAction(cmd) {
+      if (!rpgInBattle || rpgBusy || !rpgEnemy) return;
+      rpgBusy = true;
+      rpgHero.def = false;
+      let msg = '';
+
+      if (cmd === 'attack') {
+        const crit = Math.random() < 0.2;
+        const dmg = Math.floor((14 + Math.random() * 6) * (crit ? 1.6 : 1));
+        rpgEnemy.hp -= dmg;
+        msg = crit ? `會心一擊！對 ${rpgEnemy.name} 造成 ${dmg} 點傷害！` : `勇者攻擊！造成 ${dmg} 點傷害。`;
+        playTone(620, 0.08, 'square', 240);
+      } else if (cmd === 'fire') {
+        if (rpgHero.mp < 5) {
+          rpgBusy = false;
+          updateRpgBattleUI('MP 不足！無法施放火球術。');
+          return;
+        }
+        rpgHero.mp -= 5;
+        const dmg = 26 + Math.floor(Math.random() * 8);
+        rpgEnemy.hp -= dmg;
+        msg = `🔥 火球術！對 ${rpgEnemy.name} 造成 ${dmg} 點火焰傷害！`;
+        playTone(440, 0.14, 'sawtooth', 880);
+      } else if (cmd === 'heal') {
+        if (rpgHero.mp < 4) {
+          rpgBusy = false;
+          updateRpgBattleUI('MP 不足！無法施放治癒術。');
+          return;
+        }
+        rpgHero.mp -= 4;
+        const heal = 26;
+        rpgHero.hp = Math.min(rpgHero.maxHp, rpgHero.hp + heal);
+        msg = `💚 治癒術！回復了 ${heal} 點 HP！`;
+        playTone(520, 0.14, 'triangle', 920);
+      } else if (cmd === 'defend') {
+        rpgHero.def = true;
+        rpgHero.mp = Math.min(rpgHero.maxMp, rpgHero.mp + 3);
+        msg = '🛡️ 勇者擺出防禦姿勢，並回復 3 點 MP！';
+        playTone(300, 0.1, 'triangle');
+      }
+
+      updateRpgBattleUI(msg);
+
+      if (rpgEnemy.hp <= 0) {
+        score += rpgEnemy.pts;
+        updateGameHUD();
+        setTimeout(() => {
+          const defeatedBoss = rpgEnemy.isBoss;
+          document.getElementById('rpgBattleUI').classList.remove('active');
+          rpgInBattle = false;
+          rpgEnemy = null;
+          rpgBusy = false;
+          showToast(`✨ 擊敗敵人！獲得 ${defeatedBoss ? 600 : '戰利品'} 分`);
+          if (defeatedBoss && wave === 3) {
+            checkWaveReward(3);
+          }
+        }, 650);
+        return;
+      }
+
+      setTimeout(() => {
+        if (!rpgInBattle || !rpgEnemy) return;
+        let dmg = Math.max(2, rpgEnemy.atk + Math.floor(Math.random() * 5) - 2);
+        if (rpgHero.def) dmg = Math.max(1, Math.floor(dmg * 0.45));
+        rpgHero.hp -= dmg;
+        playTone(180, 0.14, 'sawtooth', 90);
+        updateRpgBattleUI(`${rpgEnemy.name} 發動攻擊，造成 ${dmg} 點傷害！`);
+
+        if (rpgHero.hp <= 0) {
+          lives--;
+          updateGameHUD();
+          if (lives <= 0) {
+            document.getElementById('rpgBattleUI').classList.remove('active');
+            rpgInBattle = false;
+            showGameOver(MINIRPG_BEST_KEY);
+          } else {
+            rpgHero.hp = rpgHero.maxHp;
+            rpgHero.mp = rpgHero.maxMp;
+            rpgBusy = false;
+            updateRpgBattleUI('💫 勇者重新振作起來！（消耗 1 條生命並回滿狀態）');
+          }
+        } else {
+          rpgBusy = false;
+        }
+      }, 650);
+    }
+
+    function miniRpgLoop() {
+      if (!gameRunning || currentGameId !== 'minirpg') return;
+
+      if (rpgMoveCooldown > 0) rpgMoveCooldown--;
+      if (!rpgInBattle && rpgMoveCooldown === 0) {
+        if (keys.left) { rpgTryMove(-1, 0); rpgMoveCooldown = 10; }
+        else if (keys.right) { rpgTryMove(1, 0); rpgMoveCooldown = 10; }
+      }
+
+      // 繪製迷宮地圖
+      const m = RPG_MAPS[wave - 1];
+      const tileSize = Math.floor(Math.min((W - 40) / 10, (H - 120) / 10));
+      const offsetX = Math.floor((W - tileSize * 10) / 2);
+      const offsetY = 76;
+
+      ctx.fillStyle = '#070c22';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#ffe600';
+      ctx.font = 'bold 18px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`第 ${wave} 層迷宮  HP:${rpgHero.hp}/${rpgHero.maxHp}  MP:${rpgHero.mp}/${rpgHero.maxMp}`, W / 2, 42);
+
+      for (let r = 0; r < m.length; r++) {
+        for (let c = 0; c < m[r].length; c++) {
+          const ch = m[r][c];
+          const px = offsetX + c * tileSize;
+          const py = offsetY + r * tileSize;
+          if (ch === '#') {
+            ctx.fillStyle = '#1e2c6b';
+            ctx.fillRect(px + 1, py + 1, tileSize - 2, tileSize - 2);
+            ctx.strokeStyle = '#3b56c4';
+            ctx.strokeRect(px + 2, py + 2, tileSize - 4, tileSize - 4);
+          } else {
+            ctx.fillStyle = '#0f1b45';
+            ctx.fillRect(px + 1, py + 1, tileSize - 2, tileSize - 2);
+          }
+
+          ctx.font = `${Math.floor(tileSize * 0.65)}px sans-serif`;
+          ctx.textBaseline = 'middle';
+          if (ch === 'G') ctx.fillText(wave === 3 ? '👑' : '🪜', px + tileSize / 2, py + tileSize / 2 + 2);
+          if (ch === 'B') ctx.fillText('🐉', px + tileSize / 2, py + tileSize / 2 + 2);
+        }
+      }
+
+      // 繪製勇者
+      const hx = offsetX + rpgHero.x * tileSize + tileSize / 2;
+      const hy = offsetY + rpgHero.y * tileSize + tileSize / 2 + 2;
+      ctx.font = `${Math.floor(tileSize * 0.72)}px sans-serif`;
+      ctx.fillText('🧙‍♂️', hx, hy);
+
+      ctx.fillStyle = '#93a0c7';
+      ctx.font = '14px "Noto Sans TC", sans-serif';
+      ctx.fillText('使用方向鍵／WASD 或下方按鈕移動前往 🪜 樓梯', W / 2, H - 36);
+
+      animId = requestAnimationFrame(miniRpgLoop);
+    }
+
     // 鍵盤操作
     window.addEventListener('keydown', (e) => {
       if (['ArrowLeft', 'ArrowRight', 'Space', ' '].includes(e.key) && gameRunning) {
         e.preventDefault();
+      }
+      if (currentGameId === 'minirpg' && !rpgInBattle) {
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); rpgTryMove(0, -1); return; }
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); rpgTryMove(0, 1); return; }
       }
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
@@ -1888,6 +2354,8 @@
     bindHoldButton('btnLeft', 'left');
     bindHoldButton('btnRight', 'right');
     bindHoldButton('btnFire', 'fire');
+    document.getElementById('btnUp').addEventListener('pointerdown', (e) => { e.preventDefault(); rpgTryMove(0, -1); });
+    document.getElementById('btnDown').addEventListener('pointerdown', (e) => { e.preventDefault(); rpgTryMove(0, 1); });
 
     /* =====================================================================
        8. 初始化頁面
