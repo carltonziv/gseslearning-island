@@ -959,7 +959,7 @@
       avatar: params.get('avatar') || '🧑‍🚀',
       coins: Number.isFinite(Number(params.get('coins'))) && params.get('coins') !== null
         ? Number(params.get('coins'))
-        : 40,
+        : 40, // 直接連線開啟時預設給 40 枚金幣
     };
 
     const isInIframe = window.parent && window.parent !== window;
@@ -1019,6 +1019,35 @@
         const cb = pendingStartCallback;
         pendingStartCallback = null;
         if (typeof cb === 'function') cb();
+      }
+    }
+
+    let stageRewardClaimed = false; // 確保單局只發放一次過關退幣
+
+    /**
+     * 通過 3 關時退回 5 枚金幣（單機直接加幣，iframe 內通知主網頁）
+     */
+    function checkWaveReward(completedWave) {
+      if (completedWave === 3 && !stageRewardClaimed) {
+        stageRewardClaimed = true;
+        const meta = GAME_CATALOG.find((g) => g.id === currentGameId);
+        const gameTitle = meta ? meta.title : '小遊戲';
+
+        if (isInIframe) {
+          window.parent.postMessage({
+            type: 'MINIGAME_REWARD_COINS',
+            gameTitle,
+            amount: PLAY_FEE,
+            reason: '通過第 3 關退回投幣',
+          }, '*');
+        } else {
+          playerState.coins += PLAY_FEE;
+          updatePlayerHUD();
+        }
+
+        showToast(`🎉 恭喜通過第 3 關！拿回 ${PLAY_FEE} 枚金幣！`);
+        setHostSpeech(`哇～太厲害了！你居然通過【${gameTitle}】第 3 關，芝芝把 5 枚金幣退給你喔！`);
+        playTone(660, 0.12, 'triangle', 990);
       }
     }
 
@@ -1280,6 +1309,7 @@
       stopActiveGame();
       document.getElementById('gameOverOverlay').classList.remove('active');
       highScore = Number(localStorage.getItem(GALAXIAN_BEST_KEY) || 0);
+      stageRewardClaimed = false;
       score = 0;
       wave = 1;
       lives = 3;
@@ -1398,6 +1428,7 @@
       }
 
       if (enemies.every((e) => !e.alive)) {
+        checkWaveReward(wave);
         wave++;
         spawnGalaxianWave();
         updateGameHUD();
@@ -1527,6 +1558,7 @@
       document.getElementById('gameOverOverlay').classList.remove('active');
       highScore = Number(localStorage.getItem(BREAKOUT_BEST_KEY) || 0);
       score = 0;
+      stageRewardClaimed = false;
       wave = 1;
       lives = 3;
       bkParticles = [];
@@ -1630,6 +1662,7 @@
 
       // 過關
       if (bricks.every((b) => !b.alive)) {
+        checkWaveReward(wave);
         wave++;
         spawnBreakoutBricks();
         resetBreakoutBall();
