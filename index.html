@@ -2974,6 +2974,11 @@ const islands = [
         const isNatSciClosed = isNightClosed || isTournamentActive;
         wnwElem.setAttribute('class', isNatSciClosed ? 'minimap-island minimap-closed' : 'minimap-island minimap-open');
       }
+      const socialElem = document.getElementById('mini-social_studies');
+      if (socialElem) {
+        const isSocialClosed = isNightClosed || isTournamentActive;
+        socialElem.setAttribute('class', isSocialClosed ? 'minimap-island minimap-closed' : 'minimap-island minimap-open');
+      }
       const cabinElem = document.getElementById('mini-wood_cabin');
       if (cabinElem) {
         const isFriday = (new Date().getDay() === 5);
