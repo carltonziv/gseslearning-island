@@ -1872,7 +1872,6 @@
       { id: 'wasteland_s', title: '龜山探險島', subtitle: '龜山探險・擲骰子享受龜山秘境', color: 0x6D9B4C, pos: [0, 0, 9.0], radius: 4.8 },
       { id: 'wasteland_nw', title: '自然科學探索島', subtitle: '自然領域實驗觀察與手作紀錄', color: 0x6EE7B7, pos: [-15.6, 0, -9.0], radius: 4.8 },
       { id: 'wood_cabin', title: '森林小木屋', subtitle: '山林雜貨小屋', color: 0xC49566, pos: [-7.8, 0, -13.5], radius: 4.8 },
-      { id: 'wood_cabin', title: '森林小木屋', subtitle: '山林雜貨小屋', color: 0xC49566, pos: [-7.8, 0, -13.5], radius: 4.8 },
       { id: 'social_studies', title: '社會研究島', subtitle: '人文地理、歷史文化與社區探索', color: 0xF59E0B, pos: [-23.4, 0, -13.5], radius: 4.8 }
     ];
 
@@ -11491,6 +11490,7 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
 // 🐟 三種魚群實例化渲染器（魚身與獨立擺動魚尾分層批次渲染，極致流暢）
     let fishBodyMeshes = [];
     let fishTailMeshes = [];
+    let fishEyeMesh = null; // 共用單一 InstancedMesh 渲染所有魚的雙眼
     let allUnderwaterFish = [];
     const _fishDummy = new THREE.Object3D();
     const _tailDummy = new THREE.Object3D();
@@ -11615,6 +11615,30 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
           });
         }
       });
+
+      // 👀 建立超省資源的共用雙眼幾何體（左右兩顆黑亮眼珠合併為單一 Geometry）
+      const leftEyeGeo = new THREE.SphereGeometry(0.055, 6, 5);
+      leftEyeGeo.translate(-0.18, 0.06, 0.34); // 左眼位置（相對標準魚身）
+      const rightEyeGeo = new THREE.SphereGeometry(0.055, 6, 5);
+      rightEyeGeo.translate(0.18, 0.06, 0.34);  // 右眼位置
+
+      const gL = leftEyeGeo.toNonIndexed();
+      const gR = rightEyeGeo.toNonIndexed();
+      const posL = gL.attributes.position.array;
+      const posR = gR.attributes.position.array;
+      const mergedEyePos = new Float32Array(posL.length + posR.length);
+      mergedEyePos.set(posL, 0);
+      mergedEyePos.set(posR, posL.length);
+
+      const mergedEyeGeo = new THREE.BufferGeometry();
+      mergedEyeGeo.setAttribute('position', new THREE.BufferAttribute(mergedEyePos, 3));
+      mergedEyeGeo.computeVertexNormals();
+      leftEyeGeo.dispose(); rightEyeGeo.dispose(); gL.dispose(); gR.dispose();
+
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a }); // 不吃光照計算最省效能
+      fishEyeMesh = new THREE.InstancedMesh(mergedEyeGeo, eyeMat, allUnderwaterFish.length);
+      fishEyeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      fishGroup.add(fishEyeMesh);
 
       return fishGroup;
     }
@@ -14813,15 +14837,26 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
             _tailDummy.scale.setScalar(f.scale);
             _tailDummy.updateMatrix();
             fishTailMeshes[f.speciesIdx].setMatrixAt(f.instanceIdx, _tailDummy.matrix);
-          }
+
+            // ✅ 同步更新魚眼位置（放在 for 迴圈裡面，才讀得到 f 與 i）
+            if (fishEyeMesh) {
+              const eyeScaleX = f.speciesIdx === 2 ? 1.05 : (f.speciesIdx === 1 ? 0.42 : 0.72);
+              const eyeScaleYZ = f.speciesIdx === 2 ? 1.35 : (f.speciesIdx === 1 ? 0.55 : 0.95);
+              _fishDummy.scale.set(f.scale * eyeScaleX, f.scale * eyeScaleYZ, f.scale * eyeScaleYZ);
+              _fishDummy.updateMatrix();
+              fishEyeMesh.setMatrixAt(i, _fishDummy.matrix);
+              _fishDummy.scale.setScalar(f.scale); // 還原供下一輪使用
+            }
+          } // <-- 這是 for (let i = 0; ...) 迴圈的結尾
 
           for (let s = 0; s < fishBodyMeshes.length; s++) {
             fishBodyMeshes[s].instanceMatrix.needsUpdate = true;
             fishTailMeshes[s].instanceMatrix.needsUpdate = true;
           }
-        }
+          // ✅ 通知 GPU 更新魚眼矩陣（放在 s 迴圈下面）
+          if (fishEyeMesh) fishEyeMesh.instanceMatrix.needsUpdate = true;
+        } // <-- 這是 if (allUnderwaterFish.length > 0 ...) 的結尾
 
-// 🎣 更新釣魚 NPC、浮標水波與水下小蟲魚餌蠕動動畫
         // 🎣 更新釣魚 NPC、浮標水波與水下小蟲魚餌蠕動動畫（含夜間 23:00~06:00 露營床側躺休息）
         if (fishingSceneData) {
           const {
@@ -14839,7 +14874,6 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
             if (campBedGroup) campBedGroup.visible = true;
 
             const breath = Math.sin(time * 2.0) * 0.012;
-            // 側躺姿勢（繞 X 軸平躺 + 繞 Y 軸側身面對海面）
             fisherNPC.position.set(-0.35, 0.34 + breath, -0.58);
             fisherNPC.rotation.set(Math.PI / 2, 0.42, 0);
 
