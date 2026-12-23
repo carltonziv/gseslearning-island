@@ -959,7 +959,7 @@
       avatar: params.get('avatar') || '🧑‍🚀',
       coins: Number.isFinite(Number(params.get('coins'))) && params.get('coins') !== null
         ? Number(params.get('coins'))
-        : 0,
+        : 40,
     };
 
     const isInIframe = window.parent && window.parent !== window;
