@@ -1045,10 +1045,18 @@
           updatePlayerHUD();
         }
 
-        showToast(`🎉 恭喜通過第 3 關！拿回 ${PLAY_FEE} 枚金幣！`);
-        setHostSpeech(`哇～太厲害了！你居然通過【${gameTitle}】第 3 關，芝芝把 5 枚金幣退給你喔！`);
+        stopActiveGame(); // 立即停住畫面避免多跑
+        showToast(`🎉 恭喜全破【${gameTitle}】3 關！拿回 ${PLAY_FEE} 枚金幣，即將返回大廳...`);
         playTone(660, 0.12, 'triangle', 990);
+
+        setTimeout(() => {
+          backToLobby();
+          setHostSpeech(`哇～太厲害了！你居然全破【${gameTitle}】3 關，芝芝把 5 枚金幣退給你喔！`);
+        }, 1800);
+
+        return true; // 代表已全破 3 關
       }
+      return false;
     }
 
     window.addEventListener('message', (event) => {
@@ -1344,7 +1352,8 @@
         playTone(760, 0.06, 'square', 420);
       }
 
-      const speedBoost = 1 + (wave - 1) * 0.12;
+      const waveSpeedTable = [1, 1.55, 2.2];
+      const speedBoost = waveSpeedTable[wave - 1] || 2.2;
       formationOffsetX += formationDir * 0.9 * speedBoost;
       if (formationOffsetX > 36 || formationOffsetX < -36) formationDir *= -1;
 
@@ -1356,10 +1365,10 @@
           diver.diving = true;
           const dx = player.x - diver.x;
           diver.vx = Math.max(-2.6, Math.min(2.6, dx / 70));
-          diver.vy = 2.8 + Math.min(2.2, wave * 0.25);
-          enemyBullets.push({ x: diver.x, y: diver.y + 12, vy: 4.2 + wave * 0.2 });
+          diver.vy = 2.6 + (wave - 1) * 1.45;
+          enemyBullets.push({ x: diver.x, y: diver.y + 12, vy: 3.8 + (wave - 1) * 1.35 });
         }
-        diveTimer = Math.max(38, 95 - wave * 6);
+        diveTimer = Math.max(28, 90 - (wave - 1) * 28);
       }
 
       enemies.forEach((e) => {
@@ -1428,10 +1437,11 @@
       }
 
       if (enemies.every((e) => !e.alive)) {
-        checkWaveReward(wave);
+        if (checkWaveReward(wave)) return;
         wave++;
         spawnGalaxianWave();
         updateGameHUD();
+        showToast(`⚡ 進入第 ${wave} 關！速度加快囉！`);
         playTone(440, 0.1, 'square', 880);
       }
 
@@ -1541,7 +1551,8 @@
     }
 
     function resetBreakoutBall() {
-      const speed = 4.6 + Math.min(2.6, (wave - 1) * 0.45);
+      const ballSpeedTable = [4.4, 5.8, 7.3];
+      const speed = ballSpeedTable[wave - 1] || 7.3;
       const angle = (Math.random() * 0.6 - 0.3) - Math.PI / 2;
       ball = {
         x: W / 2,
@@ -1662,11 +1673,12 @@
 
       // 過關
       if (bricks.every((b) => !b.alive)) {
-        checkWaveReward(wave);
+        if (checkWaveReward(wave)) return;
         wave++;
         spawnBreakoutBricks();
         resetBreakoutBall();
         updateGameHUD();
+        showToast(`⚡ 進入第 ${wave} 關！球速加快囉！`);
         playTone(440, 0.12, 'square', 880);
       }
 
