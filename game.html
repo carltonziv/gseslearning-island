@@ -698,6 +698,84 @@
       color: var(--text-muted);
     }
 
+    /* 館長恭喜全破彈窗 */
+    .clear-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 22, 0.86);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9500;
+    }
+
+    .clear-modal.active {
+      display: flex;
+    }
+
+    .clear-card {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 230, 0, 0.22), transparent 60%),
+        linear-gradient(160deg, #171f4d, #0b1029);
+      border: 3px solid var(--neon-yellow);
+      border-radius: 20px;
+      padding: 22px 20px 20px;
+      text-align: center;
+      box-shadow: 0 0 32px rgba(255, 230, 0, 0.35), 0 0 18px rgba(0, 240, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .clear-badge {
+      font-family: var(--pixel-font);
+      font-size: 0.78rem;
+      color: #06101c;
+      background: linear-gradient(90deg, var(--neon-yellow), var(--neon-green));
+      padding: 5px 12px;
+      border-radius: 999px;
+      box-shadow: 0 0 12px rgba(255, 230, 0, 0.45);
+    }
+
+    .clear-portrait {
+      max-height: 210px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.45));
+      animation: hostFloat 2.4s ease-in-out infinite;
+    }
+
+    .clear-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--neon-yellow);
+      text-shadow: 0 0 10px rgba(255, 230, 0, 0.45);
+    }
+
+    .clear-msg {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text-main);
+      background: rgba(7, 10, 28, 0.8);
+      border: 1.5px solid rgba(0, 240, 255, 0.45);
+      border-radius: 12px;
+      padding: 10px 14px;
+      width: 100%;
+    }
+
+    .clear-reward {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--neon-green);
+    }
+
     /* Toast 提示訊息 */
     .toast {
       position: fixed;
@@ -864,6 +942,25 @@
         <div class="touch-hint hidden" id="breakoutHint">也可在畫面上滑動拖曳擋板</div>
       </div>
     </section>
+  </div>
+
+  <!-- 館長芝芝恭喜全破畫面 -->
+  <div class="clear-modal" id="clearModal" role="dialog" aria-modal="true" aria-label="通關恭喜">
+    <div class="clear-card">
+      <div class="clear-badge">STAGE CLEAR!</div>
+      <img
+        src="portraits/game.png"
+        alt="遊戲館長芝芝"
+        class="clear-portrait"
+        onerror="this.style.display='none'"
+      />
+      <div class="clear-title" id="clearTitle">🎉 恭喜全破 3 關！</div>
+      <p class="clear-msg" id="clearMsg">
+        哇～太厲害了！芝芝把 5 枚金幣退給你喔！
+      </p>
+      <div class="clear-reward" id="clearReward">🪙 已退回 5 枚金幣</div>
+      <button class="cta-btn cta-primary" id="clearBackBtn" type="button">返回遊戲大廳</button>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -1045,16 +1142,16 @@
           updatePlayerHUD();
         }
 
-        stopActiveGame(); // 立即停住畫面避免多跑
-        showToast(`🎉 恭喜全破【${gameTitle}】3 關！拿回 ${PLAY_FEE} 枚金幣，即將返回大廳...`);
+        stopActiveGame();
         playTone(660, 0.12, 'triangle', 990);
 
-        setTimeout(() => {
-          backToLobby();
-          setHostSpeech(`哇～太厲害了！你居然全破【${gameTitle}】3 關，芝芝把 5 枚金幣退給你喔！`);
-        }, 1800);
+        document.getElementById('clearTitle').textContent = `🎉 恭喜全破【${gameTitle}】！`;
+        document.getElementById('clearMsg').textContent =
+          `哇～太厲害了！你居然一口氣通過【${gameTitle}】全部 3 關，芝芝把 ${PLAY_FEE} 枚金幣退給你喔！`;
+        document.getElementById('clearReward').textContent = `🪙 已退回 ${PLAY_FEE} 枚金幣`;
+        document.getElementById('clearModal').classList.add('active');
 
-        return true; // 代表已全破 3 關
+        return true;
       }
       return false;
     }
@@ -1173,6 +1270,10 @@
 
     document.getElementById('backToLobbyBtn').addEventListener('click', backToLobby);
     document.getElementById('overlayBackBtn').addEventListener('click', backToLobby);
+    document.getElementById('clearBackBtn').addEventListener('click', () => {
+      document.getElementById('clearModal').classList.remove('active');
+      backToLobby();
+    });
     document.getElementById('retryBtn').addEventListener('click', () => {
       const meta = GAME_CATALOG.find((g) => g.id === currentGameId);
       const title = meta ? meta.title : '小遊戲';
