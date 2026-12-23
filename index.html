@@ -899,10 +899,10 @@
   </div>
 
   <div id="minimap-panel" class="minimap-container" style="height: 135px;">
-    <svg class="minimap-svg" viewBox="-36 -30 62 58">
-      <polygon id="mini-social_studies" class="minimap-island minimap-open" 
-               points="-21.0,-15.59 -24.0,-10.39 -30.0,-10.39 -33.0,-15.59 -30.0,-20.78 -24.0,-20.78" 
-               onclick="focusOnIsland(ISLAND_CONFIG[9])" />
+    <svg class="minimap-svg" viewBox="-36 -30 68 58">
+      <polygon id="mini-minigame" class="minimap-island minimap-open" 
+               points="24.0,0 21.0,5.2 15.0,5.2 12.0,0 15.0,-5.2 21.0,-5.2" 
+               onclick="focusOnIsland(ISLAND_CONFIG[10])" />
       <polygon id="mini-wasteland_nw" class="minimap-island minimap-open" 
                points="-12.0,-10.39 -15.0,-5.2 -21.0,-5.2 -24.0,-10.39 -21.0,-15.59 -15.0,-15.59" 
                onclick="focusOnIsland(ISLAND_CONFIG[7])" />
@@ -1696,6 +1696,21 @@
       <iframe id="socialstudies-iframe" src="about:blank" style="flex: 1; width: 100%; height: 100%; border: none; border-radius: 10px; background: #ffffff;"></iframe>
     </div>
   </div>
+
+  <!-- 🎮 小遊戲島：趣味小遊戲子視窗 -->
+  <div id="modal-minigame" class="modal-overlay hidden" style="z-index: 300000; padding: 12px;">
+    <div class="modal-card" style="width: 95vw; max-width: 1120px; height: 88vh; max-height: 820px; display: flex; flex-direction: column; padding: 12px; background: #0f172a; border: 3px solid #38bdf8; overflow: hidden;">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1.5px solid rgba(56, 189, 248, 0.35);">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 1.35rem;">🎮</span>
+          <h2 style="color: #7dd3fc; font-size: 1.15rem; font-weight: 900;">小遊戲島・每次遊玩 5 枚金幣</h2>
+          <span id="minigame-coin-badge" style="font-size: 0.85rem; background: #f59e0b; color: #fff; padding: 3px 10px; border-radius: 12px; font-weight: 800;">🪙 0 枚</span>
+        </div>
+        <button type="button" class="drawer-close" style="background: #dc2626; color: #fff; font-weight: bold;" onclick="closeMiniGameModal()" title="離開小遊戲島">×</button>
+      </div>
+      <iframe id="minigame-iframe" src="about:blank" style="flex: 1; width: 100%; height: 100%; border: none; border-radius: 10px; background: #0f172a;"></iframe>
+    </div>
+  </div>
   
   <!-- 教師控制台彈窗 -->
   <div id="modal-teacher" class="modal-overlay hidden">
@@ -1872,7 +1887,8 @@
       { id: 'wasteland_s', title: '龜山探險島', subtitle: '龜山探險・擲骰子享受龜山秘境', color: 0x6D9B4C, pos: [0, 0, 9.0], radius: 4.8 },
       { id: 'wasteland_nw', title: '自然科學探索島', subtitle: '自然領域實驗觀察與手作紀錄', color: 0x6EE7B7, pos: [-15.6, 0, -9.0], radius: 4.8 },
       { id: 'wood_cabin', title: '森林小木屋', subtitle: '山林雜貨小屋', color: 0xC49566, pos: [-7.8, 0, -13.5], radius: 4.8 },
-      { id: 'social_studies', title: '社會研究島', subtitle: '人文地理、歷史文化與社區探索', color: 0xF59E0B, pos: [-23.4, 0, -13.5], radius: 4.8 }
+      { id: 'social_studies', title: '社會研究島', subtitle: '人文地理、歷史文化與社區探索', color: 0xF59E0B, pos: [-23.4, 0, -13.5], radius: 4.8 },
+      { id: 'minigame', title: '小遊戲島', subtitle: '每次 5 枚金幣・挑戰趣味小遊戲', color: 0x38BDF8, pos: [15.6, 0, 0], radius: 4.8 }
     ];
 
     // ==========================================
@@ -2977,6 +2993,11 @@ const islands = [
       if (socialElem) {
         const isSocialClosed = isNightClosed || isTournamentActive;
         socialElem.setAttribute('class', isSocialClosed ? 'minimap-island minimap-closed' : 'minimap-island minimap-open');
+      }
+      const gameElem = document.getElementById('mini-minigame');
+      if (gameElem) {
+        const isGameClosed = isNightClosed || isTournamentActive;
+        gameElem.setAttribute('class', isGameClosed ? 'minimap-island minimap-closed' : 'minimap-island minimap-open');
       }
       const cabinElem = document.getElementById('mini-wood_cabin');
       if (cabinElem) {
@@ -6623,6 +6644,51 @@ function createCivicsLandmark() {
 
       group.add(temple);
       registerObstacle('civics', 0, 0, 2.5);
+      return group;
+    }
+
+    function createMiniGameLandmark() {
+      const group = new THREE.Group();
+      const bodyMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x1E293B, roughness: 0.4 });
+      const accentMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x38BDF8, emissive: 0x0284C7, emissiveIntensity: 0.4 });
+      const screenMat = SharedPool.getMaterial('MeshBasicMaterial', { color: 0x7DD3FC });
+      const btnRedMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xEF4444 });
+      const btnYellowMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFACC15 });
+
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.3, 1.2), bodyMat);
+      base.position.y = 0.65;
+      base.castShadow = true;
+      group.add(base);
+
+      const upper = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 0.9), bodyMat);
+      upper.position.set(0, 1.85, -0.15);
+      upper.castShadow = true;
+      group.add(upper);
+
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.8), screenMat);
+      screen.position.set(0, 1.85, 0.31);
+      group.add(screen);
+
+      const marquee = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.32, 0.98), accentMat);
+      marquee.position.set(0, 2.55, -0.15);
+      group.add(marquee);
+
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.25, 6), btnYellowMat);
+      stick.position.set(-0.35, 1.4, 0.35);
+      group.add(stick);
+
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), btnRedMat);
+      ball.position.set(-0.35, 1.54, 0.35);
+      group.add(ball);
+
+      [0.2, 0.42].forEach((bx, i) => {
+        const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.05, 8), i === 0 ? btnRedMat : btnYellowMat);
+        btn.position.set(bx, 1.32, 0.35);
+        group.add(btn);
+      });
+
+      group.rotation.y = -0.55;
+      registerObstacle('minigame', 0, 0, 1.4);
       return group;
     }
 
@@ -13024,6 +13090,8 @@ function updateSantaSleighAnimation(time) {
         } else if (cfg.id === 'social_studies') {
           landmark = createWastelandLandmark(cfg.id);
           socialOriginalLandmark = landmark;
+          } else if (cfg.id === 'minigame') {
+          landmark = createMiniGameLandmark();
         } else if (cfg.id === 'wasteland_s') {
           landmark = createTurtleHillLandmark();
         } else if (cfg.id === 'wood_cabin') {
@@ -13120,7 +13188,11 @@ function updateSantaSleighAnimation(time) {
             { x:  2.8, z: -1.9, scale: 0.90 }, // 東北側（略高的大樹）
             { x: -2.4, z:  2.1, scale: 0.78 }, // 西南側（較矮的小樹）
             { x:  0.4, z: -3.3, scale: 0.85 }  // 正後方背景點綴
-          ]
+          ],
+          minigame: [
+            { x:  2.7, z: -1.8, scale: 0.86 },
+            { x: -2.4, z:  2.0, scale: 0.82 }
+          ],
         };
 
         const islandTrees = FIXED_ISLAND_TREES[cfg.id] || [];
@@ -15104,6 +15176,12 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         return;
       }
 
+      // 🎮 點擊「小遊戲島」開啟 game.html 子視窗
+      if (islandData.id === 'minigame') {
+        openMiniGameModal();
+        return;
+      }
+
       isFocusing = true;
 
       if (islandData.id === 'sport' || islandData.id === 'nature') {
@@ -15418,6 +15496,62 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       }
     }
 
+    // 🎮 開啟與關閉小遊戲島專屬視窗
+    function openMiniGameModal() {
+      if (!currentStudent || !currentStudent.seatNumber) {
+        alert('🎒 請先選擇你的座號身分登入後，再進入小遊戲島喔！');
+        return;
+      }
+
+      const isTournamentActive = bbState.isOpen || bbState.status === 'bracket_ready';
+      if (isTournamentActive) {
+        alert('⚔️ 目前為戰鬥陀螺大賽期間，小遊戲島暫停開放，請前往中央戰鬥陀螺島應援參賽！');
+        return;
+      }
+
+      const currentHour = new Date().getHours();
+      if (currentHour >= 22 || currentHour < 7) {
+        alert('🌙 夜間休息時間（22:00 - 07:00），小遊戲島已關閉，請明天 07:00 後再來玩！');
+        return;
+      }
+
+     
+      isMainLoopPaused = true;
+      if (controls) controls.enabled = false;
+      if (typeof closeDrawer === 'function') {
+        document.getElementById('side-drawer').classList.remove('open');
+      }
+
+      const badge = document.getElementById('minigame-coin-badge');
+      if (badge) badge.textContent = `🪙 ${currentStudentCoins || 0} 枚`;
+
+      const query = new URLSearchParams({
+        seat: String(currentStudent.seatNumber),
+        name: String(currentStudent.name || '小探險家'),
+        avatar: String(currentStudent.avatar || '🐺'),
+        coins: String(currentStudentCoins || 0)
+      });
+
+      const iframe = document.getElementById('minigame-iframe');
+      const modal = document.getElementById('modal-minigame');
+      iframe.src = `./game.html?${query.toString()}`;
+      modal.classList.remove('hidden');
+    }
+
+    function closeMiniGameModal() {
+      const modal = document.getElementById('modal-minigame');
+      const iframe = document.getElementById('minigame-iframe');
+      if (modal) modal.classList.add('hidden');
+      if (iframe) iframe.src = 'about:blank';
+
+      if (controls && !isRidingCart && !isRidingBoat && !isRidingBalloon && !isRidingSubmarine) {
+        controls.enabled = true;
+      }
+      if (typeof resumeMainLoopFn === 'function') {
+        resumeMainLoopFn();
+      }
+    }
+
     // 🐢 監聽來自 monopoly.html / shop.html / naturalscience.html 的即時同步訊息
     window.addEventListener('message', (event) => {
       if (event.origin !== window.location.origin && event.origin !== 'null') return;
@@ -15425,6 +15559,52 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       const { type, payload } = event.data || {};
       if (type === 'SHOP_CLOSE') {
         closeShopModal();
+        return;
+      }
+
+      // 🎮 監聽 game.html 關閉視窗
+      if (type === 'MINIGAME_CLOSE') {
+        closeMiniGameModal();
+        return;
+      }
+
+      // 🎮 監聽 game.html 請求「玩一次遊戲扣除 5 枚金幣」
+      if (type === 'MINIGAME_PLAY_FEE') {
+        const fee = 5;
+        if (!currentStudent || currentStudent.seatNumber === '訪客') {
+          if (event.source) event.source.postMessage({ type: 'MINIGAME_FEE_RESULT', ok: false, coins: 0, msg: '訪客無法扣幣遊玩' }, '*');
+          return;
+        }
+
+        if ((currentStudentCoins || 0) < fee || !db) {
+          if (event.source) event.source.postMessage({ type: 'MINIGAME_FEE_RESULT', ok: false, coins: currentStudentCoins || 0, msg: '金幣不足 5 枚！' }, '*');
+          return;
+        }
+
+        const walletRef = db.ref(`game_wallets/seat_${currentStudent.seatNumber}`);
+        walletRef.transaction(curr => {
+          const curVal = curr || 0;
+          if (curVal < fee) return; // 餘額不足中止交易
+          return curVal - fee;
+        }, (err, committed, snap) => {
+          const remain = snap ? (snap.val() || 0) : (currentStudentCoins || 0);
+          if (committed) {
+            currentStudentCoins = remain;
+            const badge = document.getElementById('minigame-coin-badge');
+            if (badge) badge.textContent = `🪙 ${remain} 枚`;
+
+            db.ref('game_coin_logs').push({
+              target: currentStudent.seatNumber,
+              amount: -fee,
+              reason: '[小遊戲島] 遊玩一次扣除 5 枚金幣',
+              timestamp: firebase.database.ServerValue.TIMESTAMP
+            });
+
+            if (event.source) event.source.postMessage({ type: 'MINIGAME_FEE_RESULT', ok: true, coins: remain }, '*');
+          } else {
+            if (event.source) event.source.postMessage({ type: 'MINIGAME_FEE_RESULT', ok: false, coins: remain, msg: '金幣不足 5 枚！' }, '*');
+          }
+        });
         return;
       }
 
