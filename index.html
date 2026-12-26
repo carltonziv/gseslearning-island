@@ -15608,7 +15608,8 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
       // 🎮 監聽 game.html 請求「通關/高分獎勵發放金幣」
       if (type === 'MINIGAME_REWARD_COINS') {
         const reward = Math.max(0, Math.floor(Number(payload?.amount || event.data?.amount) || 0));
-        const reason = (payload?.reason || event.data?.reason || '小遊戲獎勵').trim();
+        const gameTitle = (payload?.gameTitle || event.data?.gameTitle || '小遊戲').trim();
+        const reason = (payload?.reason || event.data?.reason || '過關獎勵').trim();
 
         if (reward <= 0) return;
 
@@ -15640,7 +15641,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
             db.ref('game_coin_logs').push({
               target: currentStudent.seatNumber,
               amount: reward,
-              reason: `[小遊戲島] ${reason}`,
+              reason: `[小遊戲島 - ${gameTitle}] ${reason}`,
               timestamp: firebase.database.ServerValue.TIMESTAMP
             });
 
