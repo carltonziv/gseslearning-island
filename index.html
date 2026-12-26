@@ -15527,6 +15527,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         name: String(currentStudent.name || '小探險家'),
         avatar: String(currentStudent.avatar || '🐺'),
         coins: String(currentStudentCoins || 0)
+        v: String(Date.now())
       });
 
       const iframe = document.getElementById('minigame-iframe');
