@@ -2215,7 +2215,10 @@ const ISLAND_AUDIO_MAP = {
       wood_cabin: new Audio('./sounds/wood.mp3')
     };
 
-    Object.values(ISLAND_AUDIO_MAP).forEach(audio => { audio.volume = 0.3; });
+    Object.values(ISLAND_AUDIO_MAP).forEach(audio => {
+      audio.preload = 'none';
+      audio.volume = 0.3;
+    });
     if (ISLAND_AUDIO_MAP.cart) { ISLAND_AUDIO_MAP.cart.loop = true; ISLAND_AUDIO_MAP.cart.volume = 0.3; }
     if (ISLAND_AUDIO_MAP.boat) { ISLAND_AUDIO_MAP.boat.loop = true; ISLAND_AUDIO_MAP.boat.volume = 0.3; }
     if (ISLAND_AUDIO_MAP.submarine) { ISLAND_AUDIO_MAP.submarine.loop = true; ISLAND_AUDIO_MAP.submarine.volume = 0.5; }
@@ -3479,9 +3482,7 @@ function showLiveBanner(text) {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            type: 'evaluate_monster_answer',
-            question: questionText,
-            studentAnswer: studentAns,
+            type: 'get_monster_question',
             seatNumber: currentStudent.seatNumber,
             studentName: `${currentStudent.avatar} ${currentStudent.name}`
           })
@@ -3530,12 +3531,11 @@ function showLiveBanner(text) {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            type: 'npc_chat',
-            npcId: activeNpcInfo.portraitKey,
-            npcName: activeNpcInfo.name,
-            npcRole: activeNpcInfo.role,
-            studentName: currentStudent?.name || '小探險家',
-            message: msg
+            type: 'evaluate_monster_answer',
+            question: questionText,
+            studentAnswer: studentAns,
+            seatNumber: currentStudent.seatNumber,
+            studentName: `${currentStudent.avatar} ${currentStudent.name}`
           })
         });
 
@@ -13107,10 +13107,7 @@ function updateSantaSleighAnimation(time) {
           createReadingLandmarkStages(group);
         }
 
-        if (cfg.id === 'sport') {
-          sportIslandGroup = group;
-          createSportLandmarkStages(group);
-        }
+       
 
         // ✅ 2. 掛載自然科學島五階段模型
         if (cfg.id === 'wasteland_nw') {
@@ -13302,7 +13299,7 @@ function updateSantaSleighAnimation(time) {
           role: cfgRole.role
         };
         person.traverse(c => { c.userData.npcInfo = villagerRole; });
-        person.traverse(c => { c.userData.npcInfo = villagerRole; });
+        
 
         
 
