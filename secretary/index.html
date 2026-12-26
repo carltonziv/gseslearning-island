@@ -372,10 +372,31 @@
           advice: "01/18–19 前先完成評語與教室清場，需要文字草稿可直接用評語／輔導紀錄技能處理。"
         }
       ],
-      calendarDrafts: [
-        { uid: "camp-buf-20270111", date: "2027-01-11", time: "", summary: "[緩衝3天] 共學露營名單與食材鎖版", allDay: true },
-        { uid: "camp-main-20270114", date: "2027-01-14", time: "13:00", summary: "新店童軍龜山營地共學露營（至1/15 LISA咖啡）", allDay: false }
+            calendarDrafts: [
+        {
+          uid: "camp-buf-20270111",
+          date: "2027-01-11",
+          endDate: "2027-01-11",
+          time: "",
+          endTime: "",
+          summary: "[緩衝3天] 共學露營名單與食材鎖版",
+          location: "龜山國小",
+          description: "確認名單、禁忌與兩位家長炊具分工",
+          allDay: true
+        },
+        {
+          uid: "camp-main-20270114",
+          date: "2027-01-14",
+          endDate: "2027-01-15",
+          time: "13:00",
+          endTime: "14:30",
+          summary: "新店童軍龜山營地共學露營（至1/15 LISA咖啡）",
+          location: "新店童軍龜山營地 / LISA咖啡",
+          description: "301 共學過夜露營，隔日午餐敘",
+          allDay: false
+        }
       ]
+
     };
 
     let state = loadState();
@@ -443,6 +464,15 @@
       `;
     }
 
+        function formatDraftMeta(d) {
+      const datePart = d.endDate && d.endDate !== d.date ? `${d.date} ～ ${d.endDate}` : d.date;
+      const timePart = d.allDay || !d.time ? "全天" : (d.endTime ? `${d.time}–${d.endTime}` : d.time);
+      const locPart = d.location ? `｜📍 ${d.location}` : "";
+      const descPart = d.description ? `｜${d.description}` : "";
+      return `${datePart} ${timePart}${locPart}${descPart}`;
+    }
+
+
     function render() {
       document.getElementById("headerMeta").textContent =
         `龜山國小 301・輔導室協作｜每日 07:00 自動更新（最後更新：${state.lastUpdated}）`;
@@ -466,15 +496,19 @@
         ? done.map(renderTaskCard).join("")
         : `<div class="task-meta">尚未勾選完成項目</div>`;
 
-      document.getElementById("draftCount").textContent = `${state.calendarDrafts.length} 筆待確認`;
+            document.getElementById("draftCount").textContent = `${state.calendarDrafts.length} 筆待確認`;
       document.getElementById("draftList").innerHTML = state.calendarDrafts.length
         ? state.calendarDrafts.map((d, i) => `
           <div class="draft-item">
-            <div><strong>${d.summary}</strong><div class="task-meta">${d.date} ${d.allDay ? "全天" : d.time}</div></div>
+            <div>
+              <strong>${d.summary}</strong>
+              <div class="task-meta">${formatDraftMeta(d)}</div>
+            </div>
             <button type="button" data-remove-draft="${i}" style="min-height:34px;padding:0 10px;font-size:0.82rem;">移除</button>
           </div>
         `).join("")
         : `<div class="task-meta">目前沒有待寫入的行事曆草稿</div>`;
+
 
       saveState();
     }
@@ -611,14 +645,15 @@
 
 
     // 2. 詢問授權並寫入 Google 行事曆
-    const authDialog = document.getElementById("authDialog");
+        const authDialog = document.getElementById("authDialog");
     document.getElementById("writeCalBtn").addEventListener("click", () => {
       if (!state.calendarDrafts.length) return showToast("沒有待寫入的行事曆草稿");
       document.getElementById("authPreviewList").innerHTML = state.calendarDrafts
-        .map(d => `<div style="margin-bottom:6px;">• <strong>${d.summary}</strong>（${d.date} ${d.allDay ? "全天" : d.time}）</div>`)
+        .map(d => `<div style="margin-bottom:8px;">• <strong>${d.summary}</strong><div class="task-meta">${formatDraftMeta(d)}</div></div>`)
         .join("");
       authDialog.showModal();
     });
+
 
     document.getElementById("cancelAuthBtn").addEventListener("click", () => authDialog.close());
 
