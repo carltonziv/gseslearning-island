@@ -487,9 +487,15 @@
       }
     }
 
-    function renderFeed() {
+        function renderFeed() {
       const dismissed = new Set(state.dismissedFeedIds || []);
-      const activeFeed = (state.schoolFeed || []).filter(item => !dismissed.has(item.id));
+      const activeFeed = (state.schoolFeed || [])
+        .filter(item => !dismissed.has(item.id))
+        .sort((a, b) => {
+          const da = `${a.date || ""} ${a.time || ""}`;
+          const db = `${b.date || ""} ${b.time || ""}`;
+          return da.localeCompare(db);
+        });
       document.getElementById("countFeed").textContent = activeFeed.length;
 
       const listEl = document.getElementById("feedList");
@@ -508,7 +514,7 @@
             <div class="task-meta">${item.date} ${item.time || ""}・${item.unit || "校務行事曆"}</div>
           </div>
           <div class="feed-actions">
-            <button type="button" class="btn-adopt" data-adopt-feed="${item.id}">納入完成事項</button>
+            <button type="button" class="btn-adopt" data-adopt-feed="${item.id}">納入待完成事項</button>
             <button type="button" class="btn-dismiss" data-dismiss-feed="${item.id}">移除（與我無關）</button>
           </div>
         </div>
@@ -524,7 +530,7 @@
 
     function render() {
       document.getElementById("headerMeta").textContent =
-        `龜山國小 301・輔導室協作｜每日 07:00 自動更新（最後更新：${state.lastUpdated}）`;
+        `龜山國小｜（最後更新：${state.lastUpdated}）`;
       document.getElementById("lastSyncText").textContent = `最後更新：${state.lastUpdated}`;
 
       const urgent = state.tasks.filter(t => !t.done && t.bucket === "urgent");
@@ -588,7 +594,7 @@
         return;
       }
 
-      const adoptBtn = e.target.closest("[data-adopt-feed]");
+            const adoptBtn = e.target.closest("[data-adopt-feed]");
       if (adoptBtn) {
         const feedItem = (state.schoolFeed || []).find(f => f.id === adoptBtn.dataset.adoptFeed);
         if (!feedItem) return;
@@ -598,17 +604,18 @@
           title: `${feedItem.date.slice(5)} ${feedItem.title}`,
           due: feedItem.date.slice(5),
           owner: feedItem.unit || "校務行事曆",
-          done: true,
-          risk: "由未來 2 週各單位行事項目直接納入完成事項。",
-          advice: "若仍需後續追蹤，可在已完成項目取消勾選移回待辦。"
+          done: false,
+          risk: "由未來 2 週各單位行事項目納入待辦。",
+          advice: "完成後勾選核取方塊，系統會自動移入已完成紀錄並同步後台。"
         };
         state.tasks.unshift(newTask);
         state.dismissedFeedIds = Array.from(new Set([...(state.dismissedFeedIds || []), feedItem.id]));
         render();
         postToSheet({ action: "addBatch", tasks: [newTask], drafts: [] });
-        showToast("已納入完成事項");
+        showToast("已納入待完成事項");
         return;
       }
+
 
       const dismissBtn = e.target.closest("[data-dismiss-feed]");
       if (dismissBtn) {
