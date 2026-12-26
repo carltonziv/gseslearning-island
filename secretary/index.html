@@ -69,7 +69,6 @@
       border-color: var(--ink-pinfire);
     }
 
-    /* 上端優先兩大區塊 */
     .priority-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -86,12 +85,14 @@
       border: 1px solid var(--border-timber);
       border-radius: var(--radius);
       padding: 16px;
+      margin-top: 18px;
     }
 
     .panel-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       padding-bottom: 10px;
       margin-bottom: 12px;
       border-bottom: 1px solid var(--border-timber);
@@ -105,6 +106,7 @@
       border-radius: 999px;
       color: #fff;
       font-weight: 600;
+      white-space: nowrap;
     }
     .b-urgent { background: var(--accent-clay); }
     .b-week { background: var(--accent-ochre); }
@@ -135,14 +137,40 @@
     .task-meta { font-size: 0.82rem; color: var(--ink-muted); margin-top: 3px; }
     .task-hint { font-size: 0.78rem; color: var(--accent-moss); margin-top: 4px; }
 
-    .task.done { opacity: 0.72; }
+    .task.done { opacity: 0.75; }
     .task.done .task-title { text-decoration: line-through; color: var(--ink-muted); }
 
-    /* 整合：貼上會議紀錄 / 擬補登行事曆 */
-    .meeting-section { margin-top: 18px; }
+    .expand-btn {
+      width: 100%;
+      justify-content: center;
+      min-height: 38px;
+      font-size: 0.88rem;
+      background: var(--surface-subtle);
+      margin-top: 4px;
+    }
+
+    /* 未來 2 週各單位行事項目 */
+    .feed-item {
+      background: #fff;
+      border: 1px solid var(--border-timber);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .feed-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .feed-actions button { min-height: 36px; padding: 0 11px; font-size: 0.84rem; }
+    .btn-adopt { background: var(--accent-moss); color: #fff; border-color: var(--accent-moss); }
+    .btn-dismiss { background: var(--surface-subtle); color: var(--ink-muted); }
+
     textarea.input-box {
       width: 100%;
-      min-height: 110px;
+      min-height: 100px;
       border-radius: 10px;
       border: 1px solid var(--border-timber);
       background: #fff;
@@ -174,7 +202,6 @@
       flex-wrap: wrap;
     }
 
-    /* 詳情彈窗（點擊事項後呈現風險與實用意見） */
     dialog {
       width: min(560px, 92vw);
       border: 1px solid var(--border-timber);
@@ -225,38 +252,52 @@
       </div>
     </header>
 
-    <!-- 置頂優先區塊 -->
+    <!-- 置頂優先區塊（預設各顯示 5 筆，其餘展開） -->
     <section class="priority-grid" aria-label="優先處理事項">
-      <div class="panel">
+      <div class="panel" style="margin-top:0;">
         <div class="panel-head">
           <h2>緊急確認事項</h2>
           <span class="badge b-urgent" id="countUrgent">0</span>
         </div>
         <div id="listUrgent"></div>
+        <button class="expand-btn" id="expandUrgentBtn" type="button" style="display:none;"></button>
       </div>
 
-      <div class="panel">
+      <div class="panel" style="margin-top:0;">
         <div class="panel-head">
           <h2>本週須完成事項</h2>
           <span class="badge b-week" id="countWeek">0</span>
         </div>
         <div id="listWeek"></div>
+        <button class="expand-btn" id="expandWeekBtn" type="button" style="display:none;"></button>
       </div>
     </section>
 
-    <!-- 整合：會議紀錄抽卡 + 擬補登行事曆（授權後直寫） -->
-    <section class="panel meeting-section">
+    <!-- 未來 2 週各單位行事項目 -->
+    <section class="panel" aria-label="未來 2 週各單位行事項目">
+      <div class="panel-head">
+        <h2>未來 2 週各單位行事項目（12/27–01/10）</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge b-week" id="countFeed">0</span>
+          <button id="toggleFeedBtn" type="button" style="min-height:34px;padding:0 10px;font-size:0.82rem;">展開全部</button>
+        </div>
+      </div>
+      <div id="feedList"></div>
+    </section>
+
+    <!-- 會議紀錄抽卡 / 擬補登行事曆 -->
+    <section class="panel">
       <div class="panel-head">
         <h2>貼上會議紀錄抽卡 ／ 擬補登行事曆</h2>
         <span class="badge b-done" id="draftCount">0 筆待確認</span>
       </div>
       <div class="task-meta">
-        每行一筆決議或行程，可帶日期（如 <code>1/11</code>、<code>1/14 13:00</code>）與優先級（<code>緊急</code> 或 <code>本週</code>）。點擊下方按鍵後會先跳出授權確認，同意才會寫入 Google 行事曆。
+        每行一筆決議或行程；抽出草稿後按「2. 詢問授權並寫入行事曆」，同意才會寫入主行事曆。
       </div>
       <textarea id="meetingInput" class="input-box" placeholder="範例：&#10;緊急 1/15 09:00 協調1月輔導會議撞期（請假或代理）&#10;本週 1/11 共學露營名單與食材鎖版（3天緩衝）"></textarea>
       <div class="action-row">
         <div class="task-meta" id="lastSyncText">尚未同步</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button id="parseBtn" type="button">1. 抽出待確認卡片</button>
           <button id="writeCalBtn" class="primary" type="button">2. 詢問授權並寫入行事曆</button>
         </div>
@@ -264,17 +305,17 @@
       <div class="draft-list" id="draftList"></div>
     </section>
 
-    <!-- 已完成區塊（自動同步後台紀錄） -->
-    <section class="panel" style="margin-top:18px;">
+    <!-- 已完成項目紀錄（預設顯示 5 筆，其餘展開） -->
+    <section class="panel">
       <div class="panel-head">
         <h2>已完成項目紀錄</h2>
         <span class="badge b-done" id="countDone">0</span>
       </div>
       <div id="listDone"></div>
+      <button class="expand-btn" id="expandDoneBtn" type="button" style="display:none;"></button>
     </section>
   </div>
 
-  <!-- 點擊事項後的風險與實用意見彈窗 -->
   <dialog id="detailDialog">
     <h3 id="detailTitle" style="margin:0 0 4px;">事項詳情</h3>
     <div id="detailMeta" class="task-meta"></div>
@@ -291,10 +332,9 @@
     </div>
   </dialog>
 
-  <!-- 寫入行事曆授權確認彈窗 -->
   <dialog id="authDialog">
     <h3 style="margin:0 0 6px;">確認授權寫入 Google 行事曆</h3>
-    <div class="task-meta">同意後將透過你的 Apps Script 把下列事項直接寫入主行事曆：</div>
+    <div class="task-meta">同意後將透過 Apps Script 把下列事項直接寫入主行事曆：</div>
     <div class="detail-box" id="authPreviewList"></div>
     <div class="dialog-actions">
       <button id="cancelAuthBtn" type="button">取消</button>
@@ -305,98 +345,54 @@
   <div class="toast" id="toast">已同步</div>
 
   <script>
-    const STORAGE_KEY = "secretary_dashboard_301_v2";
+    const STORAGE_KEY = "secretary_dashboard_301_v3";
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyfzxSc-yf8H5B2PqP4awd6t2DKgVA9BQOx9ynA9a1UveUBVr-8sce4P78yvig4abhabA/exec";
+    const MAX_VISIBLE = 5;
+
+    const expanded = {
+      urgent: false,
+      week: false,
+      done: false,
+      feed: false
+    };
 
     const DEFAULT_STATE = {
       lastUpdated: "預設資料（待每日 07:00 同步）",
+      dismissedFeedIds: [],
       tasks: [
         {
-          id: "t1",
-          bucket: "urgent",
-          title: "協調 01/15（五）09:00「1月輔導會議」撞期",
-          due: "本週內",
-          owner: "我／輔導室",
-          done: false,
-          risk: "共用行事曆顯示 01/15 09:00–10:00 有 1 月輔導會議，與新店童軍龜山營地共學露營直接重疊。",
-          advice: "本週先向輔導室確認當天請假、由組內代理，或提前調整會議時間。"
+          id: "t1", bucket: "urgent", title: "協調 01/15（五）09:00「1月輔導會議」撞期",
+          due: "本週內", owner: "導師／輔導室", done: false,
+          risk: "共用行事曆顯示 01/15 09:00–10:00 有 1 月輔導會議，與共學露營重疊。",
+          advice: "本週先向輔導室確認請假、組內代理或改期。"
         },
         {
-          id: "t2",
-          bucket: "urgent",
-          title: "01/11（一）共學露營名單、食材與炊具鎖版（3天緩衝）",
-          due: "01/11 前",
-          owner: "我／兩位家長",
-          done: false,
-          risk: "01/12–13 緊接期末評量與期末校務會議，開營前兩天幾乎沒有採買與聯繫餘裕。",
-          advice: "把名單、過敏禁忌、無營釘帳篷／加厚防潮墊提醒與兩位家長分工在 01/11 前全部定案。"
+          id: "t2", bucket: "urgent", title: "01/11（一）共學露營名單、食材與炊具鎖版（3天緩衝）",
+          due: "01/11 前", owner: "導師／兩位家長", done: false,
+          risk: "01/12–13 接期末評量與校務會議，前置時間極緊。",
+          advice: "01/11 前完成名單、禁忌、無營釘帳篷與防潮墊提醒。"
         },
         {
-          id: "t3",
-          bucket: "urgent",
-          title: "確認 LISA 咖啡訂位（01/15 約 13:00）與無酒精飲品",
-          due: "01/05 前",
-          owner: "我",
-          done: false,
-          risk: "撤營若拖延會壓縮餐敘時間，且須事先確認團體座位數與飲品選項。",
-          advice: "設 12:15 強制收尾提醒並指定分組裝車負責人；訂位時一併確認無酒精飲品。"
-        },
-        {
-          id: "t4",
-          bucket: "week",
-          title: "12/30（三）前發出元旦連假前確認訊息",
-          due: "12/30",
-          owner: "301 群組",
-          done: false,
-          risk: "01/01 為元旦假期，家長回覆容易放慢或訊息沉底。",
-          advice: "在 12/30（三）下班前送出名單與炊具確認訊息，並留意同日校內「創課手作 DIY」。"
-        },
-        {
-          id: "t5",
-          bucket: "week",
-          title: "確認 01/05（二）下午雲水書車與心理師督導會議出席分流",
-          due: "01/04 前",
-          owner: "我",
-          done: false,
-          risk: "雲水書車（13:00–15:40）與心理師督導會議（13:30–15:30）時段重疊。",
-          advice: "提前確認自己出席哪一場，若需兼顧則先安排代理窗口。"
-        },
-        {
-          id: "t6",
-          bucket: "week",
-          title: "301 期末評語／親師紀錄分流處理",
-          due: "本週",
-          owner: "我",
-          done: false,
-          risk: "01/20–22 連續休業式、大成國小研習與深坑國小工作坊，壓縮期末收尾時間。",
-          advice: "01/18–19 前先完成評語與教室清場，需要文字草稿可直接用評語／輔導紀錄技能處理。"
+          id: "t3", bucket: "week", title: "12/30（三）前發出元旦連假前確認訊息",
+          due: "12/30", owner: "301 群組", done: false,
+          risk: "連假前訊息容易沉底。",
+          advice: "12/30 下班前送出確認通知。"
         }
       ],
-            calendarDrafts: [
+      calendarDrafts: [
         {
-          uid: "camp-buf-20270111",
-          date: "2027-01-11",
-          endDate: "2027-01-11",
-          time: "",
-          endTime: "",
-          summary: "[緩衝3天] 共學露營名單與食材鎖版",
-          location: "龜山國小",
-          description: "確認名單、禁忌與兩位家長炊具分工",
-          allDay: true
-        },
-        {
-          uid: "camp-main-20270114",
-          date: "2027-01-14",
-          endDate: "2027-01-15",
-          time: "13:00",
-          endTime: "14:30",
-          summary: "新店童軍龜山營地共學露營（至1/15 LISA咖啡）",
-          location: "新店童軍龜山營地 / LISA咖啡",
-          description: "301 共學過夜露營，隔日午餐敘",
-          allDay: false
+          uid: "camp-buf-20270111", date: "2027-01-11", endDate: "2027-01-11",
+          time: "", endTime: "", summary: "[緩衝3天] 共學露營名單與食材鎖版",
+          location: "龜山國小", description: "確認名單、禁忌與炊具分工", allDay: true
         }
+      ],
+      schoolFeed: [
+        { id: "f_1230_diy", date: "2026-12-30", time: "全天", unit: "龜山國小共用", title: "創課手作DIY-邱文仕老師" },
+        { id: "f_0105_book", date: "2027-01-05", time: "13:00–15:40", unit: "龜山國小共用", title: "雲水書車-4" },
+        { id: "f_0105_psy", date: "2027-01-05", time: "13:30–15:30", unit: "輔導室／共用", title: "東區學校心理師督導會議(會議室)" },
+        { id: "f_0106_mix", date: "2027-01-06", time: "全天", unit: "龜山國小共用", title: "教師混齡共備" },
+        { id: "f_0106_area", date: "2027-01-06", time: "全天", unit: "龜山國小共用", title: "115學年度第1學期領域會議-4" }
       ]
-
     };
 
     let state = loadState();
@@ -419,6 +415,14 @@
       el.textContent = msg;
       el.classList.add("show");
       setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function formatDraftMeta(d) {
+      const datePart = d.endDate && d.endDate !== d.date ? `${d.date} ～ ${d.endDate}` : d.date;
+      const timePart = d.allDay || !d.time ? "全天" : (d.endTime ? `${d.time}–${d.endTime}` : d.time);
+      const locPart = d.location ? `｜📍 ${d.location}` : "";
+      const descPart = d.description ? `｜${d.description}` : "";
+      return `${datePart} ${timePart}${locPart}${descPart}`;
     }
 
     async function syncFromSheet() {
@@ -457,21 +461,66 @@
           <input type="checkbox" data-id="${t.id}" ${t.done ? "checked" : ""} aria-label="標記完成：${t.title}" />
           <div class="task-body" data-detail-id="${t.id}">
             <div class="task-title">${t.title}</div>
-            <div class="task-meta">期限：${t.due || "待確認"}・${t.owner || "我"}</div>
+            <div class="task-meta">期限：${t.due || "待確認"}・${t.owner || "導師"}</div>
             <div class="task-hint">點擊查看風險與實用意見 →</div>
           </div>
         </div>
       `;
     }
 
-        function formatDraftMeta(d) {
-      const datePart = d.endDate && d.endDate !== d.date ? `${d.date} ～ ${d.endDate}` : d.date;
-      const timePart = d.allDay || !d.time ? "全天" : (d.endTime ? `${d.time}–${d.endTime}` : d.time);
-      const locPart = d.location ? `｜📍 ${d.location}` : "";
-      const descPart = d.description ? `｜${d.description}` : "";
-      return `${datePart} ${timePart}${locPart}${descPart}`;
+    function renderCappedList(containerId, btnId, key, items, emptyText) {
+      const container = document.getElementById(containerId);
+      const btn = document.getElementById(btnId);
+      if (!items.length) {
+        container.innerHTML = `<div class="task-meta">${emptyText}</div>`;
+        btn.style.display = "none";
+        return;
+      }
+      const isExp = expanded[key];
+      const shown = isExp ? items : items.slice(0, MAX_VISIBLE);
+      container.innerHTML = shown.map(renderTaskCard).join("");
+      if (items.length > MAX_VISIBLE) {
+        btn.style.display = "inline-flex";
+        btn.textContent = isExp ? "收合，僅顯示 5 筆" : `展開其餘 ${items.length - MAX_VISIBLE} 筆`;
+      } else {
+        btn.style.display = "none";
+      }
     }
 
+    function renderFeed() {
+      const dismissed = new Set(state.dismissedFeedIds || []);
+      const activeFeed = (state.schoolFeed || []).filter(item => !dismissed.has(item.id));
+      document.getElementById("countFeed").textContent = activeFeed.length;
+
+      const listEl = document.getElementById("feedList");
+      const toggleBtn = document.getElementById("toggleFeedBtn");
+      if (!activeFeed.length) {
+        listEl.innerHTML = `<div class="task-meta">未來 2 週沒有待處理的各單位行事項目</div>`;
+        toggleBtn.style.display = "none";
+        return;
+      }
+
+      const shown = expanded.feed ? activeFeed : activeFeed.slice(0, MAX_VISIBLE);
+      listEl.innerHTML = shown.map(item => `
+        <div class="feed-item">
+          <div>
+            <strong>${item.title}</strong>
+            <div class="task-meta">${item.date} ${item.time || ""}・${item.unit || "校務行事曆"}</div>
+          </div>
+          <div class="feed-actions">
+            <button type="button" class="btn-adopt" data-adopt-feed="${item.id}">納入完成事項</button>
+            <button type="button" class="btn-dismiss" data-dismiss-feed="${item.id}">移除（與我無關）</button>
+          </div>
+        </div>
+      `).join("");
+
+      if (activeFeed.length > MAX_VISIBLE) {
+        toggleBtn.style.display = "inline-flex";
+        toggleBtn.textContent = expanded.feed ? "收合" : `展開全部（${activeFeed.length}）`;
+      } else {
+        toggleBtn.style.display = "none";
+      }
+    }
 
     function render() {
       document.getElementById("headerMeta").textContent =
@@ -486,17 +535,12 @@
       document.getElementById("countWeek").textContent = week.length;
       document.getElementById("countDone").textContent = done.length;
 
-      document.getElementById("listUrgent").innerHTML = urgent.length
-        ? urgent.map(renderTaskCard).join("")
-        : `<div class="task-meta">目前無緊急確認事項</div>`;
-      document.getElementById("listWeek").innerHTML = week.length
-        ? week.map(renderTaskCard).join("")
-        : `<div class="task-meta">目前無本週待辦事項</div>`;
-      document.getElementById("listDone").innerHTML = done.length
-        ? done.map(renderTaskCard).join("")
-        : `<div class="task-meta">尚未勾選完成項目</div>`;
+      renderCappedList("listUrgent", "expandUrgentBtn", "urgent", urgent, "目前無緊急確認事項");
+      renderCappedList("listWeek", "expandWeekBtn", "week", week, "目前無本週待辦事項");
+      renderCappedList("listDone", "expandDoneBtn", "done", done, "尚未勾選完成項目");
+      renderFeed();
 
-            document.getElementById("draftCount").textContent = `${state.calendarDrafts.length} 筆待確認`;
+      document.getElementById("draftCount").textContent = `${state.calendarDrafts.length} 筆待確認`;
       document.getElementById("draftList").innerHTML = state.calendarDrafts.length
         ? state.calendarDrafts.map((d, i) => `
           <div class="draft-item">
@@ -509,11 +553,14 @@
         `).join("")
         : `<div class="task-meta">目前沒有待寫入的行事曆草稿</div>`;
 
-
       saveState();
     }
 
-    // 勾選完成 -> 自動同步後台
+    document.getElementById("expandUrgentBtn").addEventListener("click", () => { expanded.urgent = !expanded.urgent; render(); });
+    document.getElementById("expandWeekBtn").addEventListener("click", () => { expanded.week = !expanded.week; render(); });
+    document.getElementById("expandDoneBtn").addEventListener("click", () => { expanded.done = !expanded.done; render(); });
+    document.getElementById("toggleFeedBtn").addEventListener("click", () => { expanded.feed = !expanded.feed; render(); });
+
     document.addEventListener("change", (e) => {
       if (e.target.matches('input[type="checkbox"][data-id]')) {
         const id = e.target.dataset.id;
@@ -527,125 +574,152 @@
       }
     });
 
-    // 點擊事項 -> 開啟風險與實用意見彈窗
     const detailDialog = document.getElementById("detailDialog");
-    document.addEventListener("click", (e) => {
+    document.addEventListener("click", async (e) => {
       const body = e.target.closest("[data-detail-id]");
       if (body) {
         const task = state.tasks.find(t => t.id === body.dataset.detailId);
         if (!task) return;
         document.getElementById("detailTitle").textContent = task.title;
-        document.getElementById("detailMeta").textContent = `期限：${task.due || "待確認"}・負責人：${task.owner || "我"}`;
-        document.getElementById("detailRisk").textContent = task.risk || "目前無特別標註風險，建議照期程檢核即可。";
-        document.getElementById("detailAdvice").textContent = task.advice || "建議提前至少 3 天完成內部確認與資料備份。";
+        document.getElementById("detailMeta").textContent = `期限：${task.due || "待確認"}・負責人：${task.owner || "導師"}`;
+        document.getElementById("detailRisk").textContent = task.risk || "目前無特別標註風險。";
+        document.getElementById("detailAdvice").textContent = task.advice || "建議提前至少 3 天完成內部確認。";
         detailDialog.showModal();
+        return;
       }
 
-      const rmBtn = e.target.closest("[data-remove-draft]");
-      if (rmBtn) {
-        state.calendarDrafts.splice(Number(rmBtn.dataset.removeDraft), 1);
+      const adoptBtn = e.target.closest("[data-adopt-feed]");
+      if (adoptBtn) {
+        const feedItem = (state.schoolFeed || []).find(f => f.id === adoptBtn.dataset.adoptFeed);
+        if (!feedItem) return;
+        const newTask = {
+          id: "feed_" + feedItem.id,
+          bucket: "week",
+          title: `${feedItem.date.slice(5)} ${feedItem.title}`,
+          due: feedItem.date.slice(5),
+          owner: feedItem.unit || "校務行事曆",
+          done: true,
+          risk: "由未來 2 週各單位行事項目直接納入完成事項。",
+          advice: "若仍需後續追蹤，可在已完成項目取消勾選移回待辦。"
+        };
+        state.tasks.unshift(newTask);
+        state.dismissedFeedIds = Array.from(new Set([...(state.dismissedFeedIds || []), feedItem.id]));
+        render();
+        postToSheet({ action: "addBatch", tasks: [newTask], drafts: [] });
+        showToast("已納入完成事項");
+        return;
+      }
+
+      const dismissBtn = e.target.closest("[data-dismiss-feed]");
+      if (dismissBtn) {
+        const id = dismissBtn.dataset.dismissFeed;
+        state.dismissedFeedIds = Array.from(new Set([...(state.dismissedFeedIds || []), id]));
+        render();
+        showToast("已移除（標記與我無關）");
+        return;
+      }
+
+      const rmDraft = e.target.closest("[data-remove-draft]");
+      if (rmDraft) {
+        state.calendarDrafts.splice(Number(rmDraft.dataset.removeDraft), 1);
         render();
       }
     });
     document.getElementById("closeDetailBtn").addEventListener("click", () => detailDialog.close());
 
-    // 1. 抽出會議紀錄卡片
     document.getElementById("parseBtn").addEventListener("click", async () => {
-  const rawText = document.getElementById("meetingInput").value.trim();
-  if (!rawText) return showToast("請先貼上會議紀錄文字");
+      const rawText = document.getElementById("meetingInput").value.trim();
+      if (!rawText) return showToast("請先貼上會議紀錄文字");
 
-  showToast("AI 正在語意解析中…");
-  const aiRes = await postToSheet({
-    action: "parseMeeting",
-    text: rawText,
-    refDate: new Date().toISOString().slice(0, 10)
-  });
+      showToast("AI 正在語意解析中…");
+      const aiRes = await postToSheet({
+        action: "parseMeeting",
+        text: rawText,
+        refDate: new Date().toISOString().slice(0, 10)
+      });
 
-  const newTasks = [];
-  const newDrafts = [];
+      const newTasks = [];
+      const newDrafts = [];
 
-  if (aiRes?.ok && Array.isArray(aiRes.items) && aiRes.items.length) {
-    aiRes.items.forEach((item, idx) => {
-      const taskObj = {
-        id: "ai_" + Date.now() + "_" + idx,
-        bucket: item.bucket === "urgent" ? "urgent" : "week",
-        title: item.title || item.calendar?.summary || rawText,
-        due: item.due || item.calendar?.date || "待確認",
-        owner: item.owner || "會議抽卡",
-        done: false,
-        risk: item.risk || "由 AI 萃取，請核對時間與共用行事曆是否衝突。",
-        advice: item.advice || "重要事項建議提前至少 3 天完成內部鎖版。"
-      };
-      state.tasks.unshift(taskObj);
-      newTasks.push(taskObj);
+      if (aiRes?.ok && Array.isArray(aiRes.items) && aiRes.items.length) {
+        aiRes.items.forEach((item, idx) => {
+          const taskObj = {
+            id: "ai_" + Date.now() + "_" + idx,
+            bucket: item.bucket === "urgent" ? "urgent" : "week",
+            title: item.title || item.calendar?.summary || rawText,
+            due: item.due || item.calendar?.date || "待確認",
+            owner: item.owner || "會議抽卡",
+            done: false,
+            risk: item.risk || "由 AI 萃取，請核對時間與共用行事曆是否衝突。",
+            advice: item.advice || "重要事項建議提前至少 3 天完成內部鎖版。"
+          };
+          state.tasks.unshift(taskObj);
+          newTasks.push(taskObj);
 
-      const cal = item.calendar || {};
-      if (item.shouldWriteCalendar && cal.date && cal.summary) {
-        const draftObj = {
-          uid: `ai-${Date.now()}-${idx}`,
-          date: cal.date,
-          endDate: cal.endDate || cal.date,
-          time: cal.time || "",
-          endTime: cal.endTime || "",
-          location: cal.location || "",
-          description: cal.description || "",
-          summary: cal.summary,
-          allDay: Boolean(cal.allDay || !cal.time)
-        };
-        state.calendarDrafts.push(draftObj);
-        newDrafts.push(draftObj);
+          const cal = item.calendar || {};
+          if (item.shouldWriteCalendar && cal.date && cal.summary) {
+            const draftObj = {
+              uid: `ai-${Date.now()}-${idx}`,
+              date: cal.date,
+              endDate: cal.endDate || cal.date,
+              time: cal.time || "",
+              endTime: cal.endTime || "",
+              location: cal.location || "",
+              description: cal.description || "",
+              summary: cal.summary,
+              allDay: Boolean(cal.allDay || !cal.time)
+            };
+            state.calendarDrafts.push(draftObj);
+            newDrafts.push(draftObj);
+          }
+        });
+      } else {
+        const lines = rawText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        lines.forEach((line, idx) => {
+          const isUrgent = /緊急|撞期|P0/i.test(line);
+          const cleanTitle = line.replace(/^(緊急|本週|P0|P1|P2)\s*/i, "").trim();
+          const dateMatch = cleanTitle.match(/(\d{1,2})\/(\d{1,2})/);
+          const timeMatch = cleanTitle.match(/(\d{1,2}:\d{2})/);
+          const taskObj = {
+            id: "m_" + Date.now() + "_" + idx,
+            bucket: isUrgent ? "urgent" : "week",
+            title: cleanTitle || line,
+            due: dateMatch ? `${dateMatch[1]}/${dateMatch[2]}` : "待確認",
+            owner: "會議抽卡",
+            done: false,
+            risk: "保底解析，建議核對時間與共用行事曆。",
+            advice: "重要事項建議提前至少 3 天完成內部鎖版。"
+          };
+          state.tasks.unshift(taskObj);
+          newTasks.push(taskObj);
+          if (dateMatch) {
+            const mm = dateMatch[1].padStart(2, "0");
+            const dd = dateMatch[2].padStart(2, "0");
+            const year = Number(mm) === 12 ? "2026" : "2027";
+            const draftObj = {
+              uid: `meet-${year}${mm}${dd}-${Date.now()}-${idx}`,
+              date: `${year}-${mm}-${dd}`,
+              endDate: `${year}-${mm}-${dd}`,
+              time: timeMatch ? timeMatch[1] : "",
+              endTime: "",
+              location: "",
+              description: "",
+              summary: cleanTitle,
+              allDay: !timeMatch
+            };
+            state.calendarDrafts.push(draftObj);
+            newDrafts.push(draftObj);
+          }
+        });
       }
+
+      document.getElementById("meetingInput").value = "";
+      render();
+      postToSheet({ action: "addBatch", tasks: newTasks, drafts: newDrafts });
+      showToast(`已整理 ${newTasks.length} 筆事項、${newDrafts.length} 筆草稿`);
     });
-  } else {
-    // 後端未設定 Key 或離線時的保底規則
-    const lines = rawText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    lines.forEach((line, idx) => {
-      const isUrgent = /緊急|撞期|P0/i.test(line);
-      const cleanTitle = line.replace(/^(緊急|本週|P0|P1|P2)\s*/i, "").trim();
-      const dateMatch = cleanTitle.match(/(\d{1,2})\/(\d{1,2})/);
-      const timeMatch = cleanTitle.match(/(\d{1,2}:\d{2})/);
-      const taskObj = {
-        id: "m_" + Date.now() + "_" + idx,
-        bucket: isUrgent ? "urgent" : "week",
-        title: cleanTitle || line,
-        due: dateMatch ? `${dateMatch[1]}/${dateMatch[2]}` : "待確認",
-        owner: "會議抽卡",
-        done: false,
-        risk: "離線保底解析，建議核對時間與共用行事曆。",
-        advice: "重要事項建議提前至少 3 天完成內部鎖版。"
-      };
-      state.tasks.unshift(taskObj);
-      newTasks.push(taskObj);
-      if (dateMatch) {
-        const mm = dateMatch[1].padStart(2, "0");
-        const dd = dateMatch[2].padStart(2, "0");
-        const year = Number(mm) === 12 ? "2026" : "2027";
-        const draftObj = {
-          uid: `meet-${year}${mm}${dd}-${Date.now()}-${idx}`,
-          date: `${year}-${mm}-${dd}`,
-          endDate: `${year}-${mm}-${dd}`,
-          time: timeMatch ? timeMatch[1] : "",
-          endTime: "",
-          location: "",
-          description: "",
-          summary: cleanTitle,
-          allDay: !timeMatch
-        };
-        state.calendarDrafts.push(draftObj);
-        newDrafts.push(draftObj);
-      }
-    });
-  }
 
-  document.getElementById("meetingInput").value = "";
-  render();
-  postToSheet({ action: "addBatch", tasks: newTasks, drafts: newDrafts });
-  showToast(`已整理 ${newTasks.length} 筆事項、${newDrafts.length} 筆行事曆草稿`);
-});
-
-
-    // 2. 詢問授權並寫入 Google 行事曆
-        const authDialog = document.getElementById("authDialog");
+    const authDialog = document.getElementById("authDialog");
     document.getElementById("writeCalBtn").addEventListener("click", () => {
       if (!state.calendarDrafts.length) return showToast("沒有待寫入的行事曆草稿");
       document.getElementById("authPreviewList").innerHTML = state.calendarDrafts
@@ -653,7 +727,6 @@
         .join("");
       authDialog.showModal();
     });
-
 
     document.getElementById("cancelAuthBtn").addEventListener("click", () => authDialog.close());
 
