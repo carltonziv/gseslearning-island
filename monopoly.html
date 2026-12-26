@@ -2005,7 +2005,7 @@
         HUD.update();
       },
       closeAndReturn() {
-        Engine.stopLoop();
+        Engine.dispose();
         MultiplayerManager.leaveRoomCleanly();
         const finalRemainingCoins = Math.max(0, Math.floor(GameState.coins));
         const ownedNames = GameState.ownedTileIds.map(id => BOARD_TILES[id].name);
@@ -3637,31 +3637,6 @@
             }
           }
 
-          if (!isMyIdleTurn) {
-            btnText = '需在甩骰前使用';
-          } else if (item.id === 'FREEZE_STONE') {
-            const otherPlayers = GameState.players.filter(p => p.uid !== GameState.uid);
-            if (otherPlayers.length === 0) {
-              canUse = false;
-              btnText = '無其他玩家';
-            }
-          } else if (item.id === 'INVISIBILITY_TALISMAN') {
-            if (GameState.isInvisible) {
-              canUse = false;
-              btnText = '已處於隱身中';
-            }
-          } else if (item.id === 'LAND_EXPROPRIATION') {
-            const isForeignOwned =
-              currentTile &&
-              currentTile.type === 'PROPERTY' &&
-              Boolean(currentTile.ownerUid) &&
-              currentTile.ownerUid !== GameState.uid;
-            if (!isForeignOwned) {
-              canUse = false;
-              btnText = '無主地/非他地不可用';
-            }
-          }
-
           useBtn.disabled = !canUse;
           useBtn.textContent = btnText;
           useBtn.onclick = () => {
@@ -4293,6 +4268,7 @@
       camera: { x: 0, y: 0, scale: 1, minScale: 0.36, maxScale: 2.2, autoFollow: true },
       pointer: { isDragging: false, lastX: 0, lastY: 0, pinchDist: 0 },
       voxelCache: {},
+      dynamicTiles: [],
       
       bakedStaticCanvas: null,
       bakedTerritoryCanvas: null,
@@ -4308,12 +4284,46 @@
       init() {
         this.ctx = this.canvas.getContext('2d');
         this.initAtmosphereParticles();
+        this.initDynamicTiles();
         this.bindEvents();
         this.observeResize();
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) this.stopLoop();
           else if (GameState.phase !== 'LOBBY' && !GameState.isClosed) this.startLoop();
         });
+      },
+
+      initDynamicTiles() {
+        this.dynamicTiles = BOARD_TILES
+          .filter(t => t.type === 'FATE' || t.type === 'CHANCE' || t.type === 'ITEM')
+          .map(t => ({
+            tile: t,
+            sprite: this.getTileVoxelSprite(t)
+          }));
+      },
+
+      dispose() {
+        this.stopLoop();
+        if (this.bakedStaticCanvas && this.bakedStaticCanvas.canvas) {
+          this.bakedStaticCanvas.canvas.width = 0;
+          this.bakedStaticCanvas.canvas.height = 0;
+          this.bakedStaticCanvas = null;
+        }
+        if (this.bakedTerritoryCanvas && this.bakedTerritoryCanvas.canvas) {
+          this.bakedTerritoryCanvas.canvas.width = 0;
+          this.bakedTerritoryCanvas.canvas.height = 0;
+          this.bakedTerritoryCanvas = null;
+        }
+        Object.values(this.voxelCache).forEach(entry => {
+          if (entry && entry.canvas) {
+            entry.canvas.width = 0;
+            entry.canvas.height = 0;
+          }
+        });
+        this.voxelCache = {};
+        this.dynamicTiles = [];
+        this.tilePawnsMap = null;
+        this.stationaryTileSet = null;
       },
 
       initAtmosphereParticles() {
@@ -4812,522 +4822,3 @@
         if (this.bakedStaticCanvas) return this.bakedStaticCanvas;
 
         const offCvs = document.createElement('canvas');
-        offCvs.width = 1320;
-        offCvs.height = 760;
-        const octx = offCvs.getContext('2d');
-        const offsetX = 580;
-        const offsetY = 100;
-
-        octx.save();
-        octx.translate(offsetX, offsetY);
-        this.drawBoardGroundShadow(octx);
-
-        const N = ISO_CONFIG.GRID_SIZE;
-        const groundDecorSet = new Set([
-          'decor_house_blue', 'decor_house_orange', 'decor_house_red',
-          'farm_plot_veg', 'farm_plot_sprout',
-          'rock_plant_moss', 'rock_plant_mushroom', 'rock_plant_flower'
-        ]);
-
-        for (let sum = 0; sum <= (N - 1) * 2; sum++) {
-          for (let gx = 0; gx < N; gx++) {
-            const gy = sum - gx;
-            if (gy < 0 || gy >= N) continue;
-            const cell = WORLD_MAP[gx][gy];
-            const { sx, sy } = this.gridToIso(gx, gy);
-            if (cell.terrain === 'road' && cell.roadTile) {
-              const pathSprite = this.getStackedPathSprite(cell.roadTile);
-              if (pathSprite) octx.drawImage(pathSprite.canvas, sx - pathSprite.anchorX, sy - pathSprite.anchorY);
-              this.drawIsoDiamond(octx, sx, sy - 24, 0.97, 'rgba(62, 34, 12, 0.65)', 1.5, null);
-            } else {
-              const terrainSprite = this.getStackedTerrainTile(cell.terrain);
-              if (terrainSprite) octx.drawImage(terrainSprite.canvas, sx - terrainSprite.anchorX, sy - terrainSprite.anchorY);
-            }
-          }
-        }
-
-        for (let sum = 0; sum <= (N - 1) * 2; sum++) {
-          for (let gx = 0; gx < N; gx++) {
-            const gy = sum - gx;
-            if (gy < 0 || gy >= N) continue;
-            const cell = WORLD_MAP[gx][gy];
-            const { sx, sy } = this.gridToIso(gx, gy);
-
-            if (cell.terrain === 'road' && cell.roadTile) {
-              const tile = cell.roadTile;
-              if (tile.type === 'START' || tile.pixelType === 'bridge' || tile.pixelType === 'river') {
-                const voxelObj = this.getTileVoxelSprite(tile);
-                if (voxelObj) {
-                  this.drawDioramaShadow(octx, sx, sy - 24, 18, 9);
-                  octx.drawImage(voxelObj.canvas, sx - voxelObj.anchorX, sy - 37 - voxelObj.anchorY);
-                }
-              }
-            } else if (cell.prop) {
-              const propSprite = this.getStackedPropSprite(cell.prop);
-              const liftOffset = groundDecorSet.has(cell.prop) ? 18 : 4;
-              if (propSprite) {
-                if (cell.prop.startsWith('decor_house') || cell.prop.startsWith('tree_')) {
-                  this.drawDioramaShadow(octx, sx, sy - 22, 22, 11);
-                }
-                octx.drawImage(propSprite.canvas, sx - propSprite.anchorX, sy - liftOffset - propSprite.anchorY);
-              }
-            }
-          }
-        }
-
-        const isl = this.gridToIso(REFLECTION_ISLAND.gx, REFLECTION_ISLAND.gy);
-        const islTopY = isl.sy - 24;
-        octx.save();
-        octx.beginPath();
-        octx.ellipse(isl.sx, isl.sy + 22, 62, 34, 0, 0, Math.PI * 2);
-        octx.fillStyle = 'rgba(6, 12, 20, 0.55)';
-        octx.fill();
-        octx.restore();
-
-        const islandSprite = this.getStackedReflectionIslandSprite();
-        if (islandSprite) octx.drawImage(islandSprite.canvas, isl.sx - islandSprite.anchorX, isl.sy - islandSprite.anchorY);
-        this.drawIsoDiamond(octx, isl.sx, islTopY, 0.94, 'rgba(239, 83, 80, 0.85)', 2.2, 'rgba(183, 28, 28, 0.14)');
-
-        const postSprite = this.getStackedPropSprite('reflection_post');
-        if (postSprite) octx.drawImage(postSprite.canvas, isl.sx - 24 - postSprite.anchorX, islTopY - 10 - postSprite.anchorY);
-
-        octx.save();
-        octx.translate(isl.sx, islTopY + 12);
-        octx.fillStyle = 'rgba(127, 20, 20, 0.92)';
-        octx.beginPath(); octx.roundRect(-30, -10, 60, 20, 6); octx.fill();
-        octx.strokeStyle = '#ef9a9a'; octx.lineWidth = 1.2; octx.stroke();
-        octx.fillStyle = '#ffebee'; octx.font = 'bold 9.5px sans-serif'; octx.textAlign = 'center'; octx.textBaseline = 'middle';
-        octx.fillText('🏝️反省孤島', 0, 0);
-        octx.restore();
-
-        octx.restore();
-        this.bakedStaticCanvas = { canvas: offCvs, offsetX, offsetY };
-        return this.bakedStaticCanvas;
-      },
-
-      getBakedTerritoryLayer() {
-        if (this.bakedTerritoryCanvas && !this.isTerritoryDirty) {
-          return this.bakedTerritoryCanvas;
-        }
-
-        if (!this.bakedTerritoryCanvas) {
-          const offCvs = document.createElement('canvas');
-          offCvs.width = 1320;
-          offCvs.height = 760;
-          this.bakedTerritoryCanvas = { canvas: offCvs, offsetX: 580, offsetY: 100 };
-        }
-
-        const { canvas: offCvs, offsetX, offsetY } = this.bakedTerritoryCanvas;
-        const octx = offCvs.getContext('2d');
-        octx.clearRect(0, 0, offCvs.width, offCvs.height);
-
-        octx.save();
-        octx.translate(offsetX, offsetY);
-
-        const sortedTiles = [...BOARD_TILES].sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
-        sortedTiles.forEach(tile => {
-          if (tile.type === 'FATE' || tile.type === 'CHANCE' || tile.type === 'ITEM') return;
-          const { sx, sy } = this.gridToIso(tile.gx, tile.gy);
-          const topY = sy - 24;
-          let hasBuilding = (tile.type === 'START' || tile.pixelType === 'bridge' || tile.pixelType === 'river');
-
-          if (tile.ownerUid) {
-            hasBuilding = true;
-            const ownerNpc = NPC_ROSTER.find(n => n.id === tile.ownerNpcId) || NPC_ROSTER[0];
-            this.drawIsoDiamond(octx, sx, topY, 0.91, 'rgba(30, 16, 6, 0.85)', 4.2, this.hexToRgba(ownerNpc.flagColor, 0.24));
-            this.drawIsoDiamond(octx, sx, topY, 0.91, ownerNpc.flagColor, 2.6, null);
-
-            const topCornerY = topY - (ISO_CONFIG.TILE_H / 2) * 0.91;
-            octx.beginPath();
-            octx.moveTo(sx, topCornerY - 4); octx.lineTo(sx + 6, topCornerY);
-            octx.lineTo(sx, topCornerY + 4); octx.lineTo(sx - 6, topCornerY);
-            octx.closePath();
-            octx.fillStyle = ownerNpc.flagColor; octx.fill();
-            octx.strokeStyle = '#fff'; octx.lineWidth = 1; octx.stroke();
-
-            const houseObj = this.getTileVoxelSprite(tile);
-            if (houseObj) {
-              this.drawDioramaShadow(octx, sx, topY, 16, 8);
-              octx.drawImage(houseObj.canvas, sx - houseObj.anchorX, topY - 13 - houseObj.anchorY);
-            }
-          }
-
-          octx.save();
-          octx.translate(sx, topY + (hasBuilding ? 3 : -4));
-          octx.fillStyle = '#2e1808';
-          octx.textAlign = 'center';
-          octx.textBaseline = 'middle';
-          if (tile.name.length > 5) {
-            octx.font = 'bold 8.5px sans-serif';
-            const mid = Math.ceil(tile.name.length / 2);
-            octx.fillText(tile.name.slice(0, mid), 0, -7);
-            octx.fillText(tile.name.slice(mid), 0, 2);
-          } else {
-            octx.font = 'bold 9.5px sans-serif';
-            octx.fillText(tile.name, 0, tile.price > 0 ? -3 : 0);
-          }
-          if (tile.price > 0) {
-            if (tile.ownerUid) {
-              const ownerNpc = NPC_ROSTER.find(n => n.id === tile.ownerNpcId) || NPC_ROSTER[0];
-              octx.fillStyle = ownerNpc.tagColor;
-              octx.font = 'bold 8.2px sans-serif';
-              octx.fillText(`🚩${tile.ownerName} ($${calcTollFee(tile.price)})`, 0, 12);
-            } else {
-              octx.fillStyle = 'rgba(78, 42, 14, 0.9)';
-              octx.font = 'bold 8.5px sans-serif';
-              octx.fillText(`$${tile.price}`, 0, 12);
-            }
-          }
-          octx.restore();
-        });
-
-        octx.restore();
-        this.isTerritoryDirty = false;
-        return this.bakedTerritoryCanvas;
-      },
-
-      rebuildPawnTileIndex() {
-        this.tilePawnsMap = new Map();
-        this.stationaryTileSet = new Set();
-        for (const p of Object.values(PawnManager.pawns)) {
-          const onIsland = Math.abs(p.gx - REFLECTION_ISLAND.gx) < 0.25 && Math.abs(p.gy - REFLECTION_ISLAND.gy) < 0.25;
-          if (!onIsland) {
-            if (!this.tilePawnsMap.has(p.tileIndex)) this.tilePawnsMap.set(p.tileIndex, []);
-            this.tilePawnsMap.get(p.tileIndex).push(p);
-            if (!p.isHopping) this.stationaryTileSet.add(p.tileIndex);
-          }
-        }
-      },
-
-      drawDynamicWaterShimmer(ctx, now) {
-        ctx.save();
-        this.waterCells.forEach(w => {
-          const { sx, sy } = this.gridToIso(w.gx, w.gy);
-          const wave = Math.sin(now * 0.0035 + w.phase);
-          if (wave > -0.2) {
-            const alpha = (wave + 0.2) * 0.45;
-            const shiftX = Math.cos(now * 0.002 + w.phase) * 6;
-            ctx.fillStyle = `rgba(224, 247, 250, ${alpha})`;
-            ctx.fillRect(sx - 10 + shiftX, sy - 16, 12, 2);
-            ctx.fillRect(sx + 2 - shiftX, sy - 11, 8, 2);
-          }
-        });
-        ctx.restore();
-      },
-
-drawDynamicPropsAndHighlights(ctx, now) {
-        BOARD_TILES.forEach(tile => {
-          if (tile.type !== 'FATE' && tile.type !== 'CHANCE' && tile.type !== 'ITEM') return;
-          const { sx, sy } = this.gridToIso(tile.gx, tile.gy);
-          const topY = sy - 24;
-          const voxelObj = this.getTileVoxelSprite(tile);
-          const floatOffset = Math.sin(now * 0.004 + tile.id) * 2.2 + 3.2;
-
-          if (voxelObj) {
-            const shadowScale = 1 - (floatOffset / 28);
-            ctx.save();
-            ctx.beginPath();
-            ctx.ellipse(sx, topY - 11, 11 * shadowScale, 5.5 * shadowScale, 0, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(30, 15, 5, 0.35)';
-            ctx.fill();
-            ctx.restore();
-
-            ctx.drawImage(voxelObj.canvas, sx - voxelObj.anchorX, topY - 13 - voxelObj.anchorY - floatOffset);
-          }
-        });
-
-        this.tilePawnsMap?.forEach((pawnsOnTile, tileId) => {
-          const tile = BOARD_TILES[tileId];
-          const { sx, sy } = this.gridToIso(tile.gx, tile.gy);
-          const topY = sy - 24;
-          pawnsOnTile.forEach((p, idx) => {
-            const npc = NPC_ROSTER.find(n => n.id === p.npcId) || NPC_ROSTER[0];
-            const isCurrentTurn = p.uid === GameState.currentTurnUid;
-            const isMe = p.uid === GameState.uid;
-            const pulse = isCurrentTurn ? (0.85 + Math.sin(now * 0.008) * 0.15) : 0.9;
-            const inset = Math.max(0.68, 0.84 - idx * 0.06);
-
-            ctx.save();
-            ctx.globalAlpha = pulse;
-            this.drawIsoDiamond(ctx, sx, topY, inset, isMe ? '#fff59d' : npc.flagColor, isCurrentTurn ? 2.8 : 2.0, isCurrentTurn ? 'rgba(255, 245, 157, 0.16)' : null);
-            ctx.restore();
-          });
-        });
-
-        const pawnsOnIsland = Object.values(PawnManager.pawns).filter(
-          p => Math.abs(p.gx - REFLECTION_ISLAND.gx) < 0.25 && Math.abs(p.gy - REFLECTION_ISLAND.gy) < 0.25
-        );
-        if (pawnsOnIsland.length > 0) {
-          const isl = this.gridToIso(REFLECTION_ISLAND.gx, REFLECTION_ISLAND.gy);
-          const pulse = 0.75 + Math.sin(now * 0.008) * 0.25;
-          ctx.save();
-          ctx.globalAlpha = pulse;
-          this.drawIsoDiamond(ctx, isl.sx, isl.sy - 24, 0.80, '#ff8a80', 2.8, 'rgba(255, 82, 82, 0.18)');
-          ctx.restore();
-        }
-  // 🎁 繪製地圖上的 2 個神秘寶箱
-        (GameState.treasureTiles || []).forEach(tId => {
-          const t = BOARD_TILES[tId];
-          if (!t) return;
-          const { sx, sy } = this.gridToIso(t.gx, t.gy);
-          const bob = Math.sin(now * 0.005) * 2.5;
-          ctx.save();
-          ctx.font = '18px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('🎁', sx + 18, sy - 28 + bob);
-          ctx.restore();
-        });
-
-        // 🚧 繪製地圖上的施工三角錐路障
-        Object.keys(GameState.coneTraps || {}).forEach(tId => {
-          const t = BOARD_TILES[Number(tId)];
-          if (!t) return;
-          const { sx, sy } = this.gridToIso(t.gx, t.gy);
-          ctx.save();
-          ctx.font = '18px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('🚧', sx - 18, sy - 26);
-          ctx.restore();
-        });
-      },
-
-      getStackedPawnSprite(npc) {
-        const key = `voxel_pawn_custom_${npc.id}`;
-        const pal = { F: '#ffd7b5', K: '#1b120c', W: '#ffffff', B: '#4e342e', N: '#e0a982', M: '#a86449', P: '#e57373', G: '#388e3c', g: '#2e7d32', R: '#d32f2f', r: '#b71c1c', I: '#3949ab', Y: '#fbc02d', y: '#f57f17', E: '#1565c0', C: '#37474f', O: '#f57c00', D: '#5d4037' };
-        const characterModels = {
-          ranger: [['.BB..BB.','.BB..BB.','.BB..BB.','........'],['.BB..BB.','.BB..BB.','.BB..BB.','........'],['.BB..BB.','.BB..BB.','.BB..BB.','........'],['.BBBBBB.','.BBBBBB.','.BBBBBB.','........'],['FGGGGGGF','FGGGGGGF','FGGGGGGF','.GGGGGG.'],['FGGGGGGF','FGGGGGGF','FGGGGGGF','.GGGGGG.'],['GGGGGGGG','GGGGGGGG','GGGGGGGG','.GGGGGG.'],['GGGGGGGG','GGGGGGGG','GGGGGGGG','.GGFFGG.'],['.BBBBBB.','.BFFFFB.','.BFFFFB.','.FFMMFF.'],['.BBBBBB.','.BFFFFB.','.BFFFFB.','.FFNNFF.'],['.BBBBBB.','.BFFFFB.','.BFFFFB.','.FWFFWF.'],['.BBBBBB.','.BFFFFB.','.BFFFFB.','.FKFFKF.'],['.BBBBBB.','.BBBBBB.','.BFFFFB.','.FFFFFF.'],['.GGGGGG.','.GGGGGG.','.GGGGGG.','.gggggg.'],['.GGGGGG.','.GGGGGG.','.GGGGGG.','.GGGGGG.'],['..GGGG..','..GGGG..','..GGGG..','........']],
-          hydro: [['.II..II.','.II..II.','.II..II.','........'],['.II..II.','.II..II.','.II..II.','........'],['.II..II.','.II..II.','.II..II.','........'],['.IIIIII.','.IIIIII.','.IIIIII.','........'],['FRRRRRRF','FRRRRRRF','FRRRRRRF','.RRRRRR.'],['FBBBBBBF','FRRRRRRF','FRRRRRRF','.WWWWWW.'],['BBBBBBBB','BRRRRRRB','FRRRRRRF','.RRRRRR.'],['BBBBBBBB','BRRRRRRB','BRRRRRRB','.RRFFRR.'],['BBBBBBBB','BFFFFFFB','BFFFFFFB','.FFPPFF.'],['BBBBBBBB','BFFFFFFB','BFFFFFFB','.FFFFFF.'],['BBBBBBBB','BFFFFFFB','BFFFFFFB','.FWFFWF.'],['BBBBBBBB','BFFFFFFB','BFFFFFFB','.FKFFKF.'],['.BBBBBB.','.BBBBBB.','.BFFFFB.','.FFFFFF.'],['.BBBBBB.','.BBBBBB.','.BBBBBB.','.BBBBBB.'],['..BBBB..','..BBBB..','..BBBB..','..BBBB..'],['........','........','........','........']],
-          engineer: [['.CC..CC.','.CC..CC.','.CC..CC.','........'],['.CC..CC.','.CC..CC.','.CC..CC.','........'],['.CC..CC.','.CC..CC.','.CC..CC.','........'],['.CCCCCC.','.CCCCCC.','.CCCCCC.','........'],['FEEEEEEF','FEEEEEEF','FEEEEEEF','.EEEEEE.'],['FEEEEEEF','FEEEEEEF','FEEEEEEF','.EEYYEE.'],['EEEEEEEE','EEEEEEEE','EEEEEEEE','.EEYYEE.'],['EEEEEEEE','EEEEEEEE','EEEEEEEE','.EEEEEE.'],['.KKKKKK.','.KFFFFK.','.KFFFFK.','.FFMMFF.'],['.KKKKKK.','.KFFFFK.','.KFFFFK.','.FFNNFF.'],['.KKKKKK.','.KFFFFK.','.KFFFFK.','.FKFFKF.'],['.KKKKKK.','.KFFFFK.','.KFFFFK.','.FKFFKF.'],['.KKKKKK.','.KKKKKK.','.KKKKKK.','.KKKKKK.'],['YYYYYYYY','YYYYYYYY','YYYYYYYY','yyyyyyyy'],['.YYYYYY.','.YYYYYY.','.YYYYYY.','.YYYYYY.'],['..YYYY..','..YYYY..','..YYYY..','........']],
-          scout: [['.DD..DD.','.DD..DD.','.DD..DD.','........'],['.DD..DD.','.DD..DD.','.DD..DD.','........'],['.DD..DD.','.DD..DD.','.DD..DD.','........'],['.DDDDDD.','.DDDDDD.','.DDDDDD.','........'],['FOOOOOOF','FOOOOOOF','FOOOOOOF','.OOOOOO.'],['FOOOOOOF','FOOOOOOF','FOOOOOOF','.OOOOOO.'],['OOOOOOOO','OOOOOOOO','OOOOOOOO','.ORRRRO.'],['OOOOOOOO','OOOOOOOO','OOOOOOOO','.OORROO.'],['.BBBBBB.','.BFFFFB.','.BFFFFB.','.FFPPFF.'],['.BBBBBB.','.BFFFFB.','.BFFFFB.','.FFNNFF.'],['.BBBBBB.','.BFFFFB.','.BFFFFB.','.FWFFWF.'],['.BBBBBB.','.BFFFFB.','.BFFFFB.','.FKFFKF.'],['.BBBBBB.','.BBBBBB.','.BFFFFB.','.FFFFFF.'],['.RRRRRR.','.RRRRRR.','.RRRRRR.','.rrrrrr.'],['.RRRRRR.','.RRRRRR.','.RRRRRR.','.RRRRRR.'],['..RRRR..','..RRRR..','..RRRR..','........']]
-        };
-        const layers = characterModels[npc.id] || characterModels.ranger;
-        return this.buildStackedSprite(key, layers, pal, 3.6, 1.9, 2.1, true);
-      },
-
-      drawAllMinecraftPawns(ctx, now) {
-        const pawnList = Object.values(PawnManager.pawns).sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
-        const offsets = [{ dx: -10, dy: 4 }, { dx: 10, dy: -3 }, { dx: -10, dy: -5 }, { dx: 10, dy: 6 }];
-
-        pawnList.forEach((pawn, index) => {
-          const npc = NPC_ROSTER.find(n => n.id === pawn.npcId) || NPC_ROSTER[0];
-          const base = this.gridToIso(pawn.gx, pawn.gy);
-          const off = pawnList.length > 1 ? offsets[index % 4] : { dx: 0, dy: 0 };
-          const sx = base.sx + off.dx;
-          const sy = base.sy + off.dy - 24;
-          
-          const jumpY = pawn.jumpHeight;
-          const shadowScale = Math.max(0.45, 1 - jumpY / 65);
-
-          const pState = GameState.players.find(p => p.uid === pawn.uid);
-          const reflTurns = pawn.uid === GameState.uid ? GameState.reflectionTurns : (pState?.reflectionTurns ?? 0);
-          const isSkipped = pawn.uid === GameState.uid ? (GameState.skipTurns > 0) : ((pState?.skipTurns ?? 0) > 0);
-          const isInvis = pawn.uid === GameState.uid ? GameState.isInvisible : Boolean(pState?.isInvisible);
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.ellipse(sx, sy + 2, 12 * shadowScale, 6.5 * shadowScale, 0, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(30, 15, 5, ${0.48 * shadowScale})`;
-          ctx.fill();
-
-          const pawnSprite = this.getStackedPawnSprite(npc);
-          ctx.translate(sx, sy - jumpY);
-          const sq = pawn.scaleSquash; ctx.scale(2 - sq, sq);
-
-          if (isInvis) ctx.globalAlpha = 0.45 + Math.sin(now * 0.008) * 0.12;
-          ctx.drawImage(pawnSprite.canvas, -pawnSprite.anchorX, -pawnSprite.anchorY);
-          ctx.globalAlpha = 1;
-
-          if (reflTurns > 0) {
-            const bob = Math.sin(now * 0.006) * 2;
-            ctx.fillStyle = 'rgba(183, 28, 28, 0.94)';
-            ctx.beginPath(); ctx.roundRect(-28, -70 + bob, 56, 13, 5); ctx.fill();
-            ctx.fillStyle = '#ffebee'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(`🏝️反省(${reflTurns}回)`, 0, -63.5 + bob);
-          } else if (isSkipped) {
-            const bob = Math.sin(now * 0.006) * 2;
-            ctx.fillStyle = 'rgba(106, 27, 154, 0.92)';
-            ctx.beginPath(); ctx.roundRect(-22, -70 + bob, 44, 13, 5); ctx.fill();
-            ctx.fillStyle = '#f3e5f5'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('💤 暫停', 0, -63.5 + bob);
-          } else if (isInvis) {
-            const bob = Math.sin(now * 0.006) * 2;
-            ctx.fillStyle = 'rgba(0, 131, 143, 0.92)';
-            ctx.beginPath(); ctx.roundRect(-26, -70 + bob, 52, 13, 5); ctx.fill();
-            ctx.fillStyle = '#e0f7fa'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('👻 隱身中', 0, -63.5 + bob);
-          }
-
-          const nameLabel = pawn.displayName || npc.name;
-          ctx.font = 'bold 8.5px sans-serif'; const tagW = Math.max(36, ctx.measureText(nameLabel).width + 10);
-          ctx.fillStyle = 'rgba(25, 15, 8, 0.85)'; ctx.beginPath(); ctx.roundRect(-tagW / 2, -54, tagW, 13, 4); ctx.fill();
-          ctx.fillStyle = '#fff8e1'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(nameLabel, 0, -47.5);
-          ctx.restore();
-        });
-      },
-
-      drawHD2DAtmosphere(ctx, dt, now) {
-        const w = this.width;
-        const h = this.height;
-
-        ctx.save();
-        ctx.globalCompositeOperation = 'screen';
-        const rayGrad = ctx.createLinearGradient(0, 0, w * 0.65, h * 0.75);
-        rayGrad.addColorStop(0, 'rgba(255, 224, 150, 0.14)');
-        rayGrad.addColorStop(0.5, 'rgba(255, 200, 110, 0.05)');
-        rayGrad.addColorStop(1, 'rgba(255, 200, 110, 0)');
-        ctx.fillStyle = rayGrad;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(w * 0.45, 0);
-        ctx.lineTo(w * 0.85, h);
-        ctx.lineTo(w * 0.15, h);
-        ctx.closePath();
-        ctx.fill();
-
-        for (const m of this.motes) {
-          m.ry -= m.speedY * dt;
-          if (m.ry < -0.05) { m.ry = 1.05; m.rx = Math.random(); }
-          const px = (m.rx * w) + Math.sin(now * 0.001 * m.swaySpeed + m.phase) * 18;
-          const py = m.ry * h;
-          const twinkle = 0.35 + (Math.sin(now * 0.0025 + m.phase) + 1) * 0.32;
-
-          ctx.fillStyle = `rgba(255, 236, 179, ${twinkle})`;
-          ctx.fillRect(px, py, m.size, m.size);
-        }
-        ctx.restore();
-
-        if (this.cachedVignetteGrad) {
-          ctx.fillStyle = this.cachedVignetteGrad;
-          ctx.fillRect(0, 0, w, h);
-        }
-      },
-
-      render(dt = 0.016) {
-        const ctx = this.ctx;
-        if (!ctx || this.width <= 0 || this.height <= 0) return;
-        const now = performance.now();
-        this.rebuildPawnTileIndex();
-
-        ctx.save();
-        ctx.scale(this.dpr, this.dpr);
-
-        if (!this.cachedBgGrad) {
-          this.cachedBgGrad = ctx.createRadialGradient(this.width / 2, this.height / 2, 40, this.width / 2, this.height / 2, Math.max(this.width, this.height) * 0.78);
-          this.cachedBgGrad.addColorStop(0, '#332518'); this.cachedBgGrad.addColorStop(1, '#120b06');
-        }
-        ctx.fillStyle = this.cachedBgGrad;
-        ctx.fillRect(0, 0, this.width, this.height);
-
-        ctx.save();
-        ctx.translate(this.camera.x, this.camera.y);
-        ctx.scale(this.camera.scale, this.camera.scale);
-
-        const staticBoard = this.getBakedStaticBoard();
-        ctx.drawImage(staticBoard.canvas, -staticBoard.offsetX, -staticBoard.offsetY);
-
-        this.drawDynamicWaterShimmer(ctx, now);
-
-        const territoryLayer = this.getBakedTerritoryLayer();
-        ctx.drawImage(territoryLayer.canvas, -territoryLayer.offsetX, -territoryLayer.offsetY);
-
-        this.drawDynamicPropsAndHighlights(ctx, now);
-        this.drawAllMinecraftPawns(ctx, now);
-        FloatingTexts.draw(ctx);
-        ctx.restore();
-
-        this.drawHD2DAtmosphere(ctx, dt, now);
-
-        ctx.restore();
-      },
-
-      startLoop() {
-        if (this.isRunning) return;
-        this.isRunning = true; this.lastTime = performance.now();
-        const tick = (now) => {
-          if (!this.isRunning) return;
-          const dt = Math.min((now - this.lastTime) / 1000, 0.05);
-          this.lastTime = now;
-          PawnManager.updateAll(dt); FloatingTexts.update(dt); this.updateCameraFollow(dt); this.render(dt);
-          this.rafId = requestAnimationFrame(tick);
-        };
-        this.rafId = requestAnimationFrame(tick);
-      },
-
-      stopLoop() {
-        this.isRunning = false;
-        if (this.rafId !== null) { cancelAnimationFrame(this.rafId); this.rafId = null; }
-      },
-
-      bindEvents() {
-        const canvas = this.canvas;
-        canvas.addEventListener('mousedown', (e) => { this.pointer.isDragging = true; this.pointer.lastX = e.clientX; this.pointer.lastY = e.clientY; });
-        window.addEventListener('mousemove', (e) => {
-          if (!this.pointer.isDragging) return;
-          this.camera.x += e.clientX - this.pointer.lastX; this.camera.y += e.clientY - this.pointer.lastY;
-          this.pointer.lastX = e.clientX; this.pointer.lastY = e.clientY;
-        });
-        window.addEventListener('mouseup', () => { this.pointer.isDragging = false; });
-        canvas.addEventListener('wheel', (e) => { e.preventDefault(); this.zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.1 : 0.9); }, { passive: false });
-        canvas.addEventListener('touchstart', (e) => {
-          if (e.touches.length === 1) { this.pointer.isDragging = true; this.pointer.lastX = e.touches[0].clientX; this.pointer.lastY = e.touches[0].clientY; }
-          else if (e.touches.length === 2) { this.pointer.isDragging = false; this.pointer.pinchDist = this.getTouchDistance(e.touches); }
-        }, { passive: false });
-        canvas.addEventListener('touchmove', (e) => {
-          e.preventDefault();
-          if (e.touches.length === 1 && this.pointer.isDragging) {
-            this.camera.x += e.touches[0].clientX - this.pointer.lastX; this.camera.y += e.touches[0].clientY - this.pointer.lastY;
-            this.pointer.lastX = e.touches[0].clientX; this.pointer.lastY = e.touches[0].clientY;
-          } else if (e.touches.length === 2) {
-            const newDist = this.getTouchDistance(e.touches);
-            if (this.pointer.pinchDist > 0) {
-              const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2; const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-              this.zoomAt(midX, midY, newDist / this.pointer.pinchDist);
-            }
-            this.pointer.pinchDist = newDist;
-          }
-        }, { passive: false });
-        canvas.addEventListener('touchend', () => { this.pointer.isDragging = false; this.pointer.pinchDist = 0; });
-        
-        document.getElementById('btn-join-match').addEventListener('click', () => MultiplayerManager.joinRandomMatch());
-        document.getElementById('btn-start-game').addEventListener('click', () => MultiplayerManager.startGameHost());
-        document.getElementById('lobby-exit-btn').addEventListener('click', () => GameBridge.closeAndReturn());
-        document.getElementById('btn-roll').addEventListener('click', () => HUD.triggerRoll());
-        document.getElementById('btn-bgm').addEventListener('click', () => BgmManager.toggle());
-        document.getElementById('lobby-bgm-btn').addEventListener('click', () => BgmManager.toggle());
-        document.getElementById('btn-sfx').addEventListener('click', () => SfxManager.toggle());
-        document.getElementById('lobby-sfx-btn').addEventListener('click', () => SfxManager.toggle());
-        document.getElementById('btn-follow').addEventListener('click', () => this.setAutoFollow(!this.camera.autoFollow));
-        document.getElementById('btn-reset-view').addEventListener('click', () => this.resetCamera());
-        document.getElementById('btn-exit').addEventListener('click', () => GameBridge.closeAndReturn());
-        document.getElementById('btn-summary-return').addEventListener('click', () => GameBridge.closeAndReturn());
-        document.getElementById('btn-open-deeds').addEventListener('click', () => HUD.toggleDeedDrawer(true));
-        document.getElementById('btn-close-deeds').addEventListener('click', () => HUD.toggleDeedDrawer(false));
-        document.getElementById('deed-backdrop').addEventListener('click', () => HUD.toggleDeedDrawer(false));
-        document.getElementById('btn-open-exchange').addEventListener('click', () => HUD.openExchangeModal());
-        document.getElementById('ex-cancel').addEventListener('click', () => document.getElementById('modal-exchange').classList.remove('show'));
-        document.getElementById('ex-minus').addEventListener('click', () => { HUD.exchangeSpend = Math.max(1, HUD.exchangeSpend - 5); HUD.refreshExchangeUI(); });
-        document.getElementById('ex-plus').addEventListener('click', () => { HUD.exchangeSpend = Math.min(GameState.personalEnergy, HUD.exchangeSpend + 5); HUD.refreshExchangeUI(); });
-        document.getElementById('ex-confirm').addEventListener('click', () => {
-          if (HUD.exchangeSpend > 0 && GameState.personalEnergy >= HUD.exchangeSpend) {
-            const gained = HUD.exchangeSpend * EXCHANGE_RATE;
-            GameState.personalEnergy -= HUD.exchangeSpend; GameState.coins += gained;
-            MultiplayerManager.syncMyPlayerStats(); HUD.update();
-            const myPawn = PawnManager.pawns[GameState.uid];
-            if (myPawn) FloatingTexts.spawn(myPawn.gx, myPawn.gy, `兌換 +${gained} 🪙`, '#7ee8fa');
-          }
-          document.getElementById('modal-exchange').classList.remove('show');
-        });
-      },
-      getTouchDistance(touches) { return Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY); },
-      zoomAt(screenX, screenY, factor) {
-        const oldScale = this.camera.scale; const newScale = Math.min(this.camera.maxScale, Math.max(this.camera.minScale, oldScale * factor));
-        if (newScale === oldScale) return;
-        const worldX = (screenX - this.camera.x) / oldScale; const worldY = (screenY - this.camera.y) / oldScale;
-        this.camera.scale = newScale; this.camera.x = screenX - worldX * newScale; this.camera.y = screenY - worldY * newScale;
-      }
-    };
-
-    GameBridge.init(); BgmManager.init(); SfxManager.init(); HUD.initLobby(); MultiplayerManager.init(); Engine.init();
-  </script>
-</body>
-</html>
