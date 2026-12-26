@@ -9,14 +9,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-dark: #07091a;
-      --neon-cyan: #00f0ff;
-      --neon-pink: #ff2e93;
-      --neon-yellow: #ffe600;
-      --neon-green: #00ff9c;
-      --neon-purple: #b54cff;
-      --text-main: #f4f7ff;
-      --text-muted: #93a0c7;
+      /* 全新視覺：龜山茶山夜色 × 復古木質電玩廳 × 暖琥珀銅金 */
+      --bg-base: #11221e;
+      --bg-panel: #182e29;
+      --bg-card: #1f3932;
+      --bg-card-locked: #142521;
+      --accent-amber: #f5b942;
+      --accent-copper: #d98236;
+      --accent-mint: #52d1a0;
+      --accent-coral: #ef6f6c;
+      --accent-sky: #6ec6e6;
+      --text-main: #f6f4ee;
+      --text-sub: #b4c7bf;
+      --border-wood: #5c432c;
       --pixel-font: "Press Start 2P", "Noto Sans TC", monospace;
       --sans-font: "Noto Sans TC", system-ui, -apple-system, sans-serif;
     }
@@ -25,30 +30,36 @@
 
     html, body {
       margin: 0; padding: 0; width: 100%; min-height: 100vh;
-      background-color: var(--bg-dark);
+      background-color: var(--bg-base);
       background-image:
-        radial-gradient(circle at 18% 22%, rgba(0, 240, 255, 0.14), transparent 36%),
-        radial-gradient(circle at 82% 18%, rgba(255, 46, 147, 0.14), transparent 34%),
-        radial-gradient(circle at 50% 88%, rgba(181, 76, 255, 0.12), transparent 40%),
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+        radial-gradient(circle at 12% 18%, rgba(245, 185, 66, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(82, 209, 160, 0.14), transparent 34%),
+        radial-gradient(circle at 50% 95%, rgba(217, 130, 54, 0.12), transparent 42%);
       color: var(--text-main);
       font-family: var(--sans-font);
       overflow-x: hidden;
     }
 
-    /* CRT 微掃描線質感 */
+    /* 微掃描線質感：獨立 GPU 合成層，避免高解析度平板卡頓 */
     body::after {
       content: ""; position: fixed; inset: 0; pointer-events: none;
       background: repeating-linear-gradient(
         to bottom,
         rgba(0, 0, 0, 0) 0px,
-        rgba(0, 0, 0, 0) 2px,
-        rgba(0, 0, 0, 0.18) 3px,
-        rgba(0, 0, 0, 0.18) 4px
+        rgba(0, 0, 0, 0) 3px,
+        rgba(0, 0, 0, 0.08) 4px
       );
-      z-index: 9999; opacity: 0.45;
+      z-index: 9999;
+      opacity: 0.45;
+      transform: translateZ(0);
+      will-change: transform;
+    }
+
+    /* 平板 / 手機觸控裝置 (如 iPad 9) 自動降載透明疊加效果 */
+    @media (pointer: coarse) {
+      body::after { opacity: 0.16; }
+      .host-portrait-img, .clear-portrait { filter: none !important; animation: none !important; }
+      .topbar, .host-panel, .arcade-panel, .game-card.playable { box-shadow: none !important; }
     }
 
     .app-shell {
@@ -56,160 +67,170 @@
       padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 14px; min-height: 100vh;
     }
 
-    /* 頂部資訊列 */
+    /* 頂部木質銅金資訊列 */
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
       padding: 12px 18px;
-      background: linear-gradient(135deg, rgba(16, 22, 54, 0.94), rgba(10, 14, 38, 0.96));
-      border: 2px solid var(--neon-cyan);
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.28), inset 0 0 12px rgba(0, 240, 255, 0.1);
-      border-radius: 12px;
+      background: linear-gradient(135deg, #213a33, #172a25);
+      border: 2px solid var(--accent-amber);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      border-radius: 16px;
     }
 
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-badge {
-      width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center;
-      background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
-      box-shadow: 0 0 12px rgba(255, 46, 147, 0.55); font-size: 22px;
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--accent-copper), var(--accent-amber));
+      color: #1c160b; font-size: 23px; font-weight: 900;
     }
-    .brand-title { font-size: 1.15rem; font-weight: 900; color: var(--neon-yellow); text-shadow: 0 0 8px rgba(255, 230, 0, 0.45); line-height: 1.25; }
-    .brand-sub { font-family: var(--pixel-font); font-size: 0.58rem; color: var(--neon-cyan); letter-spacing: 0.08em; margin-top: 3px; }
+    .brand-title { font-size: 1.15rem; font-weight: 900; color: var(--accent-amber); line-height: 1.25; }
+    .brand-sub { font-family: var(--pixel-font); font-size: 0.56rem; color: var(--accent-mint); letter-spacing: 0.08em; margin-top: 3px; }
 
     .hud-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .player-pill, .coin-pill {
-      display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
-      background: rgba(7, 10, 26, 0.85); border: 1.5px solid rgba(0, 240, 255, 0.45); font-size: 0.9rem; font-weight: 700;
+      display: flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px;
+      background: rgba(12, 24, 21, 0.85); border: 1.5px solid var(--accent-mint); font-size: 0.9rem; font-weight: 700;
     }
-    .player-avatar { width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); display: grid; place-items: center; font-size: 15px; overflow: hidden; }
+    .player-avatar { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.12); display: grid; place-items: center; font-size: 15px; overflow: hidden; }
     .player-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .coin-pill { border-color: var(--neon-yellow); color: var(--neon-yellow); box-shadow: 0 0 10px rgba(255, 230, 0, 0.25); }
+    .coin-pill { border-color: var(--accent-amber); color: var(--accent-amber); }
     .coin-value { font-family: var(--pixel-font); font-size: 0.8rem; }
     .sound-btn {
-      background: rgba(19, 26, 61, 0.9); color: var(--neon-cyan); border: 1.5px solid var(--neon-cyan);
-      border-radius: 8px; padding: 7px 11px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      background: #142622; color: var(--accent-mint); border: 1.5px solid var(--accent-mint);
+      border-radius: 10px; padding: 7px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
 
-    /* 大廳：左立繪 + 右 4x2 */
-    .lobby-layout { display: grid; grid-template-columns: 330px 1fr; gap: 18px; align-items: stretch; flex: 1; }
+    /* 大廳：左立繪 + 右 4x2 遊戲廳 */
+    .lobby-layout { display: grid; grid-template-columns: 320px 1fr; gap: 18px; align-items: stretch; flex: 1; }
     .host-panel {
       position: relative; display: flex; flex-direction: column; justify-content: flex-end;
       background:
-        radial-gradient(circle at 50% 35%, rgba(255, 46, 147, 0.26), transparent 60%),
-        radial-gradient(circle at 50% 75%, rgba(0, 240, 255, 0.22), transparent 55%),
-        linear-gradient(180deg, rgba(20, 26, 66, 0.92), rgba(9, 13, 34, 0.96));
-      border: 2px solid var(--neon-pink); border-radius: 16px; padding: 16px 14px 14px;
-      box-shadow: 0 0 22px rgba(255, 46, 147, 0.24), inset 0 0 18px rgba(255, 46, 147, 0.1);
-      overflow: hidden; min-height: 520px;
+        radial-gradient(circle at 50% 32%, rgba(245, 185, 66, 0.22), transparent 62%),
+        linear-gradient(180deg, #213d35, #142621);
+      border: 2px solid var(--accent-copper); border-radius: 18px; padding: 16px 14px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32); overflow: hidden; min-height: 520px;
     }
     .host-stage-tag {
       position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 10px; border-radius: 999px; background: rgba(7, 10, 28, 0.85); border: 1.5px solid var(--neon-pink);
-      color: #ff99c8; font-size: 0.78rem; font-weight: 700; z-index: 3;
+      padding: 5px 12px; border-radius: 999px; background: rgba(20, 38, 33, 0.92); border: 1.5px solid var(--accent-amber);
+      color: var(--accent-amber); font-size: 0.78rem; font-weight: 700; z-index: 3;
     }
-    .host-portrait-wrap { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: center; min-height: 330px; margin-top: 22px; margin-bottom: -10px; z-index: 1; }
+    .host-portrait-wrap { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: center; min-height: 320px; margin-top: 22px; margin-bottom: -10px; z-index: 1; }
     .host-pedestal {
-      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 82%; height: 28px; border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(0, 240, 255, 0.55) 0%, rgba(255, 46, 147, 0.25) 55%, transparent 78%);
-      filter: blur(4px); z-index: 0;
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 82%; height: 24px; border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(245, 185, 66, 0.45) 0%, transparent 72%); z-index: 0;
     }
     .host-portrait-img {
       position: relative; z-index: 1; max-width: 100%; max-height: 390px; object-fit: contain; object-position: bottom center;
-      filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.35)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
       animation: hostFloat 3.6s ease-in-out infinite;
     }
-    @keyframes hostFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-    .host-fallback { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 260px; color: var(--neon-cyan); font-size: 4.5rem; }
-    .host-fallback span { font-size: 0.78rem; color: var(--text-muted); background: rgba(0, 0, 0, 0.5); padding: 4px 10px; border-radius: 6px; border: 1px dashed rgba(0, 240, 255, 0.4); }
-    .host-dialogue { position: relative; z-index: 2; background: rgba(8, 12, 34, 0.94); border: 2px solid var(--neon-cyan); border-radius: 12px; padding: 12px 14px; }
-    .host-dialogue-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-    .host-name { font-size: 0.95rem; font-weight: 900; color: var(--neon-yellow); }
-    .host-fee-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(255, 230, 0, 0.14); border: 1px solid var(--neon-yellow); color: var(--neon-yellow); }
-    .host-text { margin: 0; font-size: 0.9rem; line-height: 1.55; }
+    @keyframes hostFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .host-fallback { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 260px; color: var(--accent-amber); font-size: 4.5rem; }
+    .host-fallback span { font-size: 0.78rem; color: var(--text-sub); background: rgba(0,0,0,0.4); padding: 4px 10px; border-radius: 6px; border: 1px dashed var(--accent-amber); }
 
-    .arcade-panel { background: rgba(12, 16, 42, 0.88); border: 2px solid rgba(0, 240, 255, 0.55); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(0, 240, 255, 0.25); padding-bottom: 10px; }
-    .section-title { font-size: 1.05rem; font-weight: 900; color: var(--neon-cyan); }
-    .section-hint { font-size: 0.8rem; color: var(--text-muted); }
+    .host-dialogue {
+      position: relative; z-index: 2; background: #f6f4ee; color: #1c2b26;
+      border: 3px solid var(--accent-amber); border-radius: 14px; padding: 12px 14px;
+    }
+    .host-dialogue-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+    .host-name { font-size: 0.95rem; font-weight: 900; color: #8c4a14; }
+    .host-fee-badge { font-size: 0.72rem; font-weight: 900; padding: 2px 8px; border-radius: 6px; background: #fce6b0; color: #6e3a0e; border: 1px solid #d98236; }
+    .host-text { margin: 0; font-size: 0.9rem; line-height: 1.55; font-weight: 700; }
+
+    .arcade-panel {
+      background: var(--bg-panel); border: 2px solid var(--accent-mint); border-radius: 18px;
+      padding: 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    }
+    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1.5px solid rgba(82, 209, 160, 0.3); padding-bottom: 10px; }
+    .section-title { font-size: 1.05rem; font-weight: 900; color: var(--accent-amber); }
+    .section-hint { font-size: 0.8rem; color: var(--text-sub); }
 
     .game-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; flex: 1; }
     .game-card {
-      display: flex; flex-direction: column; justify-content: space-between; padding: 14px 12px; border-radius: 14px;
-      background: linear-gradient(160deg, #161f4a, #0d1330); border: 2px solid rgba(147, 160, 199, 0.25); min-height: 205px; transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 13px 11px; border-radius: 15px;
+      background: var(--bg-card); border: 2px solid rgba(180, 199, 191, 0.25); min-height: 222px; transition: transform 0.15s, border-color 0.15s;
     }
-    .game-card.playable { border-color: var(--neon-green); box-shadow: 0 0 16px rgba(0, 255, 156, 0.22); cursor: pointer; }
-    .game-card.playable:hover { transform: translateY(-4px); border-color: var(--neon-yellow); }
-    .game-card.locked { opacity: 0.72; background: linear-gradient(160deg, #11152c, #0a0d1f); border-style: dashed; }
+    .game-card.playable { border-color: var(--accent-mint); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); cursor: pointer; }
+    .game-card.playable:hover { transform: translateY(-3px); border-color: var(--accent-amber); }
+    .game-card.locked { opacity: 0.72; background: var(--bg-card-locked); border-style: dashed; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .cabinet-no { font-family: var(--pixel-font); font-size: 0.6rem; color: var(--text-muted); }
+    .cabinet-no { font-family: var(--pixel-font); font-size: 0.58rem; color: var(--text-sub); }
     .status-badge { font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
-    .status-open { background: rgba(0, 255, 156, 0.16); color: var(--neon-green); border: 1px solid var(--neon-green); }
-    .status-soon { background: rgba(147, 160, 199, 0.14); color: var(--text-muted); border: 1px solid rgba(147, 160, 199, 0.35); }
-    .card-icon { font-size: 2.5rem; text-align: center; margin: 12px 0 8px; }
-    .game-card.locked .card-icon { filter: grayscale(0.65); opacity: 0.65; }
-    .card-title { font-size: 0.96rem; font-weight: 900; text-align: center; margin-bottom: 4px; }
-    .card-desc { font-size: 0.74rem; color: var(--text-muted); text-align: center; line-height: 1.4; margin-bottom: 10px; min-height: 32px; }
-    .play-btn { width: 100%; padding: 8px 10px; border: none; border-radius: 8px; font-family: var(--sans-font); font-size: 0.82rem; font-weight: 900; cursor: pointer; }
-    .game-card.playable .play-btn { background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan)); color: #06101c; }
-    .game-card.locked .play-btn { background: rgba(255, 255, 255, 0.06); color: var(--text-muted); cursor: not-allowed; }
+    .status-open { background: rgba(82, 209, 160, 0.18); color: var(--accent-mint); border: 1px solid var(--accent-mint); }
+    .status-soon { background: rgba(180, 199, 191, 0.12); color: var(--text-sub); border: 1px solid rgba(180, 199, 191, 0.3); }
+    .card-icon { font-size: 2.35rem; text-align: center; margin: 10px 0 6px; }
+    .game-card.locked .card-icon { filter: grayscale(0.75); opacity: 0.55; }
+    .card-title { font-size: 0.96rem; font-weight: 900; text-align: center; margin-bottom: 4px; color: var(--text-main); }
+    .card-desc { font-size: 0.74rem; color: var(--text-sub); text-align: center; line-height: 1.4; margin-bottom: 6px; min-height: 32px; }
+    .card-record {
+      font-size: 0.7rem; font-weight: 700; text-align: center; color: var(--accent-amber);
+      background: rgba(12, 24, 21, 0.65); border-radius: 8px; padding: 4px 6px; margin-bottom: 8px;
+      border: 1px solid rgba(245, 185, 66, 0.35);
+    }
+    .play-btn { width: 100%; padding: 8px 10px; border: none; border-radius: 10px; font-family: var(--sans-font); font-size: 0.82rem; font-weight: 900; cursor: pointer; }
+    .game-card.playable .play-btn { background: linear-gradient(90deg, var(--accent-amber), var(--accent-copper)); color: #1b1307; }
+    .game-card.locked .play-btn { background: rgba(255, 255, 255, 0.06); color: var(--text-sub); cursor: not-allowed; }
 
     /* 遊戲執行視圖 */
-    .game-view { display: none; flex-direction: column; align-items: center; gap: 12px; background: rgba(10, 14, 34, 0.95); border: 2px solid var(--neon-cyan); border-radius: 16px; padding: 14px; }
+    .game-view { display: none; flex-direction: column; align-items: center; gap: 12px; background: var(--bg-panel); border: 2px solid var(--accent-amber); border-radius: 18px; padding: 14px; }
     .game-view.active { display: flex; }
     .game-header { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .game-current-title { font-size: 0.95rem; font-weight: 900; color: var(--neon-yellow); }
-    .back-btn { background: rgba(255, 46, 147, 0.16); color: #ff99c8; border: 1.5px solid var(--neon-pink); border-radius: 8px; padding: 7px 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-    .game-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-family: var(--pixel-font); font-size: 0.72rem; }
-    .stat-score { color: var(--neon-yellow); } .stat-high { color: var(--neon-cyan); } .stat-wave { color: var(--neon-green); } .stat-lives { color: var(--neon-pink); }
+    .game-current-title { font-size: 0.98rem; font-weight: 900; color: var(--accent-amber); }
+    .back-btn { background: rgba(239, 111, 108, 0.18); color: #ffd4d2; border: 1.5px solid var(--accent-coral); border-radius: 10px; padding: 7px 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .game-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-family: var(--pixel-font); font-size: 0.7rem; }
+    .stat-score { color: var(--accent-amber); } .stat-high { color: var(--accent-sky); } .stat-wave { color: var(--accent-mint); } .stat-lives { color: var(--accent-coral); }
 
-    .canvas-wrap { position: relative; width: 100%; max-width: 520px; aspect-ratio: 3 / 4; background: #040611; border: 3px solid var(--neon-purple); border-radius: 12px; overflow: hidden; box-shadow: 0 0 24px rgba(181, 76, 255, 0.35); }
+    .canvas-wrap { position: relative; width: 100%; max-width: 520px; aspect-ratio: 3 / 4; background: #0d1916; border: 3px solid var(--accent-copper); border-radius: 14px; overflow: hidden; }
     #gameCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
 
-    .game-overlay { position: absolute; inset: 0; background: rgba(5, 8, 22, 0.86); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; gap: 12px; z-index: 12; }
+    .game-overlay { position: absolute; inset: 0; background: rgba(12, 22, 19, 0.9); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; gap: 12px; z-index: 12; }
     .game-overlay.active { display: flex; }
-    .overlay-title { font-family: var(--pixel-font); font-size: 1.25rem; color: var(--neon-pink); }
-    .overlay-score { font-size: 1.05rem; font-weight: 700; color: var(--neon-yellow); }
+    .overlay-title { font-family: var(--pixel-font); font-size: 1.25rem; color: var(--accent-coral); }
+    .overlay-score { font-size: 1.05rem; font-weight: 700; color: var(--accent-amber); }
     .overlay-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
-    .cta-btn { padding: 10px 18px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 900; cursor: pointer; }
-    .cta-primary { background: linear-gradient(90deg, var(--neon-yellow), var(--neon-green)); color: #06101c; }
-    .cta-secondary { background: rgba(255, 255, 255, 0.12); color: var(--text-main); border: 1.5px solid rgba(255, 255, 255, 0.35); }
+    .cta-btn { padding: 10px 18px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 900; cursor: pointer; transition: opacity 0.15s; }
+    .cta-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .cta-primary { background: linear-gradient(90deg, var(--accent-amber), var(--accent-copper)); color: #1b1307; }
+    .cta-secondary { background: rgba(255, 255, 255, 0.14); color: var(--text-main); border: 1.5px solid rgba(255, 255, 255, 0.35); }
 
     .touch-controls { width: 100%; max-width: 520px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .touch-dir { display: flex; gap: 8px; }
-    .touch-btn { width: 58px; height: 48px; border-radius: 12px; background: rgba(0, 240, 255, 0.14); border: 2px solid var(--neon-cyan); color: var(--neon-cyan); font-size: 1.2rem; font-weight: 900; display: grid; place-items: center; touch-action: none; }
-    .touch-btn.fire { width: 110px; background: rgba(255, 46, 147, 0.2); border-color: var(--neon-pink); color: #ff99c8; font-size: 0.9rem; }
-    .touch-hint { font-size: 0.78rem; color: var(--text-muted); }
+    .touch-btn { width: 62px; height: 50px; border-radius: 12px; background: rgba(82, 209, 160, 0.16); border: 2px solid var(--accent-mint); color: var(--accent-mint); font-size: 1.2rem; font-weight: 900; display: grid; place-items: center; touch-action: none; }
+    .touch-btn.fire { width: 116px; background: rgba(239, 111, 108, 0.22); border-color: var(--accent-coral); color: #ffd4d2; font-size: 0.9rem; }
+    .touch-btn.lane-btn { width: 104px; font-size: 0.85rem; border-color: var(--accent-amber); color: var(--accent-amber); background: rgba(245, 185, 66, 0.16); }
+    .touch-hint { font-size: 0.78rem; color: var(--text-sub); }
 
     /* 館長恭喜全破彈窗 */
-    .clear-modal { position: fixed; inset: 0; background: rgba(5, 8, 22, 0.88); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 9500; }
+    .clear-modal { position: fixed; inset: 0; background: rgba(10, 20, 17, 0.9); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 9500; }
     .clear-modal.active { display: flex; }
     .clear-card {
-      width: 100%; max-width: 440px;
-      background: radial-gradient(circle at 50% 25%, rgba(255, 230, 0, 0.22), transparent 60%), linear-gradient(160deg, #171f4d, #0b1029);
-      border: 3px solid var(--neon-yellow); border-radius: 20px; padding: 22px 20px 20px; text-align: center;
+      width: 100%; max-width: 440px; background: linear-gradient(160deg, #213d35, #142621);
+      border: 3px solid var(--accent-amber); border-radius: 20px; padding: 22px 20px 20px; text-align: center;
       display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
-    .clear-badge { font-family: var(--pixel-font); font-size: 0.78rem; color: #06101c; background: linear-gradient(90deg, var(--neon-yellow), var(--neon-green)); padding: 5px 12px; border-radius: 999px; }
-    .clear-portrait { max-height: 200px; width: auto; object-fit: contain; filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.45)); animation: hostFloat 2.4s ease-in-out infinite; }
-    .clear-title { font-size: 1.3rem; font-weight: 900; color: var(--neon-yellow); }
-    .clear-msg { margin: 0; font-size: 0.92rem; line-height: 1.6; background: rgba(7, 10, 28, 0.8); border: 1.5px solid rgba(0, 240, 255, 0.45); border-radius: 12px; padding: 10px 14px; width: 100%; }
-    .clear-reward { font-size: 1rem; font-weight: 900; color: var(--neon-green); }
+    .clear-badge { font-family: var(--pixel-font); font-size: 0.78rem; color: #1b1307; background: linear-gradient(90deg, var(--accent-amber), var(--accent-mint)); padding: 5px 12px; border-radius: 999px; }
+    .clear-portrait { max-height: 200px; width: auto; object-fit: contain; animation: hostFloat 2.4s ease-in-out infinite; }
+    .clear-title { font-size: 1.3rem; font-weight: 900; color: var(--accent-amber); }
+    .clear-msg { margin: 0; font-size: 0.92rem; line-height: 1.6; background: #f6f4ee; color: #1c2b26; border: 2px solid var(--accent-amber); border-radius: 12px; padding: 10px 14px; width: 100%; font-weight: 700; }
+    .clear-reward { font-size: 1rem; font-weight: 900; color: var(--accent-mint); }
 
     .toast {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
-      background: rgba(12, 18, 46, 0.96); border: 2px solid var(--neon-yellow); color: var(--neon-yellow);
+      background: #142621; border: 2px solid var(--accent-amber); color: var(--accent-amber);
       padding: 10px 18px; border-radius: 999px; font-size: 0.88rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.22s, transform 0.22s; z-index: 10000;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .hidden { display: none !important; }
 
-    @media (max-width: 1080px) { .lobby-layout { grid-template-columns: 280px 1fr; } .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 1080px) { .lobby-layout { grid-template-columns: 270px 1fr; } .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 760px) {
       .lobby-layout { grid-template-columns: 1fr; }
       .host-panel { min-height: auto; padding: 14px; }
       .host-portrait-wrap { min-height: 220px; margin-top: 26px; margin-bottom: -6px; }
-      .host-portrait-img { max-height: 260px; }
+      .host-portrait-img { max-height: 250px; }
       .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .game-card { min-height: 185px; padding: 12px 10px; }
+      .game-card { min-height: 200px; padding: 12px 10px; }
     }
   </style>
 </head>
@@ -217,10 +238,10 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-badge">🕹️</div>
+        <div class="brand-badge">🚂</div>
         <div>
           <div class="brand-title">龜山 301 學習島 — 小遊戲島</div>
-          <div class="brand-sub">RETRO ARCADE & NEON PIXEL</div>
+          <div class="brand-sub">GUISHAN RETRO ARCADE</div>
         </div>
       </div>
       <div class="hud-right">
@@ -243,14 +264,14 @@
             <span class="host-name">【芝芝】</span>
             <span class="host-fee-badge">🪙 5 枚 / 次</span>
           </div>
-          <p class="host-text" id="hostSpeechText">嗨！歡迎來到芝芝的復古遊樂場，玩一次只要 5 枚金幣，通過 3 關就把 5 枚金幣退給你喔！</p>
+          <p class="host-text" id="hostSpeechText">嗨！歡迎來到龜山 301 復古電玩廳！玩一次只要 5 枚金幣，挑戰成功就把 5 枚金幣退給你喔！</p>
         </div>
       </aside>
 
       <section class="arcade-panel">
         <div class="section-head">
-          <div class="section-title">👾 街機大廳（4 × 2 機台）</div>
-          <div class="section-hint">選擇機台並投幣 5 枚即可開始遊玩</div>
+          <div class="section-title">🎮 街機大廳（4 × 2 機台）</div>
+          <div class="section-hint">選擇機台投幣 5 枚，挑戰刷新全班最高分！</div>
         </div>
         <div class="game-grid" id="gameGrid"></div>
       </section>
@@ -263,7 +284,7 @@
         <div class="game-stats">
           <span class="stat-score">SCORE <span id="scoreVal">0</span></span>
           <span class="stat-high">BEST <span id="highScoreVal">0</span></span>
-          <span class="stat-wave">WAVE <span id="waveVal">1</span></span>
+          <span class="stat-wave"><span id="waveLabel">WAVE</span> <span id="waveVal">1</span></span>
           <span class="stat-lives">LIVES <span id="livesVal">3</span></span>
         </div>
       </div>
@@ -281,9 +302,14 @@
       </div>
 
       <div class="touch-controls">
-        <div class="touch-dir">
+        <div class="touch-dir" id="dirBtnGroup">
           <button class="touch-btn" id="btnLeft" type="button" aria-label="向左移動">◀</button>
           <button class="touch-btn" id="btnRight" type="button" aria-label="向右移動">▶</button>
+        </div>
+        <div class="touch-dir hidden" id="laneBtnGroup">
+          <button class="touch-btn lane-btn" id="btnLane0" type="button">🍵 茶葉軌</button>
+          <button class="touch-btn lane-btn" id="btnLane1" type="button">🪵 木材軌</button>
+          <button class="touch-btn lane-btn" id="btnLane2" type="button">⚙️ 發電軌</button>
         </div>
         <button class="touch-btn fire" id="btnFire" type="button" aria-label="發射子彈">🔥 射擊</button>
         <div class="touch-hint hidden" id="breakoutHint">也可在畫面上滑動拖曳擋板</div>
@@ -296,7 +322,7 @@
     <div class="clear-card">
       <div class="clear-badge">STAGE CLEAR!</div>
       <img src="portraits/game.png" alt="遊戲館長芝芝" class="clear-portrait" onerror="this.style.display='none'" />
-      <div class="clear-title" id="clearTitle">🎉 恭喜全破 3 關！</div>
+      <div class="clear-title" id="clearTitle">🎉 恭喜通關！</div>
       <p class="clear-msg" id="clearMsg">哇～太厲害了！芝芝把 5 枚金幣退給你喔！</p>
       <div class="clear-reward" id="clearReward">🪙 已退回 5 枚金幣</div>
       <button class="cta-btn cta-primary" id="clearBackBtn" type="button">返回遊戲大廳</button>
@@ -307,23 +333,23 @@
 
   <script>
     /* =====================================================================
-       1. 模組化 8 格遊戲目錄
+       1. 模組化 8 格遊戲目錄（融合龜山 301 在地與學科特色）
        ===================================================================== */
     const PLAY_FEE = 5;
 
     const GAME_CATALOG = [
       { id: 'galaxian', cabinetNo: '01', title: '經典小蜜蜂', icon: '🐝', desc: '閃避俯衝敵機、3關速度遞增！', status: 'open' },
-      { id: 'breakout', cabinetNo: '02', title: '打磚塊', icon: '🧱', desc: '控球反彈擊碎所有霓虹磚塊！', status: 'open' },
-      { id: 'slot_03', cabinetNo: '03', title: '敬請期待', icon: '🐍', desc: '機台建置中，即將開放。', status: 'locked' },
-      { id: 'slot_04', cabinetNo: '04', title: '敬請期待', icon: '👾', desc: '機台建置中，即將開放。', status: 'locked' },
-      { id: 'slot_05', cabinetNo: '05', title: '敬請期待', icon: '🏎️', desc: '機台建置中，即將開放。', status: 'locked' },
-      { id: 'slot_06', cabinetNo: '06', title: '敬請期待', icon: '🎯', desc: '機台建置中，即將開放。', status: 'locked' },
-      { id: 'slot_07', cabinetNo: '07', title: '敬請期待', icon: '🧩', desc: '機台建置中，即將開放。', status: 'locked' },
-      { id: 'slot_08', cabinetNo: '08', title: '敬請期待', icon: '⭐', desc: '機台建置中，即將開放。', status: 'locked' },
+      { id: 'breakout', cabinetNo: '02', title: '打磚塊', icon: '🧱', desc: '控球反彈擊碎所有方塊！', status: 'open' },
+      { id: 'trolley', cabinetNo: '03', title: '輕便車貨運分類', icon: '🚂', desc: '60秒切換軌道！茶葉・木材・發電零件', status: 'open' },
+      { id: 'slot_04', cabinetNo: '04', title: '成語快手消', icon: '📜', desc: '學科極短局建置中，敬請期待。', status: 'locked' },
+      { id: 'slot_05', cabinetNo: '05', title: '九九乘法衝刺', icon: '✖️', desc: '數學極短局建置中，敬請期待。', status: 'locked' },
+      { id: 'slot_06', cabinetNo: '06', title: '南崁溪生態守衛', icon: '🐟', desc: '自然極短局建置中，敬請期待。', status: 'locked' },
+      { id: 'slot_07', cabinetNo: '07', title: '龜山茶葉焙香', icon: '🍵', desc: '在地文史建置中，敬請期待。', status: 'locked' },
+      { id: 'slot_08', cabinetNo: '08', title: '英文單字快閃', icon: '🔤', desc: '英語極短局建置中，敬請期待。', status: 'locked' },
     ];
 
     /* =====================================================================
-       2. 讀取網址參數 & 與主視窗 (index.html) 的金幣通訊協定
+       2. 讀取網址參數、班級紀錄與主視窗 (index.html) 通訊協定
        ===================================================================== */
     const params = new URLSearchParams(window.location.search);
     const playerState = {
@@ -332,7 +358,7 @@
       avatar: params.get('avatar') || '🧑‍🚀',
       coins: Number.isFinite(Number(params.get('coins'))) && params.get('coins') !== null
         ? Number(params.get('coins'))
-        : 40, // 直接連線開啟時預設給 40 枚金幣
+        : 40,
     };
 
     const isInIframe = window.parent && window.parent !== window;
@@ -340,6 +366,51 @@
     let feeRequestTimer = null;
     let currentGameId = null;
     let stageRewardClaimed = false;
+    let retryUnlockTimer = null;
+
+    // 班級最高分紀錄快取（同步 localStorage 與主網頁 Firebase minigame_records/${gameId}）
+    const classRecords = {};
+
+    function getBestKey(gameId) {
+      const seatPrefix = playerState.seat ? `seat${playerState.seat}_` : 'guest_';
+      return `gs301_${seatPrefix}${gameId}_best`;
+    }
+
+    function getLocalRecord(gameId) {
+      try {
+        const raw = localStorage.getItem(`gs301_class_rec_${gameId}`);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const personal = Number(localStorage.getItem(getBestKey(gameId)) || 0);
+      return personal > 0 ? { seat: playerState.seat || '本機', name: playerState.name, score: personal } : null;
+    }
+
+    function saveBestScore(gameId, newScore) {
+      const prevPersonal = Number(localStorage.getItem(getBestKey(gameId)) || 0);
+      if (newScore > prevPersonal) {
+        localStorage.setItem(getBestKey(gameId), String(newScore));
+      }
+      const currentClassBest = classRecords[gameId] || getLocalRecord(gameId);
+      if (!currentClassBest || newScore > Number(currentClassBest.score || 0)) {
+        const rec = {
+          seat: playerState.seat || '—',
+          name: playerState.name || '訪客',
+          score: newScore,
+          updatedAt: Date.now(),
+        };
+        classRecords[gameId] = rec;
+        localStorage.setItem(`gs301_class_rec_${gameId}`, JSON.stringify(rec));
+        if (isInIframe) {
+          window.parent.postMessage({
+            type: 'MINIGAME_NEW_RECORD',
+            gameId,
+            path: `minigame_records/${gameId}`,
+            ...rec,
+          }, '*');
+        }
+        renderGameGrid();
+      }
+    }
 
     function updatePlayerHUD() {
       document.getElementById('playerNameLabel').textContent = playerState.seat ? `${playerState.seat}號 ${playerState.name}` : playerState.name;
@@ -392,18 +463,19 @@
       }
     }
 
-    function checkWaveReward(completedWave) {
+    function checkWaveReward(completedWave, customMsg) {
       if (completedWave === 3 && !stageRewardClaimed) {
         stageRewardClaimed = true;
         const meta = GAME_CATALOG.find((g) => g.id === currentGameId);
         const gameTitle = meta ? meta.title : '小遊戲';
+        saveBestScore(currentGameId, score);
 
         if (isInIframe) {
           window.parent.postMessage({
             type: 'MINIGAME_REWARD_COINS',
             gameTitle,
             amount: PLAY_FEE,
-            reason: '通過第 3 關退回投幣',
+            reason: `完成【${gameTitle}】退回投幣`,
           }, '*');
         } else {
           playerState.coins += PLAY_FEE;
@@ -413,8 +485,8 @@
         stopActiveGame();
         playTone(660, 0.12, 'triangle', 990);
 
-        document.getElementById('clearTitle').textContent = `🎉 恭喜全破【${gameTitle}】！`;
-        document.getElementById('clearMsg').textContent =
+        document.getElementById('clearTitle').textContent = `🎉 恭喜通關【${gameTitle}】！`;
+        document.getElementById('clearMsg').textContent = customMsg ||
           `哇～太厲害了！你居然一口氣通過【${gameTitle}】全部 3 關，芝芝把 ${PLAY_FEE} 枚金幣退給你喔！`;
         document.getElementById('clearReward').textContent = `🪙 已退回 ${PLAY_FEE} 枚金幣`;
         document.getElementById('clearModal').classList.add('active');
@@ -429,6 +501,13 @@
       if (typeof data.coins === 'number') {
         playerState.coins = data.coins;
         updatePlayerHUD();
+      }
+      if (data.type === 'MINIGAME_RECORDS_DATA' && data.records && typeof data.records === 'object') {
+        Object.keys(data.records).forEach((gid) => {
+          classRecords[gid] = data.records[gid];
+          localStorage.setItem(`gs301_class_rec_${gid}`, JSON.stringify(data.records[gid]));
+        });
+        renderGameGrid();
       }
       if (['MINIGAME_PLAY_FEE_RESULT', 'MINIGAME_FEE_RESULT', 'MINIGAME_START_OK'].includes(data.type)) {
         clearTimeout(feeRequestTimer);
@@ -457,6 +536,11 @@
       grid.innerHTML = '';
       GAME_CATALOG.forEach((game) => {
         const isOpen = game.status === 'open';
+        const rec = classRecords[game.id] || getLocalRecord(game.id);
+        const recText = rec && rec.score > 0
+          ? `🏆 班級紀錄：${rec.seat} 號 / ${rec.score} 分`
+          : '🏆 班級紀錄：等待第一位挑戰者';
+
         const card = document.createElement('div');
         card.className = `game-card ${isOpen ? 'playable' : 'locked'}`;
         card.innerHTML = `
@@ -468,6 +552,7 @@
             <div class="card-icon">${game.icon}</div>
             <div class="card-title">${game.title}</div>
             <div class="card-desc">${game.desc}</div>
+            ${isOpen ? `<div class="card-record">${recText}</div>` : ''}
           </div>
           <button class="play-btn" type="button" ${isOpen ? '' : 'disabled'}>${isOpen ? '🪙 投幣遊玩 (5)' : '🔒 建置中'}</button>
         `;
@@ -484,6 +569,9 @@
       document.getElementById('currentGameTitle').textContent = meta ? meta.title : '';
       document.getElementById('btnFire').classList.add('hidden');
       document.getElementById('breakoutHint').classList.add('hidden');
+      document.getElementById('dirBtnGroup').classList.remove('hidden');
+      document.getElementById('laneBtnGroup').classList.add('hidden');
+      document.getElementById('waveLabel').textContent = 'WAVE';
       document.getElementById('gameOverOverlay').classList.remove('active');
 
       document.getElementById('lobbyView').classList.add('hidden');
@@ -498,6 +586,12 @@
           document.getElementById('breakoutHint').classList.remove('hidden');
           startBreakoutGame();
           break;
+        case 'trolley':
+          document.getElementById('dirBtnGroup').classList.add('hidden');
+          document.getElementById('laneBtnGroup').classList.remove('hidden');
+          document.getElementById('waveLabel').textContent = 'TIME';
+          startTrolleyGame();
+          break;
         default:
           showToast('此機台尚未開放，敬請期待！');
       }
@@ -505,10 +599,12 @@
 
     function backToLobby() {
       stopActiveGame();
+      clearTimeout(retryUnlockTimer);
       document.getElementById('gameOverOverlay').classList.remove('active');
       document.getElementById('gameView').classList.remove('active');
       document.getElementById('lobbyView').classList.remove('hidden');
-      setHostSpeech('玩得開心嗎？還想挑戰的話，隨時都能再投 5 枚金幣喔！');
+      renderGameGrid();
+      setHostSpeech('玩得開心嗎？還想挑戰刷新班級紀錄，隨時都能再投 5 枚金幣喔！');
     }
 
     document.getElementById('backToLobbyBtn').addEventListener('click', backToLobby);
@@ -560,7 +656,7 @@
     });
 
     /* =====================================================================
-       5. 共用 Canvas 狀態
+       5. 共用 Canvas 狀態與 GAME OVER 防誤觸機制
        ===================================================================== */
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -568,12 +664,12 @@
     const H = canvas.height;
     let animId = null, gameRunning = false, score = 0, highScore = 0, wave = 1, lives = 3;
     const keys = { left: false, right: false, fire: false };
-    const stars = Array.from({ length: 70 }, () => ({
+    const stars = Array.from({ length: 65 }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
       s: Math.random() * 2 + 1,
       v: Math.random() * 1.4 + 0.4,
-      c: ['#fff', '#00f0ff', '#ff99c8', '#ffe600'][Math.floor(Math.random() * 4)],
+      c: ['#f6f4ee', '#52d1a0', '#f5b942', '#6ec6e6'][Math.floor(Math.random() * 4)],
     }));
 
     function stopActiveGame() {
@@ -581,6 +677,10 @@
       if (animId) {
         cancelAnimationFrame(animId);
         animId = null;
+      }
+      if (trolleyTimerId) {
+        clearInterval(trolleyTimerId);
+        trolleyTimerId = null;
       }
     }
 
@@ -591,22 +691,29 @@
       document.getElementById('livesVal').textContent = lives;
     }
 
-    function showGameOver(key) {
+    function showGameOver(gameId) {
       stopActiveGame();
-      if (score > highScore) {
-        highScore = score;
-        localStorage.setItem(key, String(highScore));
-      }
+      saveBestScore(gameId, score);
+      if (score > highScore) highScore = score;
       updateGameHUD();
       document.getElementById('finalScoreText').textContent = `本次得分：${score} 分`;
       document.getElementById('gameOverOverlay').classList.add('active');
       playTone(220, 0.28, 'sawtooth', 80);
+
+      // 防止激動連點誤觸扣幣：鎖定「再玩一次」按鈕 0.8 秒
+      const retryBtn = document.getElementById('retryBtn');
+      retryBtn.disabled = true;
+      retryBtn.textContent = '請稍候...';
+      clearTimeout(retryUnlockTimer);
+      retryUnlockTimer = setTimeout(() => {
+        retryBtn.disabled = false;
+        retryBtn.textContent = '🪙 再玩一次（5 金幣）';
+      }, 800);
     }
 
     /* =====================================================================
-       6. 第 1 款遊戲：【經典小蜜蜂（Galaxian）】
+       6. NO.01【經典小蜜蜂（Galaxian）】
        ===================================================================== */
-    const GALAXIAN_BEST_KEY = 'gs301_galaxian_best';
     let shootCooldown = 0, diveTimer = 90, formationDir = 1, formationOffsetX = 0;
     let player, bullets, enemyBullets, enemies;
 
@@ -614,24 +721,15 @@
       enemies = [];
       formationOffsetX = 0;
       formationDir = 1;
-      const colors = ['#ffe600', '#ff2e93', '#00f0ff', '#00ff9c'];
+      const colors = ['#f5b942', '#ef6f6c', '#6ec6e6', '#52d1a0'];
       const pts = [150, 120, 80, 50];
       for (let r = 0; r < 4; r++) {
         for (let c = 0; c < 7; c++) {
           enemies.push({
-            baseX: 72 + c * 56,
-            baseY: 74 + r * 46,
-            x: 72 + c * 56,
-            y: 74 + r * 46,
-            w: 30,
-            h: 22,
-            color: colors[r],
-            pts: pts[r],
-            alive: true,
-            diving: false,
-            vx: 0,
-            vy: 0,
-            diveAngle: 0,
+            baseX: 72 + c * 56, baseY: 74 + r * 46,
+            x: 72 + c * 56, y: 74 + r * 46,
+            w: 30, h: 22, color: colors[r], pts: pts[r],
+            alive: true, diving: false, vx: 0, vy: 0, diveAngle: 0,
           });
         }
       }
@@ -639,13 +737,9 @@
 
     function startGalaxianGame() {
       stopActiveGame();
-      highScore = Number(localStorage.getItem(GALAXIAN_BEST_KEY) || 0);
-      score = 0;
-      wave = 1;
-      lives = 3;
-      stageRewardClaimed = false;
-      bullets = [];
-      enemyBullets = [];
+      highScore = Number(localStorage.getItem(getBestKey('galaxian')) || 0);
+      score = 0; wave = 1; lives = 3; stageRewardClaimed = false;
+      bullets = []; enemyBullets = [];
       player = { x: W / 2, y: H - 52, w: 34, h: 28, speed: 5.2, invuln: 40 };
       diveTimer = 85;
       spawnGalaxianWave();
@@ -657,11 +751,7 @@
     function galaxianLoop() {
       if (!gameRunning || currentGameId !== 'galaxian') return;
 
-      stars.forEach((st) => {
-        st.y += st.v;
-        if (st.y > H) { st.y = -4; st.x = Math.random() * W; }
-      });
-
+      stars.forEach((st) => { st.y += st.v; if (st.y > H) { st.y = -4; st.x = Math.random() * W; } });
       if (keys.left) player.x -= player.speed;
       if (keys.right) player.x += player.speed;
       player.x = Math.max(25, Math.min(W - 25, player.x));
@@ -693,30 +783,21 @@
 
       enemies.forEach((e) => {
         if (!e.alive) return;
-        if (!e.diving) {
-          e.x = e.baseX + formationOffsetX;
-          e.y = e.baseY;
-        } else {
+        if (!e.diving) { e.x = e.baseX + formationOffsetX; e.y = e.baseY; }
+        else {
           e.x += e.vx + Math.sin(e.diveAngle) * 1.4;
           e.y += e.vy;
           e.diveAngle += 0.12;
-          if (e.y > H + 30) {
-            e.diving = false;
-            e.x = e.baseX + formationOffsetX;
-            e.y = -20;
-            e.diveAngle = 0;
-          }
+          if (e.y > H + 30) { e.diving = false; e.x = e.baseX + formationOffsetX; e.y = -20; e.diveAngle = 0; }
         }
       });
 
       for (let i = bullets.length - 1; i >= 0; i--) {
-        const b = bullets[i];
-        b.y += b.vy;
+        const b = bullets[i]; b.y += b.vy;
         if (b.y < -12) { bullets.splice(i, 1); continue; }
         for (const e of enemies) {
           if (e.alive && Math.abs(b.x - e.x) < 19 && Math.abs(b.y - e.y) < 17) {
-            e.alive = false;
-            bullets.splice(i, 1);
+            e.alive = false; bullets.splice(i, 1);
             score += e.diving ? e.pts * 2 : e.pts;
             playTone(520, 0.08, 'triangle', 140);
             updateGameHUD();
@@ -726,103 +807,70 @@
       }
 
       for (let i = enemyBullets.length - 1; i >= 0; i--) {
-        const eb = enemyBullets[i];
-        eb.y += eb.vy;
+        const eb = enemyBullets[i]; eb.y += eb.vy;
         if (eb.y > H + 12) { enemyBullets.splice(i, 1); continue; }
         if (player.invuln === 0 && Math.abs(eb.x - player.x) < 17 && Math.abs(eb.y - player.y) < 14) {
-          enemyBullets.splice(i, 1);
-          lives--;
-          updateGameHUD();
-          if (lives <= 0) { showGameOver(GALAXIAN_BEST_KEY); return; }
+          enemyBullets.splice(i, 1); lives--; updateGameHUD();
+          if (lives <= 0) { showGameOver('galaxian'); return; }
           player.invuln = 90;
         }
       }
 
       if (enemies.every((e) => !e.alive)) {
         if (checkWaveReward(wave)) return;
-        wave++;
-        spawnGalaxianWave();
-        updateGameHUD();
+        wave++; spawnGalaxianWave(); updateGameHUD();
         showToast(`⚡ 進入第 ${wave} 關！速度加快囉！`);
         playTone(440, 0.1, 'square', 880);
       }
 
-      ctx.fillStyle = '#040611';
-      ctx.fillRect(0, 0, W, H);
-      stars.forEach((st) => {
-        ctx.fillStyle = st.c;
-        ctx.globalAlpha = 0.7;
-        ctx.fillRect(st.x, st.y, st.s, st.s);
-      });
+      ctx.fillStyle = '#0d1916'; ctx.fillRect(0, 0, W, H);
+      stars.forEach((st) => { ctx.fillStyle = st.c; ctx.globalAlpha = 0.65; ctx.fillRect(st.x, st.y, st.s, st.s); });
       ctx.globalAlpha = 1;
 
       enemies.forEach((e) => {
         if (!e.alive) return;
-        ctx.save();
-        ctx.translate(e.x, e.y);
-        ctx.fillStyle = e.color;
-        ctx.fillRect(-10, -7, 20, 10);
-        ctx.fillRect(-15, -3, 6, 8);
-        ctx.fillRect(9, -3, 6, 8);
-        ctx.fillRect(-6, -11, 4, 4);
-        ctx.fillRect(2, -11, 4, 4);
-        ctx.fillRect(-5, 3, 10, 5);
-        ctx.fillStyle = '#040611';
-        ctx.fillRect(-6, -4, 4, 4);
-        ctx.fillRect(2, -4, 4, 4);
+        ctx.save(); ctx.translate(e.x, e.y); ctx.fillStyle = e.color;
+        ctx.fillRect(-10, -7, 20, 10); ctx.fillRect(-15, -3, 6, 8); ctx.fillRect(9, -3, 6, 8);
+        ctx.fillRect(-6, -11, 4, 4); ctx.fillRect(2, -11, 4, 4); ctx.fillRect(-5, 3, 10, 5);
+        ctx.fillStyle = '#0d1916'; ctx.fillRect(-6, -4, 4, 4); ctx.fillRect(2, -4, 4, 4);
         ctx.restore();
       });
 
       if (player.invuln % 10 < 6) {
-        ctx.save();
-        ctx.translate(player.x, player.y);
-        ctx.fillStyle = '#00f0ff';
-        ctx.beginPath();
-        ctx.moveTo(0, -16);
-        ctx.lineTo(16, 12);
-        ctx.lineTo(0, 6);
-        ctx.lineTo(-16, 12);
-        ctx.closePath();
-        ctx.fill();
+        ctx.save(); ctx.translate(player.x, player.y); ctx.fillStyle = '#52d1a0';
+        ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(16, 12); ctx.lineTo(0, 6); ctx.lineTo(-16, 12); ctx.closePath(); ctx.fill();
         ctx.restore();
       }
 
-      ctx.fillStyle = '#ffe600';
-      bullets.forEach((b) => ctx.fillRect(b.x - 2, b.y - 8, 4, 14));
-      ctx.fillStyle = '#ff2e93';
-      enemyBullets.forEach((eb) => {
-        ctx.beginPath();
-        ctx.arc(eb.x, eb.y, 4, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
+      ctx.fillStyle = '#f5b942'; bullets.forEach((b) => ctx.fillRect(b.x - 2, b.y - 8, 4, 14));
+      ctx.fillStyle = '#ef6f6c'; enemyBullets.forEach((eb) => { ctx.beginPath(); ctx.arc(eb.x, eb.y, 4, 0, Math.PI * 2); ctx.fill(); });
       animId = requestAnimationFrame(galaxianLoop);
     }
 
     /* =====================================================================
-       7. 第 2 款遊戲：【打磚塊（Breakout）】
+       7. NO.02【打磚塊（Breakout）】— 含防止水平卡球機制
        ===================================================================== */
-    const BREAKOUT_BEST_KEY = 'gs301_breakout_best';
     let paddle, ball, bricks;
+
+    function enforceMinVerticalSpeed() {
+      const minDy = 1.25;
+      if (Math.abs(ball.dy) < minDy) {
+        const signY = ball.dy >= 0 ? 1 : -1;
+        const signX = ball.dx >= 0 ? 1 : -1;
+        ball.dy = signY * minDy;
+        const remain = Math.max(1, ball.speed * ball.speed - ball.dy * ball.dy);
+        ball.dx = signX * Math.sqrt(remain);
+      }
+    }
 
     function spawnBreakoutBricks() {
       bricks = [];
-      const colors = ['#ff2e93', '#ff8a00', '#ffe600', '#00ff9c', '#00f0ff'];
+      const colors = ['#ef6f6c', '#d98236', '#f5b942', '#52d1a0', '#6ec6e6'];
       const pts = [50, 40, 30, 20, 10];
-      const pad = 8;
-      const offsetLeft = 24;
-      const bw = (W - offsetLeft * 2 - pad * 7) / 8;
+      const pad = 8, offsetLeft = 24, bw = (W - offsetLeft * 2 - pad * 7) / 8;
       for (let r = 0; r < 5; r++) {
         for (let c = 0; c < 8; c++) {
-          bricks.push({
-            x: offsetLeft + c * (bw + pad),
-            y: 64 + r * 30,
-            w: bw,
-            h: 22,
-            color: colors[r],
-            pts: pts[r],
-            alive: true,
-          });
+          bricks.push({ x: offsetLeft + c * (bw + pad), y: 64 + r * 30, w: bw, h: 22, color: colors[r], pts: pts[r], alive: true });
         }
       }
     }
@@ -835,11 +883,8 @@
 
     function startBreakoutGame() {
       stopActiveGame();
-      highScore = Number(localStorage.getItem(BREAKOUT_BEST_KEY) || 0);
-      score = 0;
-      wave = 1;
-      lives = 3;
-      stageRewardClaimed = false;
+      highScore = Number(localStorage.getItem(getBestKey('breakout')) || 0);
+      score = 0; wave = 1; lives = 3; stageRewardClaimed = false;
       paddle = { w: 96, h: 14, x: (W - 96) / 2, y: H - 46, speed: 7.2 };
       spawnBreakoutBricks();
       resetBreakoutBall();
@@ -855,22 +900,24 @@
       if (keys.right) paddle.x += paddle.speed;
       paddle.x = Math.max(8, Math.min(W - paddle.w - 8, paddle.x));
 
-      ball.x += ball.dx;
-      ball.y += ball.dy;
-      if (ball.x - ball.r < 0 || ball.x + ball.r > W) { ball.dx = -ball.dx; playTone(480, 0.04, 'square'); }
-      if (ball.y - ball.r < 0) { ball.dy = Math.abs(ball.dy); playTone(520, 0.04, 'square'); }
+      ball.x += ball.dx; ball.y += ball.dy;
+      if (ball.x - ball.r < 0 || ball.x + ball.r > W) {
+        ball.dx = -ball.dx;
+        enforceMinVerticalSpeed(); // 防水平卡球
+        playTone(480, 0.04, 'square');
+      }
+      if (ball.y - ball.r < 0) {
+        ball.dy = Math.abs(ball.dy);
+        enforceMinVerticalSpeed();
+        playTone(520, 0.04, 'square');
+      }
 
-      if (
-        ball.dy > 0 &&
-        ball.y + ball.r >= paddle.y &&
-        ball.y - ball.r <= paddle.y + paddle.h &&
-        ball.x >= paddle.x - 4 &&
-        ball.x <= paddle.x + paddle.w + 4
-      ) {
+      if (ball.dy > 0 && ball.y + ball.r >= paddle.y && ball.y - ball.r <= paddle.y + paddle.h && ball.x >= paddle.x - 4 && ball.x <= paddle.x + paddle.w + 4) {
         const hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
         const ang = hit * (Math.PI / 3);
         ball.dx = ball.speed * Math.sin(ang);
         ball.dy = -ball.speed * Math.cos(ang);
+        enforceMinVerticalSpeed();
         ball.y = paddle.y - ball.r;
         playTone(620, 0.06, 'triangle');
       }
@@ -879,6 +926,7 @@
         if (b.alive && ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w && ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
           b.alive = false;
           ball.dy = -ball.dy;
+          enforceMinVerticalSpeed(); // 防水平卡球
           score += b.pts;
           playTone(720, 0.07, 'square', 920);
           updateGameHUD();
@@ -887,54 +935,174 @@
       }
 
       if (ball.y - ball.r > H) {
-        lives--;
-        updateGameHUD();
-        if (lives <= 0) { showGameOver(BREAKOUT_BEST_KEY); return; }
+        lives--; updateGameHUD();
+        if (lives <= 0) { showGameOver('breakout'); return; }
         resetBreakoutBall();
       }
 
       if (bricks.every((b) => !b.alive)) {
         if (checkWaveReward(wave)) return;
-        wave++;
-        spawnBreakoutBricks();
-        resetBreakoutBall();
-        updateGameHUD();
+        wave++; spawnBreakoutBricks(); resetBreakoutBall(); updateGameHUD();
         showToast(`⚡ 進入第 ${wave} 關！球速加快囉！`);
         playTone(440, 0.12, 'square', 880);
       }
 
-      ctx.fillStyle = '#040611';
-      ctx.fillRect(0, 0, W, H);
-      bricks.forEach((b) => {
-        if (!b.alive) return;
-        ctx.fillStyle = b.color;
-        ctx.fillRect(b.x, b.y, b.w, b.h);
-      });
-      ctx.fillStyle = '#00f0ff';
-      ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
-      ctx.fillStyle = '#ffe600';
-      ctx.beginPath();
-      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-      ctx.fill();
-
+      ctx.fillStyle = '#0d1916'; ctx.fillRect(0, 0, W, H);
+      bricks.forEach((b) => { if (!b.alive) return; ctx.fillStyle = b.color; ctx.fillRect(b.x, b.y, b.w, b.h); });
+      ctx.fillStyle = '#52d1a0'; ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+      ctx.fillStyle = '#f5b942'; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
       animId = requestAnimationFrame(breakoutLoop);
     }
 
     /* =====================================================================
-       8. 操作綁定與初始化
+       8. NO.03【輕便車貨運分類】— 龜山文史 60 秒極短局
+       ===================================================================== */
+    const CARGO_TYPES = [
+      { lane: 0, icon: '🍵', label: '茶葉', color: '#52d1a0' },
+      { lane: 1, icon: '🪵', label: '木材', color: '#d98236' },
+      { lane: 2, icon: '⚙️', label: '發電機', color: '#6ec6e6' },
+    ];
+    let trolleyLane = 1, cargos = [], trolleySpawnCd = 0, trolleyTimerId = null, trolleyTimeLeft = 60;
+
+    function setTrolleyLane(idx) {
+      if (!gameRunning || currentGameId !== 'trolley') return;
+      trolleyLane = Math.max(0, Math.min(2, idx));
+      playTone(360 + trolleyLane * 80, 0.04, 'triangle');
+    }
+
+    function startTrolleyGame() {
+      stopActiveGame();
+      highScore = Number(localStorage.getItem(getBestKey('trolley')) || 0);
+      score = 0; lives = 3; trolleyTimeLeft = 60; wave = trolleyTimeLeft;
+      stageRewardClaimed = false;
+      trolleyLane = 1; cargos = []; trolleySpawnCd = 20;
+      updateGameHUD();
+      gameRunning = true;
+
+      trolleyTimerId = setInterval(() => {
+        if (!gameRunning || currentGameId !== 'trolley') return;
+        trolleyTimeLeft--;
+        wave = trolleyTimeLeft;
+        updateGameHUD();
+        if (trolleyTimeLeft <= 0) {
+          if (score >= 150) {
+            checkWaveReward(3, `太棒了！你在 60 秒內成功分類了龜山茶葉、木材與發電機零件，獲得 ${score} 分！芝芝把 5 枚金幣退給你喔！`);
+          } else {
+            showGameOver('trolley');
+          }
+        }
+      }, 1000);
+
+      trolleyLoop();
+    }
+
+    function trolleyLoop() {
+      if (!gameRunning || currentGameId !== 'trolley') return;
+
+      const laneW = W / 3;
+      const catchY = H - 108;
+
+      trolleySpawnCd--;
+      if (trolleySpawnCd <= 0) {
+        const type = CARGO_TYPES[Math.floor(Math.random() * CARGO_TYPES.length)];
+        const speed = 2.8 + (60 - trolleyTimeLeft) * 0.045;
+        cargos.push({ ...type, x: type.lane * laneW + laneW / 2, y: -24, speed });
+        trolleySpawnCd = Math.max(36, 76 - (60 - trolleyTimeLeft) * 0.6);
+      }
+
+      for (let i = cargos.length - 1; i >= 0; i--) {
+        const cg = cargos[i];
+        cg.y += cg.speed;
+        if (cg.y >= catchY - 18 && cg.y <= catchY + 26) {
+          if (cg.lane === trolleyLane) {
+            cargos.splice(i, 1);
+            score += 20;
+            playTone(620, 0.07, 'triangle', 880);
+            updateGameHUD();
+            continue;
+          }
+        }
+        if (cg.y > H + 20) {
+          cargos.splice(i, 1);
+          lives--;
+          playTone(180, 0.16, 'sawtooth', 80);
+          updateGameHUD();
+          if (lives <= 0) {
+            showGameOver('trolley');
+            return;
+          }
+        }
+      }
+
+      // 繪製三條輕便車軌道
+      ctx.fillStyle = '#0d1916'; ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 3; i++) {
+        const cx = i * laneW + laneW / 2;
+        ctx.fillStyle = i === trolleyLane ? 'rgba(245,185,66,0.12)' : 'rgba(255,255,255,0.02)';
+        ctx.fillRect(i * laneW + 4, 0, laneW - 8, H);
+        // 鐵軌線
+        ctx.strokeStyle = '#4a665f'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(cx - 22, 0); ctx.lineTo(cx - 22, H); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + 22, 0); ctx.lineTo(cx + 22, H); ctx.stroke();
+        // 底部月台標示
+        ctx.fillStyle = CARGO_TYPES[i].color;
+        ctx.fillRect(i * laneW + 12, H - 56, laneW - 24, 42);
+        ctx.fillStyle = '#0d1916'; ctx.font = 'bold 18px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`${CARGO_TYPES[i].icon} ${CARGO_TYPES[i].label}`, cx, H - 35);
+      }
+
+      // 繪製貨物
+      cargos.forEach((cg) => {
+        ctx.save();
+        ctx.fillStyle = cg.color;
+        ctx.fillRect(cg.x - 24, cg.y - 24, 48, 48);
+        ctx.font = '28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(cg.icon, cg.x, cg.y + 2);
+        ctx.restore();
+      });
+
+      // 繪製輕便車（玩家）
+      const px = trolleyLane * laneW + laneW / 2;
+      ctx.save();
+      ctx.fillStyle = '#f5b942';
+      ctx.fillRect(px - 36, catchY - 12, 72, 26);
+      ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🚂', px, catchY);
+      ctx.restore();
+
+      animId = requestAnimationFrame(trolleyLoop);
+    }
+
+    /* =====================================================================
+       9. 操作綁定與初始化
        ===================================================================== */
     function movePaddleByPointer(cx) {
       if (!gameRunning || currentGameId !== 'breakout' || !paddle) return;
       const rect = canvas.getBoundingClientRect();
       paddle.x = Math.max(8, Math.min(W - paddle.w - 8, ((cx - rect.left) / rect.width) * W - paddle.w / 2));
     }
-    canvas.addEventListener('pointermove', (e) => {
-      if (e.buttons > 0 || e.pointerType === 'touch') movePaddleByPointer(e.clientX);
+    canvas.addEventListener('pointermove', (e) => { if (e.buttons > 0 || e.pointerType === 'touch') movePaddleByPointer(e.clientX); });
+    canvas.addEventListener('pointerdown', (e) => {
+      if (currentGameId === 'trolley' && gameRunning) {
+        const rect = canvas.getBoundingClientRect();
+        const lane = Math.floor(((e.clientX - rect.left) / rect.width) * 3);
+        setTrolleyLane(lane);
+      } else {
+        movePaddleByPointer(e.clientX);
+      }
     });
-    canvas.addEventListener('pointerdown', (e) => movePaddleByPointer(e.clientX));
 
     window.addEventListener('keydown', (e) => {
       if (['ArrowLeft', 'ArrowRight', ' '].includes(e.key) && gameRunning) e.preventDefault();
+      if (currentGameId === 'trolley' && gameRunning) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') setTrolleyLane(trolleyLane - 1);
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') setTrolleyLane(trolleyLane + 1);
+        if (e.key === '1') setTrolleyLane(0);
+        if (e.key === '2') setTrolleyLane(1);
+        if (e.key === '3') setTrolleyLane(2);
+        return;
+      }
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
       if (e.key === ' ' || e.key === 'Space') keys.fire = true;
@@ -948,13 +1116,15 @@
     function bindHoldButton(id, k) {
       const b = document.getElementById(id);
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[k] = true; });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => {
-        b.addEventListener(ev, (e) => { e.preventDefault(); keys[k] = false; });
-      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => { b.addEventListener(ev, (e) => { e.preventDefault(); keys[k] = false; }); });
     }
     bindHoldButton('btnLeft', 'left');
     bindHoldButton('btnRight', 'right');
     bindHoldButton('btnFire', 'fire');
+
+    document.getElementById('btnLane0').addEventListener('pointerdown', (e) => { e.preventDefault(); setTrolleyLane(0); });
+    document.getElementById('btnLane1').addEventListener('pointerdown', (e) => { e.preventDefault(); setTrolleyLane(1); });
+    document.getElementById('btnLane2').addEventListener('pointerdown', (e) => { e.preventDefault(); setTrolleyLane(2); });
 
     updatePlayerHUD();
     updateGameHUD();
