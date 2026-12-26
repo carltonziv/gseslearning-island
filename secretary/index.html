@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>工作秘書儀表板｜301 校務與共學戰情</title>
+  <style>
+    :root {
+      --bg-moon: #ece9e2;       /* N210-1 Moon Light 近似暖灰 */
+      --surface-card: #f7f5f0;   /* 紙感卡片底 */
+      --surface-subtle: #e3dfd6; /* 次級區塊 */
+      --ink-pinfire: #2f2a26;    /* W5-5 Pinfire 深炭褐 */
+      --ink-muted: #6c655e;      /* N229-1 Subtle Grey 延伸 */
+      --border-timber: #cfc8bc;  /* W14-8 Timberwolf 邊框 */
+      --accent-moss: #6d7764;    /* 侘寂苔綠（緩衝／完成） */
+      --accent-clay: #9e5a47;    /* 陶土紅（P0 阻塞／警示） */
+      --accent-ochre: #9c7c48;   /* 暖赭石（P1 推進） */
+      --radius: 14px;
+      --tap-min: 44px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top) 18px calc(env(safe-area-inset-bottom) + 28px);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif;
+      background: var(--bg-moon);
+      color: var(--ink-pinfire);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* 頂部列 */
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 0 14px;
+      border-bottom: 1px solid var(--border-timber);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .brand .meta {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .btn {
+      min-height: var(--tap-min);
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-timber);
+      background: var(--surface-card);
+      color: var(--ink-pinfire);
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.primary {
+      background: var(--ink-pinfire);
+      color: var(--surface-card);
+      border-color: var(--ink-pinfire);
+    }
+
+    button.active-tab {
+      background: var(--accent-moss);
+      color: #fff;
+      border-color: var(--accent-moss);
+    }
+
+    /* 摘要列 */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 760px) {
+      .summary-strip { grid-template-columns: 1fr; }
+    }
+
+    .kpi {
+      background: var(--surface-card);
+      border: 1px solid var(--border-timber);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .kpi .label { font-size: 0.82rem; color: var(--ink-muted); }
+    .kpi .val { font-size: 1.15rem; font-weight: 600; margin-top: 4px; }
+    .kpi .sub { font-size: 0.84rem; color: var(--ink-muted); margin-top: 2px; }
+
+    /* 三段式緩衝主軸 */
+    .section {
+      margin-top: 20px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-timber);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .section-head .hint {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .phases {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .phases { grid-template-columns: 1fr; }
+    }
+
+    .phase-card {
+      background: var(--surface-subtle);
+      border-radius: 11px;
+      padding: 14px;
+      border-left: 4px solid var(--border-timber);
+    }
+
+    .phase-card.p-now { border-left-color: var(--accent-ochre); }
+    .phase-card.p-mid { border-left-color: var(--ink-muted); }
+    .phase-card.p-buf { border-left-color: var(--accent-moss); }
+
+    .phase-card .range { font-size: 0.82rem; color: var(--ink-muted); font-weight: 600; }
+    .phase-card .title { font-size: 1rem; font-weight: 600; margin: 4px 0 6px; }
+    .phase-card ul { margin: 0; padding-left: 18px; font-size: 0.9rem; }
+
+    /* P0 / P1 / P2 看板 */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .board { grid-template-columns: 1fr; }
+    }
+
+    .col {
+      background: var(--surface-card);
+      border: 1px solid var(--border-timber);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .col-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-timber);
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .b-p0 { background: var(--accent-clay); }
+    .b-p1 { background: var(--accent-ochre); }
+    .b-p2 { background: var(--accent-moss); }
+
+    .task {
+      background: #fff;
+      border: 1px solid var(--border-timber);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .task input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--accent-moss);
+      flex-shrink: 0;
+    }
+
+    .task.done .task-title {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .task-title { font-weight: 600; font-size: 0.96rem; }
+    .task-meta { font-size: 0.83rem; color: var(--ink-muted); margin-top: 3px; }
+
+    /* 風險與補登區 */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .risk-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+
+    .ics-box {
+      width: 100%;
+      min-height: 150px;
+      border-radius: 10px;
+      border: 1px solid var(--border-timber);
+      background: #fff;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      color: var(--ink-pinfire);
+    }
+
+    /* 會議紀錄抽卡 Modal / Drawer */
+    dialog {
+      width: min(680px, 94vw);
+      border: 1px solid var(--border-timber);
+      border-radius: var(--radius);
+      background: var(--surface-card);
+      color: var(--ink-pinfire);
+      padding: 20px;
+    }
+
+    dialog::backdrop { background: rgba(47, 42, 38, 0.45); }
+
+    dialog textarea {
+      width: 100%;
+      min-height: 150px;
+      border-radius: 10px;
+      border: 1px solid var(--border-timber);
+      padding: 12px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--ink-pinfire);
+      margin: 10px 0 14px;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--ink-pinfire);
+      color: var(--surface-card);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <h1>工作秘書儀表板</h1>
+        <div class="meta">龜山國小 301・輔導室協作｜已預載 2026/12/28–2027/01/03 盤點與 1/14 露營緩衝</div>
+      </div>
+      <div class="toolbar">
+        <button id="tabWeek" class="active-tab" type="button">12/28–1/3 盤點</button>
+        <button id="tabCamp" type="button">1/14 露營倒數</button>
+        <button id="openMeetingBtn" class="primary" type="button">貼上會議紀錄抽卡</button>
+        <button id="resetBtn" type="button">還原預設</button>
+      </div>
+    </header>
+
+    <section class="summary-strip" aria-label="今日摘要">
+      <div class="kpi">
+        <div class="label">行事曆衝突檢查（12/28–1/3）</div>
+        <div class="val">無已登記行程</div>
+        <div class="sub">適合集中做第 1 階段對齊與補登提醒</div>
+      </div>
+      <div class="kpi">
+        <div class="label">內部緩衝線（至少提前 3 天）</div>
+        <div class="val">2027/01/11 鎖版</div>
+        <div class="sub">對應 1/14 午餐後開營、1/15 LISA 咖啡餐敘</div>
+      </div>
+      <div class="kpi">
+        <div class="label">待辦完成度</div>
+        <div class="val" id="progressText">0 / 0</div>
+        <div class="sub" id="p0CountText">P0 阻塞項：0 筆</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 id="phaseTitle">三段式推進與緩衝主軸（以 2027/01/14 露營為錨點）</h2>
+        <span class="hint">實際期限：1/14｜內部完成基準：1/11</span>
+      </div>
+      <div class="phases" id="phasesContainer"></div>
+    </section>
+
+    <section class="board" aria-label="優先清單看板">
+      <div class="col">
+        <div class="col-header"><span>P0 阻塞／確認</span><span class="badge b-p0" id="countP0">0</span></div>
+        <div id="listP0"></div>
+      </div>
+      <div class="col">
+        <div class="col-header"><span>P1 本週推進</span><span class="badge b-p1" id="countP1">0</span></div>
+        <div id="listP1"></div>
+      </div>
+      <div class="col">
+        <div class="col-header"><span>P2 彈性／歸檔</span><span class="badge b-p2" id="countP2">0</span></div>
+        <div id="listP2"></div>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="section" style="margin-top:0;">
+        <div class="section-head">
+          <h2>風險與實用意見（最多 3 條）</h2>
+          <span class="hint">每條附具體行動</span>
+        </div>
+        <div id="risksContainer"></div>
+      </div>
+
+      <div class="section" style="margin-top:0;">
+        <div class="section-head">
+          <h2>擬補登行事曆（.ics 匯出／複製）</h2>
+          <button id="copyIcsBtn" type="button" style="min-height:36px;padding:0 10px;font-size:0.84rem;">複製 .ics</button>
+        </div>
+        <textarea id="icsOutput" class="ics-box" readonly></textarea>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="meetingDialog">
+    <form method="dialog">
+      <h3 style="margin:0;">貼上會議紀錄（雙重確認前先抽卡）</h3>
+      <div class="meta" style="color:var(--ink-muted);font-size:0.88rem;margin-top:4px;">
+        每行一句決議或待辦；若含 <code>P0</code>/<code>P1</code>/<code>P2</code> 或日期（如 <code>1/11</code>），會自動分級並加入擬補登行事曆。
+      </div>
+      <textarea id="meetingInput" placeholder="範例：&#10;P0 1/11 前確認兩位家長炊具與食材分工&#10;P1 1/15 13:00 LISA 咖啡確認無酒精飲品選項&#10;P2 營後整理 301 照片與感謝卡"></textarea>
+      <div class="dialog-actions">
+        <button type="button" id="cancelMeetingBtn">取消</button>
+        <button type="submit" id="applyMeetingBtn" class="primary">加入看板與 .ics 草稿</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast">已複製到剪貼簿</div>
+
+  <script>
+    const STORAGE_KEY = "secretary_dashboard_301_v1";
+
+    const DEFAULT_STATE = {
+      view: "week",
+      phases: [
+        {
+          cls: "p-now",
+          range: "12/28 – 01/01（第 1 段）",
+          title: "對齊與蒐集",
+          items: [
+            "鎖定學生／親師名單與飲食禁忌",
+            "確認水泥地＋鐵皮屋頂無營釘帳篷／防潮墊",
+            "補登 01/11 緩衝與 01/14–15 行事曆提醒"
+          ]
+        },
+        {
+          cls: "p-mid",
+          range: "01/02 – 01/07（第 2 段）",
+          title: "產出與驗證",
+          items: [
+            "兩位家長食材與炊具清單定稿",
+            "完成 Open Space 引導卡與音景紀錄單",
+            "確認 LISA 咖啡訂位與無酒精飲品備案"
+          ]
+        },
+        {
+          cls: "p-buf",
+          range: "01/08 – 01/11（第 3 段・緩衝線）",
+          title: "緩衝與收尾",
+          items: [
+            "01/11 內部鎖版（提前 3 天緩衝）",
+            "裝備點檢、雨備與撤營動線確認",
+            "發出最終行前通知與緊急聯絡表"
+          ]
+        }
+      ],
+      tasks: [
+        { id: "t1", prio: "P0", title: "確認露營最終名單、過敏禁忌與兩位家長分工", due: "12/30 前", owner: "柚樂／家長", done: false, scope: "both" },
+        { id: "t2", prio: "P0", title: "確認 LISA 咖啡訂位（1/15 約 13:00）與無酒精選項", due: "01/05 前", owner: "柚樂", done: false, scope: "camp" },
+        { id: "t3", prio: "P0", title: "在 Google 行事曆補登 01/11 緩衝與 01/14–15 露營", due: "本週內", owner: "需人工確認", done: false, scope: "week" },
+        { id: "t4", prio: "P1", title: "12/30 下班前發出元旦前確認訊息，避免連假沉底", due: "12/30", owner: "301 群組", done: false, scope: "week" },
+        { id: "t5", prio: "P1", title: "301 期末評語／親師紀錄分流至既有技能處理", due: "本週", owner: "柚樂", done: false, scope: "week" },
+        { id: "t6", prio: "P2", title: "建立營後感謝卡模板與照片歸檔資料夾", due: "01/16 後", owner: "柚樂", done: false, scope: "camp" }
+      ],
+      risks: [
+        { title: "行事曆空白漏接風險", action: "今天先補登固定會議與 01/11 緩衝日，避免紙本／群組決議消失。" },
+        { title: "元旦連假壓縮回覆節奏", action: "12/30（三）下班前先送出名單與炊具確認，避開連假訊息沉底。" },
+        { title: "鐵皮屋頂＋水泥地環境風險", action: "在行前通知明訂加厚防潮墊、無營釘自搭帳與夜間保暖層。" }
+      ],
+      calendarDrafts: [
+        { uid: "camp-buf-20270111", start: "20270111", end: "20270112", summary: "[緩衝3天] 共學露營名單與食材鎖版", allDay: true },
+        { uid: "camp-main-20270114", start: "20270114T130000", end: "20270115T143000", summary: "新店童軍龜山營地共學露營（含 LISA 咖啡餐敘）", allDay: false }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function buildIcs() {
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//301 Secretary Dashboard//ZH"
+      ];
+      for (const d of state.calendarDrafts) {
+        lines.push("BEGIN:VEVENT");
+        lines.push(`UID:${d.uid}`);
+        if (d.allDay) {
+          lines.push(`DTSTART;VALUE=DATE:${d.start}`);
+          lines.push(`DTEND;VALUE=DATE:${d.end}`);
+        } else {
+          lines.push(`DTSTART;TZID=Asia/Taipei:${d.start}`);
+          lines.push(`DTEND;TZID=Asia/Taipei:${d.end}`);
+        }
+        lines.push(`SUMMARY:${d.summary}`);
+        lines.push("END:VEVENT");
+      }
+      lines.push("END:VCALENDAR");
+      return lines.join("\r\n");
+    }
+
+    function render() {
+      document.getElementById("tabWeek").classList.toggle("active-tab", state.view === "week");
+      document.getElementById("tabCamp").classList.toggle("active-tab", state.view === "camp");
+
+      // Phases
+      const phasesEl = document.getElementById("phasesContainer");
+      phasesEl.innerHTML = state.phases.map(p => `
+        <div class="phase-card ${p.cls}">
+          <div class="range">${p.range}</div>
+          <div class="title">${p.title}</div>
+          <ul>${p.items.map(i => `<li>${i}</li>`).join("")}</ul>
+        </div>
+      `).join("");
+
+      // Tasks by priority
+      const filtered = state.tasks.filter(t =>
+        state.view === "week" ? (t.scope === "week" || t.scope === "both") : (t.scope === "camp" || t.scope === "both")
+      );
+
+      for (const prio of ["P0", "P1", "P2"]) {
+        const list = filtered.filter(t => t.prio === prio);
+        const container = document.getElementById("list" + prio);
+        document.getElementById("count" + prio).textContent = list.length;
+        container.innerHTML = list.length ? list.map(t => `
+          <label class="task ${t.done ? "done" : ""}">
+            <input type="checkbox" data-id="${t.id}" ${t.done ? "checked" : ""} />
+            <div>
+              <div class="task-title">${t.title}</div>
+              <div class="task-meta">期限：${t.due}・${t.owner}</div>
+            </div>
+          </label>
+        `).join("") : `<div class="task-meta">此視角無項目</div>`;
+      }
+
+      // KPIs
+      const total = filtered.length;
+      const done = filtered.filter(t => t.done).length;
+      const p0Open = filtered.filter(t => t.prio === "P0" && !t.done).length;
+      document.getElementById("progressText").textContent = `${done} / ${total}`;
+      document.getElementById("p0CountText").textContent = `P0 阻塞項：${p0Open} 筆`;
+
+      // Risks
+      document.getElementById("risksContainer").innerHTML = state.risks.slice(0, 3).map(r => `
+        <div class="risk-item"><strong>${r.title}：</strong>${r.action}</div>
+      `).join("");
+
+      // ICS
+      document.getElementById("icsOutput").value = buildIcs();
+      saveState();
+    }
+
+    document.addEventListener("change", (e) => {
+      if (e.target.matches('input[type="checkbox"][data-id]')) {
+        const id = e.target.dataset.id;
+        const task = state.tasks.find(t => t.id === id);
+        if (task) {
+          task.done = e.target.checked;
+          render();
+        }
+      }
+    });
+
+    document.getElementById("tabWeek").addEventListener("click", () => { state.view = "week"; render(); });
+    document.getElementById("tabCamp").addEventListener("click", () => { state.view = "camp"; render(); });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = structuredClone(DEFAULT_STATE);
+      render();
+      showToast("已還原預設資料");
+    });
+
+    document.getElementById("copyIcsBtn").addEventListener("click", async () => {
+      await navigator.clipboard?.writeText(document.getElementById("icsOutput").value);
+      showToast("已複製 .ics 草稿");
+    });
+
+    const dialog = document.getElementById("meetingDialog");
+    document.getElementById("openMeetingBtn").addEventListener("click", () => dialog.showModal());
+    document.getElementById("cancelMeetingBtn").addEventListener("click", () => dialog.close());
+
+    document.getElementById("applyMeetingBtn").addEventListener("click", () => {
+      const lines = document.getElementById("meetingInput").value
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      lines.forEach((line, idx) => {
+        const prioMatch = line.match(/\b(P0|P1|P2)\b/i);
+        const prio = prioMatch ? prioMatch[1].toUpperCase() : "P1";
+        const cleanTitle = line.replace(/\b(P0|P1|P2)\b/i, "").trim();
+        const dateMatch = cleanTitle.match(/(\d{1,2})\/(\d{1,2})/);
+
+        state.tasks.unshift({
+          id: "m_" + Date.now() + "_" + idx,
+          prio,
+          title: cleanTitle || line,
+          due: dateMatch ? `${dateMatch[1]}/${dateMatch[2]}` : "待確認",
+          owner: "會議抽卡",
+          done: false,
+          scope: "both"
+        });
+
+        if (dateMatch) {
+          const mm = dateMatch[1].padStart(2, "0");
+          const dd = dateMatch[2].padStart(2, "0");
+          const year = Number(mm) === 12 ? "2026" : "2027";
+          state.calendarDrafts.push({
+            uid: `meet-${year}${mm}${dd}-${idx}`,
+            start: `${year}${mm}${dd}`,
+            end: `${year}${mm}${dd}`,
+            summary: `[會議待確認] ${cleanTitle}`,
+            allDay: true
+          });
+        }
+      });
+
+      document.getElementById("meetingInput").value = "";
+      dialog.close();
+      render();
+      showToast(`已加入 ${lines.length} 筆會議卡片`);
+    });
+
+    render();
+  </script>
+</body>
+</html>
