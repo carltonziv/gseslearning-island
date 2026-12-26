@@ -410,6 +410,41 @@
   <script>
     const STORAGE_KEY = "secretary_dashboard_301_v1";
 
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyfzxSc-yf8H5B2PqP4awd6t2DKgVA9BQOx9ynA9a1UveUBVr-8sce4P78yvig4abhabA/exec";
+
+// 啟動時向 Google Sheets 同步最新資料
+async function syncFromSheet() {
+  if (!GAS_URL || GAS_URL.includes("貼上你的")) return;
+  try {
+    const res = await fetch(`${GAS_URL}?action=getAll`);
+    const data = await res.json();
+    if (data.ok) {
+      if (data.phases?.length) state.phases = data.phases;
+      if (data.tasks) state.tasks = data.tasks;
+      if (data.calendarDrafts) state.calendarDrafts = data.calendarDrafts;
+      render();
+      showToast("已與 Google Sheets 同步");
+    }
+  } catch (err) {
+    showToast("離線模式（暫用本機資料）");
+  }
+}
+
+// 送出 POST（刻意用 text/plain 避開 GAS CORS OPTIONS 預檢錯誤）
+async function postToSheet(payload) {
+  if (!GAS_URL || GAS_URL.includes("貼上你的")) return;
+  try {
+    await fetch(GAS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    showToast("寫入雲端失敗，已先存本機");
+  }
+}
+
+
     const DEFAULT_STATE = {
       view: "week",
       phases: [
@@ -566,6 +601,7 @@
         if (task) {
           task.done = e.target.checked;
           render();
+          postToSheet({ action: "toggleTask", id, done: task.done });
         }
       }
     });
@@ -588,11 +624,14 @@
     document.getElementById("openMeetingBtn").addEventListener("click", () => dialog.showModal());
     document.getElementById("cancelMeetingBtn").addEventListener("click", () => dialog.close());
 
-    document.getElementById("applyMeetingBtn").addEventListener("click", () => {
+        document.getElementById("applyMeetingBtn").addEventListener("click", () => {
       const lines = document.getElementById("meetingInput").value
         .split(/\r?\n/)
         .map(s => s.trim())
         .filter(Boolean);
+
+      const newTasks = [];
+      const newDrafts = [];
 
       lines.forEach((line, idx) => {
         const prioMatch = line.match(/\b(P0|P1|P2)\b/i);
@@ -600,7 +639,7 @@
         const cleanTitle = line.replace(/\b(P0|P1|P2)\b/i, "").trim();
         const dateMatch = cleanTitle.match(/(\d{1,2})\/(\d{1,2})/);
 
-        state.tasks.unshift({
+        const taskObj = {
           id: "m_" + Date.now() + "_" + idx,
           prio,
           title: cleanTitle || line,
@@ -608,29 +647,38 @@
           owner: "會議抽卡",
           done: false,
           scope: "both"
-        });
+        };
+        state.tasks.unshift(taskObj);
+        newTasks.push(taskObj);
 
         if (dateMatch) {
           const mm = dateMatch[1].padStart(2, "0");
           const dd = dateMatch[2].padStart(2, "0");
           const year = Number(mm) === 12 ? "2026" : "2027";
-          state.calendarDrafts.push({
+          const draftObj = {
             uid: `meet-${year}${mm}${dd}-${idx}`,
             start: `${year}${mm}${dd}`,
             end: `${year}${mm}${dd}`,
             summary: `[會議待確認] ${cleanTitle}`,
             allDay: true
-          });
+          };
+          state.calendarDrafts.push(draftObj);
+          newDrafts.push(draftObj);
         }
       });
 
       document.getElementById("meetingInput").value = "";
       dialog.close();
       render();
+      if (newTasks.length || newDrafts.length) {
+        postToSheet({ action: "addBatch", tasks: newTasks, drafts: newDrafts });
+      }
       showToast(`已加入 ${lines.length} 筆會議卡片`);
     });
 
+
     render();
+    syncFromSheet();
   </script>
 </body>
 </html>
