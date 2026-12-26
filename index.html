@@ -15576,7 +15576,7 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
         if ((currentStudentCoins || 0) < fee || !db) {
           if (event.source) event.source.postMessage({ type: 'MINIGAME_FEE_RESULT', ok: false, coins: currentStudentCoins || 0, msg: '金幣不足 5 枚！' }, '*');
           return;
-        }
+        }        
 
         const walletRef = db.ref(`game_wallets/seat_${currentStudent.seatNumber}`);
         walletRef.transaction(curr => {
@@ -15600,6 +15600,61 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
             if (event.source) event.source.postMessage({ type: 'MINIGAME_FEE_RESULT', ok: true, coins: remain }, '*');
           } else {
             if (event.source) event.source.postMessage({ type: 'MINIGAME_FEE_RESULT', ok: false, coins: remain, msg: '金幣不足 5 枚！' }, '*');
+          }
+        });
+        return;
+      }
+
+      // 🎮 監聽 game.html 請求「通關/高分獎勵發放金幣」
+      if (type === 'MINIGAME_REWARD_COINS') {
+        const reward = Math.max(0, Math.floor(Number(payload?.amount || event.data?.amount) || 0));
+        const reason = (payload?.reason || event.data?.reason || '小遊戲獎勵').trim();
+
+        if (reward <= 0) return;
+
+        if (!currentStudent || currentStudent.seatNumber === '訪客' || !db) {
+          if (event.source) {
+            event.source.postMessage({
+              type: 'MINIGAME_REWARD_RESULT',
+              ok: false,
+              coins: currentStudentCoins || 0,
+              msg: '訪客無法領取雲端金幣獎勵'
+            }, '*');
+          }
+          return;
+        }
+
+        const walletRef = db.ref(`game_wallets/seat_${currentStudent.seatNumber}`);
+        walletRef.transaction(curr => (curr || 0) + reward, (err, committed, snap) => {
+          const updatedCoins = snap ? (snap.val() || 0) : ((currentStudentCoins || 0) + reward);
+          if (committed) {
+            currentStudentCoins = updatedCoins;
+
+            // 即時更新小遊戲視窗右上角金幣徽章與主畫面金幣顯示
+            const badge = document.getElementById('minigame-coin-badge');
+            if (badge) badge.textContent = `🪙 ${updatedCoins} 枚`;
+            const hudCoin = document.getElementById('my-coins-text');
+            if (hudCoin) hudCoin.textContent = `${updatedCoins} 枚`;
+
+            // 寫入異動紀錄方便後台對帳
+            db.ref('game_coin_logs').push({
+              target: currentStudent.seatNumber,
+              amount: reward,
+              reason: `[小遊戲島] ${reason}`,
+              timestamp: firebase.database.ServerValue.TIMESTAMP
+            });
+
+            // 推播跑馬燈提示
+            showLiveBanner(`🎮 恭喜 ${currentStudent.name} 在小遊戲獲得 +${reward} 枚金幣（${reason}）！`);
+
+            if (event.source) {
+              event.source.postMessage({
+                type: 'MINIGAME_REWARD_RESULT',
+                ok: true,
+                coins: updatedCoins,
+                reward: reward
+              }, '*');
+            }
           }
         });
         return;
