@@ -1,0 +1,208 @@
+{
+  "meta": {
+    "siteTitle": "龜山301學習島",
+    "targetClassEnergy": 5000,
+    "allowedAdminEmails": [
+      "carltonziv@gmail.com"
+    ]
+  },
+  "endpoints": {
+    "firebaseConfig": {
+      "apiKey": "AIzaSyAiQtbWb4ewd3322xfMo5eKQ3S-rG4Xfmg",
+      "authDomain": "gseslearning-island.firebaseapp.com",
+      "databaseURL": "https://gseslearning-island-default-rtdb.firebaseio.com",
+      "projectId": "gseslearning-island",
+      "storageBucket": "gseslearning-island.firebasestorage.app",
+      "messagingSenderId": "47110742027",
+      "appId": "1:47110742027:web:e3781ccb0d5d71b442270e",
+      "measurementId": "G-JX7MR06NHW"
+    },
+    "gasApiUrl": "https://script.google.com/macros/s/AKfycbxpgYPXZQAyR2Qn1OLejnUMekxvOW1Bf9-U6DyBwFoaw-st0tkQT7K8yxsU3zyXhrGj/exec",
+    "bgmUrl": "./silentnight.mp3"
+  },
+  "islands": [
+    {
+      "id": "beyblade",
+      "title": "戰鬥陀螺島",
+      "subtitle": "進行一對一戰鬥・不定期舉辦淘汰錦標賽",
+      "color": "0xD98A7C",
+      "pos": [0, 0, 0],
+      "radius": 5.2
+    },
+    {
+      "id": "nature",
+      "title": "生態科技島",
+      "subtitle": "校園昆蟲與植物探索",
+      "color": "0x8FA9D6",
+      "pos": [-7.8, 0, -4.5],
+      "radius": 4.8
+    },
+    {
+      "id": "sport",
+      "title": "健身運動島",
+      "subtitle": "個人增肌減脂與健康生活",
+      "color": "0xDEC984",
+      "pos": [7.8, 0, -4.5],
+      "radius": 4.8
+    },
+    {
+      "id": "reading",
+      "title": "閱讀島",
+      "subtitle": "每日閱讀分享（每天可打卡 3 次）",
+      "color": "0xC6B2D9",
+      "pos": [-7.8, 0, 4.5],
+      "radius": 4.8
+    },
+    {
+      "id": "civics",
+      "title": "優良公民島",
+      "subtitle": "個人整潔生活達成",
+      "color": "0xD99FA5",
+      "pos": [7.8, 0, 4.5],
+      "radius": 4.8
+    },
+    {
+      "id": "wasteland_n",
+      "title": "龜山福德神廟島",
+      "subtitle": "全班自主開墾建立・能量流轉",
+      "color": "0x7FB069",
+      "pos": [0, 0, -9.0],
+      "radius": 4.8
+    },
+    {
+      "id": "wasteland_s",
+      "title": "龜山探險島",
+      "subtitle": "龜山探險・擲骰子享受龜山秘境",
+      "color": "0x6D9B4C",
+      "pos": [0, 0, 9.0],
+      "radius": 4.8
+    },
+    {
+      "id": "wasteland_nw",
+      "title": "自然科學探索島",
+      "subtitle": "自然領域實驗觀察與手作紀錄",
+      "color": "0x6EE7B7",
+      "pos": [-15.6, 0, -9.0],
+      "radius": 4.8
+    },
+    {
+      "id": "wood_cabin",
+      "title": "森林小木屋",
+      "subtitle": "山林雜貨小屋",
+      "color": "0xC49566",
+      "pos": [-7.8, 0, -13.5],
+      "radius": 4.8
+    },
+    {
+      "id": "social_studies",
+      "title": "社會研究島",
+      "subtitle": "人文地理、歷史文化與社區探索",
+      "color": "0xF59E0B",
+      "pos": [-23.4, 0, -13.5],
+      "radius": 4.8
+    },
+    {
+      "id": "minigame",
+      "title": "小遊戲島",
+      "subtitle": "每次 5 枚金幣・挑戰趣味小遊戲",
+      "color": "0x38BDF8",
+      "pos": [15.6, 0, 0],
+      "radius": 4.8
+    }
+  ],
+  "islandAudioMap": {
+    "nature": "./sounds/nature.mp3",
+    "sport": "./sounds/sport.mp3",
+    "reading": "./sounds/reading.mp3",
+    "civics": "./sounds/civics.mp3",
+    "beyblade": "./sounds/beyblade.mp3",
+    "wasteland_n": "./sounds/wasteland_n.mp3",
+    "temple_completed": "./sounds/temple.mp3",
+    "wasteland_s": "./sounds/wasteland_s.mp3",
+    "wasteland_nw": "./sounds/naturalscience.mp3",
+    "cart": "./sounds/cart.mp3",
+    "boat": "./sounds/boat.mp3",
+    "submarine": "./sounds/submarine.mp3",
+    "social_studies": "./sounds/socialstudies.mp3",
+    "wood_cabin": "./sounds/wood.mp3"
+  },
+  "events": {
+    "monsterEvent": {
+      "startTime": "2026-11-10T07:30:00+08:00",
+      "endTime": "2026-11-16T12:00:00+08:00",
+      "targetEnergy": 100
+    },
+    "snowEvent": {
+      "startTime": "2026-12-11T00:00:00+08:00",
+      "endTime": "2027-01-02T00:00:00+08:00"
+    },
+    "seasonalEvents": [
+      {
+        "id": "camp_prep_2027",
+        "title": "🏕️ 童軍營地整備週",
+        "bannerColor": "linear-gradient(135deg, #d97706, #b45309)",
+        "startTime": "2026-12-28T07:30:00+08:00",
+        "endTime": "2027-01-13T13:00:00+08:00",
+        "targetEnergy": 150,
+        "allowedIslands": [
+          "reading",
+          "reading_daily",
+          "sport_exercise",
+          "sport_health",
+          "civics"
+        ],
+        "unlockPropId": "prop_camp_site",
+        "successMsg": "🎉 太棒了！全班成功完成營地整備，3D 營火與帳篷已永久落成！"
+      }
+    ]
+  },
+  "islandTrees": {
+    "beyblade": [
+      { "x": -3.5, "z": -1.8, "scale": 0.82 },
+      { "x": 3.5, "z": -1.8, "scale": 0.85 },
+      { "x": 0.0, "z": -3.7, "scale": 0.80 }
+    ],
+    "nature": [
+      { "x": 2.3, "z": -2.2, "scale": 0.88 },
+      { "x": -2.3, "z": 2.2, "scale": 0.85 },
+      { "x": -0.2, "z": -3.4, "scale": 0.78 }
+    ],
+    "sport": [
+      { "x": -2.9, "z": -1.9, "scale": 0.86 },
+      { "x": 2.9, "z": -1.9, "scale": 0.84 },
+      { "x": 0.0, "z": -3.3, "scale": 0.80 }
+    ],
+    "reading": [
+      { "x": -2.9, "z": -1.6, "scale": 0.88 },
+      { "x": 2.9, "z": -1.6, "scale": 0.85 },
+      { "x": -2.7, "z": 2.0, "scale": 0.82 }
+    ],
+    "civics": [
+      { "x": -2.9, "z": -1.8, "scale": 0.86 },
+      { "x": 2.9, "z": -1.8, "scale": 0.84 },
+      { "x": -2.7, "z": 2.3, "scale": 0.80 }
+    ],
+    "wasteland_n": [
+      { "x": -3.1, "z": -2.1, "scale": 0.78 },
+      { "x": 3.1, "z": -2.1, "scale": 0.80 }
+    ],
+    "wasteland_nw": [
+      { "x": -2.6, "z": -1.8, "scale": 0.82 },
+      { "x": 2.6, "z": 1.8, "scale": 0.80 }
+    ],
+    "wood_cabin": [
+      { "x": -2.9, "z": -1.7, "scale": 0.90 },
+      { "x": 2.9, "z": -1.7, "scale": 0.88 },
+      { "x": 0.0, "z": -3.2, "scale": 0.85 }
+    ],
+    "social_studies": [
+      { "x": 2.8, "z": -1.9, "scale": 0.90 },
+      { "x": -2.4, "z": 2.1, "scale": 0.78 },
+      { "x": 0.4, "z": -3.3, "scale": 0.85 }
+    ],
+    "minigame": [
+      { "x": 2.7, "z": -1.8, "scale": 0.86 },
+      { "x": -2.4, "z": 2.0, "scale": 0.82 }
+    ]
+  }
+}
