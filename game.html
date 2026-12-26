@@ -181,7 +181,17 @@
     .game-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-family: var(--pixel-font); font-size: 0.7rem; }
     .stat-score { color: var(--accent-amber); } .stat-high { color: var(--accent-sky); } .stat-wave { color: var(--accent-mint); } .stat-lives { color: var(--accent-coral); }
 
-    .canvas-wrap { position: relative; width: 100%; max-width: 520px; aspect-ratio: 3 / 4; background: #0d1916; border: 3px solid var(--accent-copper); border-radius: 14px; overflow: hidden; }
+    .canvas-wrap {
+      position: relative;
+      height: min(60vh, 620px);
+      width: auto;
+      max-width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #0d1916;
+      border: 3px solid var(--accent-copper);
+      border-radius: 14px;
+      overflow: hidden;
+    }
     #gameCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
 
     .game-overlay { position: absolute; inset: 0; background: rgba(12, 22, 19, 0.9); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; gap: 12px; z-index: 12; }
@@ -266,7 +276,7 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .hidden { display: none !important; }
 
-    @media (max-width: 1080px) { .lobby-layout { grid-template-columns: 270px 1fr; } .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+   @media (max-width: 960px) { .lobby-layout { grid-template-columns: 270px 1fr; } .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 760px) {
       .lobby-layout { grid-template-columns: 1fr; }
       .host-panel { min-height: auto; padding: 14px; }
