@@ -1886,10 +1886,11 @@
         .replace(/"/g, amp + 'quot;')
         .replace(/'/g, amp + '#39;');
     }
+// ==========================================
+    // 1. 群島設定（預設 Fallback，啟動時由 ./data/island_config.json 覆寫）
     // ==========================================
-    // 1. 群島設定常數
-    // ==========================================
-    const ISLAND_CONFIG = [
+    let TARGET_CLASS_ENERGY = 5000;
+    let ISLAND_CONFIG = [
       { id: 'beyblade', title: '戰鬥陀螺島', subtitle: '進行一對一戰鬥・不定期舉辦淘汰錦標賽', color: 0xD98A7C, pos: [0, 0, 0], radius: 5.2 },
       { id: 'nature',   title: '生態科技島', subtitle: '校園昆蟲與植物探索', color: 0x8FA9D6, pos: [-7.8, 0, -4.5], radius: 4.8 },
       { id: 'sport',    title: '健身運動島', subtitle: '個人增肌減脂與健康生活', color: 0xDEC984, pos: [7.8, 0, -4.5], radius: 4.8 },
@@ -1904,9 +1905,9 @@
     ];
 
     // ==========================================
-    // 2. 雲端金鑰與 API 設定
+    // 2. 雲端金鑰與 API 設定（預設 Fallback）
     // ==========================================
-    const firebaseConfig = {
+    let firebaseConfig = {
       apiKey: "AIzaSyAiQtbWb4ewd3322xfMo5eKQ3S-rG4Xfmg",
       authDomain: "gseslearning-island.firebaseapp.com",
       databaseURL: "https://gseslearning-island-default-rtdb.firebaseio.com",
@@ -1917,7 +1918,90 @@
       measurementId: "G-JX7MR06NHW"
     };
 
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxpgYPXZQAyR2Qn1OLejnUMekxvOW1Bf9-U6DyBwFoaw-st0tkQT7K8yxsU3zyXhrGj/exec";
+    let GAS_API_URL = "https://script.google.com/macros/s/AKfycbxpgYPXZQAyR2Qn1OLejnUMekxvOW1Bf9-U6DyBwFoaw-st0tkQT7K8yxsU3zyXhrGj/exec";
+    let BGM_URL = "./silentnight.mp3";
+    let ALLOWED_ADMIN_EMAILS = ["carltonziv@gmail.com"];
+    let FIXED_ISLAND_TREES = {}; // 由 island_config.json 載入
+
+    // 📥 動態載入 ./data/island_config.json（失敗時保留上述內建預設值）
+    async function loadIslandConfig() {
+      try {
+        const res = await fetch('./data/island_config.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const cfg = await res.json();
+
+        // 1. 套用標題、目標能量與管理員名單
+        if (cfg.meta) {
+          if (cfg.meta.siteTitle) document.title = cfg.meta.siteTitle;
+          if (typeof cfg.meta.targetClassEnergy === 'number') {
+            TARGET_CLASS_ENERGY = cfg.meta.targetClassEnergy;
+          }
+          if (Array.isArray(cfg.meta.allowedAdminEmails)) {
+            ALLOWED_ADMIN_EMAILS = cfg.meta.allowedAdminEmails;
+          }
+        }
+
+        // 2. 套用端點與音樂路徑
+        if (cfg.endpoints) {
+          if (cfg.endpoints.firebaseConfig) firebaseConfig = cfg.endpoints.firebaseConfig;
+          if (cfg.endpoints.gasApiUrl) GAS_API_URL = cfg.endpoints.gasApiUrl;
+          if (cfg.endpoints.bgmUrl) {
+            BGM_URL = cfg.endpoints.bgmUrl;
+            if (typeof bgmAudio !== 'undefined' && bgmAudio) bgmAudio.src = BGM_URL;
+          }
+        }
+
+        // 3. 將 islands[].color 字串轉回 Three.js 十六進位數值
+        if (Array.isArray(cfg.islands) && cfg.islands.length > 0) {
+          ISLAND_CONFIG = cfg.islands.map(item => ({
+            ...item,
+            color: typeof item.color === 'string' ? parseInt(item.color, 16) : item.color
+          }));
+        }
+
+        // 4. 套用音效檔路徑（統一 preload = 'none' 減輕 iPad 9 載入負擔）
+        if (cfg.islandAudioMap && typeof ISLAND_AUDIO_MAP === 'object') {
+          Object.entries(cfg.islandAudioMap).forEach(([key, path]) => {
+            const audio = new Audio(path);
+            audio.preload = 'none';
+            audio.volume = (key === 'submarine') ? 0.5 : 0.3;
+            if (key === 'cart' || key === 'boat' || key === 'submarine') {
+              audio.loop = true;
+            }
+            ISLAND_AUDIO_MAP[key] = audio;
+          });
+        }
+
+        // 5. 將 events 內的 ISO 日期字串轉回時間戳
+        if (cfg.events) {
+          if (cfg.events.monsterEvent) {
+            MONSTER_EVENT_CONFIG.startTime = new Date(cfg.events.monsterEvent.startTime).getTime();
+            MONSTER_EVENT_CONFIG.endTime = new Date(cfg.events.monsterEvent.endTime).getTime();
+            if (typeof cfg.events.monsterEvent.targetEnergy === 'number') {
+              MONSTER_EVENT_CONFIG.targetEnergy = cfg.events.monsterEvent.targetEnergy;
+            }
+          }
+          if (cfg.events.snowEvent) {
+            SNOW_EVENT_CONFIG.startTime = new Date(cfg.events.snowEvent.startTime).getTime();
+            SNOW_EVENT_CONFIG.endTime = new Date(cfg.events.snowEvent.endTime).getTime();
+          }
+          if (Array.isArray(cfg.events.seasonalEvents)) {
+            SEASONAL_EVENTS = cfg.events.seasonalEvents.map(ev => ({
+              ...ev,
+              startTime: new Date(ev.startTime).getTime(),
+              endTime: new Date(ev.endTime).getTime()
+            }));
+          }
+        }
+
+        // 6. 套用各島嶼樹木座標表
+        if (cfg.islandTrees) {
+          FIXED_ISLAND_TREES = cfg.islandTrees;
+        }
+      } catch (err) {
+        console.warn('無法讀取 ./data/island_config.json（可能為本機 file:// 預覽），改用內建預設值：', err);
+      }
+    }
 
     let db = null, totalEnergyRef = null, liveFeedRef = null, bbRef = null;
     let bbState = { isOpen: false, deadline: '', status: 'closed', players: {}, matches: [] };
@@ -1978,13 +2062,13 @@
     let currentMathQuestion = null;
     let isPlayerFarming = false;
     // 🐙 海怪奇襲時段排程 (2026/11/11 07:30 ~ 2026/11/16 12:00) 與 100 點能量設定
-    const MONSTER_EVENT_CONFIG = {
+    let MONSTER_EVENT_CONFIG = {
       startTime: new Date(2026, 10, 10, 7, 30, 0).getTime(), // 11月11日 07:30
       endTime: new Date(2026, 10, 16, 12, 0, 0).getTime(),    // 11月16日 12:00
       targetEnergy: 100
     };
     // 🏕️ 季節性限時事件設定檔（資料驅動，未來可直接新增物件擴充）
-    const SEASONAL_EVENTS = [
+    let SEASONAL_EVENTS = [
       {
         id: 'camp_prep_2027',
         title: '🏕️ 童軍營地整備週',
@@ -2152,14 +2236,125 @@
     // ==========================================
     let lastSyncedCoord = { x: null, z: null };
 
-    try {
-      firebase.initializeApp(firebaseConfig);
-      db = firebase.database();
-      totalEnergyRef = db.ref('island_stats/total_energy');
-      liveFeedRef = db.ref('island_stats/recent_activity');
-      bbRef = db.ref('beyblade_championship');
-    } catch(err) {
-      console.warn("Firebase 初始化提示", err);
+    function initFirebase() {
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.database();
+        totalEnergyRef = db.ref('island_stats/total_energy');
+        liveFeedRef = db.ref('island_stats/recent_activity');
+        bbRef = db.ref('beyblade_championship');
+      } catch(err) {
+        console.warn("Firebase 初始化提示", err);
+      }
+    }
+
+    function bindFirebaseListeners() {
+      // 1. 全班能量條
+      if (totalEnergyRef) {
+        totalEnergyRef.on('value', snap => {
+          const val = snap.val() || 0;
+          currentClassEnergy = val;
+          const max = TARGET_CLASS_ENERGY || 5000;
+          const pct = Math.min((val / max) * 100, 100);
+          document.getElementById('class-energy-bar').style.width = `${pct}%`;
+          document.getElementById('class-energy-text').textContent = `${val} / ${max}`;
+        });
+      }
+
+      // 2. 各島建設、海怪事件、季節性活動
+      if (db) {
+        northIslandReclaimRef = db.ref('island_stats/north_island_reclaim');
+        monsterEventRef = db.ref('island_stats/sea_monster_event');
+        monsterEventRef.on('value', snap => {
+          const val = snap.val() || {};
+          currentMonsterEvent.currentEnergy = val.currentEnergy || 0;
+          currentMonsterEvent.targetEnergy = val.targetEnergy || 100;
+          if (currentMonsterEvent.currentEnergy >= currentMonsterEvent.targetEnergy) {
+            if (!val.victoryDate) {
+              const todayStr = getTodayKey();
+              currentMonsterEvent.victoryDate = todayStr;
+              monsterEventRef.child('victoryDate').set(todayStr);
+            } else {
+              currentMonsterEvent.victoryDate = val.victoryDate;
+            }
+          } else {
+            currentMonsterEvent.victoryDate = '';
+            if (val.victoryDate) monsterEventRef.child('victoryDate').remove();
+          }
+          checkMonsterEventStatus();
+        });
+        setInterval(checkMonsterEventStatus, 60000);
+
+        db.ref('island_stats/seasonal_events').on('value', snap => {
+          seasonalEventStates = snap.val() || {};
+          updateSeasonalPropsVisibility();
+          updateSeasonalBanner();
+        });
+
+        readingBuildEnergyRef = db.ref('island_stats/reading_build_energy');
+        sportBuildEnergyRef = db.ref('island_stats/sport_build_energy');
+        natSciBuildEnergyRef = db.ref('island_stats/nat_sci_build_energy');
+        socialBuildEnergyRef = db.ref('island_stats/social_build_energy');
+
+        socialBuildEnergyRef.on('value', snap => updateSocialIslandVisuals(snap.val() || 0));
+        sportBuildEnergyRef.on('value', snap => updateSportIslandVisuals(snap.val() || 0));
+        natSciBuildEnergyRef.on('value', snap => updateNatSciIslandVisuals(snap.val() || 0));
+        readingBuildEnergyRef.on('value', snap => updateReadingIslandVisuals(snap.val() || 0));
+        northIslandReclaimRef.on('value', snap => updateNorthIslandReclaimVisuals(snap.val() || 0));
+      }
+
+      // 3. 即時跑馬燈
+      if (liveFeedRef) {
+        let isFirst = true;
+        liveFeedRef.limitToLast(1).on('child_added', snap => {
+          if (isFirst) { isFirst = false; return; }
+          const item = snap.val();
+          if (item) {
+            showLiveBanner(`🎉 ${escapeHTML(item.student)} ${escapeHTML(item.msg)}`);
+          }
+        });
+      }
+
+      // 4. 戰鬥陀螺賽程
+      if (bbRef) {
+        bbRef.on('value', snap => {
+          bbState = snap.val() || { isOpen: false, deadline: '', status: 'closed', players: {}, matches: [] };
+          renderBeybladeUI();
+          if (typeof renderAdminBeybladePlayers === 'function') renderAdminBeybladePlayers();
+          updateBeybladeIslandDormancy();
+          updateNightClosedState();
+          updateMinimapStatus();
+          renderBracketSidebarContent();
+          if (typeof updateBeybladeChampionSignboard === 'function') {
+            updateBeybladeChampionSignboard(bbState.recent_champion);
+          }
+        });
+      }
+
+      // 5. 雜貨店待發放清單
+      if (db) {
+        db.ref('store_vouchers').on('value', snap => {
+          const allSeats = snap.val() || {};
+          const unclaimedList = [];
+          Object.keys(allSeats).forEach(seatKey => {
+            const orders = allSeats[seatKey] || {};
+            Object.values(orders).forEach(ord => {
+              if (ord && ord.status === '未領取') unclaimedList.push(ord);
+            });
+          });
+          unclaimedList.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+          renderAdminStoreVouchers(unclaimedList);
+        });
+      }
+
+      // 6. 待審閱讀心得
+      if (db) {
+        db.ref('pending_reviews/reading').on('value', snap => {
+          renderPendingReadingList(snap.val() || {});
+        });
+      }
     }
 
     function getNextMondayNightDeadline() {
@@ -2200,7 +2395,7 @@
     // ==========================================
     // 🎵 背景音效與音樂控制
     // ==========================================
-    const BGM_URL = "./silentnight.mp3";
+    
     const bgmAudio = new Audio(BGM_URL);
     bgmAudio.loop = true;
     bgmAudio.volume = 0.35;
@@ -3182,92 +3377,7 @@ const islands = [
       sendToGAS(gasData);
     }
 
-    if (totalEnergyRef) {
-      totalEnergyRef.on('value', snap => {
-        const val = snap.val() || 0;
-        currentClassEnergy = val;
-        const max = 5000;
-        const pct = Math.min((val / max) * 100, 100);
-        document.getElementById('class-energy-bar').style.width = `${pct}%`;
-        document.getElementById('class-energy-text').textContent = `${val} / ${max}`;
-      });
-    }
-    if (db) {
-      northIslandReclaimRef = db.ref('island_stats/north_island_reclaim');
-// 🐙 即時監聽 Firebase 海怪事件節點
-      monsterEventRef = db.ref('island_stats/sea_monster_event');
-      monsterEventRef.on('value', snap => {
-        const val = snap.val() || {};
-        currentMonsterEvent.currentEnergy = val.currentEnergy || 0;
-        currentMonsterEvent.targetEnergy = val.targetEnergy || 100;
-
-        if (currentMonsterEvent.currentEnergy >= currentMonsterEvent.targetEnergy) {
-          if (!val.victoryDate) {
-            const todayStr = getTodayKey();
-            currentMonsterEvent.victoryDate = todayStr;
-            monsterEventRef.child('victoryDate').set(todayStr);
-          } else {
-            currentMonsterEvent.victoryDate = val.victoryDate;
-          }
-        } else {
-          currentMonsterEvent.victoryDate = '';
-          if (val.victoryDate) {
-            monsterEventRef.child('victoryDate').remove();
-          }
-        }
-
-        checkMonsterEventStatus();
-      });
-
-      // 每分鐘自動核對作戰時段與截止結算
-      // 每分鐘自動核對作戰時段與截止結算
-      setInterval(checkMonsterEventStatus, 60000);
-      // 🏕️ 即時監聽季節性限時事件（不干擾原有節點）
-      db.ref('island_stats/seasonal_events').on('value', snap => {
-        seasonalEventStates = snap.val() || {};
-        updateSeasonalPropsVisibility();
-        updateSeasonalBanner();
-      });
-      readingBuildEnergyRef = db.ref('island_stats/reading_build_energy');
-      sportBuildEnergyRef = db.ref('island_stats/sport_build_energy');
-      natSciBuildEnergyRef = db.ref('island_stats/nat_sci_build_energy'); // 
-      socialBuildEnergyRef = db.ref('island_stats/social_build_energy');
-      socialBuildEnergyRef.on('value', snap => {
-        const val = snap.val() || 0;
-        updateSocialIslandVisuals(val);
-      });
-
-      sportBuildEnergyRef.on('value', snap => {
-        const val = snap.val() || 0;
-        updateSportIslandVisuals(val);
-      });
-      // ✅ 2. 新增即時監聽：雲端數值變動時自動刷新自然科學島外觀
-      natSciBuildEnergyRef.on('value', snap => {
-        const val = snap.val() || 0;
-        updateNatSciIslandVisuals(val);
-      });
-      readingBuildEnergyRef.on('value', snap => {
-        const val = snap.val() || 0;
-        updateReadingIslandVisuals(val);
-      });
-      northIslandReclaimRef.on('value', snap => {
-        const val = snap.val() || 0;
-        updateNorthIslandReclaimVisuals(val);
-      });
-    }
-
-    if (liveFeedRef) {
-      let isFirst = true;
-      liveFeedRef.limitToLast(1).on('child_added', snap => {
-        if (isFirst) { isFirst = false; return; }
-        const item = snap.val();
-        if (item) {
-          const safeStudent = escapeHTML(item.student);
-          const safeMsg = escapeHTML(item.msg);
-          showLiveBanner(`🎉 ${safeStudent} ${safeMsg}`);
-        }
-      });
-    }
+    
 
 // 取得目前進行中且尚未解鎖的季節性限時事件
     function getActiveSeasonalEvent() {
@@ -3940,20 +4050,7 @@ if (isCompleted) {
     let beybladeDecorations = [];
     const COLOR_GRAY_DORMANT = 0xD1D0CE;
 
-    if (bbRef) {
-      bbRef.on('value', snap => {
-        bbState = snap.val() || { isOpen: false, deadline: '', status: 'closed', players: {}, matches: [] };
-        renderBeybladeUI();
-        if (typeof renderAdminBeybladePlayers === 'function') renderAdminBeybladePlayers();
-        updateBeybladeIslandDormancy();
-        updateNightClosedState();
-        updateMinimapStatus();
-        renderBracketSidebarContent();       
-        if (typeof updateBeybladeChampionSignboard === 'function') {
-          updateBeybladeChampionSignboard(bbState.recent_champion);
-        }
-      });
-    }
+    
 
     function toggleBracketSidebar(forceOpen) {
       const sb = document.getElementById('bracket-sidebar');
@@ -4276,9 +4373,7 @@ function updateBeybladeIslandDormancy() {
     // ==========================================
     // 8. 教師後台控制與 Google 驗證
     // ==========================================
-    const ALLOWED_ADMIN_EMAILS = [
-      "carltonziv@gmail.com"
-    ];
+    
 
     async function loginWithGoogleAdmin() {
       if (!firebase.auth) {
@@ -4587,22 +4682,7 @@ async function adminSetExactGameCoins() {
   }
 }
 
-    if (db) {
-      db.ref('store_vouchers').on('value', snap => {
-        const allSeats = snap.val() || {};
-        const unclaimedList = [];
-        Object.keys(allSeats).forEach(seatKey => {
-          const orders = allSeats[seatKey] || {};
-          Object.values(orders).forEach(ord => {
-            if (ord && ord.status === '未領取') {
-              unclaimedList.push(ord);
-            }
-          });
-        });
-        unclaimedList.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-        renderAdminStoreVouchers(unclaimedList);
-      });
-    }
+    
 
     function renderAdminStoreVouchers(list) {
       const container = document.getElementById('pending-store-list');
@@ -5122,12 +5202,7 @@ async function confirmExchangeEnergyToCoins() {
       toggleBracketSidebar(true);
     }
 
-    if (db) {
-      db.ref('pending_reviews/reading').on('value', snap => {
-        const data = snap.val() || {};
-        renderPendingReadingList(data);
-      });
-    }
+    
 
     function renderPendingReadingList(data) {
       const container = document.getElementById('pending-reading-list');
@@ -10552,7 +10627,7 @@ function getMascotLocalResponse(userText) {
     const RAIN_COUNT = 1200;
 
     // ❄️ 冬季聖誕飄雪限定時段：2026/12/11 00:00 ~ 2027/01/02 00:00
-    const SNOW_EVENT_CONFIG = {
+    let SNOW_EVENT_CONFIG = {
       startTime: new Date(2026, 11, 11, 0, 0, 0).getTime(), // 2026年12月11日 (月份從0起算，11代表12月)
       endTime: new Date(2027, 0, 2, 0, 0, 0).getTime()     // 2027年1月2日 00:00 (抵達此時間即恢復原氣候)
     };
@@ -13354,56 +13429,7 @@ function updateSantaSleighAnimation(time) {
           islandTitleSprites.push(labelSprite);
         
 
-// 🌲 各島嶼固定樹木座標表（已計算地標碰撞半徑與 NPC 通行空隙，每座主要島嶼固定 2~3 棵）
-        const FIXED_ISLAND_TREES = {
-          beyblade: [
-            { x: -3.5, z: -1.8, scale: 0.82 },
-            { x:  3.5, z: -1.8, scale: 0.85 },
-            { x:  0.0, z: -3.7, scale: 0.80 }
-          ],
-          nature: [
-            { x:  2.3, z: -2.2, scale: 0.88 }, // 避開中央望遠鏡與兩座風車
-            { x: -2.3, z:  2.2, scale: 0.85 },
-            { x: -0.2, z: -3.4, scale: 0.78 }
-          ],
-          sport: [
-            { x: -2.9, z: -1.9, scale: 0.86 }, // 避開中央啞鈴與前方跳繩三人組
-            { x:  2.9, z: -1.9, scale: 0.84 },
-            { x:  0.0, z: -3.3, scale: 0.80 }
-          ],
-          reading: [
-            { x: -2.9, z: -1.6, scale: 0.88 }, // 避開大書本與彩虹行動書車
-            { x:  2.9, z: -1.6, scale: 0.85 },
-            { x: -2.7, z:  2.0, scale: 0.82 }
-          ],
-          civics: [
-            { x: -2.9, z: -1.8, scale: 0.86 }, // 避開中央神殿與右前方島嶼之星講台
-            { x:  2.9, z: -1.8, scale: 0.84 },
-            { x: -2.7, z:  2.3, scale: 0.80 }
-          ],
-          wasteland_n: [
-            { x: -3.1, z: -2.1, scale: 0.78 },
-            { x:  3.1, z: -2.1, scale: 0.80 }
-          ],
-          wasteland_nw: [
-            { x: -2.6, z: -1.8, scale: 0.82 }, // 西北荒地岩塊兩側
-            { x:  2.6, z:  1.8, scale: 0.80 }
-          ],
-          wood_cabin: [
-            { x: -2.9, z: -1.7, scale: 0.90 }, // 森林小木屋兩側與後方
-            { x:  2.9, z: -1.7, scale: 0.88 },
-            { x:  0.0, z: -3.2, scale: 0.85 }
-          ],
-          social_studies: [
-            { x:  2.8, z: -1.9, scale: 0.90 }, // 東北側（略高的大樹）
-            { x: -2.4, z:  2.1, scale: 0.78 }, // 西南側（較矮的小樹）
-            { x:  0.4, z: -3.3, scale: 0.85 }  // 正後方背景點綴
-          ],
-          minigame: [
-            { x:  2.7, z: -1.8, scale: 0.86 },
-            { x: -2.4, z:  2.0, scale: 0.82 }
-          ],
-        };
+
 
         const islandTrees = FIXED_ISLAND_TREES[cfg.id] || [];
         islandTrees.forEach(tPos => {
@@ -16203,7 +16229,10 @@ if (typeof stopCustomAudio === 'function') {
       });
     }
 
-    function startIslandApp() {
+    async function startIslandApp() {
+      await loadIslandConfig();
+      initFirebase();
+      bindFirebaseListeners();
       init3D();
       initStudent();
       updateMinimapStatus();
