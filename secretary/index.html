@@ -316,7 +316,7 @@
           bucket: "urgent",
           title: "協調 01/15（五）09:00「1月輔導會議」撞期",
           due: "本週內",
-          owner: "柚樂／輔導室",
+          owner: "我／輔導室",
           done: false,
           risk: "共用行事曆顯示 01/15 09:00–10:00 有 1 月輔導會議，與新店童軍龜山營地共學露營直接重疊。",
           advice: "本週先向輔導室確認當天請假、由組內代理，或提前調整會議時間。"
@@ -326,7 +326,7 @@
           bucket: "urgent",
           title: "01/11（一）共學露營名單、食材與炊具鎖版（3天緩衝）",
           due: "01/11 前",
-          owner: "柚樂／兩位家長",
+          owner: "我／兩位家長",
           done: false,
           risk: "01/12–13 緊接期末評量與期末校務會議，開營前兩天幾乎沒有採買與聯繫餘裕。",
           advice: "把名單、過敏禁忌、無營釘帳篷／加厚防潮墊提醒與兩位家長分工在 01/11 前全部定案。"
@@ -336,7 +336,7 @@
           bucket: "urgent",
           title: "確認 LISA 咖啡訂位（01/15 約 13:00）與無酒精飲品",
           due: "01/05 前",
-          owner: "柚樂",
+          owner: "我",
           done: false,
           risk: "撤營若拖延會壓縮餐敘時間，且須事先確認團體座位數與飲品選項。",
           advice: "設 12:15 強制收尾提醒並指定分組裝車負責人；訂位時一併確認無酒精飲品。"
@@ -356,7 +356,7 @@
           bucket: "week",
           title: "確認 01/05（二）下午雲水書車與心理師督導會議出席分流",
           due: "01/04 前",
-          owner: "柚樂",
+          owner: "我",
           done: false,
           risk: "雲水書車（13:00–15:40）與心理師督導會議（13:30–15:30）時段重疊。",
           advice: "提前確認自己出席哪一場，若需兼顧則先安排代理窗口。"
@@ -366,7 +366,7 @@
           bucket: "week",
           title: "301 期末評語／親師紀錄分流處理",
           due: "本週",
-          owner: "柚樂",
+          owner: "我",
           done: false,
           risk: "01/20–22 連續休業式、大成國小研習與深坑國小工作坊，壓縮期末收尾時間。",
           advice: "01/18–19 前先完成評語與教室清場，需要文字草稿可直接用評語／輔導紀錄技能處理。"
@@ -436,7 +436,7 @@
           <input type="checkbox" data-id="${t.id}" ${t.done ? "checked" : ""} aria-label="標記完成：${t.title}" />
           <div class="task-body" data-detail-id="${t.id}">
             <div class="task-title">${t.title}</div>
-            <div class="task-meta">期限：${t.due || "待確認"}・${t.owner || "柚樂"}</div>
+            <div class="task-meta">期限：${t.due || "待確認"}・${t.owner || "我"}</div>
             <div class="task-hint">點擊查看風險與實用意見 →</div>
           </div>
         </div>
@@ -501,7 +501,7 @@
         const task = state.tasks.find(t => t.id === body.dataset.detailId);
         if (!task) return;
         document.getElementById("detailTitle").textContent = task.title;
-        document.getElementById("detailMeta").textContent = `期限：${task.due || "待確認"}・負責人：${task.owner || "柚樂"}`;
+        document.getElementById("detailMeta").textContent = `期限：${task.due || "待確認"}・負責人：${task.owner || "我"}`;
         document.getElementById("detailRisk").textContent = task.risk || "目前無特別標註風險，建議照期程檢核即可。";
         document.getElementById("detailAdvice").textContent = task.advice || "建議提前至少 3 天完成內部確認與資料備份。";
         detailDialog.showModal();
@@ -516,55 +516,99 @@
     document.getElementById("closeDetailBtn").addEventListener("click", () => detailDialog.close());
 
     // 1. 抽出會議紀錄卡片
-    document.getElementById("parseBtn").addEventListener("click", () => {
-      const lines = document.getElementById("meetingInput").value
-        .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      if (!lines.length) return showToast("請先貼上會議紀錄文字");
+    document.getElementById("parseBtn").addEventListener("click", async () => {
+  const rawText = document.getElementById("meetingInput").value.trim();
+  if (!rawText) return showToast("請先貼上會議紀錄文字");
 
-      const newTasks = [];
-      const newDrafts = [];
+  showToast("AI 正在語意解析中…");
+  const aiRes = await postToSheet({
+    action: "parseMeeting",
+    text: rawText,
+    refDate: new Date().toISOString().slice(0, 10)
+  });
 
-      lines.forEach((line, idx) => {
-        const isUrgent = /緊急|撞期|P0/i.test(line);
-        const bucket = isUrgent ? "urgent" : "week";
-        const cleanTitle = line.replace(/^(緊急|本週|P0|P1|P2)\s*/i, "").trim();
-        const dateMatch = cleanTitle.match(/(\d{1,2})\/(\d{1,2})/);
-        const timeMatch = cleanTitle.match(/(\d{1,2}:\d{2})/);
+  const newTasks = [];
+  const newDrafts = [];
 
-        const taskObj = {
-          id: "m_" + Date.now() + "_" + idx,
-          bucket,
-          title: cleanTitle || line,
-          due: dateMatch ? `${dateMatch[1]}/${dateMatch[2]}` : "待確認",
-          owner: "會議抽卡",
-          done: false,
-          risk: "由會議紀錄自動萃取，建議核對時間、負責人與共用行事曆是否衝突。",
-          advice: "若為重要事項，建議把內部鎖版日設在實際期限前至少 3 天。"
+  if (aiRes?.ok && Array.isArray(aiRes.items) && aiRes.items.length) {
+    aiRes.items.forEach((item, idx) => {
+      const taskObj = {
+        id: "ai_" + Date.now() + "_" + idx,
+        bucket: item.bucket === "urgent" ? "urgent" : "week",
+        title: item.title || item.calendar?.summary || rawText,
+        due: item.due || item.calendar?.date || "待確認",
+        owner: item.owner || "會議抽卡",
+        done: false,
+        risk: item.risk || "由 AI 萃取，請核對時間與共用行事曆是否衝突。",
+        advice: item.advice || "重要事項建議提前至少 3 天完成內部鎖版。"
+      };
+      state.tasks.unshift(taskObj);
+      newTasks.push(taskObj);
+
+      const cal = item.calendar || {};
+      if (item.shouldWriteCalendar && cal.date && cal.summary) {
+        const draftObj = {
+          uid: `ai-${Date.now()}-${idx}`,
+          date: cal.date,
+          endDate: cal.endDate || cal.date,
+          time: cal.time || "",
+          endTime: cal.endTime || "",
+          location: cal.location || "",
+          description: cal.description || "",
+          summary: cal.summary,
+          allDay: Boolean(cal.allDay || !cal.time)
         };
-        state.tasks.unshift(taskObj);
-        newTasks.push(taskObj);
-
-        if (dateMatch) {
-          const mm = dateMatch[1].padStart(2, "0");
-          const dd = dateMatch[2].padStart(2, "0");
-          const year = Number(mm) === 12 ? "2026" : "2027";
-          const draftObj = {
-            uid: `meet-${year}${mm}${dd}-${Date.now()}-${idx}`,
-            date: `${year}-${mm}-${dd}`,
-            time: timeMatch ? timeMatch[1] : "",
-            summary: cleanTitle,
-            allDay: !timeMatch
-          };
-          state.calendarDrafts.push(draftObj);
-          newDrafts.push(draftObj);
-        }
-      });
-
-      document.getElementById("meetingInput").value = "";
-      render();
-      postToSheet({ action: "addBatch", tasks: newTasks, drafts: newDrafts });
-      showToast(`已抽出 ${lines.length} 筆事項並同步草稿`);
+        state.calendarDrafts.push(draftObj);
+        newDrafts.push(draftObj);
+      }
     });
+  } else {
+    // 後端未設定 Key 或離線時的保底規則
+    const lines = rawText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    lines.forEach((line, idx) => {
+      const isUrgent = /緊急|撞期|P0/i.test(line);
+      const cleanTitle = line.replace(/^(緊急|本週|P0|P1|P2)\s*/i, "").trim();
+      const dateMatch = cleanTitle.match(/(\d{1,2})\/(\d{1,2})/);
+      const timeMatch = cleanTitle.match(/(\d{1,2}:\d{2})/);
+      const taskObj = {
+        id: "m_" + Date.now() + "_" + idx,
+        bucket: isUrgent ? "urgent" : "week",
+        title: cleanTitle || line,
+        due: dateMatch ? `${dateMatch[1]}/${dateMatch[2]}` : "待確認",
+        owner: "會議抽卡",
+        done: false,
+        risk: "離線保底解析，建議核對時間與共用行事曆。",
+        advice: "重要事項建議提前至少 3 天完成內部鎖版。"
+      };
+      state.tasks.unshift(taskObj);
+      newTasks.push(taskObj);
+      if (dateMatch) {
+        const mm = dateMatch[1].padStart(2, "0");
+        const dd = dateMatch[2].padStart(2, "0");
+        const year = Number(mm) === 12 ? "2026" : "2027";
+        const draftObj = {
+          uid: `meet-${year}${mm}${dd}-${Date.now()}-${idx}`,
+          date: `${year}-${mm}-${dd}`,
+          endDate: `${year}-${mm}-${dd}`,
+          time: timeMatch ? timeMatch[1] : "",
+          endTime: "",
+          location: "",
+          description: "",
+          summary: cleanTitle,
+          allDay: !timeMatch
+        };
+        state.calendarDrafts.push(draftObj);
+        newDrafts.push(draftObj);
+      }
+    });
+  }
+
+  document.getElementById("meetingInput").value = "";
+  render();
+  postToSheet({ action: "addBatch", tasks: newTasks, drafts: newDrafts });
+  showToast(`已整理 ${newTasks.length} 筆事項、${newDrafts.length} 筆行事曆草稿`);
+});
+
 
     // 2. 詢問授權並寫入 Google 行事曆
     const authDialog = document.getElementById("authDialog");
