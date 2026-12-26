@@ -213,13 +213,13 @@
     .rhythm-song-select {
       position: absolute;
       inset: 0;
-      background: rgba(13, 25, 22, 0.94);
+      background: rgba(13, 25, 22, 0.96);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px;
-      gap: 12px;
+      padding: 12px 14px;
+      gap: 10px;
       z-index: 10;
     }
 
@@ -228,10 +228,12 @@
     }
 
     .song-select-title {
-      font-size: 1.08rem;
+      font-size: 1.28rem;
       font-weight: 900;
       color: var(--accent-amber);
-      margin-bottom: 4px;
+      text-align: center;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
     }
 
     .song-card {
@@ -240,10 +242,11 @@
       background: var(--bg-card);
       border: 2px solid var(--accent-mint);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       cursor: pointer;
       color: var(--text-main);
       font-family: var(--sans-font);
@@ -257,19 +260,22 @@
     }
 
     .song-card-name {
-      font-size: 0.95rem;
+      font-size: 1.05rem;
       font-weight: 900;
       color: var(--accent-amber);
+      line-height: 1.2;
+      white-space: nowrap;
     }
 
     .song-card-meta {
-      font-size: 0.74rem;
+      font-size: 0.78rem;
       color: var(--text-sub);
-      margin-top: 2px;
+      margin-top: 3px;
+      white-space: nowrap;
     }
 
     .song-card-badge {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 900;
       padding: 3px 8px;
       border-radius: 999px;
@@ -277,6 +283,7 @@
       color: var(--accent-amber);
       border: 1px solid var(--accent-amber);
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* 輕便車節奏衝刺：4 軌大尺寸觸控按鍵（iPad 9 優化） */
@@ -416,8 +423,8 @@
         <canvas id="gameCanvas" width="480" height="640"></canvas>
         <!-- 輕便車節奏衝刺：曲目選擇介面 -->
         <div class="rhythm-song-select" id="rhythmSongSelect">
-          <div class="song-select-title">🎵 請選擇要挑戰的節奏曲目</div>
-          <div id="rhythmSongList" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:10px;"></div>
+          <div class="song-select-title">🎵 選擇曲目</div>
+          <div id="rhythmSongList" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:8px;"></div>
         </div>
         <div class="game-overlay" id="gameOverOverlay">
           <div class="overlay-title">GAME OVER</div>
@@ -1092,42 +1099,41 @@
     const RHYTHM_SONGS = [
       {
         id: 'song1',
-        title: '曲目 1｜暖身茶山',
+        title: '暖身茶山',
         src: 'sounds/rhythm_theme.mp3',
         bpm: 126,
         offset: 0.0,
         speed: 250,
         beats: 32,
         diffLabel: 'EASY',
-        desc: '穩定四分重拍・適合抓手感',
+        desc: '基礎重拍',
         style: 'steady',
       },
       {
         id: 'song2',
-        title: '曲目 2｜林業衝刺',
+        title: '林業衝刺',
         src: 'sounds/rhythm_theme2.mp3',
-        bpm: 132,      // ← 若箭頭越來越慢就調大，越來越快就調小
-        offset: 0.0,   // ← 若第一拍整體太早或太晚，可微調如 0.15 或 -0.15
+        bpm: 132,
+        offset: 0.0,
         speed: 330,
         beats: 40,
         diffLabel: 'NORMAL',
-        desc: '切分音＋雙押・輕快彈跳節奏',
+        desc: '切分雙押',
         style: 'bounce',
       },
       {
         id: 'song3',
-        title: '曲目 3｜極速電音',
+        title: '極速電音',
         src: 'sounds/rhythm_theme3.mp3',
-        bpm: 140,      // ← 同上微調
-        offset: 0.0,   // ← 同上微調
+        bpm: 140,
+        offset: 0.0,
         speed: 415,
         beats: 48,
         diffLabel: 'HARD',
-        desc: '八分樓梯拍＋連打雙押高潮',
+        desc: '高速連打',
         style: 'intense',
       },
     ];
-
     let activeRhythmSong = RHYTHM_SONGS[0];
     let RHYTHM_BPM = activeRhythmSong.bpm;
     let BEAT_SEC = 60 / RHYTHM_BPM;
