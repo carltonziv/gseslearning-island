@@ -326,30 +326,32 @@
 
     dialog {
       width: min(620px, 94vw);
+      max-height: 88vh;
+      overflow-y: auto;
       border: 1px solid var(--border-timber);
       border-radius: var(--radius);
       background: var(--surface-card);
       color: var(--ink-pinfire);
-      padding: 20px;
+      padding: 18px 20px;
     }
     dialog::backdrop { background: rgba(47, 42, 38, 0.45); }
 
     .detail-box {
       background: var(--surface-subtle);
       border-radius: 10px;
-      padding: 12px 14px;
-      margin-top: 10px;
-      font-size: 0.93rem;
-      white-space: pre-wrap;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 0.92rem;
     }
-    .detail-label { font-size: 0.8rem; color: var(--ink-muted); font-weight: 600; margin-bottom: 4px; }
+    .detail-label { font-size: 0.78rem; color: var(--ink-muted); font-weight: 600; margin-bottom: 3px; }
+    .detail-text { white-space: pre-wrap; line-height: 1.45; }
 
     .chat-log {
-      max-height: 180px;
+      max-height: 160px;
       overflow-y: auto;
       display: grid;
       gap: 6px;
-      margin-top: 8px;
+      margin-top: 6px;
       padding: 8px;
       background: #fff;
       border: 1px solid var(--border-timber);
@@ -371,7 +373,7 @@
       color: var(--ink-pinfire);
     }
 
-    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 
     .toast {
       position: fixed;
@@ -483,15 +485,15 @@
   </div>
 
   <dialog id="detailDialog">
-    <h3 id="detailTitle" style="margin:0 0 4px;">事項詳情</h3>
+    <h3 id="detailTitle" style="margin:0 0 2px;">事項詳情</h3>
     <div id="detailMeta" class="task-meta"></div>
     <div class="detail-box">
       <div class="detail-label">風險提醒（已同步 AI 研判）</div>
-      <div id="detailRisk"></div>
+      <div id="detailRisk" class="detail-text"></div>
     </div>
     <div class="detail-box">
       <div class="detail-label">實用意見與建議行動（已同步 AI 研判）</div>
-      <div id="detailAdvice"></div>
+      <div id="detailAdvice" class="detail-text"></div>
     </div>
 
     <div class="detail-box" style="background:#fff;border:1px solid var(--border-timber);">
