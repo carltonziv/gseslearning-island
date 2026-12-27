@@ -33,6 +33,59 @@
 
     .wrap { max-width: 1180px; margin: 0 auto; }
 
+    /* 最上方月曆條：僅顯示月份、日期與國定假日，置中對齊今日 */
+    .calendar-strip {
+      margin-top: 14px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-timber);
+      border-radius: var(--radius);
+      padding: 12px 10px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .cal-track {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: max-content;
+      padding: 4px calc(50% - 42px);
+    }
+
+    .cal-day {
+      width: 84px;
+      min-height: 76px;
+      border-radius: 12px;
+      border: 1px solid var(--border-timber);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      flex-shrink: 0;
+      text-align: center;
+      padding: 6px 4px;
+    }
+
+    .cal-day .cal-month { font-size: 0.75rem; color: var(--ink-muted); }
+    .cal-day .cal-date { font-size: 1.15rem; font-weight: 700; line-height: 1.1; }
+    .cal-day .cal-holiday { font-size: 0.72rem; color: var(--accent-clay); font-weight: 600; line-height: 1.2; }
+
+    .cal-day.is-holiday {
+      background: #f6ece8;
+      border-color: var(--accent-clay);
+    }
+
+    .cal-day.is-today {
+      background: var(--ink-pinfire);
+      color: var(--surface-card);
+      border-color: var(--ink-pinfire);
+      box-shadow: 0 4px 12px rgba(47, 42, 38, 0.18);
+    }
+    .cal-day.is-today .cal-month { color: var(--surface-subtle); }
+    .cal-day.is-today .cal-holiday { color: #f3c6b8; }
+
     header.topbar {
       display: flex;
       flex-wrap: wrap;
@@ -112,6 +165,14 @@
     .b-week { background: var(--accent-ochre); }
     .b-done { background: var(--accent-moss); }
 
+    /* 約 3 筆資料高度的卷軸視窗 */
+    .task-scroll {
+      max-height: 318px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+    }
+
     .task {
       background: #fff;
       border: 1px solid var(--border-timber);
@@ -122,6 +183,7 @@
       gap: 10px;
       align-items: flex-start;
     }
+    .task:last-child { margin-bottom: 0; }
 
     .task input[type="checkbox"] {
       width: 24px;
@@ -146,10 +208,9 @@
       min-height: 38px;
       font-size: 0.88rem;
       background: var(--surface-subtle);
-      margin-top: 4px;
+      margin-top: 8px;
     }
 
-    /* 未來 2 週各單位行事項目 */
     .feed-item {
       background: #fff;
       border: 1px solid var(--border-timber);
@@ -241,10 +302,15 @@
 </head>
 <body>
   <div class="wrap">
+    <!-- 最上方月曆：僅顯示月份、日期、國定假日，置中對齊今日 -->
+    <section class="calendar-strip" aria-label="月份與國定假日月曆">
+      <div class="cal-track" id="calTrack"></div>
+    </section>
+
     <header class="topbar">
       <div class="brand">
         <h1>工作秘書儀表板</h1>
-        <div class="meta" id="headerMeta">龜山國小｜每日 07:00 自動更新</div>
+        <div class="meta" id="headerMeta">龜山國小｜（最後更新：讀取中）</div>
       </div>
       <div class="toolbar">
         <button id="refreshBtn" type="button">立即同步後台</button>
@@ -252,15 +318,14 @@
       </div>
     </header>
 
-    <!-- 置頂優先區塊（預設各顯示 5 筆，其餘展開） -->
+    <!-- 置頂優先區塊：預設約顯示 3 筆，其餘卷軸下滑 -->
     <section class="priority-grid" aria-label="優先處理事項">
       <div class="panel" style="margin-top:0;">
         <div class="panel-head">
           <h2>緊急確認事項</h2>
           <span class="badge b-urgent" id="countUrgent">0</span>
         </div>
-        <div id="listUrgent"></div>
-        <button class="expand-btn" id="expandUrgentBtn" type="button" style="display:none;"></button>
+        <div class="task-scroll" id="listUrgent"></div>
       </div>
 
       <div class="panel" style="margin-top:0;">
@@ -268,8 +333,7 @@
           <h2>本週須完成事項</h2>
           <span class="badge b-week" id="countWeek">0</span>
         </div>
-        <div id="listWeek"></div>
-        <button class="expand-btn" id="expandWeekBtn" type="button" style="display:none;"></button>
+        <div class="task-scroll" id="listWeek"></div>
       </div>
     </section>
 
@@ -305,7 +369,7 @@
       <div class="draft-list" id="draftList"></div>
     </section>
 
-    <!-- 已完成項目紀錄（預設顯示 5 筆，其餘展開） -->
+    <!-- 已完成項目紀錄 -->
     <section class="panel">
       <div class="panel-head">
         <h2>已完成項目紀錄</h2>
@@ -349,9 +413,25 @@
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyfzxSc-yf8H5B2PqP4awd6t2DKgVA9BQOx9ynA9a1UveUBVr-8sce4P78yvig4abhabA/exec";
     const MAX_VISIBLE = 5;
 
+    // 國定假日表（僅顯示於最上方月曆）
+    const NATIONAL_HOLIDAYS = {
+      "2027-01-01": "元旦",
+      "2027-02-06": "小年夜",
+      "2027-02-07": "除夕",
+      "2027-02-08": "春節",
+      "2027-02-09": "春節",
+      "2027-02-10": "春節",
+      "2027-02-11": "春節",
+      "2027-02-28": "和平紀念日",
+      "2027-04-04": "兒童節",
+      "2027-04-05": "清明節",
+      "2027-05-01": "勞動節",
+      "2027-06-09": "端午節",
+      "2027-09-15": "中秋節",
+      "2027-10-10": "國慶日"
+    };
+
     const expanded = {
-      urgent: false,
-      week: false,
       done: false,
       feed: false
     };
@@ -417,6 +497,43 @@
       setTimeout(() => el.classList.remove("show"), 2000);
     }
 
+    function toIsoTaipeiDate(d) {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(d);
+    }
+
+    function renderCalendarStrip() {
+      const track = document.getElementById("calTrack");
+      const strip = track.parentElement;
+      const now = new Date();
+      const todayKey = toIsoTaipeiDate(now);
+      const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      const cells = [];
+      for (let offset = -15; offset <= 15; offset++) {
+        const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
+        const iso = toIsoTaipeiDate(d);
+        const monthLabel = `${d.getMonth() + 1}月`;
+        const dateLabel = `${d.getDate()}日`;
+        const holiday = NATIONAL_HOLIDAYS[iso] || "";
+        const isToday = iso === todayKey;
+
+        cells.push(`
+          <div class="cal-day ${isToday ? "is-today" : ""} ${holiday ? "is-holiday" : ""}" data-today="${isToday ? "1" : "0"}">
+            <span class="cal-month">${monthLabel}</span>
+            <span class="cal-date">${dateLabel}</span>
+            ${holiday ? `<span class="cal-holiday">${holiday}</span>` : ""}
+          </div>
+        `);
+      }
+
+      track.innerHTML = cells.join("");
+      const todayEl = track.querySelector('[data-today="1"]');
+      if (todayEl) {
+        const targetLeft = todayEl.offsetLeft - (strip.clientWidth / 2) + (todayEl.clientWidth / 2);
+        strip.scrollLeft = Math.max(0, targetLeft);
+      }
+    }
+
     function formatDraftMeta(d) {
       const datePart = d.endDate && d.endDate !== d.date ? `${d.date} ～ ${d.endDate}` : d.date;
       const timePart = d.allDay || !d.time ? "全天" : (d.endTime ? `${d.time}–${d.endTime}` : d.time);
@@ -456,16 +573,24 @@
     }
 
     function renderTaskCard(t) {
+      const dueText = String(t.due || "待確認").replace(/\s*GMT[+-]\d{4}.*$/i, "").trim();
       return `
         <div class="task ${t.done ? "done" : ""}">
           <input type="checkbox" data-id="${t.id}" ${t.done ? "checked" : ""} aria-label="標記完成：${t.title}" />
           <div class="task-body" data-detail-id="${t.id}">
             <div class="task-title">${t.title}</div>
-            <div class="task-meta">期限：${t.due || "待確認"}・${t.owner || "導師"}</div>
+            <div class="task-meta">期限：${dueText}・${t.owner || "導師"}</div>
             <div class="task-hint">點擊查看風險與實用意見 →</div>
           </div>
         </div>
       `;
+    }
+
+    function renderScrollList(containerId, items, emptyText) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = items.length
+        ? items.map(renderTaskCard).join("")
+        : `<div class="task-meta">${emptyText}</div>`;
     }
 
     function renderCappedList(containerId, btnId, key, items, emptyText) {
@@ -487,15 +612,11 @@
       }
     }
 
-        function renderFeed() {
+    function renderFeed() {
       const dismissed = new Set(state.dismissedFeedIds || []);
       const activeFeed = (state.schoolFeed || [])
         .filter(item => !dismissed.has(item.id))
-        .sort((a, b) => {
-          const da = `${a.date || ""} ${a.time || ""}`;
-          const db = `${b.date || ""} ${b.time || ""}`;
-          return da.localeCompare(db);
-        });
+        .sort((a, b) => `${a.date || ""} ${a.time || ""}`.localeCompare(`${b.date || ""} ${b.time || ""}`));
       document.getElementById("countFeed").textContent = activeFeed.length;
 
       const listEl = document.getElementById("feedList");
@@ -529,6 +650,7 @@
     }
 
     function render() {
+      renderCalendarStrip();
       document.getElementById("headerMeta").textContent =
         `龜山國小｜（最後更新：${state.lastUpdated}）`;
       document.getElementById("lastSyncText").textContent = `最後更新：${state.lastUpdated}`;
@@ -541,8 +663,8 @@
       document.getElementById("countWeek").textContent = week.length;
       document.getElementById("countDone").textContent = done.length;
 
-      renderCappedList("listUrgent", "expandUrgentBtn", "urgent", urgent, "目前無緊急確認事項");
-      renderCappedList("listWeek", "expandWeekBtn", "week", week, "目前無本週待辦事項");
+      renderScrollList("listUrgent", urgent, "目前無緊急確認事項");
+      renderScrollList("listWeek", week, "目前無本週待辦事項");
       renderCappedList("listDone", "expandDoneBtn", "done", done, "尚未勾選完成項目");
       renderFeed();
 
@@ -562,8 +684,6 @@
       saveState();
     }
 
-    document.getElementById("expandUrgentBtn").addEventListener("click", () => { expanded.urgent = !expanded.urgent; render(); });
-    document.getElementById("expandWeekBtn").addEventListener("click", () => { expanded.week = !expanded.week; render(); });
     document.getElementById("expandDoneBtn").addEventListener("click", () => { expanded.done = !expanded.done; render(); });
     document.getElementById("toggleFeedBtn").addEventListener("click", () => { expanded.feed = !expanded.feed; render(); });
 
@@ -594,7 +714,7 @@
         return;
       }
 
-            const adoptBtn = e.target.closest("[data-adopt-feed]");
+      const adoptBtn = e.target.closest("[data-adopt-feed]");
       if (adoptBtn) {
         const feedItem = (state.schoolFeed || []).find(f => f.id === adoptBtn.dataset.adoptFeed);
         if (!feedItem) return;
@@ -615,7 +735,6 @@
         showToast("已納入待完成事項");
         return;
       }
-
 
       const dismissBtn = e.target.closest("[data-dismiss-feed]");
       if (dismissBtn) {
@@ -642,7 +761,7 @@
       const aiRes = await postToSheet({
         action: "parseMeeting",
         text: rawText,
-        refDate: new Date().toISOString().slice(0, 10)
+        refDate: toIsoTaipeiDate(new Date())
       });
 
       const newTasks = [];
