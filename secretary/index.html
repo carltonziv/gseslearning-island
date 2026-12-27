@@ -69,7 +69,7 @@
       border-color: var(--ink-pinfire);
     }
 
-    /* 最上方月曆：兩排 7 天、縮短框幅、今日對齊上方中央 */
+    /* 最上方月曆：縮短框幅、固定顯示兩排、可垂直捲動至 4 週後、今日對齊上方中央 */
     .calendar-strip {
       max-width: 680px;
       margin: 14px auto 0;
@@ -83,10 +83,15 @@
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 8px;
+      max-height: 204px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scroll-snap-type: y proximity;
     }
 
     .cal-day {
-      min-height: 74px;
+      min-height: 92px;
       border-radius: 12px;
       border: 1px solid var(--border-timber);
       background: #fff;
@@ -94,14 +99,16 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 1px;
       text-align: center;
       padding: 6px 4px;
+      scroll-snap-align: start;
     }
 
-    .cal-day .cal-month { font-size: 0.72rem; color: var(--ink-muted); }
-    .cal-day .cal-date { font-size: 1.08rem; font-weight: 700; line-height: 1.1; }
-    .cal-day .cal-holiday { font-size: 0.7rem; color: var(--accent-clay); font-weight: 600; line-height: 1.15; }
+    .cal-day .cal-month { font-size: 0.7rem; color: var(--ink-muted); line-height: 1.1; }
+    .cal-day .cal-date { font-size: 1.04rem; font-weight: 700; line-height: 1.15; }
+    .cal-day .cal-weekday { font-size: 0.74rem; color: var(--ink-muted); font-weight: 600; line-height: 1.15; }
+    .cal-day .cal-holiday { font-size: 0.68rem; color: var(--accent-clay); font-weight: 600; line-height: 1.15; }
 
     .cal-day.is-holiday {
       background: #f6ece8;
@@ -114,14 +121,15 @@
       border-color: var(--ink-pinfire);
       box-shadow: 0 4px 12px rgba(47, 42, 38, 0.18);
     }
-    .cal-day.is-today .cal-month { color: var(--surface-subtle); }
+    .cal-day.is-today .cal-month,
+    .cal-day.is-today .cal-weekday { color: var(--surface-subtle); }
     .cal-day.is-today .cal-holiday { color: #f3c6b8; }
 
     @media (max-width: 520px) {
       .calendar-strip { padding: 8px; }
-      .cal-track { gap: 4px; }
-      .cal-day { min-height: 64px; padding: 4px 2px; }
-      .cal-day .cal-date { font-size: 0.96rem; }
+      .cal-track { gap: 4px; max-height: 184px; }
+      .cal-day { min-height: 82px; padding: 4px 2px; }
+      .cal-day .cal-date { font-size: 0.94rem; }
     }
 
     .priority-grid {
@@ -315,8 +323,8 @@
       </div>
     </header>
 
-    <!-- 兩排月曆：上排今日置中（前後各3天），下排接續下週 7 天 -->
-    <section class="calendar-strip" aria-label="月份與國定假日月曆">
+    <!-- 兩排視窗月曆：上排今日置中，可往下捲動至 4 週後 -->
+    <section class="calendar-strip" aria-label="月份、星期與國定假日月曆">
       <div class="cal-track" id="calTrack"></div>
     </section>
 
@@ -414,6 +422,7 @@
     const STORAGE_KEY = "secretary_dashboard_301_v3";
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyfzxSc-yf8H5B2PqP4awd6t2DKgVA9BQOx9ynA9a1UveUBVr-8sce4P78yvig4abhabA/exec";
     const MAX_VISIBLE = 5;
+    const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
     // 國定假日表（僅顯示於最上方月曆）
     const NATIONAL_HOLIDAYS = {
@@ -509,13 +518,14 @@
       const todayKey = toIsoTaipeiDate(now);
       const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-      // -3 到 +3 為上排（今日恰好在正中央第 4 格），+4 到 +10 為下排（下週日期）
+      // -3 到 +3 為首排（今日置中於上方中央），往下可捲動至 4 週後（+28 天）
       const cells = [];
-      for (let offset = -3; offset <= 10; offset++) {
+      for (let offset = -3; offset <= 28; offset++) {
         const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
         const iso = toIsoTaipeiDate(d);
         const monthLabel = `${d.getMonth() + 1}月`;
         const dateLabel = `${d.getDate()}日`;
+        const weekdayLabel = `週${WEEKDAYS[d.getDay()]}`;
         const holiday = NATIONAL_HOLIDAYS[iso] || "";
         const isToday = iso === todayKey;
 
@@ -523,6 +533,7 @@
           <div class="cal-day ${isToday ? "is-today" : ""} ${holiday ? "is-holiday" : ""}">
             <span class="cal-month">${monthLabel}</span>
             <span class="cal-date">${dateLabel}</span>
+            <span class="cal-weekday">${weekdayLabel}</span>
             ${holiday ? `<span class="cal-holiday">${holiday}</span>` : ""}
           </div>
         `);
