@@ -132,9 +132,10 @@
       .cal-day .cal-date { font-size: 0.94rem; }
     }
 
+    /* 本週須完成事項（左，加寬）與緊急確認事項（右，縮短） */
     .priority-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
       gap: 14px;
       margin-top: 18px;
     }
@@ -382,22 +383,22 @@
       <div class="cal-track" id="calTrack"></div>
     </section>
 
-    <!-- 置頂優先區塊：預設約顯示 3 筆，其餘卷軸下滑 -->
+    <!-- 置頂優先區塊：左邊本週須完成事項（寬）、右邊緊急確認事項（窄） -->
     <section class="priority-grid" aria-label="優先處理事項">
-      <div class="panel" style="margin-top:0;">
-        <div class="panel-head">
-          <h2>緊急確認事項</h2>
-          <span class="badge b-urgent" id="countUrgent">0</span>
-        </div>
-        <div class="task-scroll" id="listUrgent"></div>
-      </div>
-
       <div class="panel" style="margin-top:0;">
         <div class="panel-head">
           <h2>本週須完成事項</h2>
           <span class="badge b-week" id="countWeek">0</span>
         </div>
         <div class="task-scroll" id="listWeek"></div>
+      </div>
+
+      <div class="panel" style="margin-top:0;">
+        <div class="panel-head">
+          <h2>緊急確認事項</h2>
+          <span class="badge b-urgent" id="countUrgent">0</span>
+        </div>
+        <div class="task-scroll" id="listUrgent"></div>
       </div>
     </section>
 
@@ -429,6 +430,7 @@
       <div class="task-meta">
         每行一筆決議或行程；與現有行事曆重複的項目會自動略過，不列入待確認草稿。
       </div>
+      <textarea id="meetingInput" class="input-box" placeholder="範例：&#10;緊急 1/15 09:00 協調1月輔導會議撞期（請假或代理）&#10;本週 1/11 共學露營名單與食材鎖版（3天緩衝）"></textarea>
       <div class="action-row">
         <div class="task-meta" id="lastSyncText">尚未同步</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -887,8 +889,8 @@
       document.getElementById("countWeek").textContent = week.length;
       document.getElementById("countDone").textContent = done.length;
 
-      renderScrollList("listUrgent", urgent, "目前無緊急確認事項");
       renderScrollList("listWeek", week, "目前無本週待辦事項");
+      renderScrollList("listUrgent", urgent, "目前無緊急確認事項");
       renderCappedList("listDone", "expandDoneBtn", "done", done, "尚未勾選完成項目");
       renderFeed();
 
@@ -1005,8 +1007,22 @@
 
       const rmDraft = e.target.closest("[data-remove-draft]");
       if (rmDraft) {
-        state.calendarDrafts.splice(Number(rmDraft.dataset.removeDraft), 1);
+        const idx = Number(rmDraft.dataset.removeDraft);
+        const removed = state.calendarDrafts[idx];
+        if (!removed) return;
+        state.calendarDrafts.splice(idx, 1);
         render();
+        const res = await postToSheet({
+          action: "deleteDraft",
+          uid: removed.uid || "",
+          date: removed.date || "",
+          summary: removed.summary || ""
+        });
+        if (res?.ok) {
+          showToast("已從後台資料庫移除草稿");
+        } else {
+          showToast("已從畫面移除（後台未找到或同步失敗）");
+        }
       }
     });
     document.getElementById("closeDetailBtn").addEventListener("click", () => detailDialog.close());
