@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>工作項目儀表板</title>
+  <title>工作秘書儀表板</title>
   <style>
     :root {
       --bg-moon: #ece9e2;
@@ -163,15 +163,8 @@
       border-bottom: 1px solid var(--border-timber);
     }
 
-    .panel-head.is-collapsible {
-      cursor: pointer;
-      user-select: none;
-    }
-    .panel-head.is-collapsed {
-      padding-bottom: 0;
-      margin-bottom: 0;
-      border-bottom: none;
-    }
+    .panel-head.is-collapsible { cursor: pointer; user-select: none; }
+    .panel-head.is-collapsed { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
 
     .panel-head h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
 
@@ -233,7 +226,6 @@
       margin-top: 8px;
     }
 
-    /* 視窗切換器（未來 2 週 / 3–4 週後 / 全部） */
     .seg-tabs {
       display: inline-flex;
       background: var(--surface-subtle);
@@ -282,14 +274,8 @@
       margin-left: 6px;
       vertical-align: middle;
     }
-    .feed-countdown.soon {
-      background: #f6ece8;
-      color: var(--accent-clay);
-    }
-    .feed-countdown.far {
-      background: #eef0ec;
-      color: var(--accent-moss);
-    }
+    .feed-countdown.soon { background: #f6ece8; color: var(--accent-clay); }
+    .feed-countdown.far { background: #eef0ec; color: var(--accent-moss); }
 
     .feed-buffer-note {
       font-size: 0.79rem;
@@ -339,7 +325,7 @@
     }
 
     dialog {
-      width: min(560px, 92vw);
+      width: min(620px, 94vw);
       border: 1px solid var(--border-timber);
       border-radius: var(--radius);
       background: var(--surface-card);
@@ -352,10 +338,39 @@
       background: var(--surface-subtle);
       border-radius: 10px;
       padding: 12px 14px;
-      margin-top: 12px;
+      margin-top: 10px;
       font-size: 0.93rem;
+      white-space: pre-wrap;
     }
     .detail-label { font-size: 0.8rem; color: var(--ink-muted); font-weight: 600; margin-bottom: 4px; }
+
+    .chat-log {
+      max-height: 180px;
+      overflow-y: auto;
+      display: grid;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 8px;
+      background: #fff;
+      border: 1px solid var(--border-timber);
+      border-radius: 10px;
+      font-size: 0.86rem;
+    }
+    .chat-msg { padding: 6px 10px; border-radius: 8px; }
+    .chat-msg.user { background: var(--surface-subtle); justify-self: end; max-width: 88%; }
+    .chat-msg.ai { background: #eef0ec; justify-self: start; max-width: 92%; }
+    .chat-row { display: flex; gap: 8px; margin-top: 8px; }
+    .chat-row input {
+      flex: 1;
+      min-height: var(--tap-min);
+      border-radius: 10px;
+      border: 1px solid var(--border-timber);
+      background: #fff;
+      padding: 0 12px;
+      font-size: 0.9rem;
+      color: var(--ink-pinfire);
+    }
+
     .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
     .toast {
@@ -412,7 +427,7 @@
       </div>
     </section>
 
-    <!-- 各單位行事項目：支援未來 2 週 / 3–4 週後 / 全部 切換與拆出緩衝卡 -->
+    <!-- 各單位行事項目 -->
     <section class="panel" aria-label="各單位行事項目">
       <div class="panel-head">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -451,10 +466,10 @@
       <div class="draft-list" id="draftList"></div>
     </section>
 
-    <!-- 已完成項目紀錄：預設只顯示標題，點擊後才列出 -->
+    <!-- 已完成項目紀錄：預設只顯示標題，超過 7 天自動刪除 -->
     <section class="panel" aria-label="已完成項目紀錄">
       <div class="panel-head is-collapsible is-collapsed" id="doneHead" role="button" tabindex="0" aria-expanded="false">
-        <h2>已完成項目紀錄</h2>
+        <h2>已完成項目紀錄（7天後自動刪除）</h2>
         <div style="display:flex;gap:8px;align-items:center;">
           <span class="badge b-done" id="countDone">0</span>
           <span class="task-meta" id="doneToggleHint" style="margin-top:0;">點擊展開</span>
@@ -471,15 +486,25 @@
     <h3 id="detailTitle" style="margin:0 0 4px;">事項詳情</h3>
     <div id="detailMeta" class="task-meta"></div>
     <div class="detail-box">
-      <div class="detail-label">風險提醒</div>
+      <div class="detail-label">風險提醒（已同步 AI 研判）</div>
       <div id="detailRisk"></div>
     </div>
     <div class="detail-box">
-      <div class="detail-label">實用意見與建議行動</div>
+      <div class="detail-label">實用意見與建議行動（已同步 AI 研判）</div>
       <div id="detailAdvice"></div>
     </div>
+
+    <div class="detail-box" style="background:#fff;border:1px solid var(--border-timber);">
+      <div class="detail-label">與 AI 對話並更新評估</div>
+      <div class="chat-log" id="detailChatLog"></div>
+      <div class="chat-row">
+        <input id="detailChatInput" type="text" placeholder="輸入最新進展、人力限制或追問，AI 會更新上方風險與建議…" />
+        <button id="sendDetailChatBtn" class="primary" type="button">送出更新</button>
+      </div>
+    </div>
+
     <div class="dialog-actions">
-      <button id="closeDetailBtn" class="primary" type="button">關閉</button>
+      <button id="closeDetailBtn" type="button">關閉</button>
     </div>
   </dialog>
 
@@ -499,6 +524,7 @@
     const STORAGE_KEY = "secretary_dashboard_301_v3";
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyfzxSc-yf8H5B2PqP4awd6t2DKgVA9BQOx9ynA9a1UveUBVr-8sce4P78yvig4abhabA/exec";
     const MAX_VISIBLE = 5;
+    const DONE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
     const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
     const NATIONAL_HOLIDAYS = {
@@ -519,8 +545,9 @@
     };
 
     const expanded = { done: false, feed: false };
-    let doneOpen = false; // 預設只顯示標題，點擊後才列出
-    let feedRange = "2w"; // "2w" | "34w" | "all"
+    let doneOpen = false;
+    let feedRange = "2w";
+    let activeDetailTaskId = null;
 
     const DEFAULT_STATE = {
       lastUpdated: "預設資料（待每日 07:00 同步）",
@@ -529,21 +556,24 @@
       tasks: [
         {
           id: "t1", bucket: "urgent", title: "協調 01/15（五）09:00「1月輔導會議」撞期",
-          due: "本週內", owner: "導師／輔導室", done: false,
+          due: "本週內", owner: "導師／輔導室", done: false, updatedAt: "",
           risk: "共用行事曆顯示 01/15 09:00–10:00 有 1 月輔導會議，與共學露營重疊。",
-          advice: "本週先向輔導室確認請假、組內代理或改期。"
+          advice: "本週先向輔導室確認請假、組內代理或改期。",
+          chatHistory: []
         },
         {
           id: "t2", bucket: "urgent", title: "01/11（一）共學露營名單、食材與炊具鎖版（3天緩衝）",
-          due: "01/11 前", owner: "導師／兩位家長", done: false,
+          due: "01/11 前", owner: "導師／兩位家長", done: false, updatedAt: "",
           risk: "01/12–13 接期末評量與校務會議，前置時間極緊。",
-          advice: "01/11 前完成名單、禁忌、無營釘帳篷與防潮墊提醒。"
+          advice: "01/11 前完成名單、禁忌、無營釘帳篷與防潮墊提醒。",
+          chatHistory: []
         },
         {
           id: "t3", bucket: "week", title: "12/30（三）前發出元旦連假前確認訊息",
-          due: "12/30", owner: "301 群組", done: false,
+          due: "12/30", owner: "301 群組", done: false, updatedAt: "",
           risk: "連假前訊息容易沉底。",
-          advice: "12/30 下班前送出確認通知。"
+          advice: "12/30 下班前送出確認通知。",
+          chatHistory: []
         }
       ],
       calendarDrafts: [
@@ -610,6 +640,24 @@
       if (!target) return "";
       const buf = new Date(target.getFullYear(), target.getMonth(), target.getDate() - daysBefore);
       return toIsoTaipeiDate(buf);
+    }
+
+    function pruneOldDoneTasks() {
+      const now = Date.now();
+      const expiredIds = [];
+      state.tasks = (state.tasks || []).filter(t => {
+        if (!t.done) return true;
+        const ts = Date.parse(t.updatedAt || t.completedAt || "");
+        if (!isNaN(ts) && (now - ts) > DONE_TTL_MS) {
+          expiredIds.push(t.id);
+          return false;
+        }
+        return true;
+      });
+      if (expiredIds.length) {
+        expiredIds.forEach(id => postToSheet({ action: "deleteTask", id }));
+      }
+      return expiredIds;
     }
 
     function normalizeTitle(s) {
@@ -730,12 +778,19 @@
     }
 
     function applyDashboardData(data) {
-      if (data.tasks?.length) state.tasks = data.tasks;
+      if (data.tasks?.length) {
+        const prevMap = new Map((state.tasks || []).map(t => [t.id, t]));
+        state.tasks = data.tasks.map(t => ({
+          ...t,
+          chatHistory: prevMap.get(t.id)?.chatHistory || t.chatHistory || []
+        }));
+      }
       if (data.calendarDrafts) state.calendarDrafts = data.calendarDrafts;
       if (Array.isArray(data.existingCalendarEvents)) {
         state.existingCalendarEvents = data.existingCalendarEvents;
       }
       if (data.lastUpdated) state.lastUpdated = data.lastUpdated;
+      pruneOldDoneTasks();
       render();
     }
 
@@ -786,7 +841,7 @@
           <div class="task-body" data-detail-id="${t.id}">
             <div class="task-title">${t.title}</div>
             <div class="task-meta">期限：${dueText}・${t.owner || "導師"}</div>
-            <div class="task-hint">點擊查看風險與實用意見 →</div>
+            <div class="task-hint">點擊查看風險、建議與 AI 對話 →</div>
           </div>
         </div>
       `;
@@ -902,7 +957,18 @@
       }
     }
 
+    function renderDetailChat(task) {
+      const logEl = document.getElementById("detailChatLog");
+      const history = Array.isArray(task.chatHistory) ? task.chatHistory : [];
+      logEl.innerHTML = history.length
+        ? history.map(m => `<div class="chat-msg ${m.role === "user" ? "user" : "ai"}">${m.text}</div>`).join("")
+        : `<div class="task-meta">尚無對話紀錄。可輸入最新狀況，讓 AI 協助重新評估風險與建議。</div>`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
     function render() {
+      pruneOldDoneTasks();
+
       const cleanUpdated = String(state.lastUpdated || "")
         .replace(/\s*GMT[+-]\d{4}.*$/i, "")
         .trim();
@@ -962,9 +1028,10 @@
         const task = state.tasks.find(t => t.id === id);
         if (task) {
           task.done = e.target.checked;
+          task.updatedAt = new Date().toISOString();
           render();
-          postToSheet({ action: "toggleTask", id, done: task.done });
-          showToast(task.done ? "已完成並同步後台" : "已恢復待辦並同步");
+          postToSheet({ action: "toggleTask", id, done: task.done, updatedAt: task.updatedAt });
+          showToast(task.done ? "已完成（7天後自動刪除）" : "已恢復待辦並同步");
         }
       }
     });
@@ -983,10 +1050,12 @@
       if (body) {
         const task = state.tasks.find(t => t.id === body.dataset.detailId);
         if (!task) return;
+        activeDetailTaskId = task.id;
         document.getElementById("detailTitle").textContent = task.title;
         document.getElementById("detailMeta").textContent = `期限：${task.due || "待確認"}・負責人：${task.owner || "導師"}`;
         document.getElementById("detailRisk").textContent = task.risk || "目前無特別標註風險。";
         document.getElementById("detailAdvice").textContent = task.advice || "建議提前至少 3 天完成內部確認。";
+        renderDetailChat(task);
         detailDialog.showModal();
         return;
       }
@@ -1005,8 +1074,10 @@
           due: `${bufShort} 前`,
           owner: feedItem.unit || "前置準備",
           done: false,
+          updatedAt: new Date().toISOString(),
           risk: `原事件日期為 ${feedItem.date}，若未提前 3 天鎖版容易臨時手忙腳亂。`,
-          advice: `建議在 ${bufShort} 前完成物資、名單、確認通知或請假代理安排。`
+          advice: `建議在 ${bufShort} 前完成物資、名單、確認通知或請假代理安排。`,
+          chatHistory: []
         };
         if (!state.tasks.some(t => t.id === taskObj.id)) {
           state.tasks.unshift(taskObj);
@@ -1028,8 +1099,10 @@
           due: feedItem.date.slice(5).replace("-", "/"),
           owner: feedItem.unit || "校務行事曆",
           done: false,
+          updatedAt: new Date().toISOString(),
           risk: "由各單位行事項目納入待辦。",
-          advice: "完成後勾選核取方塊，系統會自動移入已完成紀錄並同步後台。"
+          advice: "完成後勾選核取方塊，系統會自動移入已完成紀錄並同步後台。",
+          chatHistory: []
         };
         state.tasks.unshift(newTask);
         state.dismissedFeedIds = Array.from(new Set([...(state.dismissedFeedIds || []), feedItem.id]));
@@ -1061,13 +1134,61 @@
           date: removed.date || "",
           summary: removed.summary || ""
         });
-        if (res?.ok) {
-          showToast("已從後台資料庫移除草稿");
-        } else {
-          showToast("已從畫面移除（後台未找到或同步失敗）");
-        }
+        showToast(res?.ok ? "已從後台資料庫移除草稿" : "已從畫面移除");
       }
     });
+
+    document.getElementById("sendDetailChatBtn").addEventListener("click", async () => {
+      const inputEl = document.getElementById("detailChatInput");
+      const msg = inputEl.value.trim();
+      const task = state.tasks.find(t => t.id === activeDetailTaskId);
+      if (!msg || !task) return;
+
+      task.chatHistory = Array.isArray(task.chatHistory) ? task.chatHistory : [];
+      task.chatHistory.push({ role: "user", text: msg });
+      inputEl.value = "";
+      renderDetailChat(task);
+      saveState();
+
+      showToast("AI 正在重新評估風險與建議…");
+      const res = await postToSheet({
+        action: "chatTask",
+        task: {
+          id: task.id,
+          title: task.title,
+          due: task.due,
+          owner: task.owner,
+          risk: task.risk,
+          advice: task.advice
+        },
+        history: task.chatHistory.slice(-8),
+        message: msg
+      });
+
+      if (res?.ok) {
+        if (res.risk) task.risk = res.risk;
+        if (res.advice) task.advice = res.advice;
+        task.updatedAt = new Date().toISOString();
+        task.chatHistory.push({ role: "ai", text: res.reply || "已更新風險與建議。" });
+      } else {
+        task.advice = `${task.advice || ""}\n（補充：${msg}）`.trim();
+        task.chatHistory.push({ role: "ai", text: "離線保底：已將你的補充併入建議行動。" });
+      }
+
+      document.getElementById("detailRisk").textContent = task.risk;
+      document.getElementById("detailAdvice").textContent = task.advice;
+      renderDetailChat(task);
+      render();
+      postToSheet({
+        action: "updateTaskAnalysis",
+        id: task.id,
+        risk: task.risk,
+        advice: task.advice,
+        updatedAt: task.updatedAt
+      });
+      showToast("已更新風險與建議");
+    });
+
     document.getElementById("closeDetailBtn").addEventListener("click", () => detailDialog.close());
 
     document.getElementById("parseBtn").addEventListener("click", async () => {
@@ -1094,8 +1215,10 @@
             due: item.due || item.calendar?.date || "待確認",
             owner: item.owner || "會議抽卡",
             done: false,
+            updatedAt: new Date().toISOString(),
             risk: item.risk || "由 AI 萃取，請核對時間與共用行事曆是否衝突。",
-            advice: item.advice || "重要事項建議提前至少 3 天完成內部鎖版。"
+            advice: item.advice || "重要事項建議提前至少 3 天完成內部鎖版。",
+            chatHistory: []
           };
           state.tasks.unshift(taskObj);
           newTasks.push(taskObj);
@@ -1137,8 +1260,10 @@
             due: dateMatch ? `${dateMatch[1]}/${dateMatch[2]}` : "待確認",
             owner: "會議抽卡",
             done: false,
+            updatedAt: new Date().toISOString(),
             risk: "保底解析，建議核對時間與共用行事曆。",
-            advice: "重要事項建議提前至少 3 天完成內部鎖版。"
+            advice: "重要事項建議提前至少 3 天完成內部鎖版。",
+            chatHistory: []
           };
           state.tasks.unshift(taskObj);
           newTasks.push(taskObj);
