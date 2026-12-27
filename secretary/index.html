@@ -645,7 +645,6 @@
       });
     }
 
-    // 合併前端預設 schoolFeed 與後端抓回的 existingCalendarEvents（純前端擴展 3–4 週雷達）
     function getMergedFeedItems() {
       const merged = [];
       const seenKeys = new Set();
@@ -713,23 +712,39 @@
       return `${datePart} ${timePart}${locPart}${descPart}`;
     }
 
+    function applyDashboardData(data) {
+      if (data.tasks?.length) state.tasks = data.tasks;
+      if (data.calendarDrafts) state.calendarDrafts = data.calendarDrafts;
+      if (Array.isArray(data.existingCalendarEvents)) {
+        state.existingCalendarEvents = data.existingCalendarEvents;
+      }
+      if (data.lastUpdated) state.lastUpdated = data.lastUpdated;
+      render();
+    }
+
     async function syncFromSheet() {
       try {
         const res = await fetch(`${GAS_URL}?action=getAll`);
         const data = await res.json();
         if (data.ok) {
-          if (data.tasks?.length) state.tasks = data.tasks;
-          if (data.calendarDrafts) state.calendarDrafts = data.calendarDrafts;
-          if (Array.isArray(data.existingCalendarEvents)) {
-            state.existingCalendarEvents = data.existingCalendarEvents;
-          }
-          if (data.lastUpdated) state.lastUpdated = data.lastUpdated;
-          render();
+          applyDashboardData(data);
           showToast("已與後台同步");
         }
       } catch {
         showToast("離線模式（暫用本機資料）");
       }
+    }
+
+    async function syncCalendarNow() {
+      showToast("正在立即同步行事曆與巡檢…");
+      const data = await postToSheet({ action: "syncCalendarNow" });
+      if (data?.ok) {
+        applyDashboardData(data);
+        const conflictMsg = data.addedConflicts ? `，新增 ${data.addedConflicts} 筆撞期提醒` : "";
+        showToast(`行事曆已同步${conflictMsg}`);
+        return;
+      }
+      await syncFromSheet();
     }
 
     async function postToSheet(payload) {
@@ -1125,7 +1140,7 @@
       }
     });
 
-    document.getElementById("refreshBtn").addEventListener("click", syncFromSheet);
+    document.getElementById("refreshBtn").addEventListener("click", syncCalendarNow);
     document.getElementById("resetBtn").addEventListener("click", () => {
       state = structuredClone(DEFAULT_STATE);
       render();
