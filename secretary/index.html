@@ -69,7 +69,6 @@
       border-color: var(--ink-pinfire);
     }
 
-    /* 最上方月曆：縮短框幅、固定顯示兩排、可垂直捲動至 4 週後、今日對齊上方中央 */
     .calendar-strip {
       max-width: 680px;
       margin: 14px auto 0;
@@ -110,11 +109,7 @@
     .cal-day .cal-weekday { font-size: 0.74rem; color: var(--ink-muted); font-weight: 600; line-height: 1.15; }
     .cal-day .cal-holiday { font-size: 0.68rem; color: var(--accent-clay); font-weight: 600; line-height: 1.15; }
 
-    .cal-day.is-holiday {
-      background: #f6ece8;
-      border-color: var(--accent-clay);
-    }
-
+    .cal-day.is-holiday { background: #f6ece8; border-color: var(--accent-clay); }
     .cal-day.is-today {
       background: var(--ink-pinfire);
       color: var(--surface-card);
@@ -132,7 +127,6 @@
       .cal-day .cal-date { font-size: 0.94rem; }
     }
 
-    /* 本週須完成事項（左，加寬）與緊急確認事項（右，縮短） */
     .priority-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
@@ -140,9 +134,7 @@
       margin-top: 18px;
     }
 
-    @media (max-width: 820px) {
-      .priority-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 820px) { .priority-grid { grid-template-columns: 1fr; } }
 
     .panel {
       background: var(--surface-card);
@@ -165,7 +157,6 @@
 
     .panel-head.is-collapsible { cursor: pointer; user-select: none; }
     .panel-head.is-collapsed { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
-
     .panel-head h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
 
     .badge {
@@ -180,13 +171,7 @@
     .b-week { background: var(--accent-ochre); }
     .b-done { background: var(--accent-moss); }
 
-    /* 約 3 筆資料高度的卷軸視窗 */
-    .task-scroll {
-      max-height: 318px;
-      overflow-y: auto;
-      padding-right: 4px;
-      scrollbar-width: thin;
-    }
+    .task-scroll { max-height: 318px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
 
     .task {
       background: #fff;
@@ -277,13 +262,7 @@
     .feed-countdown.soon { background: #f6ece8; color: var(--accent-clay); }
     .feed-countdown.far { background: #eef0ec; color: var(--accent-moss); }
 
-    .feed-buffer-note {
-      font-size: 0.79rem;
-      color: var(--accent-ochre);
-      margin-top: 3px;
-      font-weight: 500;
-    }
-
+    .feed-buffer-note { font-size: 0.79rem; color: var(--accent-ochre); margin-top: 3px; font-weight: 500; }
     .feed-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .feed-actions button { min-height: 36px; padding: 0 11px; font-size: 0.84rem; }
     .btn-buffer { background: #f7f1e6; color: var(--ink-pinfire); border-color: var(--accent-ochre); }
@@ -346,6 +325,21 @@
     .detail-label { font-size: 0.78rem; color: var(--ink-muted); font-weight: 600; margin-bottom: 3px; }
     .detail-text { white-space: pre-wrap; line-height: 1.45; }
 
+    .confirm-title-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #f7f1e6;
+      border: 1px solid var(--accent-ochre);
+      font-size: 0.86rem;
+    }
+    .confirm-title-bar.show { display: flex; }
+
     .chat-log {
       max-height: 160px;
       overflow-y: auto;
@@ -406,12 +400,10 @@
       </div>
     </header>
 
-    <!-- 兩排視窗月曆：上排今日置中，可往下捲動至 4 週後 -->
     <section class="calendar-strip" aria-label="月份、星期與國定假日月曆">
       <div class="cal-track" id="calTrack"></div>
     </section>
 
-    <!-- 置頂優先區塊：左邊本週須完成事項（寬）、右邊緊急確認事項（窄） -->
     <section class="priority-grid" aria-label="優先處理事項">
       <div class="panel" style="margin-top:0;">
         <div class="panel-head">
@@ -430,7 +422,6 @@
       </div>
     </section>
 
-    <!-- 各單位行事項目 -->
     <section class="panel" aria-label="各單位行事項目">
       <div class="panel-head">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -449,7 +440,6 @@
       <div id="feedList"></div>
     </section>
 
-    <!-- 會議紀錄抽卡 / 擬補登行事曆 -->
     <section class="panel">
       <div class="panel-head">
         <h2>貼上會議紀錄抽卡 ／ 擬補登行事曆</h2>
@@ -469,7 +459,6 @@
       <div class="draft-list" id="draftList"></div>
     </section>
 
-    <!-- 已完成項目紀錄：預設只顯示標題，超過 7 天自動刪除 -->
     <section class="panel" aria-label="已完成項目紀錄">
       <div class="panel-head is-collapsible is-collapsed" id="doneHead" role="button" tabindex="0" aria-expanded="false">
         <h2>已完成項目紀錄（7天後自動刪除）</h2>
@@ -497,11 +486,19 @@
       <div id="detailAdvice" class="detail-text"></div>
     </div>
 
+    <div class="confirm-title-bar" id="confirmTitleBar">
+      <div>待確認新標題：<strong id="pendingTitleText"></strong></div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" id="cancelTitleBtn" style="min-height:32px;padding:0 10px;font-size:0.8rem;">取消</button>
+        <button type="button" class="primary" id="applyTitleBtn" style="min-height:32px;padding:0 10px;font-size:0.8rem;">確認改為此標題</button>
+      </div>
+    </div>
+
     <div class="detail-box" style="background:#fff;border:1px solid var(--border-timber);">
       <div class="detail-label">與 AI 對話並更新評估</div>
       <div class="chat-log" id="detailChatLog"></div>
       <div class="chat-row">
-        <input id="detailChatInput" type="text" placeholder="輸入最新進展、人力限制或追問，AI 會更新上方風險與建議…" />
+        <input id="detailChatInput" type="text" placeholder="輸入最新進展、人力限制或追問；若要改標題需再確認…" />
         <button id="sendDetailChatBtn" class="primary" type="button">送出更新</button>
       </div>
     </div>
@@ -551,6 +548,7 @@
     let doneOpen = false;
     let feedRange = "2w";
     let activeDetailTaskId = null;
+    let pendingTitleByTaskId = {};
 
     const DEFAULT_STATE = {
       lastUpdated: "預設資料（待每日 07:00 同步）",
@@ -680,36 +678,30 @@
     function isDuplicateCalendarDraft(draft) {
       const targetNorm = normalizeTitle(draft.summary);
       if (!targetNorm) return false;
-
       const startStr = String(draft.date || "").slice(0, 10);
       const endStr = String(draft.endDate || draft.date || "").slice(0, 10);
 
       const existingEvents = Array.isArray(state.existingCalendarEvents) ? state.existingCalendarEvents : [];
-      const hitCalendar = existingEvents.some(ev => {
+      if (existingEvents.some(ev => {
         const evDate = String(ev.dateStr || ev.date || "").slice(0, 10);
         if (!isDateWithinRange(evDate, startStr, endStr)) return false;
         const evNorm = normalizeTitle(ev.title || ev.summary || "");
-        if (!evNorm) return false;
-        return evNorm === targetNorm || evNorm.includes(targetNorm) || targetNorm.includes(evNorm);
-      });
-      if (hitCalendar) return true;
+        return evNorm && (evNorm === targetNorm || evNorm.includes(targetNorm) || targetNorm.includes(evNorm));
+      })) return true;
 
       const feedList = Array.isArray(state.schoolFeed) ? state.schoolFeed : [];
-      const hitFeed = feedList.some(f => {
+      if (feedList.some(f => {
         const fDate = String(f.date || "").slice(0, 10);
         if (!isDateWithinRange(fDate, startStr, endStr)) return false;
         const fNorm = normalizeTitle(f.title || "");
-        if (!fNorm) return false;
-        return fNorm === targetNorm || fNorm.includes(targetNorm) || targetNorm.includes(fNorm);
-      });
-      if (hitFeed) return true;
+        return fNorm && (fNorm === targetNorm || fNorm.includes(targetNorm) || targetNorm.includes(fNorm));
+      })) return true;
 
       const draftList = Array.isArray(state.calendarDrafts) ? state.calendarDrafts : [];
       return draftList.some(d => {
         const dStart = String(d.date || "").slice(0, 10);
         const dEnd = String(d.endDate || d.date || "").slice(0, 10);
-        const overlap = dStart <= endStr && startStr <= dEnd;
-        return overlap && normalizeTitle(d.summary) === targetNorm;
+        return (dStart <= endStr && startStr <= dEnd) && normalizeTitle(d.summary) === targetNorm;
       });
     }
 
@@ -753,22 +745,18 @@
       for (let offset = -3; offset <= 28; offset++) {
         const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
         const iso = toIsoTaipeiDate(d);
-        const monthLabel = `${d.getMonth() + 1}月`;
-        const dateLabel = `${d.getDate()}日`;
-        const weekdayLabel = `週${WEEKDAYS[d.getDay()]}`;
         const holiday = NATIONAL_HOLIDAYS[iso] || "";
         const isToday = iso === todayKey;
 
         cells.push(`
           <div class="cal-day ${isToday ? "is-today" : ""} ${holiday ? "is-holiday" : ""}">
-            <span class="cal-month">${monthLabel}</span>
-            <span class="cal-date">${dateLabel}</span>
-            <span class="cal-weekday">${weekdayLabel}</span>
+            <span class="cal-month">${d.getMonth() + 1}月</span>
+            <span class="cal-date">${d.getDate()}日</span>
+            <span class="cal-weekday">週${WEEKDAYS[d.getDay()]}</span>
             ${holiday ? `<span class="cal-holiday">${holiday}</span>` : ""}
           </div>
         `);
       }
-
       track.innerHTML = cells.join("");
     }
 
@@ -789,9 +777,7 @@
         }));
       }
       if (data.calendarDrafts) state.calendarDrafts = data.calendarDrafts;
-      if (Array.isArray(data.existingCalendarEvents)) {
-        state.existingCalendarEvents = data.existingCalendarEvents;
-      }
+      if (Array.isArray(data.existingCalendarEvents)) state.existingCalendarEvents = data.existingCalendarEvents;
       if (data.lastUpdated) state.lastUpdated = data.lastUpdated;
       pruneOldDoneTasks();
       render();
@@ -822,7 +808,6 @@
       await syncFromSheet();
     }
 
-    // 保留詳細錯誤訊息，方便排查 Apps Script 部署或 API 問題
     async function postToSheet(payload) {
       try {
         const res = await fetch(GAS_URL, {
@@ -831,14 +816,9 @@
           body: JSON.stringify(payload)
         });
         const text = await res.text();
-        if (!res.ok) {
-          return { ok: false, error: `HTTP ${res.status}：${text.slice(0, 120)}` };
-        }
-        try {
-          return JSON.parse(text);
-        } catch {
-          return { ok: false, error: `後台回傳非 JSON（可能未重新部署或需授權）：${text.slice(0, 120)}` };
-        }
+        if (!res.ok) return { ok: false, error: `HTTP ${res.status}：${text.slice(0, 120)}` };
+        try { return JSON.parse(text); }
+        catch { return { ok: false, error: `後台回傳非 JSON：${text.slice(0, 120)}` }; }
       } catch (err) {
         return { ok: false, error: `網路／CORS 連線失敗：${String(err && err.message ? err.message : err)}` };
       }
@@ -860,9 +840,7 @@
 
     function renderScrollList(containerId, items, emptyText) {
       const container = document.getElementById(containerId);
-      container.innerHTML = items.length
-        ? items.map(renderTaskCard).join("")
-        : `<div class="task-meta">${emptyText}</div>`;
+      container.innerHTML = items.length ? items.map(renderTaskCard).join("") : `<div class="task-meta">${emptyText}</div>`;
     }
 
     function renderCappedList(containerId, btnId, key, items, emptyText) {
@@ -901,18 +879,12 @@
       document.querySelectorAll("[data-feed-range]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.feedRange === feedRange);
       });
-
       document.getElementById("countFeed").textContent = filtered.length;
 
       const listEl = document.getElementById("feedList");
       const toggleBtn = document.getElementById("toggleFeedBtn");
       if (!filtered.length) {
-        const emptyLabel = feedRange === "34w"
-          ? "3–4 週後目前沒有待處理的行事項目"
-          : feedRange === "2w"
-            ? "未來 2 週沒有待處理的各單位行事項目"
-            : "未來 30 天內沒有待處理的各單位行事項目";
-        listEl.innerHTML = `<div class="task-meta">${emptyLabel}</div>`;
+        listEl.innerHTML = `<div class="task-meta">目前沒有待處理的行事項目</div>`;
         toggleBtn.style.display = "none";
         return;
       }
@@ -957,39 +929,60 @@
       const head = document.getElementById("doneHead");
       const body = document.getElementById("doneBody");
       const hint = document.getElementById("doneToggleHint");
-
       head.setAttribute("aria-expanded", String(doneOpen));
       head.classList.toggle("is-collapsed", !doneOpen);
       body.style.display = doneOpen ? "block" : "none";
       hint.textContent = doneOpen ? "點擊收合" : "點擊展開";
-
-      if (doneOpen) {
-        renderCappedList("listDone", "expandDoneBtn", "done", done, "尚未勾選完成項目");
-      }
+      if (doneOpen) renderCappedList("listDone", "expandDoneBtn", "done", done, "尚未勾選完成項目");
     }
 
     function renderDetailChat(task) {
       const logEl = document.getElementById("detailChatLog");
       const history = Array.isArray(task.chatHistory) ? task.chatHistory : [];
       logEl.innerHTML = history.length
-        ? history.map(m => {
-            const cls = m.role === "user" ? "user" : (m.role === "err" ? "err" : "ai");
-            return `<div class="chat-msg ${cls}">${m.text}</div>`;
-          }).join("")
+        ? history.map(m => `<div class="chat-msg ${m.role === "user" ? "user" : (m.role === "err" ? "err" : "ai")}">${m.text}</div>`).join("")
         : `<div class="task-meta">尚無對話紀錄。可輸入最新狀況，讓 AI 協助重新評估風險與建議。</div>`;
       logEl.scrollTop = logEl.scrollHeight;
     }
 
+    function renderPendingTitleBar(taskId) {
+      const bar = document.getElementById("confirmTitleBar");
+      const textEl = document.getElementById("pendingTitleText");
+      const pending = pendingTitleByTaskId[taskId] || "";
+      if (pending) {
+        textEl.textContent = pending;
+        bar.classList.add("show");
+      } else {
+        textEl.textContent = "";
+        bar.classList.remove("show");
+      }
+    }
+
+    function commitTaskTitleUpdate(task, newTitle) {
+      const clean = String(newTitle || "").trim();
+      if (!clean || !task) return;
+      task.title = clean;
+      task.updatedAt = new Date().toISOString();
+      delete pendingTitleByTaskId[task.id];
+      document.getElementById("detailTitle").textContent = task.title;
+      renderPendingTitleBar(task.id);
+      render();
+      postToSheet({
+        action: "updateTaskAnalysis",
+        id: task.id,
+        title: task.title,
+        risk: task.risk,
+        advice: task.advice,
+        updatedAt: task.updatedAt
+      });
+      showToast("已確認並更新任務標題");
+    }
+
     function render() {
       pruneOldDoneTasks();
-
-      const cleanUpdated = String(state.lastUpdated || "")
-        .replace(/\s*GMT[+-]\d{4}.*$/i, "")
-        .trim();
-      document.getElementById("headerMeta").textContent =
-        `龜山國小｜（最後更新：${cleanUpdated}）`;
+      const cleanUpdated = String(state.lastUpdated || "").replace(/\s*GMT[+-]\d{4}.*$/i, "").trim();
+      document.getElementById("headerMeta").textContent = `龜山國小｜（最後更新：${cleanUpdated}）`;
       document.getElementById("lastSyncText").textContent = `最後更新：${cleanUpdated}`;
-
       renderCalendarStrip();
 
       const urgent = state.tasks.filter(t => !t.done && t.bucket === "urgent");
@@ -1017,21 +1010,14 @@
           </div>
         `).join("")
         : `<div class="task-meta">目前沒有待寫入的行事曆草稿</div>`;
-
       saveState();
     }
 
-    function toggleDoneSection() {
-      doneOpen = !doneOpen;
-      render();
-    }
+    function toggleDoneSection() { doneOpen = !doneOpen; render(); }
 
     document.getElementById("doneHead").addEventListener("click", toggleDoneSection);
     document.getElementById("doneHead").addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        toggleDoneSection();
-      }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleDoneSection(); }
     });
     document.getElementById("expandDoneBtn").addEventListener("click", () => { expanded.done = !expanded.done; render(); });
     document.getElementById("toggleFeedBtn").addEventListener("click", () => { expanded.feed = !expanded.feed; render(); });
@@ -1069,6 +1055,7 @@
         document.getElementById("detailMeta").textContent = `期限：${task.due || "待確認"}・負責人：${task.owner || "導師"}`;
         document.getElementById("detailRisk").textContent = task.risk || "目前無特別標註風險。";
         document.getElementById("detailAdvice").textContent = task.advice || "建議提前至少 3 天完成內部確認。";
+        renderPendingTitleBar(task.id);
         renderDetailChat(task);
         detailDialog.showModal();
         return;
@@ -1152,12 +1139,31 @@
       }
     });
 
+    document.getElementById("applyTitleBtn").addEventListener("click", () => {
+      const task = state.tasks.find(t => t.id === activeDetailTaskId);
+      const pending = pendingTitleByTaskId[activeDetailTaskId];
+      if (!task || !pending) return;
+      commitTaskTitleUpdate(task, pending);
+      task.chatHistory = Array.isArray(task.chatHistory) ? task.chatHistory : [];
+      task.chatHistory.push({ role: "ai", text: `已確認並更新標題為「${pending}」。` });
+      renderDetailChat(task);
+      saveState();
+    });
+
+    document.getElementById("cancelTitleBtn").addEventListener("click", () => {
+      if (!activeDetailTaskId) return;
+      delete pendingTitleByTaskId[activeDetailTaskId];
+      renderPendingTitleBar(activeDetailTaskId);
+      showToast("已取消改標題");
+    });
+
     document.getElementById("sendDetailChatBtn").addEventListener("click", async () => {
       const inputEl = document.getElementById("detailChatInput");
       const msg = inputEl.value.trim();
       const task = state.tasks.find(t => t.id === activeDetailTaskId);
       if (!msg || !task) return;
 
+      const pendingTitle = pendingTitleByTaskId[task.id] || "";
       task.chatHistory = Array.isArray(task.chatHistory) ? task.chatHistory : [];
       task.chatHistory.push({ role: "user", text: msg });
       inputEl.value = "";
@@ -1167,14 +1173,8 @@
       showToast("AI 正在重新評估風險與建議…");
       const res = await postToSheet({
         action: "chatTask",
-        task: {
-          id: task.id,
-          title: task.title,
-          due: task.due,
-          owner: task.owner,
-          risk: task.risk,
-          advice: task.advice
-        },
+        task: { id: task.id, title: task.title, due: task.due, owner: task.owner, risk: task.risk, advice: task.advice },
+        pendingTitle,
         history: task.chatHistory.filter(m => m.role !== "err").slice(-8),
         message: msg
       });
@@ -1182,6 +1182,14 @@
       if (res?.ok) {
         if (res.risk) task.risk = res.risk;
         if (res.advice) task.advice = res.advice;
+
+        if (res.title && res.title.trim()) {
+          commitTaskTitleUpdate(task, res.title.trim());
+        } else if (res.proposedTitle && res.proposedTitle.trim()) {
+          pendingTitleByTaskId[task.id] = res.proposedTitle.trim();
+          renderPendingTitleBar(task.id);
+        }
+
         task.updatedAt = new Date().toISOString();
         task.chatHistory.push({ role: "ai", text: res.reply || "已更新風險與建議。" });
         document.getElementById("detailRisk").textContent = task.risk;
@@ -1191,6 +1199,7 @@
         postToSheet({
           action: "updateTaskAnalysis",
           id: task.id,
+          title: task.title,
           risk: task.risk,
           advice: task.advice,
           updatedAt: task.updatedAt
@@ -1252,15 +1261,9 @@
               summary: cal.summary,
               allDay: Boolean(cal.allDay || !cal.time)
             };
-            if (isDuplicateCalendarDraft(draftObj)) {
-              skippedDuplicates++;
-            } else {
-              state.calendarDrafts.push(draftObj);
-              newDrafts.push(draftObj);
-            }
-          } else if (item.isDuplicateCalendar) {
-            skippedDuplicates++;
-          }
+            if (isDuplicateCalendarDraft(draftObj)) skippedDuplicates++;
+            else { state.calendarDrafts.push(draftObj); newDrafts.push(draftObj); }
+          } else if (item.isDuplicateCalendar) skippedDuplicates++;
         });
       } else {
         const lines = rawText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
@@ -1299,12 +1302,8 @@
               summary: cleanTitle,
               allDay: !timeMatch
             };
-            if (isDuplicateCalendarDraft(draftObj)) {
-              skippedDuplicates++;
-            } else {
-              state.calendarDrafts.push(draftObj);
-              newDrafts.push(draftObj);
-            }
+            if (isDuplicateCalendarDraft(draftObj)) skippedDuplicates++;
+            else { state.calendarDrafts.push(draftObj); newDrafts.push(draftObj); }
           }
         });
       }
@@ -1342,6 +1341,7 @@
     document.getElementById("refreshBtn").addEventListener("click", syncCalendarNow);
     document.getElementById("resetBtn").addEventListener("click", () => {
       state = structuredClone(DEFAULT_STATE);
+      pendingTitleByTaskId = {};
       render();
       showToast("已還原預設資料");
     });
