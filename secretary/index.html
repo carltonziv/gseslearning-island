@@ -361,6 +361,7 @@
     .chat-msg { padding: 6px 10px; border-radius: 8px; }
     .chat-msg.user { background: var(--surface-subtle); justify-self: end; max-width: 88%; }
     .chat-msg.ai { background: #eef0ec; justify-self: start; max-width: 92%; }
+    .chat-msg.err { background: #f6ece8; color: var(--accent-clay); justify-self: start; max-width: 96%; }
     .chat-row { display: flex; gap: 8px; margin-top: 8px; }
     .chat-row input {
       flex: 1;
@@ -821,6 +822,7 @@
       await syncFromSheet();
     }
 
+    // 保留詳細錯誤訊息，方便排查 Apps Script 部署或 API 問題
     async function postToSheet(payload) {
       try {
         const res = await fetch(GAS_URL, {
@@ -828,10 +830,17 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        return await res.json();
-      } catch {
-        showToast("後台寫入失敗，已先存本機");
-        return { ok: false };
+        const text = await res.text();
+        if (!res.ok) {
+          return { ok: false, error: `HTTP ${res.status}：${text.slice(0, 120)}` };
+        }
+        try {
+          return JSON.parse(text);
+        } catch {
+          return { ok: false, error: `後台回傳非 JSON（可能未重新部署或需授權）：${text.slice(0, 120)}` };
+        }
+      } catch (err) {
+        return { ok: false, error: `網路／CORS 連線失敗：${String(err && err.message ? err.message : err)}` };
       }
     }
 
@@ -963,7 +972,10 @@
       const logEl = document.getElementById("detailChatLog");
       const history = Array.isArray(task.chatHistory) ? task.chatHistory : [];
       logEl.innerHTML = history.length
-        ? history.map(m => `<div class="chat-msg ${m.role === "user" ? "user" : "ai"}">${m.text}</div>`).join("")
+        ? history.map(m => {
+            const cls = m.role === "user" ? "user" : (m.role === "err" ? "err" : "ai");
+            return `<div class="chat-msg ${cls}">${m.text}</div>`;
+          }).join("")
         : `<div class="task-meta">尚無對話紀錄。可輸入最新狀況，讓 AI 協助重新評估風險與建議。</div>`;
       logEl.scrollTop = logEl.scrollHeight;
     }
@@ -1163,7 +1175,7 @@
           risk: task.risk,
           advice: task.advice
         },
-        history: task.chatHistory.slice(-8),
+        history: task.chatHistory.filter(m => m.role !== "err").slice(-8),
         message: msg
       });
 
@@ -1172,23 +1184,25 @@
         if (res.advice) task.advice = res.advice;
         task.updatedAt = new Date().toISOString();
         task.chatHistory.push({ role: "ai", text: res.reply || "已更新風險與建議。" });
+        document.getElementById("detailRisk").textContent = task.risk;
+        document.getElementById("detailAdvice").textContent = task.advice;
+        renderDetailChat(task);
+        render();
+        postToSheet({
+          action: "updateTaskAnalysis",
+          id: task.id,
+          risk: task.risk,
+          advice: task.advice,
+          updatedAt: task.updatedAt
+        });
+        showToast("已更新風險與建議");
       } else {
-        task.advice = `${task.advice || ""}\n（補充：${msg}）`.trim();
-        task.chatHistory.push({ role: "ai", text: "離線保底：已將你的補充併入建議行動。" });
+        const errDetail = res?.error || "未知錯誤";
+        task.chatHistory.push({ role: "err", text: `呼叫失敗：${errDetail}` });
+        renderDetailChat(task);
+        saveState();
+        showToast("AI 評估失敗，請查看對話框內錯誤原因");
       }
-
-      document.getElementById("detailRisk").textContent = task.risk;
-      document.getElementById("detailAdvice").textContent = task.advice;
-      renderDetailChat(task);
-      render();
-      postToSheet({
-        action: "updateTaskAnalysis",
-        id: task.id,
-        risk: task.risk,
-        advice: task.advice,
-        updatedAt: task.updatedAt
-      });
-      showToast("已更新風險與建議");
     });
 
     document.getElementById("closeDetailBtn").addEventListener("click", () => detailDialog.close());
@@ -1321,7 +1335,7 @@
         render();
         showToast("已授權並寫入 Google 行事曆");
       } else {
-        showToast("寫入失敗，請確認 Apps Script 已重新部署新版本");
+        showToast(`寫入失敗：${res?.error || "請確認 Apps Script 已重新部署新版本"}`);
       }
     });
 
