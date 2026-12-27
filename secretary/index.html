@@ -33,59 +33,6 @@
 
     .wrap { max-width: 1180px; margin: 0 auto; }
 
-    /* 最上方月曆條：僅顯示月份、日期與國定假日，置中對齊今日 */
-    .calendar-strip {
-      margin-top: 14px;
-      background: var(--surface-card);
-      border: 1px solid var(--border-timber);
-      border-radius: var(--radius);
-      padding: 12px 10px;
-      overflow-x: auto;
-      scrollbar-width: thin;
-    }
-
-    .cal-track {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: max-content;
-      padding: 4px calc(50% - 42px);
-    }
-
-    .cal-day {
-      width: 84px;
-      min-height: 76px;
-      border-radius: 12px;
-      border: 1px solid var(--border-timber);
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      flex-shrink: 0;
-      text-align: center;
-      padding: 6px 4px;
-    }
-
-    .cal-day .cal-month { font-size: 0.75rem; color: var(--ink-muted); }
-    .cal-day .cal-date { font-size: 1.15rem; font-weight: 700; line-height: 1.1; }
-    .cal-day .cal-holiday { font-size: 0.72rem; color: var(--accent-clay); font-weight: 600; line-height: 1.2; }
-
-    .cal-day.is-holiday {
-      background: #f6ece8;
-      border-color: var(--accent-clay);
-    }
-
-    .cal-day.is-today {
-      background: var(--ink-pinfire);
-      color: var(--surface-card);
-      border-color: var(--ink-pinfire);
-      box-shadow: 0 4px 12px rgba(47, 42, 38, 0.18);
-    }
-    .cal-day.is-today .cal-month { color: var(--surface-subtle); }
-    .cal-day.is-today .cal-holiday { color: #f3c6b8; }
-
     header.topbar {
       display: flex;
       flex-wrap: wrap;
@@ -120,6 +67,61 @@
       background: var(--ink-pinfire);
       color: var(--surface-card);
       border-color: var(--ink-pinfire);
+    }
+
+    /* 最上方月曆：兩排 7 天、縮短框幅、今日對齊上方中央 */
+    .calendar-strip {
+      max-width: 680px;
+      margin: 14px auto 0;
+      background: var(--surface-card);
+      border: 1px solid var(--border-timber);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .cal-track {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .cal-day {
+      min-height: 74px;
+      border-radius: 12px;
+      border: 1px solid var(--border-timber);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      padding: 6px 4px;
+    }
+
+    .cal-day .cal-month { font-size: 0.72rem; color: var(--ink-muted); }
+    .cal-day .cal-date { font-size: 1.08rem; font-weight: 700; line-height: 1.1; }
+    .cal-day .cal-holiday { font-size: 0.7rem; color: var(--accent-clay); font-weight: 600; line-height: 1.15; }
+
+    .cal-day.is-holiday {
+      background: #f6ece8;
+      border-color: var(--accent-clay);
+    }
+
+    .cal-day.is-today {
+      background: var(--ink-pinfire);
+      color: var(--surface-card);
+      border-color: var(--ink-pinfire);
+      box-shadow: 0 4px 12px rgba(47, 42, 38, 0.18);
+    }
+    .cal-day.is-today .cal-month { color: var(--surface-subtle); }
+    .cal-day.is-today .cal-holiday { color: #f3c6b8; }
+
+    @media (max-width: 520px) {
+      .calendar-strip { padding: 8px; }
+      .cal-track { gap: 4px; }
+      .cal-day { min-height: 64px; padding: 4px 2px; }
+      .cal-day .cal-date { font-size: 0.96rem; }
     }
 
     .priority-grid {
@@ -302,11 +304,6 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- 最上方月曆：僅顯示月份、日期、國定假日，置中對齊今日 -->
-    <section class="calendar-strip" aria-label="月份與國定假日月曆">
-      <div class="cal-track" id="calTrack"></div>
-    </section>
-
     <header class="topbar">
       <div class="brand">
         <h1>工作秘書儀表板</h1>
@@ -317,6 +314,11 @@
         <button id="resetBtn" type="button">還原預設</button>
       </div>
     </header>
+
+    <!-- 兩排月曆：上排今日置中（前後各3天），下排接續下週 7 天 -->
+    <section class="calendar-strip" aria-label="月份與國定假日月曆">
+      <div class="cal-track" id="calTrack"></div>
+    </section>
 
     <!-- 置頂優先區塊：預設約顯示 3 筆，其餘卷軸下滑 -->
     <section class="priority-grid" aria-label="優先處理事項">
@@ -503,13 +505,13 @@
 
     function renderCalendarStrip() {
       const track = document.getElementById("calTrack");
-      const strip = track.parentElement;
       const now = new Date();
       const todayKey = toIsoTaipeiDate(now);
       const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
+      // -3 到 +3 為上排（今日恰好在正中央第 4 格），+4 到 +10 為下排（下週日期）
       const cells = [];
-      for (let offset = -15; offset <= 15; offset++) {
+      for (let offset = -3; offset <= 10; offset++) {
         const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
         const iso = toIsoTaipeiDate(d);
         const monthLabel = `${d.getMonth() + 1}月`;
@@ -518,7 +520,7 @@
         const isToday = iso === todayKey;
 
         cells.push(`
-          <div class="cal-day ${isToday ? "is-today" : ""} ${holiday ? "is-holiday" : ""}" data-today="${isToday ? "1" : "0"}">
+          <div class="cal-day ${isToday ? "is-today" : ""} ${holiday ? "is-holiday" : ""}">
             <span class="cal-month">${monthLabel}</span>
             <span class="cal-date">${dateLabel}</span>
             ${holiday ? `<span class="cal-holiday">${holiday}</span>` : ""}
@@ -527,11 +529,6 @@
       }
 
       track.innerHTML = cells.join("");
-      const todayEl = track.querySelector('[data-today="1"]');
-      if (todayEl) {
-        const targetLeft = todayEl.offsetLeft - (strip.clientWidth / 2) + (todayEl.clientWidth / 2);
-        strip.scrollLeft = Math.max(0, targetLeft);
-      }
     }
 
     function formatDraftMeta(d) {
@@ -650,10 +647,14 @@
     }
 
     function render() {
-      renderCalendarStrip();
+      const cleanUpdated = String(state.lastUpdated || "")
+        .replace(/\s*GMT[+-]\d{4}.*$/i, "")
+        .trim();
       document.getElementById("headerMeta").textContent =
-        `龜山國小｜（最後更新：${state.lastUpdated}）`;
-      document.getElementById("lastSyncText").textContent = `最後更新：${state.lastUpdated}`;
+        `龜山國小｜（最後更新：${cleanUpdated}）`;
+      document.getElementById("lastSyncText").textContent = `最後更新：${cleanUpdated}`;
+
+      renderCalendarStrip();
 
       const urgent = state.tasks.filter(t => !t.done && t.bucket === "urgent");
       const week = state.tasks.filter(t => !t.done && t.bucket !== "urgent");
