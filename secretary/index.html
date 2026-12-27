@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>工作項目儀表板</title>
+  <title>工作秘書儀表板</title>
   <style>
     :root {
       --bg-moon: #ece9e2;
@@ -161,6 +161,16 @@
       padding-bottom: 10px;
       margin-bottom: 12px;
       border-bottom: 1px solid var(--border-timber);
+    }
+
+    .panel-head.is-collapsible {
+      cursor: pointer;
+      user-select: none;
+    }
+    .panel-head.is-collapsed {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
     }
 
     .panel-head h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
@@ -369,7 +379,7 @@
   <div class="wrap">
     <header class="topbar">
       <div class="brand">
-        <h1>工作項目儀表板</h1>
+        <h1>工作秘書儀表板</h1>
         <div class="meta" id="headerMeta">龜山國小｜（最後更新：讀取中）</div>
       </div>
       <div class="toolbar">
@@ -441,14 +451,19 @@
       <div class="draft-list" id="draftList"></div>
     </section>
 
-    <!-- 已完成項目紀錄 -->
-    <section class="panel">
-      <div class="panel-head">
+    <!-- 已完成項目紀錄：預設只顯示標題，點擊後才列出 -->
+    <section class="panel" aria-label="已完成項目紀錄">
+      <div class="panel-head is-collapsible is-collapsed" id="doneHead" role="button" tabindex="0" aria-expanded="false">
         <h2>已完成項目紀錄</h2>
-        <span class="badge b-done" id="countDone">0</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge b-done" id="countDone">0</span>
+          <span class="task-meta" id="doneToggleHint" style="margin-top:0;">點擊展開</span>
+        </div>
       </div>
-      <div id="listDone"></div>
-      <button class="expand-btn" id="expandDoneBtn" type="button" style="display:none;"></button>
+      <div id="doneBody" style="display:none;">
+        <div id="listDone"></div>
+        <button class="expand-btn" id="expandDoneBtn" type="button" style="display:none;"></button>
+      </div>
     </section>
   </div>
 
@@ -504,6 +519,7 @@
     };
 
     const expanded = { done: false, feed: false };
+    let doneOpen = false; // 預設只顯示標題，點擊後才列出
     let feedRange = "2w"; // "2w" | "34w" | "all"
 
     const DEFAULT_STATE = {
@@ -871,6 +887,21 @@
       }
     }
 
+    function renderDoneSection(done) {
+      const head = document.getElementById("doneHead");
+      const body = document.getElementById("doneBody");
+      const hint = document.getElementById("doneToggleHint");
+
+      head.setAttribute("aria-expanded", String(doneOpen));
+      head.classList.toggle("is-collapsed", !doneOpen);
+      body.style.display = doneOpen ? "block" : "none";
+      hint.textContent = doneOpen ? "點擊收合" : "點擊展開";
+
+      if (doneOpen) {
+        renderCappedList("listDone", "expandDoneBtn", "done", done, "尚未勾選完成項目");
+      }
+    }
+
     function render() {
       const cleanUpdated = String(state.lastUpdated || "")
         .replace(/\s*GMT[+-]\d{4}.*$/i, "")
@@ -891,7 +922,7 @@
 
       renderScrollList("listWeek", week, "目前無本週待辦事項");
       renderScrollList("listUrgent", urgent, "目前無緊急確認事項");
-      renderCappedList("listDone", "expandDoneBtn", "done", done, "尚未勾選完成項目");
+      renderDoneSection(done);
       renderFeed();
 
       document.getElementById("draftCount").textContent = `${state.calendarDrafts.length} 筆待確認`;
@@ -910,6 +941,18 @@
       saveState();
     }
 
+    function toggleDoneSection() {
+      doneOpen = !doneOpen;
+      render();
+    }
+
+    document.getElementById("doneHead").addEventListener("click", toggleDoneSection);
+    document.getElementById("doneHead").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleDoneSection();
+      }
+    });
     document.getElementById("expandDoneBtn").addEventListener("click", () => { expanded.done = !expanded.done; render(); });
     document.getElementById("toggleFeedBtn").addEventListener("click", () => { expanded.feed = !expanded.feed; render(); });
 
