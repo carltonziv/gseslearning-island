@@ -155,6 +155,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
       padding-bottom: 10px;
       margin-bottom: 12px;
@@ -221,6 +222,31 @@
       margin-top: 8px;
     }
 
+    /* 視窗切換器（未來 2 週 / 3–4 週後 / 全部） */
+    .seg-tabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .seg-tabs button {
+      min-height: 32px;
+      padding: 0 10px;
+      font-size: 0.82rem;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      border-radius: 8px;
+    }
+    .seg-tabs button.active {
+      background: #fff;
+      color: var(--ink-pinfire);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(47, 42, 38, 0.12);
+    }
+
     .feed-item {
       background: #fff;
       border: 1px solid var(--border-timber);
@@ -234,8 +260,36 @@
       flex-wrap: wrap;
     }
 
+    .feed-countdown {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--ink-pinfire);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .feed-countdown.soon {
+      background: #f6ece8;
+      color: var(--accent-clay);
+    }
+    .feed-countdown.far {
+      background: #eef0ec;
+      color: var(--accent-moss);
+    }
+
+    .feed-buffer-note {
+      font-size: 0.79rem;
+      color: var(--accent-ochre);
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
     .feed-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .feed-actions button { min-height: 36px; padding: 0 11px; font-size: 0.84rem; }
+    .btn-buffer { background: #f7f1e6; color: var(--ink-pinfire); border-color: var(--accent-ochre); }
     .btn-adopt { background: var(--accent-moss); color: #fff; border-color: var(--accent-moss); }
     .btn-dismiss { background: var(--surface-subtle); color: var(--ink-muted); }
 
@@ -347,10 +401,17 @@
       </div>
     </section>
 
-    <!-- 未來 2 週各單位行事項目 -->
-    <section class="panel" aria-label="未來 2 週各單位行事項目">
+    <!-- 各單位行事項目：支援未來 2 週 / 3–4 週後 / 全部 切換與拆出緩衝卡 -->
+    <section class="panel" aria-label="各單位行事項目">
       <div class="panel-head">
-        <h2>未來 2 週各單位行事項目（12/27–01/10）</h2>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h2>各單位行事項目</h2>
+          <div class="seg-tabs" role="tablist" aria-label="時間範圍切換">
+            <button type="button" data-feed-range="2w" class="active">未來 2 週</button>
+            <button type="button" data-feed-range="34w">3–4 週後</button>
+            <button type="button" data-feed-range="all">全部（30 天內）</button>
+          </div>
+        </div>
         <div style="display:flex;gap:8px;align-items:center;">
           <span class="badge b-week" id="countFeed">0</span>
           <button id="toggleFeedBtn" type="button" style="min-height:34px;padding:0 10px;font-size:0.82rem;">展開全部</button>
@@ -442,6 +503,7 @@
     };
 
     const expanded = { done: false, feed: false };
+    let feedRange = "2w"; // "2w" | "34w" | "all"
 
     const DEFAULT_STATE = {
       lastUpdated: "預設資料（待每日 07:00 同步）",
@@ -479,7 +541,10 @@
         { id: "f_0105_book", date: "2027-01-05", time: "13:00–15:40", unit: "龜山國小共用", title: "雲水書車-4" },
         { id: "f_0105_psy", date: "2027-01-05", time: "13:30–15:30", unit: "輔導室／共用", title: "東區學校心理師督導會議(會議室)" },
         { id: "f_0106_mix", date: "2027-01-06", time: "全天", unit: "龜山國小共用", title: "教師混齡共備" },
-        { id: "f_0106_area", date: "2027-01-06", time: "全天", unit: "龜山國小共用", title: "115學年度第1學期領域會議-4" }
+        { id: "f_0106_area", date: "2027-01-06", time: "全天", unit: "龜山國小共用", title: "115學年度第1學期領域會議-4" },
+        { id: "f_0114_camp", date: "2027-01-14", time: "13:00–隔日", unit: "301 共學", title: "新店童軍龜山營地共學露營" },
+        { id: "f_0115_counsel", date: "2027-01-15", time: "09:00–10:00", unit: "輔導室／共用", title: "1月輔導會議" },
+        { id: "f_0120_end", date: "2027-01-20", time: "全天", unit: "龜山國小共用", title: "休業式" }
       ]
     };
 
@@ -509,6 +574,27 @@
       return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(d);
     }
 
+    function parseLocalDate(isoStr) {
+      const parts = String(isoStr || "").slice(0, 10).split("-").map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function getDaysFromToday(isoStr) {
+      const target = parseLocalDate(isoStr);
+      if (!target) return null;
+      const todayIso = toIsoTaipeiDate(new Date());
+      const today = parseLocalDate(todayIso);
+      return Math.round((target.getTime() - today.getTime()) / (24 * 60 * 60 * 1000));
+    }
+
+    function getBufferDateIso(isoStr, daysBefore = 3) {
+      const target = parseLocalDate(isoStr);
+      if (!target) return "";
+      const buf = new Date(target.getFullYear(), target.getMonth(), target.getDate() - daysBefore);
+      return toIsoTaipeiDate(buf);
+    }
+
     function normalizeTitle(s) {
       return String(s || "")
         .toLowerCase()
@@ -530,7 +616,6 @@
       const startStr = String(draft.date || "").slice(0, 10);
       const endStr = String(draft.endDate || draft.date || "").slice(0, 10);
 
-      // 1. 比對後端回傳的現有行事曆（主行事曆＋龜山國小共用行事曆）
       const existingEvents = Array.isArray(state.existingCalendarEvents) ? state.existingCalendarEvents : [];
       const hitCalendar = existingEvents.some(ev => {
         const evDate = String(ev.dateStr || ev.date || "").slice(0, 10);
@@ -541,7 +626,6 @@
       });
       if (hitCalendar) return true;
 
-      // 2. 比對目前畫面上的未來 2 週行事 Feed
       const feedList = Array.isArray(state.schoolFeed) ? state.schoolFeed : [];
       const hitFeed = feedList.some(f => {
         const fDate = String(f.date || "").slice(0, 10);
@@ -552,7 +636,6 @@
       });
       if (hitFeed) return true;
 
-      // 3. 比對已存在於待確認草稿列表的項目
       const draftList = Array.isArray(state.calendarDrafts) ? state.calendarDrafts : [];
       return draftList.some(d => {
         const dStart = String(d.date || "").slice(0, 10);
@@ -560,6 +643,37 @@
         const overlap = dStart <= endStr && startStr <= dEnd;
         return overlap && normalizeTitle(d.summary) === targetNorm;
       });
+    }
+
+    // 合併前端預設 schoolFeed 與後端抓回的 existingCalendarEvents（純前端擴展 3–4 週雷達）
+    function getMergedFeedItems() {
+      const merged = [];
+      const seenKeys = new Set();
+
+      (state.schoolFeed || []).forEach(item => {
+        const key = `${String(item.date || "").slice(0, 10)}_${normalizeTitle(item.title)}`;
+        if (seenKeys.has(key)) return;
+        seenKeys.add(key);
+        merged.push(item);
+      });
+
+      (state.existingCalendarEvents || []).forEach((ev, idx) => {
+        const dateStr = String(ev.dateStr || ev.date || "").slice(0, 10);
+        const title = String(ev.title || ev.summary || "").trim();
+        if (!dateStr || !title) return;
+        const key = `${dateStr}_${normalizeTitle(title)}`;
+        if (seenKeys.has(key)) return;
+        seenKeys.add(key);
+        merged.push({
+          id: `cal_${dateStr}_${idx}_${normalizeTitle(title).slice(0, 8)}`,
+          date: dateStr,
+          time: ev.time || "",
+          unit: ev.source || "共用行事曆",
+          title
+        });
+      });
+
+      return merged;
     }
 
     function renderCalendarStrip() {
@@ -674,36 +788,68 @@
 
     function renderFeed() {
       const dismissed = new Set(state.dismissedFeedIds || []);
-      const activeFeed = (state.schoolFeed || [])
+      const allMerged = getMergedFeedItems()
         .filter(item => !dismissed.has(item.id))
+        .map(item => ({ ...item, daysLeft: getDaysFromToday(item.date) }))
+        .filter(item => item.daysLeft !== null && item.daysLeft >= 0 && item.daysLeft <= 30)
         .sort((a, b) => `${a.date || ""} ${a.time || ""}`.localeCompare(`${b.date || ""} ${b.time || ""}`));
-      document.getElementById("countFeed").textContent = activeFeed.length;
+
+      const filtered = allMerged.filter(item => {
+        if (feedRange === "2w") return item.daysLeft <= 14;
+        if (feedRange === "34w") return item.daysLeft >= 15 && item.daysLeft <= 30;
+        return true;
+      });
+
+      document.querySelectorAll("[data-feed-range]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.feedRange === feedRange);
+      });
+
+      document.getElementById("countFeed").textContent = filtered.length;
 
       const listEl = document.getElementById("feedList");
       const toggleBtn = document.getElementById("toggleFeedBtn");
-      if (!activeFeed.length) {
-        listEl.innerHTML = `<div class="task-meta">未來 2 週沒有待處理的各單位行事項目</div>`;
+      if (!filtered.length) {
+        const emptyLabel = feedRange === "34w"
+          ? "3–4 週後目前沒有待處理的行事項目"
+          : feedRange === "2w"
+            ? "未來 2 週沒有待處理的各單位行事項目"
+            : "未來 30 天內沒有待處理的各單位行事項目";
+        listEl.innerHTML = `<div class="task-meta">${emptyLabel}</div>`;
         toggleBtn.style.display = "none";
         return;
       }
 
-      const shown = expanded.feed ? activeFeed : activeFeed.slice(0, MAX_VISIBLE);
-      listEl.innerHTML = shown.map(item => `
-        <div class="feed-item">
-          <div>
-            <strong>${item.title}</strong>
-            <div class="task-meta">${item.date} ${item.time || ""}・${item.unit || "校務行事曆"}</div>
-          </div>
-          <div class="feed-actions">
-            <button type="button" class="btn-adopt" data-adopt-feed="${item.id}">納入待完成事項</button>
-            <button type="button" class="btn-dismiss" data-dismiss-feed="${item.id}">移除（與我無關）</button>
-          </div>
-        </div>
-      `).join("");
+      const shown = expanded.feed ? filtered : filtered.slice(0, MAX_VISIBLE);
+      listEl.innerHTML = shown.map(item => {
+        const countdownText = item.daysLeft === 0 ? "今天" : `剩 ${item.daysLeft} 天`;
+        const countdownClass = item.daysLeft <= 3 ? "soon" : (item.daysLeft >= 15 ? "far" : "");
+        const bufIso = getBufferDateIso(item.date, 3);
+        const bufShort = bufIso ? bufIso.slice(5).replace("-", "/") : "";
+        const canSplitBuffer = item.daysLeft >= 4;
+        const alreadyHasBuffer = state.tasks.some(t => t.id === `buf_${item.id}`);
 
-      if (activeFeed.length > MAX_VISIBLE) {
+        return `
+          <div class="feed-item">
+            <div>
+              <div>
+                <strong>${item.title}</strong>
+                <span class="feed-countdown ${countdownClass}">${countdownText}</span>
+              </div>
+              <div class="task-meta">${item.date} ${item.time || ""}・${item.unit || "校務行事曆"}</div>
+              ${canSplitBuffer ? `<div class="feed-buffer-note">建議 3 天前鎖版（${bufShort}）</div>` : ""}
+            </div>
+            <div class="feed-actions">
+              ${canSplitBuffer ? `<button type="button" class="btn-buffer" data-buffer-feed="${item.id}" ${alreadyHasBuffer ? "disabled style='opacity:0.55;cursor:default;'" : ""}>${alreadyHasBuffer ? "已建緩衝卡" : "拆出 3 天前緩衝卡"}</button>` : ""}
+              <button type="button" class="btn-adopt" data-adopt-feed="${item.id}">納入待完成事項</button>
+              <button type="button" class="btn-dismiss" data-dismiss-feed="${item.id}">移除（與我無關）</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (filtered.length > MAX_VISIBLE) {
         toggleBtn.style.display = "inline-flex";
-        toggleBtn.textContent = expanded.feed ? "收合" : `展開全部（${activeFeed.length}）`;
+        toggleBtn.textContent = expanded.feed ? "收合" : `展開全部（${filtered.length}）`;
       } else {
         toggleBtn.style.display = "none";
       }
@@ -766,6 +912,14 @@
 
     const detailDialog = document.getElementById("detailDialog");
     document.addEventListener("click", async (e) => {
+      const rangeBtn = e.target.closest("[data-feed-range]");
+      if (rangeBtn) {
+        feedRange = rangeBtn.dataset.feedRange;
+        expanded.feed = false;
+        renderFeed();
+        return;
+      }
+
       const body = e.target.closest("[data-detail-id]");
       if (body) {
         const task = state.tasks.find(t => t.id === body.dataset.detailId);
@@ -778,18 +932,44 @@
         return;
       }
 
+      const bufferBtn = e.target.closest("[data-buffer-feed]");
+      if (bufferBtn && !bufferBtn.disabled) {
+        const feedItem = getMergedFeedItems().find(f => f.id === bufferBtn.dataset.bufferFeed);
+        if (!feedItem) return;
+        const bufIso = getBufferDateIso(feedItem.date, 3);
+        const bufShort = bufIso ? bufIso.slice(5).replace("-", "/") : "待確認";
+        const bufDaysLeft = getDaysFromToday(bufIso);
+        const taskObj = {
+          id: "buf_" + feedItem.id,
+          bucket: (bufDaysLeft !== null && bufDaysLeft <= 7) ? "urgent" : "week",
+          title: `[緩衝3天] 提前準備「${feedItem.title}」`,
+          due: `${bufShort} 前`,
+          owner: feedItem.unit || "前置準備",
+          done: false,
+          risk: `原事件日期為 ${feedItem.date}，若未提前 3 天鎖版容易臨時手忙腳亂。`,
+          advice: `建議在 ${bufShort} 前完成物資、名單、確認通知或請假代理安排。`
+        };
+        if (!state.tasks.some(t => t.id === taskObj.id)) {
+          state.tasks.unshift(taskObj);
+          render();
+          postToSheet({ action: "addBatch", tasks: [taskObj], drafts: [] });
+          showToast(`已拆出 3 天前緩衝卡（${bufShort} 前）`);
+        }
+        return;
+      }
+
       const adoptBtn = e.target.closest("[data-adopt-feed]");
       if (adoptBtn) {
-        const feedItem = (state.schoolFeed || []).find(f => f.id === adoptBtn.dataset.adoptFeed);
+        const feedItem = getMergedFeedItems().find(f => f.id === adoptBtn.dataset.adoptFeed);
         if (!feedItem) return;
         const newTask = {
           id: "feed_" + feedItem.id,
           bucket: "week",
           title: `${feedItem.date.slice(5)} ${feedItem.title}`,
-          due: feedItem.date.slice(5),
+          due: feedItem.date.slice(5).replace("-", "/"),
           owner: feedItem.unit || "校務行事曆",
           done: false,
-          risk: "由未來 2 週各單位行事項目納入待辦。",
+          risk: "由各單位行事項目納入待辦。",
           advice: "完成後勾選核取方塊，系統會自動移入已完成紀錄並同步後台。"
         };
         state.tasks.unshift(newTask);
