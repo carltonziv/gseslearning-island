@@ -366,7 +366,7 @@
         <span class="badge b-done" id="draftCount">0 筆待確認</span>
       </div>
       <div class="task-meta">
-        每行一筆決議或行程；抽出草稿後按「2. 詢問授權並寫入行事曆」，同意才會寫入主行事曆。
+        每行一筆決議或行程；與現有行事曆重複的項目會自動略過，不列入待確認草稿。
       </div>
       <textarea id="meetingInput" class="input-box" placeholder="範例：&#10;緊急 1/15 09:00 協調1月輔導會議撞期（請假或代理）&#10;本週 1/11 共學露營名單與食材鎖版（3天緩衝）"></textarea>
       <div class="action-row">
@@ -424,7 +424,6 @@
     const MAX_VISIBLE = 5;
     const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
-    // 國定假日表（僅顯示於最上方月曆）
     const NATIONAL_HOLIDAYS = {
       "2027-01-01": "元旦",
       "2027-02-06": "小年夜",
@@ -442,14 +441,12 @@
       "2027-10-10": "國慶日"
     };
 
-    const expanded = {
-      done: false,
-      feed: false
-    };
+    const expanded = { done: false, feed: false };
 
     const DEFAULT_STATE = {
       lastUpdated: "預設資料（待每日 07:00 同步）",
       dismissedFeedIds: [],
+      existingCalendarEvents: [],
       tasks: [
         {
           id: "t1", bucket: "urgent", title: "協調 01/15（五）09:00「1月輔導會議」撞期",
@@ -505,11 +502,64 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2000);
+      setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function toIsoTaipeiDate(d) {
       return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(d);
+    }
+
+    function normalizeTitle(s) {
+      return String(s || "")
+        .toLowerCase()
+        .replace(/\[.*?\]|（.*?）|\(.*?\)/g, "")
+        .replace(/[\s\-–—~～:：/／、，。．・!！?？"'`]/g, "")
+        .trim();
+    }
+
+    function isDateWithinRange(dateStr, startStr, endStr) {
+      if (!dateStr || !startStr) return false;
+      const eStr = endStr || startStr;
+      return dateStr >= startStr && dateStr <= eStr;
+    }
+
+    function isDuplicateCalendarDraft(draft) {
+      const targetNorm = normalizeTitle(draft.summary);
+      if (!targetNorm) return false;
+
+      const startStr = String(draft.date || "").slice(0, 10);
+      const endStr = String(draft.endDate || draft.date || "").slice(0, 10);
+
+      // 1. 比對後端回傳的現有行事曆（主行事曆＋龜山國小共用行事曆）
+      const existingEvents = Array.isArray(state.existingCalendarEvents) ? state.existingCalendarEvents : [];
+      const hitCalendar = existingEvents.some(ev => {
+        const evDate = String(ev.dateStr || ev.date || "").slice(0, 10);
+        if (!isDateWithinRange(evDate, startStr, endStr)) return false;
+        const evNorm = normalizeTitle(ev.title || ev.summary || "");
+        if (!evNorm) return false;
+        return evNorm === targetNorm || evNorm.includes(targetNorm) || targetNorm.includes(evNorm);
+      });
+      if (hitCalendar) return true;
+
+      // 2. 比對目前畫面上的未來 2 週行事 Feed
+      const feedList = Array.isArray(state.schoolFeed) ? state.schoolFeed : [];
+      const hitFeed = feedList.some(f => {
+        const fDate = String(f.date || "").slice(0, 10);
+        if (!isDateWithinRange(fDate, startStr, endStr)) return false;
+        const fNorm = normalizeTitle(f.title || "");
+        if (!fNorm) return false;
+        return fNorm === targetNorm || fNorm.includes(targetNorm) || targetNorm.includes(fNorm);
+      });
+      if (hitFeed) return true;
+
+      // 3. 比對已存在於待確認草稿列表的項目
+      const draftList = Array.isArray(state.calendarDrafts) ? state.calendarDrafts : [];
+      return draftList.some(d => {
+        const dStart = String(d.date || "").slice(0, 10);
+        const dEnd = String(d.endDate || d.date || "").slice(0, 10);
+        const overlap = dStart <= endStr && startStr <= dEnd;
+        return overlap && normalizeTitle(d.summary) === targetNorm;
+      });
     }
 
     function renderCalendarStrip() {
@@ -518,7 +568,6 @@
       const todayKey = toIsoTaipeiDate(now);
       const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-      // -3 到 +3 為首排（今日置中於上方中央），往下可捲動至 4 週後（+28 天）
       const cells = [];
       for (let offset = -3; offset <= 28; offset++) {
         const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
@@ -557,6 +606,9 @@
         if (data.ok) {
           if (data.tasks?.length) state.tasks = data.tasks;
           if (data.calendarDrafts) state.calendarDrafts = data.calendarDrafts;
+          if (Array.isArray(data.existingCalendarEvents)) {
+            state.existingCalendarEvents = data.existingCalendarEvents;
+          }
           if (data.lastUpdated) state.lastUpdated = data.lastUpdated;
           render();
           showToast("已與後台同步");
@@ -769,7 +821,7 @@
       const rawText = document.getElementById("meetingInput").value.trim();
       if (!rawText) return showToast("請先貼上會議紀錄文字");
 
-      showToast("AI 正在語意解析中…");
+      showToast("AI 正在語意解析並比對現有行事曆…");
       const aiRes = await postToSheet({
         action: "parseMeeting",
         text: rawText,
@@ -778,6 +830,7 @@
 
       const newTasks = [];
       const newDrafts = [];
+      let skippedDuplicates = 0;
 
       if (aiRes?.ok && Array.isArray(aiRes.items) && aiRes.items.length) {
         aiRes.items.forEach((item, idx) => {
@@ -795,7 +848,7 @@
           newTasks.push(taskObj);
 
           const cal = item.calendar || {};
-          if (item.shouldWriteCalendar && cal.date && cal.summary) {
+          if (item.shouldWriteCalendar && !item.isDuplicateCalendar && cal.date && cal.summary) {
             const draftObj = {
               uid: `ai-${Date.now()}-${idx}`,
               date: cal.date,
@@ -807,8 +860,14 @@
               summary: cal.summary,
               allDay: Boolean(cal.allDay || !cal.time)
             };
-            state.calendarDrafts.push(draftObj);
-            newDrafts.push(draftObj);
+            if (isDuplicateCalendarDraft(draftObj)) {
+              skippedDuplicates++;
+            } else {
+              state.calendarDrafts.push(draftObj);
+              newDrafts.push(draftObj);
+            }
+          } else if (item.isDuplicateCalendar) {
+            skippedDuplicates++;
           }
         });
       } else {
@@ -830,6 +889,7 @@
           };
           state.tasks.unshift(taskObj);
           newTasks.push(taskObj);
+
           if (dateMatch) {
             const mm = dateMatch[1].padStart(2, "0");
             const dd = dateMatch[2].padStart(2, "0");
@@ -845,8 +905,12 @@
               summary: cleanTitle,
               allDay: !timeMatch
             };
-            state.calendarDrafts.push(draftObj);
-            newDrafts.push(draftObj);
+            if (isDuplicateCalendarDraft(draftObj)) {
+              skippedDuplicates++;
+            } else {
+              state.calendarDrafts.push(draftObj);
+              newDrafts.push(draftObj);
+            }
           }
         });
       }
@@ -854,7 +918,8 @@
       document.getElementById("meetingInput").value = "";
       render();
       postToSheet({ action: "addBatch", tasks: newTasks, drafts: newDrafts });
-      showToast(`已整理 ${newTasks.length} 筆事項、${newDrafts.length} 筆草稿`);
+      const skipMsg = skippedDuplicates ? `（已自動略過 ${skippedDuplicates} 筆重複行事曆）` : "";
+      showToast(`已整理 ${newTasks.length} 筆事項、${newDrafts.length} 筆草稿${skipMsg}`);
     });
 
     const authDialog = document.getElementById("authDialog");
