@@ -553,6 +553,7 @@
     const DEFAULT_STATE = {
       lastUpdated: "預設資料（待每日 07:00 同步）",
       dismissedFeedIds: [],
+      dismissedFeedKeys: [],
       existingCalendarEvents: [],
       tasks: [
         {
@@ -778,6 +779,12 @@
       }
       if (data.calendarDrafts) state.calendarDrafts = data.calendarDrafts;
       if (Array.isArray(data.existingCalendarEvents)) state.existingCalendarEvents = data.existingCalendarEvents;
+      if (Array.isArray(data.dismissedFeedIds)) {
+        state.dismissedFeedIds = Array.from(new Set([...(state.dismissedFeedIds || []), ...data.dismissedFeedIds]));
+      }
+      if (Array.isArray(data.dismissedFeedKeys)) {
+        state.dismissedFeedKeys = Array.from(new Set([...(state.dismissedFeedKeys || []), ...data.dismissedFeedKeys]));
+      }
       if (data.lastUpdated) state.lastUpdated = data.lastUpdated;
       pruneOldDoneTasks();
       render();
@@ -863,9 +870,14 @@
     }
 
     function renderFeed() {
-      const dismissed = new Set(state.dismissedFeedIds || []);
+      const dismissedIds = new Set(state.dismissedFeedIds || []);
+      const dismissedKeys = new Set(state.dismissedFeedKeys || []);
       const allMerged = getMergedFeedItems()
-        .filter(item => !dismissed.has(item.id))
+        .filter(item => {
+          if (dismissedIds.has(item.id)) return false;
+          const key = `${String(item.date || "").slice(0, 10)}_${normalizeTitle(item.title)}`;
+          return !dismissedKeys.has(key);
+        })
         .map(item => ({ ...item, daysLeft: getDaysFromToday(item.date) }))
         .filter(item => item.daysLeft !== null && item.daysLeft >= 0 && item.daysLeft <= 30)
         .sort((a, b) => `${a.date || ""} ${a.time || ""}`.localeCompare(`${b.date || ""} ${b.time || ""}`));
@@ -911,7 +923,7 @@
             <div class="feed-actions">
               ${canSplitBuffer ? `<button type="button" class="btn-buffer" data-buffer-feed="${item.id}" ${alreadyHasBuffer ? "disabled style='opacity:0.55;cursor:default;'" : ""}>${alreadyHasBuffer ? "已建緩衝卡" : "拆出 3 天前緩衝卡"}</button>` : ""}
               <button type="button" class="btn-adopt" data-adopt-feed="${item.id}">納入待完成事項</button>
-              <button type="button" class="btn-dismiss" data-dismiss-feed="${item.id}">移除</button>
+              <button type="button" class="btn-dismiss" data-dismiss-feed="${item.id}">移除（與我無關）</button>
             </div>
           </div>
         `;
@@ -1105,10 +1117,19 @@
           advice: "完成後勾選核取方塊，系統會自動移入已完成紀錄並同步後台。",
           chatHistory: []
         };
+        const key = `${String(feedItem.date || "").slice(0, 10)}_${normalizeTitle(feedItem.title)}`;
         state.tasks.unshift(newTask);
         state.dismissedFeedIds = Array.from(new Set([...(state.dismissedFeedIds || []), feedItem.id]));
+        state.dismissedFeedKeys = Array.from(new Set([...(state.dismissedFeedKeys || []), key]));
         render();
         postToSheet({ action: "addBatch", tasks: [newTask], drafts: [] });
+        postToSheet({
+          action: "dismissFeed",
+          id: feedItem.id,
+          date: feedItem.date,
+          title: feedItem.title,
+          unit: feedItem.unit || ""
+        });
         showToast("已納入待完成事項");
         return;
       }
@@ -1116,9 +1137,19 @@
       const dismissBtn = e.target.closest("[data-dismiss-feed]");
       if (dismissBtn) {
         const id = dismissBtn.dataset.dismissFeed;
+        const feedItem = getMergedFeedItems().find(f => f.id === id);
+        const key = feedItem ? `${String(feedItem.date || "").slice(0, 10)}_${normalizeTitle(feedItem.title)}` : "";
         state.dismissedFeedIds = Array.from(new Set([...(state.dismissedFeedIds || []), id]));
+        if (key) state.dismissedFeedKeys = Array.from(new Set([...(state.dismissedFeedKeys || []), key]));
         render();
-        showToast("已移除（標記與我無關）");
+        const res = await postToSheet({
+          action: "dismissFeed",
+          id,
+          date: feedItem ? feedItem.date : "",
+          title: feedItem ? feedItem.title : "",
+          unit: feedItem ? (feedItem.unit || "") : ""
+        });
+        showToast(res?.ok ? "已同步寫入 DismissedFeed" : "已從畫面移除（後台同步失敗）");
         return;
       }
 
