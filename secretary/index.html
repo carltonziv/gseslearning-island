@@ -881,8 +881,8 @@
             <div class="task-hint">點擊查看風險、建議與 AI 對話 →</div>
           </div>
           <button type="button" class="urgent-toggle-btn ${isUrgent ? "active" : ""}" data-toggle-urgent="${t.id}" aria-pressed="${isUrgent}">
-            ${isUrgent ? "緊急中" : "標記緊急"}
-          </button>
+  ${isUrgent ? "重要中" : "標記重要"}
+</button>
         </div>
       `;
     }
@@ -1070,7 +1070,7 @@
       const urgentCount = activeTasks.filter(t => t.bucket === "urgent").length;
       const done = state.tasks.filter(t => t.done);
 
-      document.getElementById("countUrgent").textContent = `緊急 ${urgentCount}`;
+      document.getElementById("countUrgent").textContent = `重要 ${urgentCount}`;
       document.getElementById("countWeek").textContent = `${activeTasks.length} 項`;
       document.getElementById("countDone").textContent = done.length;
 
@@ -1134,7 +1134,7 @@
         task.updatedAt = new Date().toISOString();
         render();
         postToSheet({ action: "updateTaskBucket", id: task.id, bucket: task.bucket, updatedAt: task.updatedAt });
-        showToast(task.bucket === "urgent" ? "已標記為緊急（橘紅色底）" : "已取消緊急標記");
+        showToast(task.bucket === "urgent" ? "已標記為重要（橘紅色底）" : "已取消重要標記");
         return;
       }
 
