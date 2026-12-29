@@ -436,8 +436,8 @@
       <div class="panel-head">
         <h2>本週須完成事項</h2>
         <div class="badge-group">
-          <span class="badge b-urgent" id="countUrgent">緊急 0</span>
-          <span class="badge b-week" id="countWeek">0</span>
+          <span class="badge b-urgent" id="countUrgent">重要 0</span>
+          <span class="badge b-week" id="countWeek">0 項</span>
         </div>
       </div>
       <div class="task-scroll" id="listWeek"></div>
@@ -676,6 +676,24 @@
       return toIsoTaipeiDate(buf);
     }
 
+    function parseDueSortValue(dueStr) {
+      const s = String(dueStr || "").replace(/\s*GMT[+-]\d{4}.*$/i, "").trim();
+      const isoMatch = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (isoMatch) {
+        return Number(isoMatch[1]) * 10000 + Number(isoMatch[2]) * 100 + Number(isoMatch[3]);
+      }
+      const mdMatch = s.match(/(\d{1,2})[-/](\d{1,2})/);
+      if (mdMatch) {
+        const mm = Number(mdMatch[1]);
+        const dd = Number(mdMatch[2]);
+        const year = mm >= 10 ? 2026 : 2027;
+        return year * 10000 + mm * 100 + dd;
+      }
+      if (/今天/.test(s)) return 20261229;
+      if (/本週/.test(s)) return 20270103;
+      return Number.MAX_SAFE_INTEGER;
+    }
+
     function pruneOldDoneTasks() {
       const now = Date.now();
       const expiredIds = [];
@@ -881,8 +899,8 @@
             <div class="task-hint">點擊查看風險、建議與 AI 對話 →</div>
           </div>
           <button type="button" class="urgent-toggle-btn ${isUrgent ? "active" : ""}" data-toggle-urgent="${t.id}" aria-pressed="${isUrgent}">
-  ${isUrgent ? "重要中" : "標記重要"}
-</button>
+            ${isUrgent ? "重要中" : "標記重要"}
+          </button>
         </div>
       `;
     }
@@ -1066,7 +1084,13 @@
 
       const activeTasks = state.tasks
         .filter(t => !t.done)
-        .sort((a, b) => (a.bucket === "urgent" ? 0 : 1) - (b.bucket === "urgent" ? 0 : 1));
+        .sort((a, b) => {
+          const urgentDiff = (a.bucket === "urgent" ? 0 : 1) - (b.bucket === "urgent" ? 0 : 1);
+          if (urgentDiff !== 0) return urgentDiff;
+          const dueDiff = parseDueSortValue(a.due) - parseDueSortValue(b.due);
+          if (dueDiff !== 0) return dueDiff;
+          return String(a.title || "").localeCompare(String(b.title || ""), "zh-Hant");
+        });
       const urgentCount = activeTasks.filter(t => t.bucket === "urgent").length;
       const done = state.tasks.filter(t => t.done);
 
