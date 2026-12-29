@@ -7892,11 +7892,11 @@ let cabinBuilders = [];
       flag.rotation.z = -Math.PI / 2;
       camp.add(flag);
 
-      // 擺放在森林小木屋旁不擋路的空地
-      camp.position.set(2.3, 0, 1.7);
+      // 擺放在大富翁島（龜山探險島）東南側空地，縮小比例避免重疊到地標
+      camp.position.set(2.8, 0, 2.2);
+      camp.scale.setScalar(0.72);
       camp.visible = false;
       return camp;
-    }
 
     // 同步更新所有季節性 3D 永久裝飾顯隱（解鎖後永久顯示）
     function updateSeasonalPropsVisibility() {
@@ -13391,7 +13391,7 @@ function updateSantaSleighAnimation(time) {
           northIslandGroup = group;
           createReclaimLandmarkStages(group);
         }
-        if (cfg.id === 'wood_cabin') {
+        if (cfg.id === 'wasteland_s') {
           const campProp = createCampSiteDecoration();
           group.add(campProp);
           seasonalPropsMap['prop_camp_site'] = campProp;
