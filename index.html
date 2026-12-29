@@ -10639,8 +10639,12 @@ function getMascotLocalResponse(userText) {
     const snowDriftPhases = [];
 
     function isSnowSeasonActive() {
-      const now = Date.now();
-      return (now >= SNOW_EVENT_CONFIG.startTime && now < SNOW_EVENT_CONFIG.endTime);
+      const now = new Date();
+      const nowMs = now.getTime();
+      const inSeasonRange = (nowMs >= SNOW_EVENT_CONFIG.startTime && nowMs < SNOW_EVENT_CONFIG.endTime);
+      const dayOfWeek = now.getDay(); // 0=日, 1=一, 2=二, 3=三, 4=四, 5=五, 6=六
+      const isSnowDay = (dayOfWeek === 2 || dayOfWeek === 4 || dayOfWeek === 6);
+      return inSeasonRange && isSnowDay;
     }
 
     function setupSnowSystem() {
