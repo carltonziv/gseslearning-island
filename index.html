@@ -7943,10 +7943,10 @@ let cabinBuilders = [];
       camp.add(tentGroup);
 
       // ==========================================
-      // 2. 多層環石營火堆 ＋ 三色立體火焰 ＋ 飄散火星
+      // 2. 多層環石營火堆（已搬移至營帳左前方空地，不超出島緣）
       // ==========================================
-      const fireX = 0.58;
-      const fireZ = 0.28;
+      const fireX = -0.35;
+      const fireZ = 1.05;
       const fireGroup = new THREE.Group();
       fireGroup.position.set(fireX, 0, fireZ);
 
@@ -7981,12 +7981,10 @@ let cabinBuilders = [];
       const flameGroup = new THREE.Group();
       flameGroup.position.set(0, 0.12, 0);
 
-      // 外焰（紅橘大火焰）
       const outerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.62, 6), flameOuterMat);
       outerFlame.position.y = 0.30;
       flameGroup.add(outerFlame);
 
-      // 左右跳動小火舌
       const sideFlameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 5), flameMidMat);
       sideFlameL.position.set(-0.12, 0.21, 0.04);
       sideFlameL.rotation.z = 0.26;
@@ -7997,12 +7995,11 @@ let cabinBuilders = [];
       sideFlameR.rotation.z = -0.24;
       flameGroup.add(sideFlameR);
 
-      // 明黃內焰核心
       const innerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.44, 5), flameCoreMat);
       innerFlame.position.y = 0.23;
       flameGroup.add(innerFlame);
 
-      // 向上飄散的方形火星碎屑（呼應附圖效果）
+      // 向上飄散的方形火星碎屑
       const sparkGeo = new THREE.BoxGeometry(0.045, 0.045, 0.045);
       for (let s = 0; s < 8; s++) {
         const spark = new THREE.Mesh(sparkGeo, s % 2 === 0 ? flameCoreMat : flameOuterMat);
@@ -8020,18 +8017,19 @@ let cabinBuilders = [];
       camp.add(fireGroup);
 
       // ==========================================
-      // 3. 圍繞營火的三根圓木長凳
+      // 3. 正確環繞營火的三根圓木長凳（側面平行面對營火，不輻射狀亂插）
       // ==========================================
-      const benchSpecs = [
-        { x:  0.02, z:  1.05, rotY:  0.35 },
-        { x:  1.32, z:  0.72, rotY: -0.95 },
-        { x:  1.22, z: -0.45, rotY:  0.65 }
-      ];
-      benchSpecs.forEach(spec => {
+      function addCampLogBench(offsetX, offsetZ, seatNPC = false) {
         const logSeat = new THREE.Group();
-        logSeat.position.set(spec.x, 0.11, spec.z);
-        logSeat.rotation.y = spec.rotY;
+        const bx = fireX + offsetX;
+        const bz = fireZ + offsetZ;
+        logSeat.position.set(bx, 0.11, bz);
 
+        // 精準計算讓長條圓木的「側面」平行面對營火中心
+        const angleToFire = Math.atan2(fireX - bx, fireZ - bz);
+        logSeat.rotation.y = angleToFire;
+
+        // 圓木本體（沿 X 軸橫放）
         const bark = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.78, 8), logBarkMat);
         bark.rotation.z = Math.PI / 2;
         bark.castShadow = true;
@@ -8045,27 +8043,46 @@ let cabinBuilders = [];
           logSeat.add(cap);
         });
 
+        // 若為右上方圓木長凳，加上一位面向營火坐著取暖的 NPC
+        if (seatNPC && typeof createCharacterMesh === 'function') {
+          const camper = createCharacterMesh(false, 0xF5D0A9, 0x2563EB, 0x451A03, 'short');
+          camper.scale.setScalar(0.72);
+          camper.position.set(0, -0.02, 0); // 穩穩坐在圓木上
+          if (camper.userData && camper.userData.limbs) {
+            const limbs = camper.userData.limbs;
+            limbs.leftLeg.rotation.x = -Math.PI / 2;
+            limbs.rightLeg.rotation.x = -Math.PI / 2;
+            limbs.leftArm.rotation.set(-0.65, 0, -0.18);
+            limbs.rightArm.rotation.set(-0.65, 0, 0.18);
+          }
+          logSeat.add(camper);
+        }
+
         camp.add(logSeat);
-      });
+      }
+
+      // 依序排列：左下方、右下方、右上方（帶坐姿 NPC）
+      addCampLogBench(-0.62, 0.62, false);  // 左下方圓木
+      addCampLogBench( 0.55, 0.65, false);  // 右下方圓木
+      addCampLogBench( 0.85, -0.05, true);  // 右上方圓木 + 坐著的露營 NPC
 
       // ==========================================
-      // 4. 班級紀念小旗幟
+      // 4. 班級紀念小旗幟（置於營帳左後方）
       // ==========================================
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 1.45, 6), stoneDarkMat);
-      pole.position.set(0.32, 0.725, -0.78);
+      pole.position.set(-1.35, 0.725, -0.15);
       camp.add(pole);
 
       const flag = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.48, 3), flagMat);
-      flag.position.set(0.56, 1.24, -0.78);
+      flag.position.set(-1.11, 1.24, -0.15);
       flag.rotation.z = -Math.PI / 2;
       camp.add(flag);
 
-      // 維持原本在大富翁島（龜山探險島）東南側空地的定位與縮放
-      camp.position.set(2.8, 0, 2.2);
-      camp.scale.setScalar(0.72);
+      // 維持在大富翁島（龜山探險島）的定位，往島內微移確保草皮包覆
+      camp.position.set(2.3, 0, 1.8);
+      camp.scale.setScalar(0.70);
       camp.visible = false;
       return camp;
-    }
 
     // 同步更新所有季節性 3D 永久裝飾顯隱（解鎖後永久顯示）
     function updateSeasonalPropsVisibility() {
