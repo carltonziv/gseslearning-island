@@ -8050,12 +8050,7 @@ let cabinBuilders = [];
    innerFloor.position.set(0, 0.24, sanctumZ);
    templeModel.add(innerFloor);
 
-      // 側牆水平磚縫細線
-      for (let by = 0.38; by < 2.0; by += 0.16) {
-        const line = new THREE.Mesh(new THREE.BoxGeometry(sanctumW + 0.015, 0.015, sanctumD + 0.01), darkGraniteMat);
-        line.position.set(0, by, sanctumZ);
-        templeModel.add(line);
-      }
+      
 
       // 前壁橘紅磚角柱與灰白石雕堵面（左右各上下兩幅浮雕框）
       const frontWallZ = sanctumZ + sanctumD / 2 + 0.01;
@@ -8092,14 +8087,16 @@ let cabinBuilders = [];
       doorLint.position.set(0, 1.82, frontWallZ + 0.01);
       templeModel.add(doorLint);
 
-     // 神龕供桌與發光福德能量核心
-      const altarTable = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.48, 0.36), redBrickMat);
-      altarTable.position.set(0, 0.46, frontWallZ - 0.25);
-      templeModel.add(altarTable);
+     // 神龕供桌與發光福德能量核心（退至內殿最深處，靠後牆）
+   const altarZ = sanctumZ - sanctumD / 2 + 0.38;
 
-      const altarCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), energyGlowMat);
-      altarCore.position.set(0, 0.96, frontWallZ - 0.25);
-      templeModel.add(altarCore);
+   const altarTable = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.48, 0.36), redBrickMat);
+   altarTable.position.set(0, 0.46, altarZ);
+   templeModel.add(altarTable);
+
+   const altarCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), energyGlowMat);
+   altarCore.position.set(0, 0.98, altarZ);
+   templeModel.add(altarCore);
 
       // 3. 前拜亭：兩根黑底金字對聯圓柱＋彩繪橫樑＋垂花簾
       const porchZ = 1.28;
@@ -8373,72 +8370,7 @@ let cabinBuilders = [];
 
       templeModel.add(censerGroup);
 
-      // 6. 真正的內殿深處供桌 + 土地公與土地婆迷你神像（靠後牆擺放，景深真實）
-   const altarZ = sanctumZ - sanctumD / 2 + 0.38;
-
-   const frontAltar = new THREE.Mesh(
-     new THREE.BoxGeometry(1.15, 0.42, 0.32),
-     redBrickMat
-   );
-   frontAltar.position.set(0, 0.43, altarZ);
-   templeModel.add(frontAltar);
-
-   const deityGroup = new THREE.Group();
-   deityGroup.position.set(0, 0.64, altarZ - 0.02);
-
-   // 土地公（右側 x = 0.20）
-   const tudigongBody = new THREE.Mesh(
-     new THREE.CylinderGeometry(0.11, 0.14, 0.32, 8),
-     SharedPool.getMaterial('MeshStandardMaterial', { color: 0xB91C1C, roughness: 0.6 })
-   );
-   tudigongBody.position.set(0.20, 0.16, 0);
-   deityGroup.add(tudigongBody);
-
-   const tudigongHead = new THREE.Mesh(
-     new THREE.SphereGeometry(0.075, 8, 8),
-     SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF5D0A9, roughness: 0.6 })
-   );
-   tudigongHead.position.set(0.20, 0.37, 0);
-   deityGroup.add(tudigongHead);
-
-   const tudigongBeard = new THREE.Mesh(
-     new THREE.ConeGeometry(0.045, 0.12, 5),
-     SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF8FAFC, roughness: 0.8 })
-   );
-   tudigongBeard.rotation.x = Math.PI;
-   tudigongBeard.position.set(0.20, 0.28, 0.065);
-   deityGroup.add(tudigongBeard);
-
-   const tudigongHat = new THREE.Mesh(
-     new THREE.CylinderGeometry(0.08, 0.085, 0.07, 6),
-     SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFBBF24, metalness: 0.7, roughness: 0.25 })
-   );
-   tudigongHat.position.set(0.20, 0.44, 0);
-   deityGroup.add(tudigongHat);
-
-   // 土地婆（左側 x = -0.20）
-   const tudipoBody = new THREE.Mesh(
-     new THREE.CylinderGeometry(0.105, 0.135, 0.30, 8),
-     SharedPool.getMaterial('MeshStandardMaterial', { color: 0x0F766E, roughness: 0.6 })
-   );
-   tudipoBody.position.set(-0.20, 0.15, 0);
-   deityGroup.add(tudipoBody);
-
-   const tudipoHead = new THREE.Mesh(
-     new THREE.SphereGeometry(0.072, 8, 8),
-     SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF5D0A9, roughness: 0.6 })
-   );
-   tudipoHead.position.set(-0.20, 0.35, 0);
-   deityGroup.add(tudipoHead);
-
-   const tudipoBun = new THREE.Mesh(
-     new THREE.SphereGeometry(0.042, 6, 6),
-     SharedPool.getMaterial('MeshStandardMaterial', { color: 0x94A3B8, roughness: 0.8 })
-   );
-   tudipoBun.position.set(-0.20, 0.42, -0.02);
-   deityGroup.add(tudipoBun);
-
-   templeModel.add(deityGroup);
+      
 
       // 7. 雙扇朱紅廟門（貼合門框位置）
    const doorMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x991B1B, roughness: 0.55 });
