@@ -6865,47 +6865,234 @@ function createCivicsLandmark() {
       return group;
     }
 
+    // 🎮 小遊戲島中央地標：參考附圖重繪之復古霓虹街機
     function createMiniGameLandmark() {
       const group = new THREE.Group();
-      const bodyMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x1E293B, roughness: 0.4 });
-      const accentMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x38BDF8, emissive: 0x0284C7, emissiveIntensity: 0.4 });
-      const screenMat = SharedPool.getMaterial('MeshBasicMaterial', { color: 0x7DD3FC });
-      const btnRedMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xEF4444 });
-      const btnYellowMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFACC15 });
+      const arcade = new THREE.Group();
 
-      const base = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.3, 1.2), bodyMat);
-      base.position.y = 0.65;
-      base.castShadow = true;
-      group.add(base);
+      // 共用基礎材質
+      const bodyPurpleMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x2E1F63, roughness: 0.45, metalness: 0.15 });
+      const trimRedMat    = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xD62828, roughness: 0.38, metalness: 0.15 });
+      const bezelGrayMat  = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x6B7280, roughness: 0.55, metalness: 0.3 });
+      const darkMetalMat  = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x1F2937, roughness: 0.5, metalness: 0.6 });
+      const silverMat     = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xCBD5E1, roughness: 0.3, metalness: 0.85 });
 
-      const upper = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 0.9), bodyMat);
-      upper.position.set(0, 1.85, -0.15);
-      upper.castShadow = true;
-      group.add(upper);
+      // 輔助函式：繪製霓虹斜紋面板貼圖（供燈箱、前裙板、側板使用）
+      function createNeonStripeTex(w, h, mode) {
+        const cvs = document.createElement('canvas');
+        cvs.width = w; cvs.height = h;
+        const ctx = cvs.getContext('2d');
+        ctx.fillStyle = '#2E1F63';
+        ctx.fillRect(0, 0, w, h);
 
-      const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.8), screenMat);
-      screen.position.set(0, 1.85, 0.31);
-      group.add(screen);
+        if (mode === 'marquee') {
+          ctx.fillStyle = '#4C1D95';
+          ctx.fillRect(0, 0, w, h);
+          const stripes = [
+            { color: '#38BDF8', y: 0.25, lw: 10 },
+            { color: '#F97316', y: 0.50, lw: 14 },
+            { color: '#EC4899', y: 0.75, lw: 10 }
+          ];
+          stripes.forEach(s => {
+            ctx.strokeStyle = s.color;
+            ctx.lineWidth = s.lw;
+            ctx.beginPath();
+            ctx.moveTo(0, h * s.y);
+            ctx.lineTo(w * 0.25, h * s.y);
+            ctx.lineTo(w * 0.38, h * (s.y > 0.5 ? 0.85 : 0.15));
+            ctx.lineTo(w * 0.62, h * (s.y > 0.5 ? 0.85 : 0.15));
+            ctx.lineTo(w * 0.75, h * s.y);
+            ctx.lineTo(w, h * s.y);
+            ctx.stroke();
+          });
+        } else if (mode === 'front') {
+          ctx.lineWidth = 14;
+          const colors = ['#38BDF8', '#F97316', '#EC4899'];
+          colors.forEach((col, i) => {
+            ctx.strokeStyle = col;
+            // 左下斜紋
+            ctx.beginPath();
+            ctx.moveTo(0, h * (0.18 + i * 0.12));
+            ctx.lineTo(w * 0.42, h * (0.58 + i * 0.12));
+            ctx.stroke();
+            // 右下斜紋
+            ctx.beginPath();
+            ctx.moveTo(w, h * (0.18 + i * 0.12));
+            ctx.lineTo(w * 0.58, h * (0.58 + i * 0.12));
+            ctx.stroke();
+          });
+        } else if (mode === 'side') {
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.arc(w * 0.35, h * 0.48, w * 0.42, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#F97316';
+          ctx.lineWidth = 12;
+          ctx.beginPath();
+          ctx.arc(w * 0.35, h * 0.48, w * 0.30, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#EC4899';
+          ctx.lineWidth = 8;
+          for (let i = 0; i < 4; i++) {
+            ctx.beginPath();
+            ctx.moveTo(0, h * (0.15 + i * 0.08));
+            ctx.lineTo(w, h * (0.05 + i * 0.08));
+            ctx.stroke();
+          }
+        }
+        return new THREE.CanvasTexture(cvs);
+      }
 
-      const marquee = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.32, 0.98), accentMat);
-      marquee.position.set(0, 2.55, -0.15);
-      group.add(marquee);
+      // 輔助函式：繪製炫光復古 CRT 螢幕貼圖
+      function createScreenTex() {
+        const cvs = document.createElement('canvas');
+        cvs.width = 256; cvs.height = 192;
+        const ctx = cvs.getContext('2d');
+        const bg = ctx.createRadialGradient(110, 86, 15, 128, 96, 145);
+        bg.addColorStop(0.0, '#FFFFFF');
+        bg.addColorStop(0.28, '#38BDF8');
+        bg.addColorStop(0.62, '#6D28D9');
+        bg.addColorStop(1.0, '#1E1B4B');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 256, 192);
 
-      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.25, 6), btnYellowMat);
-      stick.position.set(-0.35, 1.4, 0.35);
-      group.add(stick);
+        // 彩色霓虹波紋線條
+        const arcs = ['#FDE047', '#EC4899', '#38BDF8', '#F97316'];
+        arcs.forEach((c, idx) => {
+          ctx.strokeStyle = c;
+          ctx.lineWidth = 6 - idx;
+          ctx.beginPath();
+          ctx.arc(128 + Math.sin(idx) * 35, 96 + Math.cos(idx) * 20, 42 + idx * 18, 0.3, Math.PI * 1.4);
+          ctx.stroke();
+        });
+        return new THREE.CanvasTexture(cvs);
+      }
 
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), btnRedMat);
-      ball.position.set(-0.35, 1.54, 0.35);
-      group.add(ball);
+      const marqueeMat = new THREE.MeshStandardMaterial({ map: createNeonStripeTex(256, 80, 'marquee'), emissive: 0x6D28D9, emissiveIntensity: 0.45, roughness: 0.25 });
+      const frontArtMat = new THREE.MeshStandardMaterial({ map: createNeonStripeTex(256, 256, 'front'), roughness: 0.45 });
+      const sideArtMat  = new THREE.MeshStandardMaterial({ map: createNeonStripeTex(256, 512, 'side'), roughness: 0.45 });
+      const screenMat   = new THREE.MeshBasicMaterial({ map: createScreenTex() });
 
-      [0.2, 0.42].forEach((bx, i) => {
-        const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.05, 8), i === 0 ? btnRedMat : btnYellowMat);
-        btn.position.set(bx, 1.32, 0.35);
-        group.add(btn);
+      // 1. 下半部機櫃主體（深紫藍）
+      const lowerCab = new THREE.Mesh(new THREE.BoxGeometry(1.52, 1.38, 1.15), bodyPurpleMat);
+      lowerCab.position.set(0, 0.69, -0.02);
+      lowerCab.castShadow = true;
+      lowerCab.receiveShadow = true;
+      arcade.add(lowerCab);
+
+      // 正面斜紋裝飾板
+      const frontArt = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.24), frontArtMat);
+      frontArt.position.set(0, 0.68, 0.56);
+      arcade.add(frontArt);
+
+      // 中央灰色金屬投幣門面板
+      const coinDoor = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.96, 0.06), bezelGrayMat);
+      coinDoor.position.set(0, 0.68, 0.57);
+      arcade.add(coinDoor);
+
+      const coinInner = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.86, 0.07), darkMetalMat);
+      coinInner.position.set(0, 0.68, 0.572);
+      arcade.add(coinInner);
+
+      // 兩個紅色發光投幣口按鍵
+      [-0.08, 0.08].forEach(cx => {
+        const slot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.11, 0.085), trimRedMat);
+        slot.position.set(cx, 0.98, 0.575);
+        arcade.add(slot);
+      });
+      // 下方取幣口
+      const coinBox = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.34, 0.08), bezelGrayMat);
+      coinBox.position.set(0, 0.45, 0.575);
+      arcade.add(coinBox);
+
+      // 2. 上半部主體（後縮結構）與左右鮮紅防撞邊框（T-molding）
+      const upperCab = new THREE.Mesh(new THREE.BoxGeometry(1.52, 1.38, 0.86), bodyPurpleMat);
+      upperCab.position.set(0, 2.07, -0.17);
+      upperCab.castShadow = true;
+      arcade.add(upperCab);
+
+      // 左右側面裝飾貼圖與紅色立體邊條
+      [-0.765, 0.765].forEach(sx => {
+        const sideArt = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 2.52), sideArtMat);
+        sideArt.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
+        sideArt.position.set(sx, 1.32, -0.15);
+        arcade.add(sideArt);
+
+        // 下段前紅邊條
+        const lowerTrim = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.38, 0.06), trimRedMat);
+        lowerTrim.position.set(sx * 0.99, 0.69, 0.56);
+        arcade.add(lowerTrim);
+
+        // 控制台兩側紅邊條
+        const deckTrim = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.52), trimRedMat);
+        deckTrim.position.set(sx * 0.99, 1.44, 0.46);
+        arcade.add(deckTrim);
+
+        // 上段前紅邊條
+        const upperTrim = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.38, 0.06), trimRedMat);
+        upperTrim.position.set(sx * 0.99, 2.07, 0.27);
+        arcade.add(upperTrim);
       });
 
-      group.rotation.y = -0.55;
+      // 3. 灰框內縮 CRT 螢幕
+      const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.98, 0.12), bezelGrayMat);
+      bezel.position.set(0, 1.98, 0.24);
+      arcade.add(bezel);
+
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.78), screenMat);
+      screen.position.set(0, 1.98, 0.305);
+      arcade.add(screen);
+
+      // 4. 頂部前突發光燈箱（Marquee）
+      const marqueeBox = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.38, 0.98), bodyPurpleMat);
+      marqueeBox.position.set(0, 2.74, -0.05);
+      marqueeBox.castShadow = true;
+      arcade.add(marqueeBox);
+
+      const marqueeFace = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.30), marqueeMat);
+      marqueeFace.position.set(0, 2.74, 0.445);
+      arcade.add(marqueeFace);
+
+      // 5. 前方傾斜控制台 ＋ 1 支紅球搖桿 ＋ 6 顆彩色按鍵
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.18, 0.56), bodyPurpleMat);
+      deck.position.set(0, 1.42, 0.46);
+      deck.rotation.x = 0.16;
+      deck.castShadow = true;
+      arcade.add(deck);
+
+      // 黑色搖桿底座與紅球頭
+      const stickBase = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.04, 10), darkMetalMat);
+      stickBase.position.set(-0.42, 1.52, 0.44);
+      arcade.add(stickBase);
+
+      const stickRod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.22, 8), silverMat);
+      stickRod.position.set(-0.42, 1.62, 0.44);
+      arcade.add(stickRod);
+
+      const stickBall = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), trimRedMat);
+      stickBall.position.set(-0.42, 1.74, 0.44);
+      arcade.add(stickBall);
+
+      // 6 顆彩色街機按鍵（兩排各 3 顆）
+      const btnColors = [0xEF4444, 0xFACC15, 0x38BDF8, 0xFFFFFF, 0x22C55E, 0xA855F7];
+      btnColors.forEach((col, idx) => {
+        const colIdx = idx % 3;
+        const rowIdx = Math.floor(idx / 3);
+        const btn = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.062, 0.068, 0.045, 10),
+          SharedPool.getMaterial('MeshStandardMaterial', { color: col, roughness: 0.3 })
+        );
+        btn.position.set(0.08 + colIdx * 0.18, 1.515 - rowIdx * 0.025, 0.38 + rowIdx * 0.15);
+        btn.rotation.x = 0.16;
+        arcade.add(btn);
+      });
+
+      // 保持原本的島嶼朝向與適中比例
+      arcade.rotation.y = -0.55;
+      arcade.scale.setScalar(1.05);
+      group.add(arcade);
+
       registerObstacle('minigame', 0, 0, 1.4);
       return group;
     }
