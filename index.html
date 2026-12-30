@@ -1364,7 +1364,7 @@
             <label>你的作答內容（根據實體報紙內容回答）：</label>
             <textarea id="daily-q-answer" rows="4" placeholder="請寫下你的想法或在文章中找到的答案..."></textarea>
           </div>
-          <div id="ai-feedback-box" style="display:none; border-radius:12px; padding:12px; margin-bottom:14px; font-size:0.88rem; line-height:1.5;"></div>
+          <div id="ai-feedback-box" style="display:none; border-radius:12px; padding:12px; margin-bottom:14px; font-size:0.88rem; line-height:1.6; white-space:pre-wrap; max-height:240px; overflow-y:auto;"></div>
           <button class="btn-action btn-purple" id="btn-submit-daily-read" onclick="submitDailyReadingAnswer()">🤖 送交 島嶼之星 批改認證 (+5 能量)</button>
         </div>
         <div id="subtab-read-free" style="display:none;">
@@ -3303,7 +3303,7 @@ const islands = [
       });
     }
 
-    function rewardCheckin(islandId, islandTitle, message, gasData, customPoints = 5) {
+        function rewardCheckin(islandId, islandTitle, message, gasData, customPoints = 5, keepDrawerOpen = false) {
       addDailyCount(islandId);
       confetti({ particleCount: 75, spread: 70, origin: { y: 0.7 } });
 
@@ -3312,8 +3312,11 @@ const islands = [
         spawnEnergyOrb(islandCfg.pos, [0, 1.5, 0]);
       }
 
-      closeDrawer();
+      if (!keepDrawerOpen) {
+        closeDrawer();
+      }
       updateMinimapStatus();
+
 
       currentStudent.myPoints = (currentStudent.myPoints || 0) + customPoints;
       sessionStorage.setItem('island_student_data_session', JSON.stringify(currentStudent));
@@ -3928,6 +3931,11 @@ if (isCompleted) {
       }
     }
 
+        function getReadingAttemptStorageKey() {
+      const userKey = (currentStudent && (currentStudent.guestId || currentStudent.seatNumber)) || 'guest';
+      return `daily_read_attempts_${userKey}_${getTodayKey()}`;
+    }
+
     async function submitDailyReadingAnswer() {
       if (!checkDailyLimit('reading_daily')) return;
       if (!currentDailyQuestion || !currentDailyQuestion.hasQuestion) {
@@ -3945,16 +3953,24 @@ if (isCompleted) {
         return;
       }
 
+      // 累加今日嘗試次數，傳給後端判斷是否超過 2 次
+      const attemptKey = getReadingAttemptStorageKey();
+      const attemptCount = (Number(localStorage.getItem(attemptKey)) || 0) + 1;
+      localStorage.setItem(attemptKey, String(attemptCount));
+
       btnSubmit.disabled = true;
       btnSubmit.textContent = '⏳ 島嶼之星 正在仔細閱讀批改中...';
       feedbackBox.style.display = 'none';
+
+      let passedSuccess = false;
 
       try {
         const payload = {
           type: 'daily_reading_ai_eval',
           seatNumber: currentStudent.seatNumber,
           studentName: `${currentStudent.avatar} ${currentStudent.name}`,
-          answer: studentAns
+          answer: studentAns,
+          attemptCount: attemptCount
         };
 
         const res = await fetch(GAS_API_URL, {
@@ -3967,11 +3983,16 @@ if (isCompleted) {
         feedbackBox.style.display = 'block';
 
         if (evalResult.passed) {
+          passedSuccess = true;
+          localStorage.removeItem(attemptKey);
+
           feedbackBox.style.background = '#dcfce7';
           feedbackBox.style.border = '2px solid #22c55e';
           feedbackBox.style.color = '#15803d';
-          feedbackBox.innerHTML = `<strong>🎉 恭喜通過！</strong><br>${evalResult.feedback || "回答得非常棒！"}`;
+          const safeMsg = escapeHTML(evalResult.feedback || "回答得非常棒！");
+          feedbackBox.innerHTML = `<strong>🎉 恭喜通過！</strong><br>${safeMsg}`;
 
+          // 最後一個參數 true：通關後保持抽屜開啟，讓學生完整看完推薦書目
           rewardCheckin('reading_daily', '閱讀島', `通過讀報挑戰《${currentDailyQuestion.title}》`, {
             type: 'task_complete',
             seatNumber: currentStudent.seatNumber,
@@ -3982,7 +4003,7 @@ if (isCompleted) {
             detail1: currentDailyQuestion.title,
             detail2: studentAns,
             verifier: 'AI 批改'
-          }, 5);
+          }, 5, true);
 
           answerInput.value = '';
           answerInput.disabled = true;
@@ -3993,16 +4014,20 @@ if (isCompleted) {
           feedbackBox.style.background = '#fef3c7';
           feedbackBox.style.border = '2px solid #f59e0b';
           feedbackBox.style.color = '#b45309';
-          const tip = evalResult.feedback || evalResult.message || "再翻開文章看一看，修改後可以再次送出喔！";
-          feedbackBox.innerHTML = `<strong>💡 AI 老師的提示：</strong><br>${tip}`;
+          const safeTip = escapeHTML(evalResult.feedback || evalResult.message || "再翻開文章看一看，修改後可以再次送出喔！");
+          feedbackBox.innerHTML = `<strong>💡 AI 老師的提示（第 ${attemptCount} 次作答）：</strong><br>${safeTip}`;
         }
       } catch (err) {
         alert('批改連線超時，請檢查網路後再試一次！');
       } finally {
-        btnSubmit.disabled = false;
-        btnSubmit.textContent = '🤖 送交 島嶼之星 批改認證 (+5 能量)';
+        if (!passedSuccess) {
+          btnSubmit.disabled = false;
+          btnSubmit.style.opacity = '1';
+          btnSubmit.textContent = '🤖 送交 島嶼之星 批改認證 (+5 能量)';
+        }
       }
     }
+
 
     function submitReading() {
       if (!checkDailyLimit('reading_free')) return;
