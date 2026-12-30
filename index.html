@@ -12358,7 +12358,7 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
 // 🐟 三種魚群實例化渲染器（魚身與獨立擺動魚尾分層批次渲染，極致流暢）
     let fishBodyMeshes = [];
     let fishTailMeshes = [];
-    let fishEyeMesh = null; // 共用單一 InstancedMesh 渲染所有魚的雙眼
+    let fishEyeMeshes = []; // 共用單一 InstancedMesh 渲染所有魚的雙眼
     let allUnderwaterFish = [];
     const _fishDummy = new THREE.Object3D();
     const _tailDummy = new THREE.Object3D();
@@ -12400,8 +12400,32 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
         tailGeo.scale(0.32, 1.0, 1.0); // 壓扁成片狀尾鰭
         tailGeo.translate(0, 0, -len * 0.21); // 將旋轉中心移至尾鰭根部
 
+        // 4. 依該魚種尺寸精準貼合魚頭兩側的雙眼
+        const eyeR = Math.min(height, width) * 0.22;
+        const eyeX = width * 0.42;   // 緊貼魚頭左右兩側
+        const eyeY = height * 0.14;  // 略高於中線
+        const eyeZ = len * 0.28;     // 位於魚頭前三分之一處
+
+        const leftEye = new THREE.SphereGeometry(eyeR, 6, 5);
+        leftEye.translate(-eyeX, eyeY, eyeZ);
+        const rightEye = new THREE.SphereGeometry(eyeR, 6, 5);
+        rightEye.translate(eyeX, eyeY, eyeZ);
+
+        const gL = leftEye.toNonIndexed();
+        const gR = rightEye.toNonIndexed();
+        const posL = gL.attributes.position.array;
+        const posR = gR.attributes.position.array;
+        const mergedEyePos = new Float32Array(posL.length + posR.length);
+        mergedEyePos.set(posL, 0);
+        mergedEyePos.set(posR, posL.length);
+
+        const eyeGeo = new THREE.BufferGeometry();
+        eyeGeo.setAttribute('position', new THREE.BufferAttribute(mergedEyePos, 3));
+        eyeGeo.computeVertexNormals();
+
+        leftEye.dispose(); rightEye.dispose(); gL.dispose(); gR.dispose();
         body.dispose(); dorsal.dispose(); gBody.dispose(); gDorsal.dispose();
-        return { bodyGeo, tailGeo, tailOffsetZ: -len * 0.44 };
+        return { bodyGeo, tailGeo, eyeGeo, tailOffsetZ: -len * 0.44 };
       }
 
       // 定義三種不同體型與顏色的魚類
@@ -12449,6 +12473,13 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
         fishGroup.add(tailInst);
         fishTailMeshes.push(tailInst);
 
+        
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+        const eyeInst = new THREE.InstancedMesh(cfg.geos.eyeGeo, eyeMat, cfg.count);
+        eyeInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        fishGroup.add(eyeInst);
+        fishEyeMeshes.push(eyeInst);
+
         for (let i = 0; i < cfg.count; i++) {
           const radius = 14.0 + Math.random() * 22.0;
           const angle = Math.random() * Math.PI * 2;
@@ -12484,29 +12515,7 @@ const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.85), cabinMat);
         }
       });
 
-      // 👀 建立超省資源的共用雙眼幾何體（左右兩顆黑亮眼珠合併為單一 Geometry）
-      const leftEyeGeo = new THREE.SphereGeometry(0.055, 6, 5);
-      leftEyeGeo.translate(-0.18, 0.06, 0.34); // 左眼位置（相對標準魚身）
-      const rightEyeGeo = new THREE.SphereGeometry(0.055, 6, 5);
-      rightEyeGeo.translate(0.18, 0.06, 0.34);  // 右眼位置
 
-      const gL = leftEyeGeo.toNonIndexed();
-      const gR = rightEyeGeo.toNonIndexed();
-      const posL = gL.attributes.position.array;
-      const posR = gR.attributes.position.array;
-      const mergedEyePos = new Float32Array(posL.length + posR.length);
-      mergedEyePos.set(posL, 0);
-      mergedEyePos.set(posR, posL.length);
-
-      const mergedEyeGeo = new THREE.BufferGeometry();
-      mergedEyeGeo.setAttribute('position', new THREE.BufferAttribute(mergedEyePos, 3));
-      mergedEyeGeo.computeVertexNormals();
-      leftEyeGeo.dispose(); rightEyeGeo.dispose(); gL.dispose(); gR.dispose();
-
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a }); // 不吃光照計算最省效能
-      fishEyeMesh = new THREE.InstancedMesh(mergedEyeGeo, eyeMat, allUnderwaterFish.length);
-      fishEyeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      fishGroup.add(fishEyeMesh);
 
       return fishGroup;
     }
@@ -15729,23 +15738,19 @@ const currentPos = { x: playerVillager.currentX, z: playerVillager.currentZ };
             _tailDummy.updateMatrix();
             fishTailMeshes[f.speciesIdx].setMatrixAt(f.instanceIdx, _tailDummy.matrix);
 
-            // ✅ 同步更新魚眼位置（放在 for 迴圈裡面，才讀得到 f 與 i）
-            if (fishEyeMesh) {
-              const eyeScaleX = f.speciesIdx === 2 ? 1.05 : (f.speciesIdx === 1 ? 0.42 : 0.72);
-              const eyeScaleYZ = f.speciesIdx === 2 ? 1.35 : (f.speciesIdx === 1 ? 0.55 : 0.95);
-              _fishDummy.scale.set(f.scale * eyeScaleX, f.scale * eyeScaleYZ, f.scale * eyeScaleYZ);
-              _fishDummy.updateMatrix();
-              fishEyeMesh.setMatrixAt(i, _fishDummy.matrix);
-              _fishDummy.scale.setScalar(f.scale); // 還原供下一輪使用
+            
+            // ✅ 同步更新魚眼位置（直接套用魚身矩陣，100% 貼合不飄浮）
+            if (fishEyeMeshes[f.speciesIdx]) {
+              fishEyeMeshes[f.speciesIdx].setMatrixAt(f.instanceIdx, _fishDummy.matrix);
             }
           } // <-- 這是 for (let i = 0; ...) 迴圈的結尾
 
           for (let s = 0; s < fishBodyMeshes.length; s++) {
             fishBodyMeshes[s].instanceMatrix.needsUpdate = true;
             fishTailMeshes[s].instanceMatrix.needsUpdate = true;
+            if (fishEyeMeshes[s]) fishEyeMeshes[s].instanceMatrix.needsUpdate = true;
           }
-          // ✅ 通知 GPU 更新魚眼矩陣（放在 s 迴圈下面）
-          if (fishEyeMesh) fishEyeMesh.instanceMatrix.needsUpdate = true;
+         
         } // <-- 這是 if (allUnderwaterFish.length > 0 ...) 的結尾
 
         // 🎣 更新釣魚 NPC、浮標水波與水下小蟲魚餌蠕動動畫（含夜間 23:00~06:00 露營床側躺休息）
