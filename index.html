@@ -8851,6 +8851,9 @@ let cabinBuilders = [];
       templeUnclesData = { uncleA, uncleB, uncleC };
       stageMeshNewTemple.add(templeUnclesGroup);
 
+      templeUnclesGroup.scale.setScalar(0.75);  // 👈 板凳與三位阿伯反向縮小，抵消外層放大效果（維持原大小）
+      stageMeshNewTemple.scale.setScalar(1.33); // 👈 整體放大三分之一（神廟＋大樹變大）
+      
       stageMeshNewTemple.visible = false;
       parentGroup.add(stageMeshNewTemple);
     }
