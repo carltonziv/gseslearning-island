@@ -2032,6 +2032,7 @@
     let stageReadingBookstore = null;     // 階段 3 (60%): 溫馨微型小書店
     let stageReadingConstruction = null;  // 階段 4 (80%): 施工中的圖書館
     let stageReadingDome = null;          // 階段 5 (100%): 未來透明穹頂書屋
+    let libraryWindowGlassMat = null;
     // 🏃 運動島分階段建設專屬變數 (0~700 封頂)
     let sportBuildEnergy = 0;
     let sportBuildEnergyRef = null;
@@ -9095,7 +9096,14 @@ let cabinBuilders = [];
       const libRoofBrownMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x9C654C, roughness: 0.78 });
       const libRoofTrimMat  = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x7A4933, roughness: 0.82 });
       const libWoodDarkMat  = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x6B4226, roughness: 0.8 });
-      const libWinBlueMat   = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x3898B8, roughness: 0.25, metalness: 0.15 });
+      const libWinBlueMat = new THREE.MeshStandardMaterial({
+        color: 0x3898B8,
+        emissive: 0x000000,
+        emissiveIntensity: 0,
+        roughness: 0.25,
+        metalness: 0.15
+      });
+      libraryWindowGlassMat = libWinBlueMat;
       const libPageCreamMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFFFBEB, roughness: 0.5 });
 
       const bW = 2.8; // 圖書館正面寬度
@@ -14814,6 +14822,20 @@ document.addEventListener('visibilitychange', () => {
               beybladeRingMesh.material.emissive.copy(colorBattleBlue);
               beybladeRingMesh.material.emissiveIntensity = 0.25 + cyclePhase * 0.3;
             }
+          }
+        }
+
+        // 📚 圖書館地標：15:00~21:00 窗戶透出暖黃燈光，其餘時間恢復藍灰色玻璃
+        if (stageReadingDome && stageReadingDome.visible && libraryWindowGlassMat) {
+          const isLibLit = (currentHour >= 15 && currentHour < 21);
+          if (isLibLit) {
+            libraryWindowGlassMat.color.setHex(0xFEF08A);
+            libraryWindowGlassMat.emissive.setHex(0xF59E0B);
+            libraryWindowGlassMat.emissiveIntensity = 0.85;
+          } else {
+            libraryWindowGlassMat.color.setHex(0x3898B8);
+            libraryWindowGlassMat.emissive.setHex(0x000000);
+            libraryWindowGlassMat.emissiveIntensity = 0;
           }
         }
 
