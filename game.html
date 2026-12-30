@@ -869,7 +869,17 @@
       if (keys.right) paddle.x += paddle.speed;
       paddle.x = Math.max(8, Math.min(W - paddle.w - 8, paddle.x));
       ball.x += ball.dx; ball.y += ball.dy;
-      if (ball.x - ball.r < 0 || ball.x + ball.r > W) { ball.dx = -ball.dx; enforceMinVerticalSpeed(); playTone(480, 0.04, 'square'); }
+      if (ball.x - ball.r < 0) {
+        ball.x = ball.r;             // 強制推回左牆內側
+        ball.dx = Math.abs(ball.dx); // 確保一定是向右彈
+        enforceMinVerticalSpeed();
+        playTone(480, 0.04, 'square');
+      } else if (ball.x + ball.r > W) {
+        ball.x = W - ball.r;         // 強制推回右牆內側
+        ball.dx = -Math.abs(ball.dx);// 確保一定是向左彈
+        enforceMinVerticalSpeed();
+        playTone(480, 0.04, 'square');
+      }
       if (ball.y - ball.r < 0) { ball.dy = Math.abs(ball.dy); enforceMinVerticalSpeed(); playTone(520, 0.04, 'square'); }
       if (ball.dy > 0 && ball.y + ball.r >= paddle.y && ball.y - ball.r <= paddle.y + paddle.h && ball.x >= paddle.x - 4 && ball.x <= paddle.x + paddle.w + 4) {
         const hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2), ang = hit * (Math.PI / 3);
