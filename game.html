@@ -267,23 +267,29 @@
       gap: 10px;
     }
 
-    .rhythm-btn, .pac-dir-btn {
-      height: 68px;
-      border-radius: 14px;
-      background: rgba(12, 20, 44, 0.92);
-      border: 3px solid #ffffff;
-      color: #ffffff;
-      font-size: 1.5rem;
-      font-weight: 900;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      touch-action: none;
-      cursor: pointer;
-      transition: transform 0.06s ease, filter 0.06s ease;
+    .rhythm-btn, /* NO.04 小精靈專屬：土字型（倒 T 型）方向鍵排版 */
+    .pac-dpad {
+      width: 100%;
+      max-width: 280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 54px);
+      gap: 8px;
     }
+
+    .pac-dir-btn {
+      height: 54px;
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+      background: rgba(245, 185, 66, 0.14);
+      font-size: 1.65rem;
+    }
+
+    #btnPacUp    { grid-column: 2; grid-row: 1; }
+    #btnPacLeft  { grid-column: 1; grid-row: 2; }
+    #btnPacDown  { grid-column: 2; grid-row: 2; }
+    #btnPacRight { grid-column: 3; grid-row: 2; }
 
     .rhythm-btn span { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em; }
     .rhythm-btn.lane-0 { border-color: #00f0ff; color: #00f0ff; }
@@ -423,7 +429,7 @@
         </div>
 
         <!-- NO.04 經典小精靈 4 方向鍵（← ↓ ↑ →） -->
-        <div class="four-dir-controls hidden" id="pacmanBtnGroup">
+        <div class="pac-dpad hidden" id="pacmanBtnGroup">
           <button class="pac-dir-btn" id="btnPacLeft" type="button" aria-label="向左">←</button>
           <button class="pac-dir-btn" id="btnPacDown" type="button" aria-label="向下">↓</button>
           <button class="pac-dir-btn" id="btnPacUp" type="button" aria-label="向上">↑</button>
