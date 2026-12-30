@@ -7841,67 +7841,231 @@ let cabinBuilders = [];
       return group;
     }
 
-    // 🏕️ 季節性永久裝飾：Low-Poly 露營小營地（共用 SharedPool 材質池，極致省效能）
+    // 🏕️ 季節性永久裝飾：參考附圖重繪之 Low-Poly A字帳篷與營火場景
     function createCampSiteDecoration() {
       const camp = new THREE.Group();
       camp.name = 'prop_camp_site';
 
-      const tentMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xD97706, roughness: 0.78, flatShading: true });
-      const tentTrimMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFEF3C7, roughness: 0.75 });
-      const woodMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x6E4221, roughness: 0.88 });
-      const stoneMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x9CA3AF, roughness: 0.9, flatShading: true });
-      const poleMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x475569, metalness: 0.6, roughness: 0.4 });
-      const flagMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xEF4444, roughness: 0.6, side: THREE.DoubleSide });
-      const flameMat = SharedPool.getMaterial('MeshBasicMaterial', { color: 0xF97316, noSnow: true });
+      // 共用 Low-Poly 材質池（極致省效能）
+      const tentOrangeMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xE68A1E, roughness: 0.78, flatShading: true });
+      const tentInnerMat  = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x1E120A, roughness: 0.95, noSnow: true });
+      const tentWinMat    = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x4A2B16, roughness: 0.85 });
+      const poleWoodMat   = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x6E4221, roughness: 0.88, flatShading: true });
+      const logBarkMat    = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x7A4824, roughness: 0.9, flatShading: true });
+      const logEndMat     = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xD2A679, roughness: 0.8 });
+      const stoneMat      = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x9CA3AF, roughness: 0.92, flatShading: true });
+      const stoneDarkMat  = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x6B7280, roughness: 0.92, flatShading: true });
+      const ashMat        = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x27272A, roughness: 0.95, noSnow: true });
+      const flagMat       = SharedPool.getMaterial('MeshStandardMaterial', { color: 0xEF4444, roughness: 0.6, side: THREE.DoubleSide });
+      const ropeMat       = SharedPool.getMaterial('MeshBasicMaterial', { color: 0x5C4033 });
 
-      // 1. 三角帳篷
-      const tent = new THREE.Mesh(new THREE.ConeGeometry(0.68, 0.95, 4), tentMat);
-      tent.position.set(-0.55, 0.475, -0.35);
-      tent.rotation.y = Math.PI / 4 + 0.3;
-      tent.castShadow = true;
-      camp.add(tent);
+      // 火焰三層漸層材質（紅橘外焰 / 亮橘中焰 / 明黃內焰，不積雪）
+      const flameOuterMat = SharedPool.getMaterial('MeshBasicMaterial', { color: 0xEA580C, noSnow: true });
+      const flameMidMat   = SharedPool.getMaterial('MeshBasicMaterial', { color: 0xF97316, noSnow: true });
+      const flameCoreMat  = SharedPool.getMaterial('MeshBasicMaterial', { color: 0xFDE047, noSnow: true });
 
-      const tentDoor = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.55, 3), tentTrimMat);
-      tentDoor.position.set(-0.34, 0.275, -0.02);
-      tentDoor.rotation.y = 0.3;
-      camp.add(tentDoor);
+      // ==========================================
+      // 1. A 字型三角橘黃帳篷（含前後交叉木架、門簾、小窗與營繩）
+      // ==========================================
+      const tentGroup = new THREE.Group();
+      tentGroup.position.set(-0.68, 0, -0.32);
+      tentGroup.rotation.y = 0.42;
 
-      // 2. 營火堆（環形石塊 + 交叉木頭 + 火苗）
-      const fireX = 0.45, fireZ = 0.25;
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11, 0), stoneMat);
-        st.position.set(fireX + Math.cos(a) * 0.28, 0.06, fireZ + Math.sin(a) * 0.28);
-        camp.add(st);
-      }
-      [-0.6, 0.6].forEach(ry => {
-        const log = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.55, 6), woodMat);
-        log.position.set(fireX, 0.09, fireZ);
-        log.rotation.set(Math.PI / 2, 0, ry);
-        camp.add(log);
+      const tentW = 1.05;  // 寬度
+      const tentH = 0.98;  // 高度
+      const tentL = 1.38;  // 長度
+
+      // 帳篷主體三角稜柱（使用 ExtrudeGeometry 打造俐落 A 字斜坡）
+      const tentShape = new THREE.Shape();
+      tentShape.moveTo(-tentW / 2, 0);
+      tentShape.lineTo(tentW / 2, 0);
+      tentShape.lineTo(0, tentH);
+      tentShape.closePath();
+
+      const tentGeo = new THREE.ExtrudeGeometry(tentShape, { depth: tentL, bevelEnabled: false });
+      tentGeo.translate(0, 0, -tentL / 2);
+      const tentBody = new THREE.Mesh(tentGeo, tentOrangeMat);
+      tentBody.castShadow = true;
+      tentBody.receiveShadow = true;
+      tentGroup.add(tentBody);
+
+      // 前後兩組「交叉木支架」（凸出帳篷頂端與兩側）
+      [-tentL / 2 - 0.02, tentL / 2 + 0.02].forEach(pz => {
+        [-1, 1].forEach(side => {
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.032, 1.36, 6), poleWoodMat);
+          pole.position.set(side * 0.25, tentH * 0.56, pz);
+          pole.rotation.z = side * 0.50;
+          pole.castShadow = true;
+          tentGroup.add(pole);
+        });
       });
 
-      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.38, 6), flameMat);
-      flame.position.set(fireX, 0.26, fireZ);
-      camp.add(flame);
-      campFireFlameMesh = flame;
+      // 頂部水平屋脊橫木
+      const ridgePole = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, tentL + 0.16, 6), poleWoodMat);
+      ridgePole.rotation.x = Math.PI / 2;
+      ridgePole.position.set(0, tentH + 0.01, 0);
+      tentGroup.add(ridgePole);
 
-      // 3. 班級紀念旗幟
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 1.55, 6), poleMat);
-      pole.position.set(0.55, 0.775, -0.55);
+      // 正面敞開深色門洞（三角形內腔）
+      const doorShape = new THREE.Shape();
+      doorShape.moveTo(-0.22, 0);
+      doorShape.lineTo(0.22, 0);
+      doorShape.lineTo(0, 0.62);
+      doorShape.closePath();
+      const doorGeo = new THREE.ShapeGeometry(doorShape);
+      const doorMesh = new THREE.Mesh(doorGeo, tentInnerMat);
+      doorMesh.position.set(0, 0.01, tentL / 2 + 0.008);
+      tentGroup.add(doorMesh);
+
+      // 側面透氣小窗 ＋ 上捲窗簾捲筒
+      const winSlopeAngle = Math.atan2(tentW / 2, tentH);
+      const sideWinGroup = new THREE.Group();
+      sideWinGroup.position.set(tentW * 0.26, tentH * 0.48, 0);
+      sideWinGroup.rotation.z = -winSlopeAngle;
+
+      const winPane = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.28, 0.34), tentWinMat);
+      sideWinGroup.add(winPane);
+      const rolledCurtain = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.36, 6), tentOrangeMat);
+      rolledCurtain.rotation.x = Math.PI / 2;
+      rolledCurtain.position.set(0.02, 0.15, 0);
+      sideWinGroup.add(rolledCurtain);
+      tentGroup.add(sideWinGroup);
+
+      // 前後兩條拉緊帳篷的斜向營繩
+      [-tentL / 2, tentL / 2].forEach(rz => {
+        const ropeGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(0, tentH, rz),
+          new THREE.Vector3(0, 0.02, rz + (rz > 0 ? 0.55 : -0.55))
+        ]);
+        tentGroup.add(new THREE.Line(ropeGeo, ropeMat));
+      });
+
+      camp.add(tentGroup);
+
+      // ==========================================
+      // 2. 多層環石營火堆 ＋ 三色立體火焰 ＋ 飄散火星
+      // ==========================================
+      const fireX = 0.58;
+      const fireZ = 0.28;
+      const fireGroup = new THREE.Group();
+      fireGroup.position.set(fireX, 0, fireZ);
+
+      // 炭灰底盤
+      const ashBase = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.40, 0.04, 10), ashMat);
+      ashBase.position.y = 0.02;
+      fireGroup.add(ashBase);
+
+      // 10 顆不規則環形圍石
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        const st = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.11 + (i % 2) * 0.025, 0),
+          i % 2 === 0 ? stoneMat : stoneDarkMat
+        );
+        st.scale.set(1.1, 0.78, 0.95);
+        st.position.set(Math.cos(a) * 0.36, 0.07, Math.sin(a) * 0.36);
+        st.rotation.set(i * 0.5, i * 1.1, 0);
+        st.castShadow = true;
+        fireGroup.add(st);
+      }
+
+      // 交叉堆疊的柴火木頭
+      for (let l = 0; l < 4; l++) {
+        const log = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.052, 0.52, 6), poleWoodMat);
+        log.position.set(0, 0.10, 0);
+        log.rotation.set(Math.PI / 2 - 0.18, (l * Math.PI) / 4, 0);
+        fireGroup.add(log);
+      }
+
+      // 火焰主群組（綁定至 campFireFlameMesh，直接沿用 animate() 的呼吸動畫）
+      const flameGroup = new THREE.Group();
+      flameGroup.position.set(0, 0.12, 0);
+
+      // 外焰（紅橘大火焰）
+      const outerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.62, 6), flameOuterMat);
+      outerFlame.position.y = 0.30;
+      flameGroup.add(outerFlame);
+
+      // 左右跳動小火舌
+      const sideFlameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 5), flameMidMat);
+      sideFlameL.position.set(-0.12, 0.21, 0.04);
+      sideFlameL.rotation.z = 0.26;
+      flameGroup.add(sideFlameL);
+
+      const sideFlameR = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.38, 5), flameMidMat);
+      sideFlameR.position.set(0.13, 0.19, -0.04);
+      sideFlameR.rotation.z = -0.24;
+      flameGroup.add(sideFlameR);
+
+      // 明黃內焰核心
+      const innerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.44, 5), flameCoreMat);
+      innerFlame.position.y = 0.23;
+      flameGroup.add(innerFlame);
+
+      // 向上飄散的方形火星碎屑（呼應附圖效果）
+      const sparkGeo = new THREE.BoxGeometry(0.045, 0.045, 0.045);
+      for (let s = 0; s < 8; s++) {
+        const spark = new THREE.Mesh(sparkGeo, s % 2 === 0 ? flameCoreMat : flameOuterMat);
+        spark.position.set(
+          Math.sin(s * 2.1) * 0.18,
+          0.62 + s * 0.14,
+          Math.cos(s * 1.7) * 0.16
+        );
+        spark.rotation.set(s * 0.6, s * 0.9, s * 0.4);
+        flameGroup.add(spark);
+      }
+
+      fireGroup.add(flameGroup);
+      campFireFlameMesh = flameGroup;
+      camp.add(fireGroup);
+
+      // ==========================================
+      // 3. 圍繞營火的三根圓木長凳
+      // ==========================================
+      const benchSpecs = [
+        { x:  0.02, z:  1.05, rotY:  0.35 },
+        { x:  1.32, z:  0.72, rotY: -0.95 },
+        { x:  1.22, z: -0.45, rotY:  0.65 }
+      ];
+      benchSpecs.forEach(spec => {
+        const logSeat = new THREE.Group();
+        logSeat.position.set(spec.x, 0.11, spec.z);
+        logSeat.rotation.y = spec.rotY;
+
+        const bark = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.78, 8), logBarkMat);
+        bark.rotation.z = Math.PI / 2;
+        bark.castShadow = true;
+        bark.receiveShadow = true;
+        logSeat.add(bark);
+
+        [-0.392, 0.392].forEach(ex => {
+          const cap = new THREE.Mesh(new THREE.CircleGeometry(0.115, 8), logEndMat);
+          cap.position.x = ex;
+          cap.rotation.y = ex > 0 ? Math.PI / 2 : -Math.PI / 2;
+          logSeat.add(cap);
+        });
+
+        camp.add(logSeat);
+      });
+
+      // ==========================================
+      // 4. 班級紀念小旗幟
+      // ==========================================
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 1.45, 6), stoneDarkMat);
+      pole.position.set(0.32, 0.725, -0.78);
       camp.add(pole);
 
-      const flag = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.52, 3), flagMat);
-      flag.position.set(0.81, 1.32, -0.55);
+      const flag = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.48, 3), flagMat);
+      flag.position.set(0.56, 1.24, -0.78);
       flag.rotation.z = -Math.PI / 2;
       camp.add(flag);
 
-      // 擺放在大富翁島（龜山探險島）東南側空地，縮小比例避免重疊到地標
+      // 維持原本在大富翁島（龜山探險島）東南側空地的定位與縮放
       camp.position.set(2.8, 0, 2.2);
       camp.scale.setScalar(0.72);
       camp.visible = false;
       return camp;
-      }
+    }
 
     // 同步更新所有季節性 3D 永久裝飾顯隱（解鎖後永久顯示）
     function updateSeasonalPropsVisibility() {
