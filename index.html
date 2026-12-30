@@ -8349,7 +8349,7 @@ let cabinBuilders = [];
 
       templeModel.add(censerGroup);
 
-      // 6. 深色神龕內殿背景板 + 土地公與土地婆迷你神像（置於門框內，開門時清晰可見）
+      // 6. 深色神龕內殿背景板 + 土地公與土地婆迷你神像（左右調換＋退至內殿深處）
       const innerSanctumBg = new THREE.Mesh(
         new THREE.PlaneGeometry(0.88, 1.56),
         SharedPool.getMaterial('MeshStandardMaterial', { color: 0x2D160C, roughness: 0.9 })
@@ -8357,30 +8357,30 @@ let cabinBuilders = [];
       innerSanctumBg.position.set(0, 1.0, frontWallZ + 0.015);
       templeModel.add(innerSanctumBg);
 
-      // 供桌（移到門框前方內側）
+      // 供桌（置於內殿背景板前，與前方廟門拉開距離）
       const frontAltar = new THREE.Mesh(
-        new THREE.BoxGeometry(0.68, 0.38, 0.24),
+        new THREE.BoxGeometry(0.68, 0.38, 0.18),
         redBrickMat
       );
-      frontAltar.position.set(0, 0.41, frontWallZ + 0.06);
+      frontAltar.position.set(0, 0.41, frontWallZ + 0.09);
       templeModel.add(frontAltar);
 
       const deityGroup = new THREE.Group();
-      deityGroup.position.set(0, 0.60, frontWallZ + 0.06);
+      deityGroup.position.set(0, 0.60, frontWallZ + 0.08);
 
-      // 土地公（白鬚、金帽、暖紅袍）
+      // 土地公（已調換至右側 x = 0.15：白鬚、金帽、暖紅袍）
       const tudigongBody = new THREE.Mesh(
         new THREE.CylinderGeometry(0.09, 0.12, 0.28, 8),
         SharedPool.getMaterial('MeshStandardMaterial', { color: 0xB91C1C, roughness: 0.6 })
       );
-      tudigongBody.position.set(-0.15, 0.14, 0);
+      tudigongBody.position.set(0.15, 0.14, 0);
       deityGroup.add(tudigongBody);
 
       const tudigongHead = new THREE.Mesh(
         new THREE.SphereGeometry(0.065, 8, 8),
         SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF5D0A9, roughness: 0.6 })
       );
-      tudigongHead.position.set(-0.15, 0.33, 0);
+      tudigongHead.position.set(0.15, 0.33, 0);
       deityGroup.add(tudigongHead);
 
       const tudigongBeard = new THREE.Mesh(
@@ -8388,48 +8388,48 @@ let cabinBuilders = [];
         SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF8FAFC, roughness: 0.8 })
       );
       tudigongBeard.rotation.x = Math.PI;
-      tudigongBeard.position.set(-0.15, 0.25, 0.055);
+      tudigongBeard.position.set(0.15, 0.25, 0.055);
       deityGroup.add(tudigongBeard);
 
       const tudigongHat = new THREE.Mesh(
         new THREE.CylinderGeometry(0.07, 0.075, 0.06, 6),
         SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFBBF24, metalness: 0.7, roughness: 0.25 })
       );
-      tudigongHat.position.set(-0.15, 0.39, 0);
+      tudigongHat.position.set(0.15, 0.39, 0);
       deityGroup.add(tudigongHat);
 
-      // 土地婆（慈祥髮髻、藍青衣袍）
+      // 土地婆（已調換至左側 x = -0.15：慈祥髮髻、藍青衣袍）
       const tudipoBody = new THREE.Mesh(
         new THREE.CylinderGeometry(0.085, 0.115, 0.26, 8),
         SharedPool.getMaterial('MeshStandardMaterial', { color: 0x0F766E, roughness: 0.6 })
       );
-      tudipoBody.position.set(0.15, 0.13, 0);
+      tudipoBody.position.set(-0.15, 0.13, 0);
       deityGroup.add(tudipoBody);
 
       const tudipoHead = new THREE.Mesh(
         new THREE.SphereGeometry(0.062, 8, 8),
         SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF5D0A9, roughness: 0.6 })
       );
-      tudipoHead.position.set(0.15, 0.31, 0);
+      tudipoHead.position.set(-0.15, 0.31, 0);
       deityGroup.add(tudipoHead);
 
       const tudipoBun = new THREE.Mesh(
         new THREE.SphereGeometry(0.038, 6, 6),
         SharedPool.getMaterial('MeshStandardMaterial', { color: 0x94A3B8, roughness: 0.8 })
       );
-      tudipoBun.position.set(0.15, 0.37, -0.02);
+      tudipoBun.position.set(-0.15, 0.37, -0.02);
       deityGroup.add(tudipoBun);
 
       templeModel.add(deityGroup);
 
-      // 7. 雙扇朱紅廟門（07:00~16:00 向左右滑開，其餘時間閉合）
+      // 7. 雙扇朱紅廟門（往前微移至 frontWallZ + 0.24，營造內殿景深）
       const doorMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x991B1B, roughness: 0.55 });
       templeDoorLeft = new THREE.Mesh(new THREE.BoxGeometry(0.44, 1.52, 0.05), doorMat);
-      templeDoorLeft.position.set(-0.22, 0.98, frontWallZ + 0.19);
+      templeDoorLeft.position.set(-0.22, 0.98, frontWallZ + 0.24);
       templeModel.add(templeDoorLeft);
 
       templeDoorRight = new THREE.Mesh(new THREE.BoxGeometry(0.44, 1.52, 0.05), doorMat);
-      templeDoorRight.position.set(0.22, 0.98, frontWallZ + 0.19);
+      templeDoorRight.position.set(0.22, 0.98, frontWallZ + 0.24);
       templeModel.add(templeDoorRight);
 
       // 縮小神廟並往左後方微移，讓出右側空地給遮陰大樹
