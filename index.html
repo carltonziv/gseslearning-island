@@ -6945,28 +6945,129 @@ function createCivicsLandmark() {
         return new THREE.CanvasTexture(cvs);
       }
 
-      // 輔助函式：繪製炫光復古 CRT 螢幕貼圖
+      // 輔助函式：繪製經典「小精靈」遊戲畫面貼圖
       function createScreenTex() {
         const cvs = document.createElement('canvas');
-        cvs.width = 256; cvs.height = 192;
+        cvs.width = 256;
+        cvs.height = 192;
         const ctx = cvs.getContext('2d');
-        const bg = ctx.createRadialGradient(110, 86, 15, 128, 96, 145);
-        bg.addColorStop(0.0, '#FFFFFF');
-        bg.addColorStop(0.28, '#38BDF8');
-        bg.addColorStop(0.62, '#6D28D9');
-        bg.addColorStop(1.0, '#1E1B4B');
-        ctx.fillStyle = bg;
+
+        // 1. 經典純黑背景
+        ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, 256, 192);
 
-        // 彩色霓虹波紋線條
-        const arcs = ['#FDE047', '#EC4899', '#38BDF8', '#F97316'];
-        arcs.forEach((c, idx) => {
-          ctx.strokeStyle = c;
-          ctx.lineWidth = 6 - idx;
+        // 2. 頂部 HIGH SCORE 分數文字
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('HIGH SCORE', 128, 13);
+        ctx.fillText('2610', 48, 25);
+        ctx.fillText('2610', 128, 25);
+
+        // 3. 藍色雙線迷宮外框與內部牆體
+        ctx.strokeStyle = '#1D4ED8';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(8, 32, 240, 138);
+
+        ctx.strokeStyle = '#2563EB';
+        ctx.lineWidth = 2.5;
+        const walls = [
+          [26, 48, 34, 16], [76, 48, 38, 16], [142, 48, 38, 16], [196, 48, 34, 16],
+          [26, 78, 34, 10], [76, 78, 14, 38], [166, 78, 14, 38], [196, 78, 34, 10],
+          [104, 88, 48, 28], // 中央幽靈屋
+          [26, 128, 34, 10], [76, 128, 38, 10], [142, 128, 38, 10], [196, 128, 34, 10],
+          [106, 148, 44, 10]
+        ];
+        walls.forEach(([x, y, w, h]) => {
           ctx.beginPath();
-          ctx.arc(128 + Math.sin(idx) * 35, 96 + Math.cos(idx) * 20, 42 + idx * 18, 0.3, Math.PI * 1.4);
+          ctx.roundRect(x, y, w, h, 4);
           ctx.stroke();
         });
+
+        // 幽靈屋粉色門
+        ctx.strokeStyle = '#FBCFE8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(118, 88);
+        ctx.lineTo(138, 88);
+        ctx.stroke();
+
+        // 4. 沿走道排列的小豆子與四角大力丸
+        ctx.fillStyle = '#FDE68A';
+        const dotsX = [17, 68, 128, 188, 239];
+        for (let y = 40; y <= 162; y += 12) {
+          dotsX.forEach(x => {
+            if (x === 128 && y >= 76 && y <= 122) return;
+            ctx.beginPath();
+            ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+        // 大力丸
+        [[17, 56], [239, 56], [17, 144], [239, 144]].forEach(([px, py]) => {
+          ctx.fillStyle = '#FECACA';
+          ctx.beginPath();
+          ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 5. 小精靈本體（黃色張嘴）
+        function drawPacMan(x, y, r, angleOffset) {
+          ctx.fillStyle = '#FACC15';
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.arc(x, y, r, angleOffset + 0.45, angleOffset + Math.PI * 2 - 0.45);
+          ctx.closePath();
+          ctx.fill();
+        }
+        drawPacMan(148, 56, 7.5, -Math.PI / 2);
+
+        // 6. 三隻彩色小幽靈（紅、粉、橘）
+        function drawGhost(x, y, color) {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x, y, 6.5, Math.PI, 0, false);
+          ctx.lineTo(x + 6.5, y + 6.5);
+          ctx.lineTo(x + 3.2, y + 4);
+          ctx.lineTo(x, y + 6.5);
+          ctx.lineTo(x - 3.2, y + 4);
+          ctx.lineTo(x - 6.5, y + 6.5);
+          ctx.closePath();
+          ctx.fill();
+
+          // 白色眼眶與藍色眼珠
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(x - 2.3, y - 1, 2, 0, Math.PI * 2);
+          ctx.arc(x + 2.3, y - 1, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#1D4ED8';
+          ctx.beginPath();
+          ctx.arc(x - 1.7, y - 1, 1, 0, Math.PI * 2);
+          ctx.arc(x + 2.9, y - 1, 1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        drawGhost(88, 68, '#EF4444');  // 紅色幽靈
+        drawGhost(128, 68, '#F9A8D4'); // 粉色幽靈
+        drawGhost(96, 98, '#FB923C');  // 橘色幽靈
+
+        // 7. 底部剩餘生命小精靈與櫻桃
+        drawPacMan(24, 181, 5.5, 0);
+        drawPacMan(40, 181, 5.5, 0);
+
+        ctx.fillStyle = '#DC2626';
+        ctx.beginPath();
+        ctx.arc(224, 183, 3.8, 0, Math.PI * 2);
+        ctx.arc(233, 184, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#92400E';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(224, 180);
+        ctx.lineTo(232, 174);
+        ctx.lineTo(233, 180);
+        ctx.stroke();
+
         return new THREE.CanvasTexture(cvs);
       }
 
