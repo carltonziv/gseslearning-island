@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>小遊戲島</title>
+  <title>龜山 301 學習島 — 小遊戲島</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
@@ -64,152 +64,137 @@
 
     .app-shell {
       position: relative; z-index: 1; max-width: 1280px; margin: 0 auto;
-      padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 14px; min-height: 100vh;
+      padding: 12px 16px 18px; display: flex; flex-direction: column; gap: 12px; min-height: 100vh;
     }
 
     /* 頂部木質銅金資訊列 */
     .topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 16px;
       background: linear-gradient(135deg, #213a33, #172a25);
       border: 2px solid var(--accent-amber);
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-      border-radius: 16px;
+      border-radius: 14px;
     }
 
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-badge {
-      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
       background: linear-gradient(135deg, var(--accent-copper), var(--accent-amber));
-      color: #1c160b; font-size: 23px; font-weight: 900;
+      color: #1c160b; font-size: 22px; font-weight: 900;
     }
-    .brand-title { font-size: 1.15rem; font-weight: 900; color: var(--accent-amber); line-height: 1.25; }
-    .brand-sub { font-family: var(--pixel-font); font-size: 0.56rem; color: var(--accent-mint); letter-spacing: 0.08em; margin-top: 3px; }
+    .brand-title { font-size: 1.1rem; font-weight: 900; color: var(--accent-amber); line-height: 1.25; }
+    .brand-sub { font-family: var(--pixel-font); font-size: 0.54rem; color: var(--accent-mint); letter-spacing: 0.08em; margin-top: 2px; }
 
-    .hud-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .hud-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .player-pill, .coin-pill {
-      display: flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px;
-      background: rgba(12, 24, 21, 0.85); border: 1.5px solid var(--accent-mint); font-size: 0.9rem; font-weight: 700;
+      display: flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(12, 24, 21, 0.85); border: 1.5px solid var(--accent-mint); font-size: 0.88rem; font-weight: 700;
     }
-    .player-avatar { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.12); display: grid; place-items: center; font-size: 15px; overflow: hidden; }
+    .player-avatar { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.12); display: grid; place-items: center; font-size: 14px; overflow: hidden; }
     .player-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .coin-pill { border-color: var(--accent-amber); color: var(--accent-amber); }
-    .coin-value { font-family: var(--pixel-font); font-size: 0.8rem; }
+    .coin-value { font-family: var(--pixel-font); font-size: 0.78rem; }
     .sound-btn {
       background: #142622; color: var(--accent-mint); border: 1.5px solid var(--accent-mint);
-      border-radius: 10px; padding: 7px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      border-radius: 10px; padding: 6px 11px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
     }
 
     /* 大廳：左立繪 + 右 4x2 遊戲廳 */
-    .lobby-layout { display: grid; grid-template-columns: 320px 1fr; gap: 18px; align-items: stretch; flex: 1; }
+    .lobby-layout { display: grid; grid-template-columns: 310px 1fr; gap: 16px; align-items: stretch; flex: 1; }
     .host-panel {
       position: relative; display: flex; flex-direction: column; justify-content: flex-end;
       background:
         radial-gradient(circle at 50% 32%, rgba(245, 185, 66, 0.22), transparent 62%),
         linear-gradient(180deg, #213d35, #142621);
-      border: 2px solid var(--accent-copper); border-radius: 18px; padding: 16px 14px 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32); overflow: hidden; min-height: 520px;
+      border: 2px solid var(--accent-copper); border-radius: 18px; padding: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32); overflow: hidden; min-height: 490px;
     }
     .host-stage-tag {
       position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px;
       padding: 5px 12px; border-radius: 999px; background: rgba(20, 38, 33, 0.92); border: 1.5px solid var(--accent-amber);
       color: var(--accent-amber); font-size: 0.78rem; font-weight: 700; z-index: 3;
     }
-    .host-portrait-wrap { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: center; min-height: 320px; margin-top: 22px; margin-bottom: -10px; z-index: 1; }
+    .host-portrait-wrap { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: center; min-height: 300px; margin-top: 22px; margin-bottom: -10px; z-index: 1; }
     .host-pedestal {
       position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 82%; height: 24px; border-radius: 50%;
       background: radial-gradient(ellipse at center, rgba(245, 185, 66, 0.45) 0%, transparent 72%); z-index: 0;
     }
     .host-portrait-img {
-      position: relative; z-index: 1; max-width: 100%; max-height: 390px; object-fit: contain; object-position: bottom center;
+      position: relative; z-index: 1; max-width: 100%; max-height: 380px; object-fit: contain; object-position: bottom center;
       filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
       animation: hostFloat 3.6s ease-in-out infinite;
     }
     @keyframes hostFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-    .host-fallback { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 260px; color: var(--accent-amber); font-size: 4.5rem; }
+    .host-fallback { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 240px; color: var(--accent-amber); font-size: 4.5rem; }
     .host-fallback span { font-size: 0.78rem; color: var(--text-sub); background: rgba(0,0,0,0.4); padding: 4px 10px; border-radius: 6px; border: 1px dashed var(--accent-amber); }
 
     .host-dialogue {
       position: relative; z-index: 2; background: #f6f4ee; color: #1c2b26;
-      border: 3px solid var(--accent-amber); border-radius: 14px; padding: 12px 14px;
+      border: 3px solid var(--accent-amber); border-radius: 14px; padding: 11px 13px;
     }
-    .host-dialogue-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
-    .host-name { font-size: 0.95rem; font-weight: 900; color: #8c4a14; }
-    .host-fee-badge { font-size: 0.72rem; font-weight: 900; padding: 2px 8px; border-radius: 6px; background: #fce6b0; color: #6e3a0e; border: 1px solid #d98236; }
-    .host-text { margin: 0; font-size: 0.9rem; line-height: 1.55; font-weight: 700; }
+    .host-dialogue-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .host-name { font-size: 0.92rem; font-weight: 900; color: #8c4a14; }
+    .host-fee-badge { font-size: 0.7rem; font-weight: 900; padding: 2px 8px; border-radius: 6px; background: #fce6b0; color: #6e3a0e; border: 1px solid #d98236; }
+    .host-text { margin: 0; font-size: 0.88rem; line-height: 1.5; font-weight: 700; }
 
     .arcade-panel {
       background: var(--bg-panel); border: 2px solid var(--accent-mint); border-radius: 18px;
-      padding: 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.28);
     }
-    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1.5px solid rgba(82, 209, 160, 0.3); padding-bottom: 10px; }
-    .section-title { font-size: 1.05rem; font-weight: 900; color: var(--accent-amber); }
-    .section-hint { font-size: 0.8rem; color: var(--text-sub); }
+    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1.5px solid rgba(82, 209, 160, 0.3); padding-bottom: 8px; }
+    .section-title { font-size: 1.02rem; font-weight: 900; color: var(--accent-amber); }
+    .section-hint { font-size: 0.78rem; color: var(--text-sub); }
 
-    .game-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; flex: 1; }
+    .game-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; flex: 1; }
     .game-card {
-      display: flex; flex-direction: column; justify-content: space-between; padding: 13px 11px; border-radius: 15px;
-      background: var(--bg-card); border: 2px solid rgba(180, 199, 191, 0.25); min-height: 222px; transition: transform 0.15s, border-color 0.15s;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 12px 10px; border-radius: 14px;
+      background: var(--bg-card); border: 2px solid rgba(180, 199, 191, 0.25); min-height: 210px; transition: transform 0.15s, border-color 0.15s;
     }
     .game-card.playable { border-color: var(--accent-mint); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); cursor: pointer; }
     .game-card.playable:hover { transform: translateY(-3px); border-color: var(--accent-amber); }
     .game-card.locked { opacity: 0.72; background: var(--bg-card-locked); border-style: dashed; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .cabinet-no { font-family: var(--pixel-font); font-size: 0.58rem; color: var(--text-sub); }
-    .status-badge { font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+    .cabinet-no { font-family: var(--pixel-font); font-size: 0.56rem; color: var(--text-sub); }
+    .status-badge { font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
     .status-open { background: rgba(82, 209, 160, 0.18); color: var(--accent-mint); border: 1px solid var(--accent-mint); }
     .status-soon { background: rgba(180, 199, 191, 0.12); color: var(--text-sub); border: 1px solid rgba(180, 199, 191, 0.3); }
-    .card-icon { font-size: 2.35rem; text-align: center; margin: 10px 0 6px; }
+    .card-icon { font-size: 2.2rem; text-align: center; margin: 8px 0 5px; }
     .game-card.locked .card-icon { filter: grayscale(0.75); opacity: 0.55; }
-    .card-title { font-size: 0.96rem; font-weight: 900; text-align: center; margin-bottom: 4px; color: var(--text-main); }
-    .card-desc { font-size: 0.74rem; color: var(--text-sub); text-align: center; line-height: 1.4; margin-bottom: 6px; min-height: 32px; }
+    .card-title { font-size: 0.94rem; font-weight: 900; text-align: center; margin-bottom: 3px; color: var(--text-main); }
+    .card-desc { font-size: 0.72rem; color: var(--text-sub); text-align: center; line-height: 1.35; margin-bottom: 6px; min-height: 30px; }
     .card-record {
-      font-size: 0.7rem; font-weight: 700; text-align: center; color: var(--accent-amber);
-      background: rgba(12, 24, 21, 0.65); border-radius: 8px; padding: 4px 6px; margin-bottom: 8px;
+      font-size: 0.68rem; font-weight: 700; text-align: center; color: var(--accent-amber);
+      background: rgba(12, 24, 21, 0.65); border-radius: 8px; padding: 3px 5px; margin-bottom: 7px;
       border: 1px solid rgba(245, 185, 66, 0.35);
     }
-    .play-btn { width: 100%; padding: 8px 10px; border: none; border-radius: 10px; font-family: var(--sans-font); font-size: 0.82rem; font-weight: 900; cursor: pointer; }
+    .play-btn { width: 100%; padding: 7px 8px; border: none; border-radius: 9px; font-family: var(--sans-font); font-size: 0.8rem; font-weight: 900; cursor: pointer; }
     .game-card.playable .play-btn { background: linear-gradient(90deg, var(--accent-amber), var(--accent-copper)); color: #1b1307; }
     .game-card.locked .play-btn { background: rgba(255, 255, 255, 0.06); color: var(--text-sub); cursor: not-allowed; }
 
-    /* 遊戲執行視圖 */
-    .game-view { display: none; flex-direction: column; align-items: center; gap: 12px; background: var(--bg-panel); border: 2px solid var(--accent-amber); border-radius: 18px; padding: 14px; }
+    /* 遊戲執行視圖（針對 iPad 9 iframe 高度優化） */
+    .game-view { display: none; flex-direction: column; align-items: center; gap: 10px; background: var(--bg-panel); border: 2px solid var(--accent-amber); border-radius: 16px; padding: 10px 12px; }
     .game-view.active { display: flex; }
-    .game-header { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .game-current-title { font-size: 0.98rem; font-weight: 900; color: var(--accent-amber); }
-    .back-btn { background: rgba(239, 111, 108, 0.18); color: #ffd4d2; border: 1.5px solid var(--accent-coral); border-radius: 10px; padding: 7px 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-    .game-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-family: var(--pixel-font); font-size: 0.7rem; }
+    .game-header { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .game-current-title { font-size: 0.96rem; font-weight: 900; color: var(--accent-amber); }
+    .back-btn { background: rgba(239, 111, 108, 0.18); color: #ffd4d2; border: 1.5px solid var(--accent-coral); border-radius: 9px; padding: 6px 12px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .game-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: var(--pixel-font); font-size: 0.68rem; }
     .stat-score { color: var(--accent-amber); } .stat-high { color: var(--accent-sky); } .stat-wave { color: var(--accent-mint); } .stat-lives { color: var(--accent-coral); }
 
     .canvas-wrap {
-  position: relative;
-  height: min(62vh, 520px);
-  width: auto;
-  max-width: 100%;
-  aspect-ratio: 3 / 4;
-  background: #0d1916;
-  border: 3px solid var(--accent-copper);
-  border-radius: 14px;
-  overflow: hidden;
-}
+      position: relative;
+      height: min(62vh, 520px);
+      width: auto;
+      max-width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #0d1916;
+      border: 3px solid var(--accent-copper);
+      border-radius: 14px;
+      overflow: hidden;
+    }
     #gameCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
 
-    .game-overlay { position: absolute; inset: 0; background: rgba(12, 22, 19, 0.9); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; gap: 12px; z-index: 12; }
-    .game-overlay.active { display: flex; }
-    .overlay-title { font-family: var(--pixel-font); font-size: 1.25rem; color: var(--accent-coral); }
-    .overlay-score { font-size: 1.05rem; font-weight: 700; color: var(--accent-amber); }
-    .overlay-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
-    .cta-btn { padding: 10px 18px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 900; cursor: pointer; transition: opacity 0.15s; }
-    .cta-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .cta-primary { background: linear-gradient(90deg, var(--accent-amber), var(--accent-copper)); color: #1b1307; }
-    .cta-secondary { background: rgba(255, 255, 255, 0.14); color: var(--text-main); border: 1.5px solid rgba(255, 255, 255, 0.35); }
-
-    .touch-controls { width: 100%; max-width: 520px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .touch-dir { display: flex; gap: 8px; }
-    .touch-btn { width: 62px; height: 50px; border-radius: 12px; background: rgba(82, 209, 160, 0.16); border: 2px solid var(--accent-mint); color: var(--accent-mint); font-size: 1.2rem; font-weight: 900; display: grid; place-items: center; touch-action: none; }
-    .touch-btn.fire { width: 116px; background: rgba(239, 111, 108, 0.22); border-color: var(--accent-coral); color: #ffd4d2; font-size: 0.9rem; }
-
-    /* 輕便車節奏衝刺：3 首曲目選擇面板 */
+    /* 輕便車節奏衝刺：3 首曲目選擇面板（緊湊不換行） */
     .rhythm-song-select {
       position: absolute;
       inset: 0;
@@ -222,10 +207,7 @@
       gap: 10px;
       z-index: 10;
     }
-
-    .rhythm-song-select.active {
-      display: flex;
-    }
+    .rhythm-song-select.active { display: flex; }
 
     .song-select-title {
       font-size: 1.28rem;
@@ -253,54 +235,45 @@
       text-align: left;
       transition: transform 0.12s, border-color 0.12s;
     }
-
-    .song-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent-amber);
-    }
-
-    .song-card-name {
-      font-size: 1.05rem;
-      font-weight: 900;
-      color: var(--accent-amber);
-      line-height: 1.2;
-      white-space: nowrap;
-    }
-
-    .song-card-meta {
-      font-size: 0.78rem;
-      color: var(--text-sub);
-      margin-top: 3px;
-      white-space: nowrap;
-    }
-
+    .song-card:hover { transform: translateY(-2px); border-color: var(--accent-amber); }
+    .song-card-name { font-size: 1.04rem; font-weight: 900; color: var(--accent-amber); line-height: 1.2; white-space: nowrap; }
+    .song-card-meta { font-size: 0.76rem; color: var(--text-sub); margin-top: 3px; white-space: nowrap; }
     .song-card-badge {
-      font-size: 0.7rem;
-      font-weight: 900;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(245, 185, 66, 0.18);
-      color: var(--accent-amber);
-      border: 1px solid var(--accent-amber);
-      white-space: nowrap;
-      flex-shrink: 0;
+      font-size: 0.74rem; font-weight: 900; padding: 4px 10px; border-radius: 999px;
+      background: rgba(245, 185, 66, 0.18); color: var(--accent-amber); border: 1px solid var(--accent-amber);
+      white-space: nowrap; flex-shrink: 0;
     }
 
-    /* 輕便車節奏衝刺：4 軌大尺寸觸控按鍵（iPad 9 優化） */
-    .rhythm-controls {
+    .game-overlay { position: absolute; inset: 0; background: rgba(12, 22, 19, 0.9); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; gap: 12px; z-index: 12; }
+    .game-overlay.active { display: flex; }
+    .overlay-title { font-family: var(--pixel-font); font-size: 1.25rem; color: var(--accent-coral); }
+    .overlay-score { font-size: 1.05rem; font-weight: 700; color: var(--accent-amber); }
+    .overlay-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+    .cta-btn { padding: 10px 18px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 900; cursor: pointer; transition: opacity 0.15s; }
+    .cta-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .cta-primary { background: linear-gradient(90deg, var(--accent-amber), var(--accent-copper)); color: #1b1307; }
+    .cta-secondary { background: rgba(255, 255, 255, 0.14); color: var(--text-main); border: 1.5px solid rgba(255, 255, 255, 0.35); }
+
+    .touch-controls { width: 100%; max-width: 520px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .touch-dir { display: flex; gap: 8px; }
+    .touch-btn { width: 62px; height: 50px; border-radius: 12px; background: rgba(82, 209, 160, 0.16); border: 2px solid var(--accent-mint); color: var(--accent-mint); font-size: 1.2rem; font-weight: 900; display: grid; place-items: center; touch-action: none; }
+    .touch-btn.fire { width: 116px; background: rgba(239, 111, 108, 0.22); border-color: var(--accent-coral); color: #ffd4d2; font-size: 0.9rem; }
+
+    /* 4 顆大尺寸方向鍵（節奏衝刺 & 小精靈共用排版結構） */
+    .four-dir-controls {
       width: 100%;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
     }
 
-    .rhythm-btn {
-      height: 74px;
+    .rhythm-btn, .pac-dir-btn {
+      height: 68px;
       border-radius: 14px;
       background: rgba(12, 20, 44, 0.92);
       border: 3px solid #ffffff;
       color: #ffffff;
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 900;
       display: flex;
       flex-direction: column;
@@ -312,21 +285,18 @@
       transition: transform 0.06s ease, filter 0.06s ease;
     }
 
-    .rhythm-btn span {
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-    }
+    .rhythm-btn span { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em; }
+    .rhythm-btn.lane-0 { border-color: #00f0ff; color: #00f0ff; }
+    .rhythm-btn.lane-1 { border-color: #ff2e93; color: #ff2e93; }
+    .rhythm-btn.lane-2 { border-color: #ffe600; color: #ffe600; }
+    .rhythm-btn.lane-3 { border-color: #00ff9c; color: #00ff9c; }
+    .rhythm-btn.pressed, .pac-dir-btn:active { transform: scale(0.93); filter: brightness(1.4); background: rgba(255, 255, 255, 0.16); }
 
-    .rhythm-btn.lane-0 { border-color: #00f0ff; color: #00f0ff; box-shadow: inset 0 0 12px rgba(0, 240, 255, 0.25); }
-    .rhythm-btn.lane-1 { border-color: #ff2e93; color: #ff2e93; box-shadow: inset 0 0 12px rgba(255, 46, 147, 0.25); }
-    .rhythm-btn.lane-2 { border-color: #ffe600; color: #ffe600; box-shadow: inset 0 0 12px rgba(255, 230, 0, 0.25); }
-    .rhythm-btn.lane-3 { border-color: #00ff9c; color: #00ff9c; box-shadow: inset 0 0 12px rgba(0, 255, 156, 0.25); }
-
-    .rhythm-btn.pressed {
-      transform: scale(0.93);
-      filter: brightness(1.45);
-      background: rgba(255, 255, 255, 0.16);
+    .pac-dir-btn {
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+      background: rgba(245, 185, 66, 0.14);
+      font-size: 1.7rem;
     }
 
     .touch-hint { font-size: 0.78rem; color: var(--text-sub); }
@@ -353,14 +323,14 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .hidden { display: none !important; }
 
-   @media (max-width: 960px) { .lobby-layout { grid-template-columns: 270px 1fr; } .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 760px) {
+    @media (max-width: 960px) { .lobby-layout { grid-template-columns: 270px 1fr; } .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 720px) {
       .lobby-layout { grid-template-columns: 1fr; }
       .host-panel { min-height: auto; padding: 14px; }
-      .host-portrait-wrap { min-height: 220px; margin-top: 26px; margin-bottom: -6px; }
-      .host-portrait-img { max-height: 250px; }
-      .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .game-card { min-height: 200px; padding: 12px 10px; }
+      .host-portrait-wrap { min-height: 210px; margin-top: 24px; margin-bottom: -6px; }
+      .host-portrait-img { max-height: 240px; }
+      .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .game-card { min-height: 195px; padding: 10px 8px; }
     }
   </style>
 </head>
@@ -394,13 +364,13 @@
             <span class="host-name">【芝芝】</span>
             <span class="host-fee-badge">🪙 5 枚 / 次</span>
           </div>
-          <p class="host-text" id="hostSpeechText">嗨！歡迎來到龜山 301 復古電玩廳！玩一次只要 5 枚金幣，挑戰成功就把 5 枚金幣退給你喔！</p>
+          <p class="host-text" id="hostSpeechText">嗨！歡迎來到龜山 301 復古電玩廳！玩一次只要 5 枚金幣，通過 3 關就把 5 枚金幣退給你喔！</p>
         </div>
       </aside>
 
       <section class="arcade-panel">
         <div class="section-head">
-          <div class="section-title">🎮 街機大廳</div>
+          <div class="section-title">🎮 街機大廳（4 × 2 機台）</div>
           <div class="section-hint">選擇機台投幣 5 枚，挑戰刷新全班最高分！</div>
         </div>
         <div class="game-grid" id="gameGrid"></div>
@@ -414,18 +384,20 @@
         <div class="game-stats">
           <span class="stat-score">SCORE <span id="scoreVal">0</span></span>
           <span class="stat-high">BEST <span id="highScoreVal">0</span></span>
-          <span class="stat-wave"><span id="waveLabel">WAVE</span> <span id="waveVal">1</span></span>
+          <span class="stat-wave">WAVE <span id="waveVal">1</span></span>
           <span class="stat-lives">LIVES <span id="livesVal">3</span></span>
         </div>
       </div>
 
       <div class="canvas-wrap">
         <canvas id="gameCanvas" width="480" height="640"></canvas>
+
         <!-- 輕便車節奏衝刺：曲目選擇介面 -->
         <div class="rhythm-song-select" id="rhythmSongSelect">
           <div class="song-select-title">🎵 選擇曲目</div>
           <div id="rhythmSongList" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:8px;"></div>
         </div>
+
         <div class="game-overlay" id="gameOverOverlay">
           <div class="overlay-title">GAME OVER</div>
           <div class="overlay-score" id="finalScoreText">本次得分：0</div>
@@ -441,12 +413,23 @@
           <button class="touch-btn" id="btnLeft" type="button" aria-label="向左移動">◀</button>
           <button class="touch-btn" id="btnRight" type="button" aria-label="向右移動">▶</button>
         </div>
-        <div class="rhythm-controls hidden" id="rhythmBtnGroup">
+
+        <!-- NO.03 輕便車節奏衝刺 4 軌觸控 -->
+        <div class="four-dir-controls hidden" id="rhythmBtnGroup">
           <button class="rhythm-btn lane-0" id="btnRhythm0" type="button" aria-label="茶葉軌">←<span>茶葉</span></button>
           <button class="rhythm-btn lane-1" id="btnRhythm1" type="button" aria-label="木材軌">↓<span>木材</span></button>
           <button class="rhythm-btn lane-2" id="btnRhythm2" type="button" aria-label="水力齒輪軌">↑<span>齒輪</span></button>
           <button class="rhythm-btn lane-3" id="btnRhythm3" type="button" aria-label="礦石軌">→<span>礦石</span></button>
         </div>
+
+        <!-- NO.04 經典小精靈 4 方向鍵（← ↓ ↑ →） -->
+        <div class="four-dir-controls hidden" id="pacmanBtnGroup">
+          <button class="pac-dir-btn" id="btnPacLeft" type="button" aria-label="向左">←</button>
+          <button class="pac-dir-btn" id="btnPacDown" type="button" aria-label="向下">↓</button>
+          <button class="pac-dir-btn" id="btnPacUp" type="button" aria-label="向上">↑</button>
+          <button class="pac-dir-btn" id="btnPacRight" type="button" aria-label="向右">→</button>
+        </div>
+
         <button class="touch-btn fire" id="btnFire" type="button" aria-label="發射子彈">🔥 射擊</button>
         <div class="touch-hint hidden" id="breakoutHint">也可在畫面上滑動拖曳擋板</div>
       </div>
@@ -469,17 +452,17 @@
 
   <script>
     /* =====================================================================
-       1. 模組化 8 格遊戲目錄（融合龜山 301 在地與學科特色）
+       1. 模組化 8 格遊戲目錄
        ===================================================================== */
     const PLAY_FEE = 5;
 
     const GAME_CATALOG = [
       { id: 'galaxian', cabinetNo: '01', title: '經典小蜜蜂', icon: '🐝', desc: '閃避俯衝敵機、3關速度遞增！', status: 'open' },
       { id: 'breakout', cabinetNo: '02', title: '打磚塊', icon: '🧱', desc: '控球反彈擊碎所有方塊！', status: 'open' },
-      { id: 'rhythm_cart', cabinetNo: '03', title: '輕便車節奏衝刺', icon: '🚂', desc: '4軌直落式復古電音節奏！3關挑戰', status: 'open' },
-      { id: 'slot_04', cabinetNo: '04', title: '成語快手消', icon: '📜', desc: '學科極短局建置中，敬請期待。', status: 'locked' },
+      { id: 'rhythm_cart', cabinetNo: '03', title: '輕便車節奏衝刺', icon: '🚂', desc: '3首電音曲目・4軌節奏挑戰', status: 'open' },
+      { id: 'pacman', cabinetNo: '04', title: '經典小精靈', icon: '🟡', desc: '吃豆閃幽靈！吃橘子🍊反擊', status: 'open' },
       { id: 'slot_05', cabinetNo: '05', title: '九九乘法衝刺', icon: '✖️', desc: '數學極短局建置中，敬請期待。', status: 'locked' },
-      { id: 'slot_06', cabinetNo: '06', title: '南勢溪生態守衛', icon: '🐟', desc: '自然極短局建置中，敬請期待。', status: 'locked' },
+      { id: 'slot_06', cabinetNo: '06', title: '南崁溪生態守衛', icon: '🐟', desc: '自然極短局建置中，敬請期待。', status: 'locked' },
       { id: 'slot_07', cabinetNo: '07', title: '龜山茶葉焙香', icon: '🍵', desc: '在地文史建置中，敬請期待。', status: 'locked' },
       { id: 'slot_08', cabinetNo: '08', title: '英文單字快閃', icon: '🔤', desc: '英語極短局建置中，敬請期待。', status: 'locked' },
     ];
@@ -504,7 +487,6 @@
     let stageRewardClaimed = false;
     let retryUnlockTimer = null;
 
-    // 班級最高分紀錄快取（同步 localStorage 與主網頁 Firebase minigame_records/${gameId}）
     const classRecords = {};
 
     function getBestKey(gameId) {
@@ -523,26 +505,14 @@
 
     function saveBestScore(gameId, newScore) {
       const prevPersonal = Number(localStorage.getItem(getBestKey(gameId)) || 0);
-      if (newScore > prevPersonal) {
-        localStorage.setItem(getBestKey(gameId), String(newScore));
-      }
+      if (newScore > prevPersonal) localStorage.setItem(getBestKey(gameId), String(newScore));
       const currentClassBest = classRecords[gameId] || getLocalRecord(gameId);
       if (!currentClassBest || newScore > Number(currentClassBest.score || 0)) {
-        const rec = {
-          seat: playerState.seat || '—',
-          name: playerState.name || '訪客',
-          score: newScore,
-          updatedAt: Date.now(),
-        };
+        const rec = { seat: playerState.seat || '—', name: playerState.name || '訪客', score: newScore, updatedAt: Date.now() };
         classRecords[gameId] = rec;
         localStorage.setItem(`gs301_class_rec_${gameId}`, JSON.stringify(rec));
         if (isInIframe) {
-          window.parent.postMessage({
-            type: 'MINIGAME_NEW_RECORD',
-            gameId,
-            path: `minigame_records/${gameId}`,
-            ...rec,
-          }, '*');
+          window.parent.postMessage({ type: 'MINIGAME_NEW_RECORD', gameId, path: `minigame_records/${gameId}`, ...rec }, '*');
         }
         renderGameGrid();
       }
@@ -554,22 +524,15 @@
       const avatarEl = document.getElementById('playerAvatar');
       if (/^https?:\/\/|^\.\/|^\//i.test(playerState.avatar) || /\.(png|jpg)$/i.test(playerState.avatar)) {
         avatarEl.innerHTML = `<img src="${playerState.avatar}" alt="頭像" onerror="this.parentElement.textContent='🧑‍🚀'" />`;
-      } else {
-        avatarEl.textContent = playerState.avatar || '🧑‍🚀';
-      }
+      } else avatarEl.textContent = playerState.avatar || '🧑‍🚀';
     }
 
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(t._t);
-      t._t = setTimeout(() => t.classList.remove('show'), 2600);
+      const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+      clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2600);
     }
 
-    function setHostSpeech(text) {
-      document.getElementById('hostSpeechText').textContent = text;
-    }
+    function setHostSpeech(text) { document.getElementById('hostSpeechText').textContent = text; }
 
     function requestPlayGame(gameTitle, startCallback) {
       pendingStartCallback = startCallback;
@@ -578,23 +541,17 @@
         showToast('正在向主系統確認扣幣...');
         clearTimeout(feeRequestTimer);
         feeRequestTimer = setTimeout(() => {
-          if (pendingStartCallback) {
-            showToast('等待主系統回應逾時，請稍後再試。');
-            pendingStartCallback = null;
-          }
+          if (pendingStartCallback) { showToast('等待主系統回應逾時，請稍後再試。'); pendingStartCallback = null; }
         }, 5000);
       } else {
         if (playerState.coins < PLAY_FEE) {
           showToast('金幣不足喔！至少需要 5 枚金幣。');
           setHostSpeech('哎呀～你的金幣不夠 5 枚囉，快去完成學習任務賺金幣吧！');
-          pendingStartCallback = null;
-          return;
+          pendingStartCallback = null; return;
         }
-        playerState.coins -= PLAY_FEE;
-        updatePlayerHUD();
+        playerState.coins -= PLAY_FEE; updatePlayerHUD();
         showToast(`（預覽模式）已扣除 ${PLAY_FEE} 枚金幣，祝你玩得開心！`);
-        const cb = pendingStartCallback;
-        pendingStartCallback = null;
+        const cb = pendingStartCallback; pendingStartCallback = null;
         if (typeof cb === 'function') cb();
       }
     }
@@ -607,23 +564,14 @@
         saveBestScore(currentGameId, score);
 
         if (isInIframe) {
-          window.parent.postMessage({
-            type: 'MINIGAME_REWARD_COINS',
-            gameTitle,
-            amount: PLAY_FEE,
-            reason: `完成【${gameTitle}】退回投幣`,
-          }, '*');
-        } else {
-          playerState.coins += PLAY_FEE;
-          updatePlayerHUD();
-        }
+          window.parent.postMessage({ type: 'MINIGAME_REWARD_COINS', gameTitle, amount: PLAY_FEE, reason: `完成【${gameTitle}】退回投幣` }, '*');
+        } else { playerState.coins += PLAY_FEE; updatePlayerHUD(); }
 
         stopActiveGame();
         playTone(660, 0.12, 'triangle', 990);
 
         document.getElementById('clearTitle').textContent = `🎉 恭喜通關【${gameTitle}】！`;
-        document.getElementById('clearMsg').textContent = customMsg ||
-          `哇～太厲害了！你居然一口氣通過【${gameTitle}】全部 3 關，芝芝把 ${PLAY_FEE} 枚金幣退給你喔！`;
+        document.getElementById('clearMsg').textContent = customMsg || `哇～太厲害了！你居然一口氣通過【${gameTitle}】全部 3 關，芝芝把 ${PLAY_FEE} 枚金幣退給你喔！`;
         document.getElementById('clearReward').textContent = `🪙 已退回 ${PLAY_FEE} 枚金幣`;
         document.getElementById('clearModal').classList.add('active');
         return true;
@@ -634,10 +582,7 @@
     window.addEventListener('message', (event) => {
       const data = event.data;
       if (!data || typeof data !== 'object') return;
-      if (typeof data.coins === 'number') {
-        playerState.coins = data.coins;
-        updatePlayerHUD();
-      }
+      if (typeof data.coins === 'number') { playerState.coins = data.coins; updatePlayerHUD(); }
       if (data.type === 'MINIGAME_RECORDS_DATA' && data.records && typeof data.records === 'object') {
         Object.keys(data.records).forEach((gid) => {
           classRecords[gid] = data.records[gid];
@@ -648,13 +593,11 @@
       if (['MINIGAME_PLAY_FEE_RESULT', 'MINIGAME_FEE_RESULT', 'MINIGAME_START_OK'].includes(data.type)) {
         clearTimeout(feeRequestTimer);
         if (data.ok !== false && data.allowed !== false && data.success !== false) {
-          const cb = pendingStartCallback;
-          pendingStartCallback = null;
+          const cb = pendingStartCallback; pendingStartCallback = null;
           if (typeof cb === 'function') cb();
         } else {
           pendingStartCallback = null;
           showToast(data.message || '金幣不足，無法開始遊戲！');
-          setHostSpeech('哎呀～金幣不夠 5 枚囉，去學習島賺點金幣再來找芝芝玩吧！');
         }
       }
     });
@@ -673,10 +616,7 @@
       GAME_CATALOG.forEach((game) => {
         const isOpen = game.status === 'open';
         const rec = classRecords[game.id] || getLocalRecord(game.id);
-        const recText = rec && rec.score > 0
-          ? `🏆 班級紀錄：${rec.seat} 號 / ${rec.score} 分`
-          : '🏆 班級紀錄：等待第一位挑戰者';
-
+        const recText = rec && rec.score > 0 ? `🏆 班級紀錄：${rec.seat} 號 / ${rec.score} 分` : '🏆 班級紀錄：等待第一位挑戰者';
         const card = document.createElement('div');
         card.className = `game-card ${isOpen ? 'playable' : 'locked'}`;
         card.innerHTML = `
@@ -692,9 +632,7 @@
           </div>
           <button class="play-btn" type="button" ${isOpen ? '' : 'disabled'}>${isOpen ? '🪙 投幣遊玩 (5)' : '🔒 建置中'}</button>
         `;
-        if (isOpen) {
-          card.addEventListener('click', () => requestPlayGame(game.title, () => launchGameById(game.id)));
-        }
+        if (isOpen) card.addEventListener('click', () => requestPlayGame(game.title, () => launchGameById(game.id)));
         grid.appendChild(card);
       });
     }
@@ -703,11 +641,10 @@
       currentGameId = id;
       const meta = GAME_CATALOG.find((g) => g.id === id);
       document.getElementById('currentGameTitle').textContent = meta ? meta.title : '';
-      document.getElementById('btnFire').classList.add('hidden');
-      document.getElementById('breakoutHint').classList.add('hidden');
+
+      ['btnFire', 'breakoutHint', 'rhythmBtnGroup', 'pacmanBtnGroup'].forEach((k) => document.getElementById(k).classList.add('hidden'));
       document.getElementById('dirBtnGroup').classList.remove('hidden');
-      document.getElementById('rhythmBtnGroup').classList.add('hidden');
-      document.getElementById('waveLabel').textContent = 'WAVE';
+      document.getElementById('rhythmSongSelect').classList.remove('active');
       document.getElementById('gameOverOverlay').classList.remove('active');
 
       document.getElementById('lobbyView').classList.add('hidden');
@@ -727,21 +664,23 @@
           document.getElementById('rhythmBtnGroup').classList.remove('hidden');
           openRhythmSongSelect();
           break;
-        default:
-          showToast('此機台尚未開放，敬請期待！');
+        case 'pacman':
+          document.getElementById('dirBtnGroup').classList.add('hidden');
+          document.getElementById('pacmanBtnGroup').classList.remove('hidden');
+          startPacmanGame();
+          break;
       }
     }
 
     function backToLobby() {
       stopActiveGame();
       clearTimeout(retryUnlockTimer);
-      document.getElementById('rhythmBtnGroup').classList.add('hidden');
+      ['rhythmBtnGroup', 'pacmanBtnGroup'].forEach((k) => document.getElementById(k).classList.add('hidden'));
       document.getElementById('rhythmSongSelect').classList.remove('active');
       document.getElementById('gameOverOverlay').classList.remove('active');
       document.getElementById('gameView').classList.remove('active');
       document.getElementById('lobbyView').classList.remove('hidden');
       renderGameGrid();
-      setHostSpeech('玩得開心嗎？還想挑戰刷新班級紀錄，隨時都能再投 5 枚金幣喔！');
     }
 
     document.getElementById('backToLobbyBtn').addEventListener('click', backToLobby);
@@ -758,76 +697,48 @@
     /* =====================================================================
        4. 8-bit 音效合成器
        ===================================================================== */
-    let soundEnabled = true;
-    let audioCtx = null;
-
+    let soundEnabled = true, audioCtx = null;
     function ensureAudio() {
       if (!soundEnabled) return null;
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioCtx = new AC();
-      }
+      if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
     }
-
     function playTone(freq, duration = 0.08, type = 'square', endFreq = null) {
-      const c = ensureAudio();
-      if (!c) return;
-      const o = c.createOscillator();
-      const g = c.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(freq, c.currentTime);
+      const c = ensureAudio(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, c.currentTime);
       if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, c.currentTime + duration);
-      g.gain.setValueAtTime(0.055, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duration);
-      o.connect(g);
-      g.connect(c.destination);
-      o.start();
-      o.stop(c.currentTime + duration);
+      g.gain.setValueAtTime(0.055, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duration);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + duration);
     }
-
     document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
       soundEnabled = !soundEnabled;
       e.target.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
-      if (rhythmAudioEl) {
-        rhythmAudioEl.volume = soundEnabled ? 0.72 : 0;
-      }
+      if (rhythmAudioEl) rhythmAudioEl.volume = soundEnabled ? 0.72 : 0;
     });
 
     /* =====================================================================
-       5. 共用 Canvas 狀態與 GAME OVER 防誤觸機制
+       5. 共用 Canvas 狀態與 GAME OVER 防誤觸
        ===================================================================== */
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
-    const W = canvas.width;
-    const H = canvas.height;
+    const W = canvas.width, H = canvas.height;
     let animId = null, gameRunning = false, score = 0, highScore = 0, wave = 1, lives = 3;
     const keys = { left: false, right: false, fire: false };
-    const stars = Array.from({ length: 65 }, () => ({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      s: Math.random() * 2 + 1,
-      v: Math.random() * 1.4 + 0.4,
-      c: ['#f6f4ee', '#52d1a0', '#f5b942', '#6ec6e6'][Math.floor(Math.random() * 4)],
-    }));
+    const stars = Array.from({ length: 65 }, () => ({ x: Math.random() * W, y: Math.random() * H, s: Math.random() * 2 + 1, v: Math.random() * 1.4 + 0.4, c: ['#f6f4ee', '#52d1a0', '#f5b942', '#6ec6e6'][Math.floor(Math.random() * 4)] }));
 
     function stopActiveGame() {
       gameRunning = false;
-      if (animId) {
-        cancelAnimationFrame(animId);
-        animId = null;
-      }
+      if (animId) { cancelAnimationFrame(animId); animId = null; }
       stopRhythmAudio();
     }
-
     function updateGameHUD() {
       document.getElementById('scoreVal').textContent = score;
       document.getElementById('highScoreVal').textContent = highScore;
       document.getElementById('waveVal').textContent = wave;
       document.getElementById('livesVal').textContent = lives;
     }
-
     function showGameOver(gameId) {
       stopActiveGame();
       saveBestScore(gameId, score);
@@ -837,15 +748,10 @@
       document.getElementById('gameOverOverlay').classList.add('active');
       playTone(220, 0.28, 'sawtooth', 80);
 
-      // 防止激動連點誤觸扣幣：鎖定「再玩一次」按鈕 0.8 秒
       const retryBtn = document.getElementById('retryBtn');
-      retryBtn.disabled = true;
-      retryBtn.textContent = '請稍候...';
+      retryBtn.disabled = true; retryBtn.textContent = '請稍候...';
       clearTimeout(retryUnlockTimer);
-      retryUnlockTimer = setTimeout(() => {
-        retryBtn.disabled = false;
-        retryBtn.textContent = '🪙 再玩一次（5 金幣）';
-      }, 800);
+      retryUnlockTimer = setTimeout(() => { retryBtn.disabled = false; retryBtn.textContent = '🪙 再玩一次（5 金幣）'; }, 800);
     }
 
     /* =====================================================================
@@ -855,235 +761,127 @@
     let player, bullets, enemyBullets, enemies;
 
     function spawnGalaxianWave() {
-      enemies = [];
-      formationOffsetX = 0;
-      formationDir = 1;
-      const colors = ['#f5b942', '#ef6f6c', '#6ec6e6', '#52d1a0'];
-      const pts = [150, 120, 80, 50];
-      for (let r = 0; r < 4; r++) {
-        for (let c = 0; c < 7; c++) {
-          enemies.push({
-            baseX: 72 + c * 56, baseY: 74 + r * 46,
-            x: 72 + c * 56, y: 74 + r * 46,
-            w: 30, h: 22, color: colors[r], pts: pts[r],
-            alive: true, diving: false, vx: 0, vy: 0, diveAngle: 0,
-          });
-        }
+      enemies = []; formationOffsetX = 0; formationDir = 1;
+      const colors = ['#f5b942', '#ef6f6c', '#6ec6e6', '#52d1a0'], pts = [150, 120, 80, 50];
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) {
+        enemies.push({ baseX: 72 + c * 56, baseY: 74 + r * 46, x: 72 + c * 56, y: 74 + r * 46, w: 30, h: 22, color: colors[r], pts: pts[r], alive: true, diving: false, vx: 0, vy: 0, diveAngle: 0 });
       }
     }
-
     function startGalaxianGame() {
-      stopActiveGame();
-      highScore = Number(localStorage.getItem(getBestKey('galaxian')) || 0);
+      stopActiveGame(); highScore = Number(localStorage.getItem(getBestKey('galaxian')) || 0);
       score = 0; wave = 1; lives = 3; stageRewardClaimed = false;
       bullets = []; enemyBullets = [];
       player = { x: W / 2, y: H - 52, w: 34, h: 28, speed: 5.2, invuln: 40 };
-      diveTimer = 85;
-      spawnGalaxianWave();
-      updateGameHUD();
-      gameRunning = true;
-      galaxianLoop();
+      diveTimer = 85; spawnGalaxianWave(); updateGameHUD(); gameRunning = true; galaxianLoop();
     }
-
     function galaxianLoop() {
       if (!gameRunning || currentGameId !== 'galaxian') return;
-
       stars.forEach((st) => { st.y += st.v; if (st.y > H) { st.y = -4; st.x = Math.random() * W; } });
       if (keys.left) player.x -= player.speed;
       if (keys.right) player.x += player.speed;
       player.x = Math.max(25, Math.min(W - 25, player.x));
       if (player.invuln > 0) player.invuln--;
-
       if (shootCooldown > 0) shootCooldown--;
-      if (keys.fire && shootCooldown === 0) {
-        bullets.push({ x: player.x, y: player.y - 16, vy: -8.5 });
-        shootCooldown = 14;
-        playTone(760, 0.06, 'square', 420);
-      }
+      if (keys.fire && shootCooldown === 0) { bullets.push({ x: player.x, y: player.y - 16, vy: -8.5 }); shootCooldown = 14; playTone(760, 0.06, 'square', 420); }
 
       const speedBoost = [1, 1.55, 2.2][wave - 1] || 2.2;
       formationOffsetX += formationDir * 0.9 * speedBoost;
       if (formationOffsetX > 36 || formationOffsetX < -36) formationDir *= -1;
-
       diveTimer--;
       if (diveTimer <= 0) {
         const alive = enemies.filter((e) => e.alive && !e.diving);
         if (alive.length > 0) {
           const d = alive[Math.floor(Math.random() * alive.length)];
-          d.diving = true;
-          d.vx = Math.max(-2.6, Math.min(2.6, (player.x - d.x) / 70));
+          d.diving = true; d.vx = Math.max(-2.6, Math.min(2.6, (player.x - d.x) / 70));
           d.vy = 2.6 + (wave - 1) * 1.45;
           enemyBullets.push({ x: d.x, y: d.y + 12, vy: 3.8 + (wave - 1) * 1.35 });
         }
         diveTimer = Math.max(28, 90 - (wave - 1) * 28);
       }
-
       enemies.forEach((e) => {
         if (!e.alive) return;
         if (!e.diving) { e.x = e.baseX + formationOffsetX; e.y = e.baseY; }
-        else {
-          e.x += e.vx + Math.sin(e.diveAngle) * 1.4;
-          e.y += e.vy;
-          e.diveAngle += 0.12;
-          if (e.y > H + 30) { e.diving = false; e.x = e.baseX + formationOffsetX; e.y = -20; e.diveAngle = 0; }
-        }
+        else { e.x += e.vx + Math.sin(e.diveAngle) * 1.4; e.y += e.vy; e.diveAngle += 0.12; if (e.y > H + 30) { e.diving = false; e.x = e.baseX + formationOffsetX; e.y = -20; e.diveAngle = 0; } }
       });
-
       for (let i = bullets.length - 1; i >= 0; i--) {
-        const b = bullets[i]; b.y += b.vy;
-        if (b.y < -12) { bullets.splice(i, 1); continue; }
+        const b = bullets[i]; b.y += b.vy; if (b.y < -12) { bullets.splice(i, 1); continue; }
         for (const e of enemies) {
           if (e.alive && Math.abs(b.x - e.x) < 19 && Math.abs(b.y - e.y) < 17) {
-            e.alive = false; bullets.splice(i, 1);
-            score += e.diving ? e.pts * 2 : e.pts;
-            playTone(520, 0.08, 'triangle', 140);
-            updateGameHUD();
-            break;
+            e.alive = false; bullets.splice(i, 1); score += e.diving ? e.pts * 2 : e.pts; playTone(520, 0.08, 'triangle', 140); updateGameHUD(); break;
           }
         }
       }
-
       for (let i = enemyBullets.length - 1; i >= 0; i--) {
-        const eb = enemyBullets[i]; eb.y += eb.vy;
-        if (eb.y > H + 12) { enemyBullets.splice(i, 1); continue; }
+        const eb = enemyBullets[i]; eb.y += eb.vy; if (eb.y > H + 12) { enemyBullets.splice(i, 1); continue; }
         if (player.invuln === 0 && Math.abs(eb.x - player.x) < 17 && Math.abs(eb.y - player.y) < 14) {
-          enemyBullets.splice(i, 1); lives--; updateGameHUD();
-          if (lives <= 0) { showGameOver('galaxian'); return; }
-          player.invuln = 90;
+          enemyBullets.splice(i, 1); lives--; updateGameHUD(); if (lives <= 0) { showGameOver('galaxian'); return; } player.invuln = 90;
         }
       }
-
-      if (enemies.every((e) => !e.alive)) {
-        if (checkWaveReward(wave)) return;
-        wave++; spawnGalaxianWave(); updateGameHUD();
-        showToast(`⚡ 進入第 ${wave} 關！速度加快囉！`);
-        playTone(440, 0.1, 'square', 880);
-      }
+      if (enemies.every((e) => !e.alive)) { if (checkWaveReward(wave)) return; wave++; spawnGalaxianWave(); updateGameHUD(); showToast(`⚡ 進入第 ${wave} 關！速度加快囉！`); }
 
       ctx.fillStyle = '#0d1916'; ctx.fillRect(0, 0, W, H);
-      stars.forEach((st) => { ctx.fillStyle = st.c; ctx.globalAlpha = 0.65; ctx.fillRect(st.x, st.y, st.s, st.s); });
-      ctx.globalAlpha = 1;
-
+      stars.forEach((st) => { ctx.fillStyle = st.c; ctx.globalAlpha = 0.65; ctx.fillRect(st.x, st.y, st.s, st.s); }); ctx.globalAlpha = 1;
       enemies.forEach((e) => {
         if (!e.alive) return;
         ctx.save(); ctx.translate(e.x, e.y); ctx.fillStyle = e.color;
         ctx.fillRect(-10, -7, 20, 10); ctx.fillRect(-15, -3, 6, 8); ctx.fillRect(9, -3, 6, 8);
         ctx.fillRect(-6, -11, 4, 4); ctx.fillRect(2, -11, 4, 4); ctx.fillRect(-5, 3, 10, 5);
-        ctx.fillStyle = '#0d1916'; ctx.fillRect(-6, -4, 4, 4); ctx.fillRect(2, -4, 4, 4);
-        ctx.restore();
+        ctx.fillStyle = '#0d1916'; ctx.fillRect(-6, -4, 4, 4); ctx.fillRect(2, -4, 4, 4); ctx.restore();
       });
-
       if (player.invuln % 10 < 6) {
         ctx.save(); ctx.translate(player.x, player.y); ctx.fillStyle = '#52d1a0';
-        ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(16, 12); ctx.lineTo(0, 6); ctx.lineTo(-16, 12); ctx.closePath(); ctx.fill();
-        ctx.restore();
+        ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(16, 12); ctx.lineTo(0, 6); ctx.lineTo(-16, 12); ctx.closePath(); ctx.fill(); ctx.restore();
       }
-
       ctx.fillStyle = '#f5b942'; bullets.forEach((b) => ctx.fillRect(b.x - 2, b.y - 8, 4, 14));
       ctx.fillStyle = '#ef6f6c'; enemyBullets.forEach((eb) => { ctx.beginPath(); ctx.arc(eb.x, eb.y, 4, 0, Math.PI * 2); ctx.fill(); });
       animId = requestAnimationFrame(galaxianLoop);
     }
 
     /* =====================================================================
-       7. NO.02【打磚塊（Breakout）】— 含防止水平卡球機制
+       7. NO.02【打磚塊（Breakout）】
        ===================================================================== */
     let paddle, ball, bricks;
-
     function enforceMinVerticalSpeed() {
       const minDy = 1.25;
       if (Math.abs(ball.dy) < minDy) {
-        const signY = ball.dy >= 0 ? 1 : -1;
-        const signX = ball.dx >= 0 ? 1 : -1;
-        ball.dy = signY * minDy;
-        const remain = Math.max(1, ball.speed * ball.speed - ball.dy * ball.dy);
-        ball.dx = signX * Math.sqrt(remain);
+        ball.dy = (ball.dy >= 0 ? 1 : -1) * minDy;
+        ball.dx = (ball.dx >= 0 ? 1 : -1) * Math.sqrt(Math.max(1, ball.speed * ball.speed - ball.dy * ball.dy));
       }
     }
-
     function spawnBreakoutBricks() {
-      bricks = [];
-      const colors = ['#ef6f6c', '#d98236', '#f5b942', '#52d1a0', '#6ec6e6'];
-      const pts = [50, 40, 30, 20, 10];
+      bricks = []; const colors = ['#ef6f6c', '#d98236', '#f5b942', '#52d1a0', '#6ec6e6'], pts = [50, 40, 30, 20, 10];
       const pad = 8, offsetLeft = 24, bw = (W - offsetLeft * 2 - pad * 7) / 8;
-      for (let r = 0; r < 5; r++) {
-        for (let c = 0; c < 8; c++) {
-          bricks.push({ x: offsetLeft + c * (bw + pad), y: 64 + r * 30, w: bw, h: 22, color: colors[r], pts: pts[r], alive: true });
-        }
-      }
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) bricks.push({ x: offsetLeft + c * (bw + pad), y: 64 + r * 30, w: bw, h: 22, color: colors[r], pts: pts[r], alive: true });
     }
-
     function resetBreakoutBall() {
-      const sp = [4.4, 5.8, 7.3][wave - 1] || 7.3;
-      const ang = (Math.random() * 0.6 - 0.3) - Math.PI / 2;
+      const sp = [4.4, 5.8, 7.3][wave - 1] || 7.3, ang = (Math.random() * 0.6 - 0.3) - Math.PI / 2;
       ball = { x: W / 2, y: H - 80, r: 8, dx: Math.cos(ang) * sp, dy: Math.sin(ang) * sp, speed: sp };
     }
-
     function startBreakoutGame() {
-      stopActiveGame();
-      highScore = Number(localStorage.getItem(getBestKey('breakout')) || 0);
+      stopActiveGame(); highScore = Number(localStorage.getItem(getBestKey('breakout')) || 0);
       score = 0; wave = 1; lives = 3; stageRewardClaimed = false;
       paddle = { w: 96, h: 14, x: (W - 96) / 2, y: H - 46, speed: 7.2 };
-      spawnBreakoutBricks();
-      resetBreakoutBall();
-      updateGameHUD();
-      gameRunning = true;
-      breakoutLoop();
+      spawnBreakoutBricks(); resetBreakoutBall(); updateGameHUD(); gameRunning = true; breakoutLoop();
     }
-
     function breakoutLoop() {
       if (!gameRunning || currentGameId !== 'breakout') return;
-
       if (keys.left) paddle.x -= paddle.speed;
       if (keys.right) paddle.x += paddle.speed;
       paddle.x = Math.max(8, Math.min(W - paddle.w - 8, paddle.x));
-
       ball.x += ball.dx; ball.y += ball.dy;
-      if (ball.x - ball.r < 0 || ball.x + ball.r > W) {
-        ball.dx = -ball.dx;
-        enforceMinVerticalSpeed();
-        playTone(480, 0.04, 'square');
-      }
-      if (ball.y - ball.r < 0) {
-        ball.dy = Math.abs(ball.dy);
-        enforceMinVerticalSpeed();
-        playTone(520, 0.04, 'square');
-      }
-
+      if (ball.x - ball.r < 0 || ball.x + ball.r > W) { ball.dx = -ball.dx; enforceMinVerticalSpeed(); playTone(480, 0.04, 'square'); }
+      if (ball.y - ball.r < 0) { ball.dy = Math.abs(ball.dy); enforceMinVerticalSpeed(); playTone(520, 0.04, 'square'); }
       if (ball.dy > 0 && ball.y + ball.r >= paddle.y && ball.y - ball.r <= paddle.y + paddle.h && ball.x >= paddle.x - 4 && ball.x <= paddle.x + paddle.w + 4) {
-        const hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
-        const ang = hit * (Math.PI / 3);
-        ball.dx = ball.speed * Math.sin(ang);
-        ball.dy = -ball.speed * Math.cos(ang);
-        enforceMinVerticalSpeed();
-        ball.y = paddle.y - ball.r;
-        playTone(620, 0.06, 'triangle');
+        const hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2), ang = hit * (Math.PI / 3);
+        ball.dx = ball.speed * Math.sin(ang); ball.dy = -ball.speed * Math.cos(ang); enforceMinVerticalSpeed(); ball.y = paddle.y - ball.r; playTone(620, 0.06, 'triangle');
       }
-
       for (const b of bricks) {
         if (b.alive && ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w && ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
-          b.alive = false;
-          ball.dy = -ball.dy;
-          enforceMinVerticalSpeed();
-          score += b.pts;
-          playTone(720, 0.07, 'square', 920);
-          updateGameHUD();
-          break;
+          b.alive = false; ball.dy = -ball.dy; enforceMinVerticalSpeed(); score += b.pts; playTone(720, 0.07, 'square', 920); updateGameHUD(); break;
         }
       }
-
-      if (ball.y - ball.r > H) {
-        lives--; updateGameHUD();
-        if (lives <= 0) { showGameOver('breakout'); return; }
-        resetBreakoutBall();
-      }
-
-      if (bricks.every((b) => !b.alive)) {
-        if (checkWaveReward(wave)) return;
-        wave++; spawnBreakoutBricks(); resetBreakoutBall(); updateGameHUD();
-        showToast(`⚡ 進入第 ${wave} 關！球速加快囉！`);
-        playTone(440, 0.12, 'square', 880);
-      }
-
+      if (ball.y - ball.r > H) { lives--; updateGameHUD(); if (lives <= 0) { showGameOver('breakout'); return; } resetBreakoutBall(); }
+      if (bricks.every((b) => !b.alive)) { if (checkWaveReward(wave)) return; wave++; spawnBreakoutBricks(); resetBreakoutBall(); updateGameHUD(); showToast(`⚡ 進入第 ${wave} 關！球速加快囉！`); }
       ctx.fillStyle = '#0d1916'; ctx.fillRect(0, 0, W, H);
       bricks.forEach((b) => { if (!b.alive) return; ctx.fillStyle = b.color; ctx.fillRect(b.x, b.y, b.w, b.h); });
       ctx.fillStyle = '#52d1a0'; ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
@@ -1092,523 +890,453 @@
     }
 
     /* =====================================================================
-       8. NO.03【輕便車節奏衝刺（Rhythm Cart）】— 4 軌直落式 DDR 風格
+       8. NO.03【輕便車節奏衝刺（Rhythm Cart）】
        ===================================================================== */
     const RHYTHM_BEST_KEY = 'gs301_rhythm_best';
-    // 3 首節奏曲目獨立設定（可依實際 mp3 聽感微調 bpm 與 offset）
     const RHYTHM_SONGS = [
-      {
-        id: 'song1',
-        title: '暖身茶山',
-        src: 'sounds/rhythm_theme.mp3',
-        bpm: 126,
-        offset: 0.0,
-        speed: 250,
-        beats: 32,
-        diffLabel: '簡單',
-        desc: '基礎重拍',
-        style: 'steady',
-      },
-      {
-        id: 'song2',
-        title: '林業衝刺',
-        src: 'sounds/rhythm_theme2.mp3',
-        bpm: 132,
-        offset: 0.0,
-        speed: 330,
-        beats: 40,
-        diffLabel: '一般',
-        desc: '切分雙押',
-        style: 'bounce',
-      },
-      {
-        id: 'song3',
-        title: '極速電音',
-        src: 'sounds/rhythm_theme3.mp3',
-        bpm: 140,
-        offset: 0.0,
-        speed: 415,
-        beats: 48,
-        diffLabel: '困難',
-        desc: '高速連打',
-        style: 'intense',
-      },
+      { id: 'song1', title: '暖身茶山', src: 'sounds/rhythm_theme.mp3', bpm: 126, offset: 0.0, speed: 250, beats: 32, diffLabel: '簡單', desc: '基礎重拍', style: 'steady' },
+      { id: 'song2', title: '林業衝刺', src: 'sounds/rhythm_theme2.mp3', bpm: 132, offset: 0.0, speed: 330, beats: 40, diffLabel: '普通', desc: '切分雙押', style: 'bounce' },
+      { id: 'song3', title: '極速電音', src: 'sounds/rhythm_theme3.mp3', bpm: 140, offset: 0.0, speed: 415, beats: 48, diffLabel: '困難', desc: '高速連打', style: 'intense' },
     ];
-    let activeRhythmSong = RHYTHM_SONGS[0];
-    let RHYTHM_BPM = activeRhythmSong.bpm;
-    let BEAT_SEC = 60 / RHYTHM_BPM;
-    let AUDIO_OFFSET = activeRhythmSong.offset;
-    let RHYTHM_AUDIO_SRC = activeRhythmSong.src;
-
+    let activeRhythmSong = RHYTHM_SONGS[0], RHYTHM_BPM = 126, BEAT_SEC = 60 / 126, AUDIO_OFFSET = 0, RHYTHM_AUDIO_SRC = RHYTHM_SONGS[0].src;
     const RHYTHM_LANES = [
       { key: '←', label: '茶葉', icon: '🍵', color: '#00f0ff' },
       { key: '↓', label: '木材', icon: '🪵', color: '#ff2e93' },
       { key: '↑', label: '齒輪', icon: '⚙️', color: '#ffe600' },
       { key: '→', label: '礦石', icon: '💎', color: '#00ff9c' },
     ];
-
-    const RHYTHM_WAVE_CFG = {
-      1: { name: 'EASY',   speed: 250, beats: 32, maxHp: 12 },
-      2: { name: 'NORMAL', speed: 330, beats: 40, maxHp: 12 },
-      3: { name: 'HARD',   speed: 415, beats: 48, maxHp: 12 },
-    };
-
-    let rhythmAudioEl = null;
-    let rhythmUseFallback = false;
-    let rhythmFallbackStart = 0;
-    let rhythmNotes = [];
-    let rhythmParticles = [];
-    let rhythmFloatText = [];
-    let rhythmCombo = 0;
-    let rhythmMaxCombo = 0;
-    let rhythmLaneFlash = [0, 0, 0, 0];
-    let rhythmLastBeatIdx = -1;
-    let rhythmWaveEndTime = 18;
-    let rhythmHp = 12;
-    let rhythmMaxHp = 12;
-    let rhythmSmoke = [];
-    let rhythmCartX = 0;
+    const RHYTHM_WAVE_CFG = { 1: { name: '簡單', speed: 250, beats: 32, maxHp: 12 }, 2: { name: '普通', speed: 330, beats: 40, maxHp: 12 }, 3: { name: '困難', speed: 415, beats: 48, maxHp: 12 } };
+    let rhythmAudioEl = null, rhythmUseFallback = false, rhythmFallbackStart = 0, rhythmNotes = [], rhythmParticles = [], rhythmFloatText = [];
+    let rhythmCombo = 0, rhythmMaxCombo = 0, rhythmLaneFlash = [0, 0, 0, 0], rhythmLastBeatIdx = -1, rhythmWaveEndTime = 18, rhythmHp = 12, rhythmMaxHp = 12, rhythmSmoke = [], rhythmCartX = 0;
 
     function buildRhythmChart(waveNum) {
       const song = activeRhythmSong || RHYTHM_SONGS[0];
-      const beatSec = 60 / song.bpm;
-      const offset = song.offset || 0;
-      const leadIn = 2.0;
-      const notes = [];
+      const beatSec = 60 / song.bpm, offset = song.offset || 0, leadIn = 2.0, notes = [];
       const totalBeats = song.beats + (waveNum - 1) * 4;
-
       for (let b = 0; b < totalBeats; b++) {
         const t = leadIn + b * beatSec + offset;
-
         if (song.style === 'steady') {
-          // 曲目 1：經典四分重拍，第 2、3 關逐步加入少量交替連拍
           if (waveNum === 1 && b % 4 === 3 && b % 8 !== 7) continue;
           const lane = (b + Math.floor(b / 4)) % 4;
           notes.push({ time: t, lane, hit: false, missed: false });
-          if (waveNum >= 2 && b % 8 === 7) {
-            notes.push({ time: t + beatSec * 0.5, lane: (lane + 1) % 4, hit: false, missed: false });
-          }
-          if (waveNum === 3 && b % 8 === 3) {
-            notes.push({ time: t, lane: (lane + 2) % 4, hit: false, missed: false });
-          }
+          if (waveNum >= 2 && b % 8 === 7) notes.push({ time: t + beatSec * 0.5, lane: (lane + 1) % 4, hit: false, missed: false });
         } else if (song.style === 'bounce') {
-          // 曲目 2：輕快切分音 + 左右彈跳雙押
-          const bouncePattern = [0, 2, 1, 3, 2, 0, 3, 1];
-          const lane = bouncePattern[b % bouncePattern.length];
+          const bp = [0, 2, 1, 3, 2, 0, 3, 1], lane = bp[b % bp.length];
           notes.push({ time: t, lane, hit: false, missed: false });
-
-          if (b % 4 === 1) {
-            notes.push({ time: t + beatSec * 0.5, lane: (lane + 1) % 4, hit: false, missed: false });
-          }
-          if (waveNum >= 2 && b % 4 === 3) {
-            notes.push({ time: t, lane: (lane + 2) % 4, hit: false, missed: false });
-          }
-          if (waveNum === 3 && b % 4 === 2) {
-            notes.push({ time: t + beatSec * 0.5, lane: (lane + 3) % 4, hit: false, missed: false });
-          }
+          if (b % 4 === 1) notes.push({ time: t + beatSec * 0.5, lane: (lane + 1) % 4, hit: false, missed: false });
+          if (waveNum >= 2 && b % 4 === 3) notes.push({ time: t, lane: (lane + 2) % 4, hit: false, missed: false });
         } else {
-          // 曲目 3：極速電音八分樓梯拍 + 密集交替與雙押
-          const stairSeq = [0, 1, 2, 3, 2, 1, 0, 3];
-          const lane = stairSeq[b % stairSeq.length];
+          const ss = [0, 1, 2, 3, 2, 1, 0, 3], lane = ss[b % ss.length];
           notes.push({ time: t, lane, hit: false, missed: false });
-
-          if (waveNum >= 1 && b % 2 === 1) {
-            notes.push({ time: t + beatSec * 0.5, lane: (lane + 1) % 4, hit: false, missed: false });
-          }
-          if (b % 4 === 0) {
-            notes.push({ time: t, lane: (lane + 2) % 4, hit: false, missed: false });
-          }
-          if (waveNum === 3 && b % 8 === 6) {
-            notes.push({ time: t + beatSec * 0.5, lane: (lane + 2) % 4, hit: false, missed: false });
-          }
+          if (b % 2 === 1) notes.push({ time: t + beatSec * 0.5, lane: (lane + 1) % 4, hit: false, missed: false });
+          if (b % 4 === 0) notes.push({ time: t, lane: (lane + 2) % 4, hit: false, missed: false });
         }
       }
-
       rhythmWaveEndTime = leadIn + (totalBeats + 2) * beatSec + offset;
       return notes;
     }
-
-    function stopRhythmAudio() {
-      if (rhythmAudioEl) {
-        try {
-          rhythmAudioEl.pause();
-          rhythmAudioEl.currentTime = 0;
-        } catch (e) {}
-      }
-      rhythmUseFallback = false;
-    }
-
+    function stopRhythmAudio() { if (rhythmAudioEl) { try { rhythmAudioEl.pause(); rhythmAudioEl.currentTime = 0; } catch (e) {} } rhythmUseFallback = false; }
     function startRhythmAudio() {
-      stopRhythmAudio();
-      rhythmLastBeatIdx = -1;
-      const ac = ensureAudio();
-      rhythmFallbackStart = ac ? ac.currentTime : performance.now() / 1000;
-
-      if (!rhythmAudioEl) {
-        rhythmAudioEl = new Audio(RHYTHM_AUDIO_SRC);
-        rhythmAudioEl.preload = 'auto';
-      } else if (rhythmAudioEl.getAttribute('data-src') !== RHYTHM_AUDIO_SRC) {
-        rhythmAudioEl.src = RHYTHM_AUDIO_SRC;
-        rhythmAudioEl.load();
-      }
+      stopRhythmAudio(); rhythmLastBeatIdx = -1;
+      const ac = ensureAudio(); rhythmFallbackStart = ac ? ac.currentTime : performance.now() / 1000;
+      if (!rhythmAudioEl) { rhythmAudioEl = new Audio(RHYTHM_AUDIO_SRC); rhythmAudioEl.preload = 'auto'; }
+      else if (rhythmAudioEl.getAttribute('data-src') !== RHYTHM_AUDIO_SRC) { rhythmAudioEl.src = RHYTHM_AUDIO_SRC; rhythmAudioEl.load(); }
       rhythmAudioEl.setAttribute('data-src', RHYTHM_AUDIO_SRC);
-      rhythmAudioEl.volume = soundEnabled ? 0.72 : 0;
-      rhythmAudioEl.currentTime = 0;
-
-      const playPromise = rhythmAudioEl.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          rhythmUseFallback = true;
-          const ctxNow = ensureAudio();
-          rhythmFallbackStart = ctxNow ? ctxNow.currentTime : performance.now() / 1000;
-        });
-      }
-      rhythmAudioEl.onerror = () => {
-        rhythmUseFallback = true;
-      };
+      rhythmAudioEl.volume = soundEnabled ? 0.72 : 0; rhythmAudioEl.currentTime = 0;
+      const p = rhythmAudioEl.play();
+      if (p && p.catch) p.catch(() => { rhythmUseFallback = true; const cn = ensureAudio(); rhythmFallbackStart = cn ? cn.currentTime : performance.now() / 1000; });
+      rhythmAudioEl.onerror = () => { rhythmUseFallback = true; };
     }
-
     function getRhythmSongTime() {
-      if (!rhythmUseFallback && rhythmAudioEl && !rhythmAudioEl.paused && rhythmAudioEl.readyState >= 2) {
-        return rhythmAudioEl.currentTime;
-      }
-      if (audioCtx && soundEnabled) {
-        return audioCtx.currentTime - rhythmFallbackStart;
-      }
+      if (!rhythmUseFallback && rhythmAudioEl && !rhythmAudioEl.paused && rhythmAudioEl.readyState >= 2) return rhythmAudioEl.currentTime;
+      if (audioCtx && soundEnabled) return audioCtx.currentTime - rhythmFallbackStart;
       return (performance.now() / 1000) - rhythmFallbackStart;
     }
-
-    function playFallbackDrum(beatIdx) {
-      if (!soundEnabled || !rhythmUseFallback) return;
-      if (beatIdx % 2 === 0) {
-        playTone(135, 0.09, 'sine', 45);
-      } else {
-        playTone(260, 0.05, 'triangle', 120);
-      }
-      if (beatIdx % 4 === 0) {
-        playTone(523.25, 0.06, 'square', 659.25);
-      }
-    }
-
-    function spawnRhythmSpark(x, y, color, count = 10) {
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const sp = 1.6 + Math.random() * 3.8;
-        rhythmParticles.push({
-          x, y,
-          vx: Math.cos(ang) * sp,
-          vy: Math.sin(ang) * sp - 1.2,
-          life: 20 + Math.random() * 14,
-          color,
-        });
-      }
-    }
-
-    function addRhythmFloatText(text, x, y, color) {
-      rhythmFloatText.push({ text, x, y, color, life: 36 });
-    }
-
-    function startRhythmWave(waveNum) {
-      wave = waveNum;
-      const cfg = RHYTHM_WAVE_CFG[waveNum] || RHYTHM_WAVE_CFG[1];
-      rhythmHp = cfg.maxHp;
-      rhythmMaxHp = cfg.maxHp;
-      lives = rhythmHp;
-      rhythmNotes = buildRhythmChart(waveNum);
-      rhythmParticles = [];
-      rhythmFloatText = [];
-      rhythmSmoke = [];
-      updateGameHUD();
-      startRhythmAudio();
-      showToast(`🎵 WAVE ${wave}（${cfg.name}）開始！跟著 126 BPM 節奏按鍵！`);
-    }
-
     function openRhythmSongSelect() {
       stopActiveGame();
-      const list = document.getElementById('rhythmSongList');
-      list.innerHTML = '';
+      const list = document.getElementById('rhythmSongList'); list.innerHTML = '';
       RHYTHM_SONGS.forEach((song) => {
         const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'song-card';
-        card.innerHTML = `
-          <div>
-            <div class="song-card-name">${song.title}</div>
-            <div class="song-card-meta">${song.bpm} BPM｜${song.desc}</div>
-          </div>
-          <span class="song-card-badge">${song.diffLabel}</span>
-        `;
+        card.type = 'button'; card.className = 'song-card';
+        card.innerHTML = `<div><div class="song-card-name">${song.title}</div><div class="song-card-meta">${song.bpm} BPM｜${song.desc}</div></div><span class="song-card-badge">${song.diffLabel}</span>`;
         card.addEventListener('click', () => {
-          activeRhythmSong = song;
-          RHYTHM_BPM = song.bpm;
-          BEAT_SEC = 60 / song.bpm;
-          AUDIO_OFFSET = song.offset;
-          RHYTHM_AUDIO_SRC = song.src;
-          RHYTHM_WAVE_CFG[1].speed = song.speed;
-          RHYTHM_WAVE_CFG[2].speed = song.speed + 55;
-          RHYTHM_WAVE_CFG[3].speed = song.speed + 110;
-          document.getElementById('rhythmSongSelect').classList.remove('active');
-          startRhythmGame();
+          activeRhythmSong = song; RHYTHM_BPM = song.bpm; BEAT_SEC = 60 / song.bpm; AUDIO_OFFSET = song.offset; RHYTHM_AUDIO_SRC = song.src;
+          RHYTHM_WAVE_CFG[1].speed = song.speed; RHYTHM_WAVE_CFG[2].speed = song.speed + 55; RHYTHM_WAVE_CFG[3].speed = song.speed + 110;
+          document.getElementById('rhythmSongSelect').classList.remove('active'); startRhythmGame();
         });
         list.appendChild(card);
       });
       document.getElementById('rhythmSongSelect').classList.add('active');
     }
-
+    function startRhythmWave(wn) {
+      wave = wn; const cfg = RHYTHM_WAVE_CFG[wn] || RHYTHM_WAVE_CFG[1];
+      rhythmHp = cfg.maxHp; rhythmMaxHp = cfg.maxHp; lives = rhythmHp;
+      rhythmNotes = buildRhythmChart(wn); rhythmParticles = []; rhythmFloatText = []; rhythmSmoke = [];
+      updateGameHUD(); startRhythmAudio();
+    }
     function startRhythmGame() {
       stopActiveGame();
-      highScore = Math.max(
-        Number(localStorage.getItem(RHYTHM_BEST_KEY) || 0),
-        Number(localStorage.getItem(getBestKey('rhythm_cart')) || 0)
-      );
-      score = 0;
-      rhythmCombo = 0;
-      rhythmMaxCombo = 0;
-      stageRewardClaimed = false;
-      rhythmLaneFlash = [0, 0, 0, 0];
-      rhythmCartX = 0;
-      startRhythmWave(1);
-      gameRunning = true;
-      rhythmLoop();
+      highScore = Math.max(Number(localStorage.getItem(RHYTHM_BEST_KEY) || 0), Number(localStorage.getItem(getBestKey('rhythm_cart')) || 0));
+      score = 0; rhythmCombo = 0; rhythmMaxCombo = 0; stageRewardClaimed = false; rhythmLaneFlash = [0, 0, 0, 0]; rhythmCartX = 0;
+      startRhythmWave(1); gameRunning = true; rhythmLoop();
     }
-
     function handleRhythmInput(lane) {
       if (!gameRunning || currentGameId !== 'rhythm_cart') return;
       rhythmLaneFlash[lane] = 10;
-
       const btn = document.getElementById(`btnRhythm${lane}`);
-      if (btn) {
-        btn.classList.add('pressed');
-        setTimeout(() => btn.classList.remove('pressed'), 95);
-      }
-
-      const songTime = getRhythmSongTime();
-      const laneW = W / 4;
-      const hitLineY = H - 86;
-      const cx = lane * laneW + laneW / 2;
-
-      let bestNote = null;
-      let bestDiff = Infinity;
-      for (const n of rhythmNotes) {
-        if (n.lane !== lane || n.hit || n.missed) continue;
-        const diff = Math.abs(n.time - songTime);
-        if (diff < bestDiff) {
-          bestDiff = diff;
-          bestNote = n;
-        }
-      }
-
-      if (!bestNote || bestDiff > 0.22) {
-        playTone(180, 0.03, 'square');
-        return;
-      }
-
-      const isFever = rhythmCombo >= 10;
-      const mult = isFever ? 2 : 1;
-
+      if (btn) { btn.classList.add('pressed'); setTimeout(() => btn.classList.remove('pressed'), 90); }
+      const songTime = getRhythmSongTime(), laneW = W / 4, hitLineY = H - 86, cx = lane * laneW + laneW / 2;
+      let bestNote = null, bestDiff = Infinity;
+      for (const n of rhythmNotes) { if (n.lane === lane && !n.hit && !n.missed) { const d = Math.abs(n.time - songTime); if (d < bestDiff) { bestDiff = d; bestNote = n; } } }
+      if (!bestNote || bestDiff > 0.22) { playTone(180, 0.03, 'square'); return; }
+      const isFever = rhythmCombo >= 10, mult = isFever ? 2 : 1;
       if (bestDiff <= 0.08) {
-        bestNote.hit = true;
-        rhythmCombo++;
-        rhythmMaxCombo = Math.max(rhythmMaxCombo, rhythmCombo);
-        score += 300 * mult;
-        spawnRhythmSpark(cx, hitLineY, '#ffe600', 14);
-        addRhythmFloatText(isFever ? 'PERFECT x2!' : 'PERFECT!', cx, hitLineY - 26, '#ffe600');
+        bestNote.hit = true; rhythmCombo++; rhythmMaxCombo = Math.max(rhythmMaxCombo, rhythmCombo); score += 300 * mult;
+        for (let i = 0; i < 12; i++) rhythmParticles.push({ x: cx, y: hitLineY, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.7) * 6, life: 22, color: '#ffe600' });
+        rhythmFloatText.push({ text: isFever ? 'PERFECT x2!' : 'PERFECT!', x: cx, y: hitLineY - 26, color: '#ffe600', life: 34 });
         playTone(880, 0.06, 'triangle', 1175);
       } else if (bestDiff <= 0.16) {
-        bestNote.hit = true;
-        rhythmCombo++;
-        rhythmMaxCombo = Math.max(rhythmMaxCombo, rhythmCombo);
-        score += 150 * mult;
-        spawnRhythmSpark(cx, hitLineY, RHYTHM_LANES[lane].color, 8);
-        addRhythmFloatText(isFever ? 'GREAT x2!' : 'GREAT!', cx, hitLineY - 26, '#00f0ff');
+        bestNote.hit = true; rhythmCombo++; rhythmMaxCombo = Math.max(rhythmMaxCombo, rhythmCombo); score += 150 * mult;
+        rhythmFloatText.push({ text: isFever ? 'GREAT x2!' : 'GREAT!', x: cx, y: hitLineY - 26, color: '#00f0ff', life: 34 });
         playTone(660, 0.05, 'triangle', 880);
       } else {
-        bestNote.missed = true;
-        rhythmCombo = 0;
-        rhythmHp = Math.max(0, rhythmHp - 1);
-        lives = rhythmHp;
-        addRhythmFloatText('MISS', cx, hitLineY - 26, '#ff2e93');
+        bestNote.missed = true; rhythmCombo = 0; rhythmHp = Math.max(0, rhythmHp - 1); lives = rhythmHp;
+        rhythmFloatText.push({ text: 'MISS', x: cx, y: hitLineY - 26, color: '#ff2e93', life: 34 });
         playTone(160, 0.12, 'sawtooth', 85);
       }
-
       updateGameHUD();
-      if (rhythmHp <= 0) {
-        stopRhythmAudio();
-        localStorage.setItem(RHYTHM_BEST_KEY, String(Math.max(score, Number(localStorage.getItem(RHYTHM_BEST_KEY) || 0))));
-        showGameOver('rhythm_cart');
-      }
+      if (rhythmHp <= 0) { stopRhythmAudio(); showGameOver('rhythm_cart'); }
     }
-
     function rhythmLoop() {
       if (!gameRunning || currentGameId !== 'rhythm_cart') return;
-
-      const cfg = RHYTHM_WAVE_CFG[wave] || RHYTHM_WAVE_CFG[1];
-      const songTime = getRhythmSongTime();
+      const cfg = RHYTHM_WAVE_CFG[wave] || RHYTHM_WAVE_CFG[1], songTime = getRhythmSongTime();
       const beatIdx = Math.floor(songTime / BEAT_SEC);
       if (beatIdx >= 0 && beatIdx !== rhythmLastBeatIdx) {
         rhythmLastBeatIdx = beatIdx;
-        playFallbackDrum(beatIdx);
+        if (soundEnabled && rhythmUseFallback) playTone(beatIdx % 2 === 0 ? 135 : 260, 0.07, beatIdx % 2 === 0 ? 'sine' : 'triangle', 60);
       }
-
-      const laneW = W / 4;
-      const hitLineY = H - 86;
-      const isFever = rhythmCombo >= 10;
-
-      // 判定 MISS（超過判定視窗仍未按）
+      const laneW = W / 4, hitLineY = H - 86, isFever = rhythmCombo >= 10;
       for (const n of rhythmNotes) {
         if (!n.hit && !n.missed && songTime - n.time > 0.18) {
-          n.missed = true;
-          rhythmCombo = 0;
-          rhythmHp = Math.max(0, rhythmHp - 1);
-          lives = rhythmHp;
-          addRhythmFloatText('MISS', n.lane * laneW + laneW / 2, hitLineY - 20, '#ff2e93');
-          playTone(150, 0.1, 'sawtooth', 80);
+          n.missed = true; rhythmCombo = 0; rhythmHp = Math.max(0, rhythmHp - 1); lives = rhythmHp;
+          rhythmFloatText.push({ text: 'MISS', x: n.lane * laneW + laneW / 2, y: hitLineY - 20, color: '#ff2e93', life: 32 });
           updateGameHUD();
-          if (rhythmHp <= 0) {
-            stopRhythmAudio();
-            localStorage.setItem(RHYTHM_BEST_KEY, String(Math.max(score, Number(localStorage.getItem(RHYTHM_BEST_KEY) || 0))));
-            showGameOver('rhythm_cart');
-            return;
-          }
+          if (rhythmHp <= 0) { stopRhythmAudio(); showGameOver('rhythm_cart'); return; }
         }
       }
-
-      // 檢查本關是否結束
       if (songTime >= rhythmWaveEndTime && rhythmHp > 0) {
         stopRhythmAudio();
-        if (wave < 3) {
-          startRhythmWave(wave + 1);
-        } else {
-          localStorage.setItem(RHYTHM_BEST_KEY, String(Math.max(score, Number(localStorage.getItem(RHYTHM_BEST_KEY) || 0))));
-          checkWaveReward(3, `太強啦！你跟著 126 BPM 節奏跑完輕便車全部 3 關，最高連擊 ${rhythmMaxCombo} 次！芝芝把 5 枚金幣退給你喔！`);
-          return;
-        }
+        if (wave < 3) startRhythmWave(wave + 1);
+        else { checkWaveReward(3, `太強啦！你完成【${activeRhythmSong.title}】全部 3 關，最高連擊 ${rhythmMaxCombo} 次！芝芝退回 5 枚金幣！`); return; }
       }
-
-      // 背景繪製
-      ctx.fillStyle = isFever ? '#160a2a' : '#050818';
-      ctx.fillRect(0, 0, W, H);
-
-      // 頂部輕便車軌道動態與 FEVER 噴煙
-      const cartSpeed = isFever ? 4.2 : 1.8;
-      rhythmCartX = (rhythmCartX + cartSpeed) % (W + 80);
-      ctx.strokeStyle = isFever ? '#ffe600' : '#00f0ff';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(0, 74);
-      ctx.lineTo(W, 74);
-      ctx.stroke();
-
-      if (Math.random() < (isFever ? 0.5 : 0.18)) {
-        rhythmSmoke.push({ x: rhythmCartX - 36, y: 42, r: 4 + Math.random() * 5, life: 26 });
-      }
-      for (let i = rhythmSmoke.length - 1; i >= 0; i--) {
-        const s = rhythmSmoke[i];
-        s.x -= 1.5; s.y -= 1.1; s.life--;
-        ctx.fillStyle = isFever ? 'rgba(255, 230, 0, 0.45)' : 'rgba(200, 220, 255, 0.35)';
-        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
-        if (s.life <= 0) rhythmSmoke.splice(i, 1);
-      }
-
-      ctx.font = '32px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('🚂', rhythmCartX - 24, 54);
-
-      // 頂部資訊：難度 / COMBO / 列車動力值 HP 條
-      ctx.fillStyle = '#ffe600';
-      ctx.font = 'bold 14px "Press Start 2P", "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(`WAVE ${wave} ${cfg.name}`, 14, 24);
-
-      ctx.textAlign = 'right';
-      ctx.fillStyle = isFever ? '#ffe600' : '#00f0ff';
+      ctx.fillStyle = isFever ? '#160a2a' : '#050818'; ctx.fillRect(0, 0, W, H);
+      rhythmCartX = (rhythmCartX + (isFever ? 4.2 : 1.8)) % (W + 80);
+      ctx.strokeStyle = isFever ? '#ffe600' : '#00f0ff'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, 74); ctx.lineTo(W, 74); ctx.stroke();
+      ctx.font = '32px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🚂', rhythmCartX - 24, 54);
+      ctx.fillStyle = '#ffe600'; ctx.font = 'bold 13px "Press Start 2P", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(`W${wave} ${activeRhythmSong.title}`, 14, 24);
+      ctx.textAlign = 'right'; ctx.fillStyle = isFever ? '#ffe600' : '#00f0ff';
       ctx.fillText(isFever ? `FEVER x2! ${rhythmCombo}` : `COMBO ${rhythmCombo}`, W - 14, 24);
-
-      // HP 血條
-      const hpRatio = Math.max(0, rhythmHp / rhythmMaxHp);
-      ctx.fillStyle = '#182040';
-      ctx.fillRect(14, 84, W - 28, 10);
-      ctx.fillStyle = hpRatio > 0.35 ? '#00ff9c' : '#ff2e93';
-      ctx.fillRect(14, 84, (W - 28) * hpRatio, 10);
-
-      // 4 條垂直軌道與判定框
+      ctx.fillStyle = '#182040'; ctx.fillRect(14, 84, W - 28, 10);
+      ctx.fillStyle = rhythmHp / rhythmMaxHp > 0.35 ? '#00ff9c' : '#ff2e93';
+      ctx.fillRect(14, 84, (W - 28) * Math.max(0, rhythmHp / rhythmMaxHp), 10);
       for (let i = 0; i < 4; i++) {
-        const lx = i * laneW;
-        const cx = lx + laneW / 2;
+        const lx = i * laneW, cx = lx + laneW / 2;
         ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,240,255,0.03)';
         ctx.fillRect(lx + 2, 102, laneW - 4, H - 106);
-
-        if (rhythmLaneFlash[i] > 0) {
-          ctx.fillStyle = RHYTHM_LANES[i].color;
-          ctx.globalAlpha = rhythmLaneFlash[i] * 0.03;
-          ctx.fillRect(lx + 2, 102, laneW - 4, H - 106);
-          ctx.globalAlpha = 1;
-          rhythmLaneFlash[i]--;
-        }
-
-        ctx.strokeStyle = RHYTHM_LANES[i].color;
-        ctx.lineWidth = 3;
-        ctx.strokeRect(lx + 10, hitLineY - 24, laneW - 20, 48);
-
-        ctx.fillStyle = RHYTHM_LANES[i].color;
-        ctx.font = 'bold 26px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(RHYTHM_LANES[i].key, cx, hitLineY + 1);
+        if (rhythmLaneFlash[i] > 0) { ctx.fillStyle = RHYTHM_LANES[i].color; ctx.globalAlpha = rhythmLaneFlash[i] * 0.03; ctx.fillRect(lx + 2, 102, laneW - 4, H - 106); ctx.globalAlpha = 1; rhythmLaneFlash[i]--; }
+        ctx.strokeStyle = RHYTHM_LANES[i].color; ctx.lineWidth = 3; ctx.strokeRect(lx + 10, hitLineY - 24, laneW - 20, 48);
+        ctx.fillStyle = RHYTHM_LANES[i].color; ctx.font = 'bold 26px sans-serif'; ctx.fillText(RHYTHM_LANES[i].key, cx, hitLineY + 1);
       }
-
-      // 繪製音符（嚴格以 songTime 計算位置）
       for (const n of rhythmNotes) {
         if (n.hit || n.missed) continue;
         const y = hitLineY - (n.time - songTime) * cfg.speed;
         if (y < 95 || y > H + 30) continue;
-
-        const laneInfo = RHYTHM_LANES[n.lane];
-        const cx = n.lane * laneW + laneW / 2;
-        ctx.save();
-        ctx.fillStyle = laneInfo.color;
-        ctx.shadowColor = laneInfo.color;
-        ctx.shadowBlur = 10;
-        ctx.fillRect(n.lane * laneW + 14, y - 16, laneW - 28, 32);
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = '#050818';
-        ctx.font = 'bold 18px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(laneInfo.icon, cx, y + 1);
-        ctx.restore();
+        const li = RHYTHM_LANES[n.lane];
+        ctx.fillStyle = li.color; ctx.fillRect(n.lane * laneW + 14, y - 16, laneW - 28, 32);
+        ctx.font = 'bold 18px sans-serif'; ctx.fillText(li.icon, n.lane * laneW + laneW / 2, y + 1);
       }
-
-      // 粒子
-      for (let i = rhythmParticles.length - 1; i >= 0; i--) {
-        const p = rhythmParticles[i];
-        p.x += p.vx; p.y += p.vy; p.life--;
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = Math.max(0, p.life / 32);
-        ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
-        if (p.life <= 0) rhythmParticles.splice(i, 1);
-      }
-      ctx.globalAlpha = 1;
-
-      // 判定浮動文字
-      for (let i = rhythmFloatText.length - 1; i >= 0; i--) {
-        const ft = rhythmFloatText[i];
-        ft.y -= 1.1; ft.life--;
-        ctx.fillStyle = ft.color;
-        ctx.globalAlpha = Math.max(0, ft.life / 36);
-        ctx.font = 'bold 18px "Press Start 2P", "Noto Sans TC", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(ft.text, ft.x, ft.y);
-        if (ft.life <= 0) rhythmFloatText.splice(i, 1);
-      }
-      ctx.globalAlpha = 1;
-
+      for (let i = rhythmParticles.length - 1; i >= 0; i--) { const p = rhythmParticles[i]; p.x += p.vx; p.y += p.vy; p.life--; ctx.fillStyle = p.color; ctx.fillRect(p.x - 3, p.y - 3, 6, 6); if (p.life <= 0) rhythmParticles.splice(i, 1); }
+      for (let i = rhythmFloatText.length - 1; i >= 0; i--) { const ft = rhythmFloatText[i]; ft.y -= 1.1; ft.life--; ctx.fillStyle = ft.color; ctx.font = 'bold 16px "Press Start 2P", "Noto Sans TC", sans-serif'; ctx.fillText(ft.text, ft.x, ft.y); if (ft.life <= 0) rhythmFloatText.splice(i, 1); }
       animId = requestAnimationFrame(rhythmLoop);
     }
 
     /* =====================================================================
-       9. 操作綁定與初始化
+       9. NO.04【經典小精靈（Pac-Man）】— 能量大豆子改成橘子🍊
+       ===================================================================== */
+    const PAC_TEMPLATE = [
+      '###############',
+      '#O.....#.....O#',
+      '#.##.#.#.#.##.#',
+      '#.............#',
+      '#.##.#.###.#.##',
+      '#....#..#..#..#',
+      '####.##.#.##.##',
+      '   #.#     #.# ',
+      '####.# # # #.###',
+      '       #G#      ',
+      '####.# ### #.###',
+      '   #.#     #.# ',
+      '####.#.###.#.##',
+      '#.............#',
+      '#.##.###.###.##',
+      '#O.#...P...#.O#',
+      '##.#.#.###.#.##',
+      '#....#..#..#..#',
+      '###############',
+    ];
+    const PAC_ROWS = PAC_TEMPLATE.length;
+    const PAC_COLS = 15;
+    const PAC_TILE = 30;
+    const PAC_OX = Math.floor((W - PAC_COLS * PAC_TILE) / 2);
+    const PAC_OY = Math.floor((H - PAC_ROWS * PAC_TILE) / 2);
+
+    let pacMap = [];
+    let pacPlayer = null;
+    let pacGhosts = [];
+    let pacFrightTimer = 0;
+    let pacTick = 0;
+    let pacRemainingDots = 0;
+
+    function buildPacMap() {
+      pacMap = [];
+      pacRemainingDots = 0;
+      for (let r = 0; r < PAC_ROWS; r++) {
+        const row = [];
+        for (let c = 0; c < PAC_COLS; c++) {
+          const ch = (PAC_TEMPLATE[r][c] || '#');
+          if (ch === '.' || ch === 'O') pacRemainingDots++;
+          row.push(ch);
+        }
+        pacMap.push(row);
+      }
+    }
+
+    function spawnPacEntities() {
+      pacPlayer = { r: 15, c: 7, dr: 0, dc: 1, nextDr: 0, nextDc: 1, moveCd: 0 };
+      const ghostColors = ['#ff595e', '#ff92c2', '#00e5ff', '#ffa62b'];
+      const ghostCount = wave === 1 ? 2 : wave === 2 ? 3 : 4;
+      pacGhosts = [];
+      const starts = [
+        { r: 9, c: 7 }, { r: 7, c: 6 }, { r: 7, c: 8 }, { r: 3, c: 7 }
+      ];
+      for (let i = 0; i < ghostCount; i++) {
+        pacGhosts.push({
+          r: starts[i].r,
+          c: starts[i].c,
+          dr: 0,
+          dc: i % 2 === 0 ? 1 : -1,
+          color: ghostColors[i % ghostColors.length],
+          moveCd: 0,
+        });
+      }
+      pacFrightTimer = 0;
+    }
+
+    function startPacmanGame() {
+      stopActiveGame();
+      highScore = Number(localStorage.getItem(getBestKey('pacman')) || 0);
+      score = 0;
+      wave = 1;
+      lives = 3;
+      stageRewardClaimed = false;
+      buildPacMap();
+      spawnPacEntities();
+      updateGameHUD();
+      gameRunning = true;
+      pacmanLoop();
+    }
+
+    function setPacDirection(dr, dc) {
+      if (!gameRunning || currentGameId !== 'pacman' || !pacPlayer) return;
+      pacPlayer.nextDr = dr;
+      pacPlayer.nextDc = dc;
+    }
+
+    function isPacWall(r, c) {
+      if (r < 0 || r >= PAC_ROWS) return true;
+      const wc = (c + PAC_COLS) % PAC_COLS;
+      return pacMap[r][wc] === '#';
+    }
+
+    function pacmanLoop() {
+      if (!gameRunning || currentGameId !== 'pacman') return;
+      pacTick++;
+
+      // 玩家移動（每 8 幀一格，手感穩健）
+      if (pacPlayer.moveCd > 0) pacPlayer.moveCd--;
+      else {
+        if (!isPacWall(pacPlayer.r + pacPlayer.nextDr, pacPlayer.c + pacPlayer.nextDc)) {
+          pacPlayer.dr = pacPlayer.nextDr;
+          pacPlayer.dc = pacPlayer.nextDc;
+        }
+        if (!isPacWall(pacPlayer.r + pacPlayer.dr, pacPlayer.c + pacPlayer.dc)) {
+          pacPlayer.r += pacPlayer.dr;
+          pacPlayer.c = (pacPlayer.c + pacPlayer.dc + PAC_COLS) % PAC_COLS;
+        }
+        pacPlayer.moveCd = 8;
+
+        const cell = pacMap[pacPlayer.r][pacPlayer.c];
+        if (cell === '.') {
+          pacMap[pacPlayer.r][pacPlayer.c] = ' ';
+          pacRemainingDots--;
+          score += 10;
+          playTone(540, 0.035, 'square', 680);
+          updateGameHUD();
+        } else if (cell === 'O') {
+          // 吃到橘子🍊（能量大豆子）
+          pacMap[pacPlayer.r][pacPlayer.c] = ' ';
+          pacRemainingDots--;
+          score += 50;
+          pacFrightTimer = 360; // 約 6 秒反擊時間
+          playTone(720, 0.1, 'triangle', 1080);
+          showToast('🍊 吃到橘子！快反過來抓藍色幽靈！');
+          updateGameHUD();
+        }
+      }
+
+      if (pacFrightTimer > 0) pacFrightTimer--;
+
+      // 幽靈移動（速度隨關卡遞增）
+      const ghostDelay = wave === 1 ? 15 : wave === 2 ? 11 : 8;
+      for (const g of pacGhosts) {
+        if (g.moveCd > 0) { g.moveCd--; continue; }
+        g.moveCd = pacFrightTimer > 0 ? ghostDelay + 5 : ghostDelay;
+
+        const dirs = [
+          { dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }
+        ].filter((d) => !isPacWall(g.r + d.dr, g.c + d.dc));
+
+        if (dirs.length > 0) {
+          // 避免頻繁回頭，優先前進或轉彎
+          const nonReverse = dirs.filter((d) => !(d.dr === -g.dr && d.dc === -g.dc));
+          const choices = nonReverse.length > 0 ? nonReverse : dirs;
+          const pick = choices[Math.floor(Math.random() * choices.length)];
+          g.dr = pick.dr;
+          g.dc = pick.dc;
+          g.r += g.dr;
+          g.c = (g.c + g.dc + PAC_COLS) % PAC_COLS;
+        }
+      }
+
+      // 碰撞判定
+      for (const g of pacGhosts) {
+        if (g.r === pacPlayer.r && g.c === pacPlayer.c) {
+          if (pacFrightTimer > 0) {
+            score += 200;
+            g.r = 9; g.c = 7;
+            playTone(860, 0.12, 'triangle', 1320);
+            showToast('👻 吃掉幽靈！+200 分');
+            updateGameHUD();
+          } else {
+            lives--;
+            playTone(220, 0.2, 'sawtooth', 75);
+            updateGameHUD();
+            if (lives <= 0) {
+              showGameOver('pacman');
+              return;
+            }
+            spawnPacEntities();
+            break;
+          }
+        }
+      }
+
+      // 過關檢查
+      if (pacRemainingDots <= 0) {
+        if (checkWaveReward(wave)) return;
+        wave++;
+        buildPacMap();
+        spawnPacEntities();
+        updateGameHUD();
+        showToast(`⚡ 進入第 ${wave} 關！幽靈變多也更快囉！`);
+        playTone(440, 0.12, 'square', 880);
+      }
+
+      // 繪製
+      ctx.fillStyle = '#091412';
+      ctx.fillRect(0, 0, W, H);
+
+      for (let r = 0; r < PAC_ROWS; r++) {
+        for (let c = 0; c < PAC_COLS; c++) {
+          const ch = pacMap[r][c];
+          const px = PAC_OX + c * PAC_TILE;
+          const py = PAC_OY + r * PAC_TILE;
+          if (ch === '#') {
+            ctx.fillStyle = '#204a5a';
+            ctx.fillRect(px + 2, py + 2, PAC_TILE - 4, PAC_TILE - 4);
+            ctx.strokeStyle = '#52d1a0';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(px + 3, py + 3, PAC_TILE - 6, PAC_TILE - 6);
+          } else if (ch === '.') {
+            ctx.fillStyle = '#f5b942';
+            ctx.beginPath();
+            ctx.arc(px + PAC_TILE / 2, py + PAC_TILE / 2, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (ch === 'O') {
+            // 能量大豆子 → 橘子 🍊
+            const pulse = 1 + Math.sin(pacTick * 0.14) * 0.12;
+            ctx.save();
+            ctx.translate(px + PAC_TILE / 2, py + PAC_TILE / 2);
+            ctx.scale(pulse, pulse);
+            ctx.font = '20px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🍊', 0, 1);
+            ctx.restore();
+          }
+        }
+      }
+
+      // 繪製小精靈
+      const pX = PAC_OX + pacPlayer.c * PAC_TILE + PAC_TILE / 2;
+      const pY = PAC_OY + pacPlayer.r * PAC_TILE + PAC_TILE / 2;
+      const mouth = Math.abs(Math.sin(pacTick * 0.28)) * 0.65;
+      let facing = 0;
+      if (pacPlayer.dc === -1) facing = Math.PI;
+      else if (pacPlayer.dr === -1) facing = -Math.PI / 2;
+      else if (pacPlayer.dr === 1) facing = Math.PI / 2;
+
+      ctx.save();
+      ctx.translate(pX, pY);
+      ctx.rotate(facing);
+      ctx.fillStyle = '#ffe600';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, PAC_TILE * 0.42, mouth, Math.PI * 2 - mouth);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 繪製幽靈
+      for (const g of pacGhosts) {
+        const gx = PAC_OX + g.c * PAC_TILE + PAC_TILE / 2;
+        const gy = PAC_OY + g.r * PAC_TILE + PAC_TILE / 2;
+        const isFright = pacFrightTimer > 0;
+        const bodyColor = isFright ? (pacFrightTimer < 90 && Math.floor(pacTick / 8) % 2 === 0 ? '#f6f4ee' : '#2563eb') : g.color;
+
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.fillStyle = bodyColor;
+        ctx.beginPath();
+        ctx.arc(0, -2, PAC_TILE * 0.36, Math.PI, 0);
+        ctx.lineTo(PAC_TILE * 0.36, PAC_TILE * 0.34);
+        ctx.lineTo(-PAC_TILE * 0.36, PAC_TILE * 0.34);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-4, -3, 3, 0, Math.PI * 2); ctx.arc(4, -3, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0d1916';
+        ctx.beginPath(); ctx.arc(-4, -3, 1.5, 0, Math.PI * 2); ctx.arc(4, -3, 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      animId = requestAnimationFrame(pacmanLoop);
+    }
+
+    /* =====================================================================
+       10. 操作綁定與初始化
        ===================================================================== */
     function movePaddleByPointer(cx) {
       if (!gameRunning || currentGameId !== 'breakout' || !paddle) return;
@@ -1627,6 +1355,15 @@
         else if (e.key === 'ArrowDown' || k === 's') handleRhythmInput(1);
         else if (e.key === 'ArrowUp' || k === 'd') handleRhythmInput(2);
         else if (e.key === 'ArrowRight' || k === 'f') handleRhythmInput(3);
+        return;
+      }
+      if (currentGameId === 'pacman' && gameRunning) {
+        if (['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight'].includes(e.key)) e.preventDefault();
+        const k = e.key.toLowerCase();
+        if (e.key === 'ArrowLeft' || k === 'a') setPacDirection(0, -1);
+        else if (e.key === 'ArrowRight' || k === 'd') setPacDirection(0, 1);
+        else if (e.key === 'ArrowUp' || k === 'w') setPacDirection(-1, 0);
+        else if (e.key === 'ArrowDown' || k === 's') setPacDirection(1, 0);
         return;
       }
       if (['ArrowLeft', 'ArrowRight', ' '].includes(e.key) && gameRunning) e.preventDefault();
@@ -1651,13 +1388,13 @@
 
     [0, 1, 2, 3].forEach((lane) => {
       const btn = document.getElementById(`btnRhythm${lane}`);
-      if (btn) {
-        btn.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          handleRhythmInput(lane);
-        });
-      }
+      if (btn) btn.addEventListener('pointerdown', (e) => { e.preventDefault(); handleRhythmInput(lane); });
     });
+
+    document.getElementById('btnPacLeft').addEventListener('pointerdown', (e) => { e.preventDefault(); setPacDirection(0, -1); });
+    document.getElementById('btnPacDown').addEventListener('pointerdown', (e) => { e.preventDefault(); setPacDirection(1, 0); });
+    document.getElementById('btnPacUp').addEventListener('pointerdown', (e) => { e.preventDefault(); setPacDirection(-1, 0); });
+    document.getElementById('btnPacRight').addEventListener('pointerdown', (e) => { e.preventDefault(); setPacDirection(0, 1); });
 
     updatePlayerHUD();
     updateGameHUD();
