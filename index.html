@@ -2095,6 +2095,10 @@
     let stageMeshHelipad = null;
     let stageMeshRuinTemple = null;
     let stageMeshNewTemple = null;
+    let templeDoorLeft = null;
+    let templeDoorRight = null;
+    let templeUnclesGroup = null;
+    let templeUnclesData = null;
 
 // ❄️ 全域積雪控制參數（0.0 = 無積雪, 0.5 = 微積雪, 1.0 = 標準積雪, 1.5 = 厚雪）
     const GLOBAL_SNOW_UNIFORM = {
@@ -8345,14 +8349,177 @@ let cabinBuilders = [];
 
       templeModel.add(censerGroup);
 
-      // 6. 統一朝向角度（與雜貨店小木屋、優良公民神殿完全同向 0.55 弧度）
-      templeModel.rotation.y = 0.55;
-      templeModel.scale.setScalar(1.05);
+      // 6. 土地公與土地婆迷你神像（置於神龕供桌後方，開門時隱約可見）
+      const deityGroup = new THREE.Group();
+      deityGroup.position.set(0, 0.72, frontWallZ - 0.36);
 
+      // 土地公（白鬚、金帽、暖紅袍）
+      const tudigongBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.09, 0.12, 0.28, 8),
+        SharedPool.getMaterial('MeshStandardMaterial', { color: 0xB91C1C, roughness: 0.6 })
+      );
+      tudigongBody.position.set(-0.14, 0.14, 0);
+      deityGroup.add(tudigongBody);
+
+      const tudigongHead = new THREE.Mesh(
+        new THREE.SphereGeometry(0.065, 8, 8),
+        SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF5D0A9, roughness: 0.6 })
+      );
+      tudigongHead.position.set(-0.14, 0.33, 0);
+      deityGroup.add(tudigongHead);
+
+      const tudigongBeard = new THREE.Mesh(
+        new THREE.ConeGeometry(0.04, 0.11, 5),
+        SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF8FAFC, roughness: 0.8 })
+      );
+      tudigongBeard.rotation.x = Math.PI;
+      tudigongBeard.position.set(-0.14, 0.25, 0.055);
+      deityGroup.add(tudigongBeard);
+
+      const tudigongHat = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.07, 0.075, 0.06, 6),
+        SharedPool.getMaterial('MeshStandardMaterial', { color: 0xFBBF24, metalness: 0.7, roughness: 0.25 })
+      );
+      tudigongHat.position.set(-0.14, 0.39, 0);
+      deityGroup.add(tudigongHat);
+
+      // 土地婆（慈祥髮髻、藍青衣袍）
+      const tudipoBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.085, 0.115, 0.26, 8),
+        SharedPool.getMaterial('MeshStandardMaterial', { color: 0x0F766E, roughness: 0.6 })
+      );
+      tudipoBody.position.set(0.14, 0.13, 0);
+      deityGroup.add(tudipoBody);
+
+      const tudipoHead = new THREE.Mesh(
+        new THREE.SphereGeometry(0.062, 8, 8),
+        SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF5D0A9, roughness: 0.6 })
+      );
+      tudipoHead.position.set(0.14, 0.31, 0);
+      deityGroup.add(tudipoHead);
+
+      const tudipoBun = new THREE.Mesh(
+        new THREE.SphereGeometry(0.038, 6, 6),
+        SharedPool.getMaterial('MeshStandardMaterial', { color: 0x94A3B8, roughness: 0.8 })
+      );
+      tudipoBun.position.set(0.14, 0.37, -0.02);
+      deityGroup.add(tudipoBun);
+
+      templeModel.add(deityGroup);
+
+      // 7. 雙扇朱紅廟門（07:00~16:00 向左右滑開，其餘時間閉合）
+      const doorMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x991B1B, roughness: 0.55 });
+      templeDoorLeft = new THREE.Mesh(new THREE.BoxGeometry(0.44, 1.52, 0.05), doorMat);
+      templeDoorLeft.position.set(-0.22, 0.98, frontWallZ + 0.02);
+      templeModel.add(templeDoorLeft);
+
+      templeDoorRight = new THREE.Mesh(new THREE.BoxGeometry(0.44, 1.52, 0.05), doorMat);
+      templeDoorRight.position.set(0.22, 0.98, frontWallZ + 0.02);
+      templeModel.add(templeDoorRight);
+
+      // 縮小神廟並往左後方微移，讓出右側空地給遮陰大樹
+      templeModel.rotation.y = 0.55;
+      templeModel.scale.setScalar(0.76);
+      templeModel.position.set(-0.85, 0, -0.25);
       stageMeshNewTemple.add(templeModel);
+
+      // 8. 神廟旁遮陰大榕樹（與縮小後的神廟合計約等於原廟宇範圍）
+      const shadeTree = new THREE.Group();
+      shadeTree.position.set(1.45, 0, -0.45);
+
+      const bigTrunkMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x5C3A21, roughness: 0.9, flatShading: true });
+      const bigLeafMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x2F6B2F, roughness: 0.8, flatShading: true });
+      const bigLeafTopMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x3D8B40, roughness: 0.78, flatShading: true });
+
+      const bigTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.42, 2.2, 8), bigTrunkMat);
+      bigTrunk.position.y = 1.1;
+      bigTrunk.castShadow = true;
+      shadeTree.add(bigTrunk);
+
+      // 寬大層次樹冠（微微往神廟方向傾斜遮陰）
+      const canopyMain = new THREE.Mesh(new THREE.DodecahedronGeometry(1.45, 1), bigLeafMat);
+      canopyMain.scale.set(1.2, 0.72, 1.1);
+      canopyMain.position.set(-0.35, 2.45, 0.15);
+      canopyMain.castShadow = true;
+      shadeTree.add(canopyMain);
+
+      const canopySub = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 1), bigLeafTopMat);
+      canopySub.scale.set(1.15, 0.65, 1.05);
+      canopySub.position.set(0.35, 2.85, -0.1);
+      canopySub.castShadow = true;
+      shadeTree.add(canopySub);
+
+      stageMeshNewTemple.add(shadeTree);
+
+      // 9. 樹下兩張長板凳與三位聊天阿伯 NPC（僅 07:00~16:00 出現）
+      templeUnclesGroup = new THREE.Group();
+      templeUnclesGroup.position.set(1.35, 0, 0.75);
+
+      const benchMat = SharedPool.getMaterial('MeshStandardMaterial', { color: 0x8B5A2B, roughness: 0.85 });
+      function createBench(bx, bz, rotY) {
+        const b = new THREE.Group();
+        b.position.set(bx, 0, bz);
+        b.rotation.y = rotY;
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 0.34), benchMat);
+        seat.position.y = 0.32;
+        seat.castShadow = true;
+        b.add(seat);
+        [-0.42, 0.42].forEach(lx => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.28), benchMat);
+          leg.position.set(lx, 0.16, 0);
+          b.add(leg);
+        });
+        return b;
+      }
+
+      // 兩張面對面的長板凳
+      templeUnclesGroup.add(createBench(-0.55, 0, Math.PI / 2));
+      templeUnclesGroup.add(createBench(0.55, 0, -Math.PI / 2));
+
+      // 阿伯 A（坐左側板凳：翹腳、微微揮手）
+      const uncleA = createCharacterMesh(false, 0xF5D0A9, 0x64748B, 0xCBD5E1, 'short');
+      uncleA.position.set(-0.52, -0.02, -0.12);
+      uncleA.rotation.y = Math.PI / 2;
+      uncleA.scale.setScalar(0.82);
+      if (uncleA.userData.limbs) {
+        uncleA.userData.limbs.leftLeg.rotation.x = -Math.PI / 2;
+        uncleA.userData.limbs.rightLeg.rotation.x = -Math.PI / 2 + 0.35; // 翹腳姿勢
+        uncleA.userData.limbs.rightLeg.rotation.z = 0.38;
+      }
+      templeUnclesGroup.add(uncleA);
+
+      // 阿伯 B（坐右側板凳：手持茶杯喝茶）
+      const uncleB = createCharacterMesh(false, 0xEBC39B, 0x3F6212, 0x94A3B8, 'short');
+      uncleB.position.set(0.52, -0.02, 0.08);
+      uncleB.rotation.y = -Math.PI / 2;
+      uncleB.scale.setScalar(0.82);
+      if (uncleB.userData.limbs) {
+        uncleB.userData.limbs.leftLeg.rotation.x = -Math.PI / 2;
+        uncleB.userData.limbs.rightLeg.rotation.x = -Math.PI / 2;
+      }
+      const teaCup = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.045, 0.035, 0.08, 8),
+        SharedPool.getMaterial('MeshStandardMaterial', { color: 0xF8FAFC, roughness: 0.3 })
+      );
+      teaCup.position.set(0, -0.34, 0.08);
+      if (uncleB.userData.limbs && uncleB.userData.limbs.rightArm) {
+        uncleB.userData.limbs.rightArm.add(teaCup);
+      }
+      templeUnclesGroup.add(uncleB);
+
+      // 阿伯 C（站立在旁：微微揮手並指向遠方）
+      const uncleC = createCharacterMesh(false, 0xF5D0A9, 0x7C2D12, 0xE2E8F0, 'short');
+      uncleC.position.set(0.02, 0, -0.78);
+      uncleC.rotation.y = 0.15;
+      uncleC.scale.setScalar(0.82);
+      templeUnclesGroup.add(uncleC);
+
+      templeUnclesData = { uncleA, uncleB, uncleC };
+      stageMeshNewTemple.add(templeUnclesGroup);
+
       stageMeshNewTemple.visible = false;
       parentGroup.add(stageMeshNewTemple);
-      }
+    }
 
     // ==========================================
     // 📚 閱讀島：五階段 Low-Poly 具象化地標工廠
@@ -14309,6 +14476,49 @@ document.addEventListener('visibilitychange', () => {
             if (beybladeRingMesh) {
               beybladeRingMesh.material.emissive.copy(colorBattleBlue);
               beybladeRingMesh.material.emissiveIntensity = 0.25 + cyclePhase * 0.3;
+            }
+          }
+        }
+
+        // ⛩️ 福德神廟島：07:00~16:00 開門露出土地公土地婆，並顯示樹下三位聊天阿伯
+        if (stageMeshNewTemple && stageMeshNewTemple.visible) {
+          const isTempleOpen = (currentHour >= 7 && currentHour < 16);
+
+          // 雙門開關滑動
+          if (templeDoorLeft && templeDoorRight) {
+            const targetLeftX = isTempleOpen ? -0.62 : -0.22;
+            const targetRightX = isTempleOpen ? 0.62 : 0.22;
+            templeDoorLeft.position.x = THREE.MathUtils.lerp(templeDoorLeft.position.x, targetLeftX, 0.05);
+            templeDoorRight.position.x = THREE.MathUtils.lerp(templeDoorRight.position.x, targetRightX, 0.05);
+          }
+
+          // 三位阿伯顯示/隱藏與聊天動作
+          if (templeUnclesGroup) {
+            templeUnclesGroup.visible = isTempleOpen;
+            if (isTempleOpen && templeUnclesData) {
+              const { uncleA, uncleB, uncleC } = templeUnclesData;
+              // 阿伯 A（翹腳、微微揮手聊天）
+              if (uncleA.userData.limbs) {
+                uncleA.userData.limbs.leftArm.rotation.set(-0.9 + Math.sin(time * 2.8) * 0.22, 0, -0.15);
+              }
+              // 阿伯 B（週期性端茶杯喝茶）
+              if (uncleB.userData.limbs) {
+                const sipWave = Math.max(0, Math.sin(time * 0.9));
+                uncleB.userData.limbs.rightArm.rotation.set(-0.85 - sipWave * 0.75, 0, 0.15);
+              }
+              // 阿伯 C（站著微微揮手，偶爾指向遠方）
+              if (uncleC.userData.limbs) {
+                const pointCycle = time % 8.0;
+                if (pointCycle < 4.5) {
+                  // 指向遠方
+                  uncleC.userData.limbs.rightArm.rotation.set(-1.35, 0, -0.35);
+                  uncleC.userData.limbs.leftArm.rotation.set(-0.35 + Math.sin(time * 2.2) * 0.18, 0, 0);
+                } else {
+                  // 微微揮手聊天
+                  uncleC.userData.limbs.rightArm.rotation.set(-0.65 + Math.sin(time * 3.0) * 0.2, 0, 0.15);
+                  uncleC.userData.limbs.leftArm.rotation.set(-0.45 + Math.cos(time * 2.5) * 0.15, 0, 0);
+                }
+              }
             }
           }
         }
