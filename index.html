@@ -11286,6 +11286,8 @@ function getMascotLocalResponse(userText) {
     const snowDriftPhases = [];
 
     function isSnowSeasonActive() {
+      return false; // ❄️ 暫停下雪效果；以後要恢復時，把這一行刪掉或註解起來即可
+
       const now = new Date();
       const nowMs = now.getTime();
       const inSeasonRange = (nowMs >= SNOW_EVENT_CONFIG.startTime && nowMs < SNOW_EVENT_CONFIG.endTime);
