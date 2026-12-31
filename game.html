@@ -55,7 +55,6 @@
       will-change: transform;
     }
 
-    /* 平板 / 手機觸控裝置 (如 iPad 9) 自動降載透明疊加效果 */
     @media (pointer: coarse) {
       body::after { opacity: 0.16; }
       .host-portrait-img, .clear-portrait { filter: none !important; animation: none !important; }
@@ -67,7 +66,6 @@
       padding: 12px 16px 18px; display: flex; flex-direction: column; gap: 12px; min-height: 100vh;
     }
 
-    /* 頂部木質銅金資訊列 */
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 16px;
@@ -214,11 +212,16 @@
       background: rgba(245, 185, 66, 0.18); color: var(--accent-amber); border: 1px solid var(--accent-amber); white-space: nowrap; flex-shrink: 0;
     }
 
-    .game-overlay { position: absolute; inset: 0; background: rgba(12, 22, 19, 0.9); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; gap: 12px; z-index: 12; }
+    .game-overlay { position: absolute; inset: 0; background: rgba(12, 22, 19, 0.92); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; gap: 10px; z-index: 12; }
     .game-overlay.active { display: flex; }
     .overlay-title { font-family: var(--pixel-font); font-size: 1.25rem; color: var(--accent-coral); }
     .overlay-score { font-size: 1.05rem; font-weight: 700; color: var(--accent-amber); }
-    .overlay-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+    .overlay-near-miss {
+      font-size: 0.82rem; font-weight: 700; color: #fde68a; line-height: 1.5;
+      background: rgba(120, 53, 15, 0.45); border: 1.5px solid rgba(245, 158, 11, 0.5);
+      border-radius: 10px; padding: 8px 12px; max-width: 340px;
+    }
+    .overlay-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
     .cta-btn { padding: 10px 18px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 900; cursor: pointer; transition: opacity 0.15s; }
     .cta-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .cta-primary { background: linear-gradient(90deg, var(--accent-amber), var(--accent-copper)); color: #1b1307; }
@@ -263,8 +266,8 @@
       height: 54px; border-radius: 12px; font-family: var(--sans-font); font-size: 0.92rem; font-weight: 900;
       border: 2px solid var(--border-wood); background: #2c2015; color: #fde68a; cursor: pointer; touch-action: none;
     }
-    .mine-btn.active-explore { background: #d97706; border-color: #fcd34d; color: #fff; }
-    .mine-btn.active-flag { background: #be123c; border-color: #fda4af; color: #fff; }
+    .mine-btn.active-explore { background: #d97706; border-color: #fcd34d; color: #fff; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.4); }
+    .mine-btn.active-flag { background: #be123c; border-color: #fda4af; color: #fff; box-shadow: 0 4px 12px rgba(190, 18, 60, 0.4); }
 
     .touch-hint { font-size: 0.78rem; color: var(--text-sub); }
 
@@ -368,6 +371,7 @@
         <div class="game-overlay" id="gameOverOverlay">
           <div class="overlay-title">GAME OVER</div>
           <div class="overlay-score" id="finalScoreText">本次得分：0</div>
+          <div class="overlay-near-miss hidden" id="nearMissText"></div>
           <div class="overlay-actions">
             <button class="cta-btn cta-primary" id="retryBtn" type="button">🪙 再玩一次（5 金幣）</button>
             <button class="cta-btn cta-secondary" id="overlayBackBtn" type="button">返回大廳</button>
@@ -434,7 +438,7 @@
       { id: 'breakout', cabinetNo: '02', title: '打磚塊', icon: '🧱', desc: '控球反彈擊碎所有方塊！', status: 'open' },
       { id: 'rhythm_cart', cabinetNo: '03', title: '輕便車節奏衝刺', icon: '🚂', desc: '3首電音曲目・4軌節奏挑戰', status: 'open' },
       { id: 'pacman', cabinetNo: '04', title: '經典小精靈', icon: '🟡', desc: '吃豆閃幽靈！吃橘子🍊反擊', status: 'open' },
-      { id: 'dungeon_mines', cabinetNo: '05', title: '地下城掃雷 RPG', icon: '🦂', desc: '數字找毒蟲・升級打爆 3 層！', status: 'open' },
+      { id: 'dungeon_mines', cabinetNo: '05', title: '地下城掃雷 RPG', icon: '🦂', desc: 'DDA動態平衡・升級打爆3層！', status: 'open' },
       { id: 'slot_06', cabinetNo: '06', title: '南崁溪生態守衛', icon: '🐟', desc: '自然極短局建置中，敬請期待。', status: 'locked' },
       { id: 'slot_07', cabinetNo: '07', title: '龜山茶葉焙香', icon: '🍵', desc: '在地文史建置中，敬請期待。', status: 'locked' },
       { id: 'slot_08', cabinetNo: '08', title: '英文單字快閃', icon: '🔤', desc: '英語極短局建置中，敬請期待。', status: 'locked' },
@@ -497,8 +501,6 @@
       clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2600);
     }
 
-    function setHostSpeech(text) { document.getElementById('hostSpeechText').textContent = text; }
-
     function requestPlayGame(gameTitle, startCallback) {
       pendingStartCallback = startCallback;
       if (isInIframe) {
@@ -511,7 +513,6 @@
       } else {
         if (playerState.coins < PLAY_FEE) {
           showToast('金幣不足喔！至少需要 5 枚金幣。');
-          setHostSpeech('哎呀～你的金幣不夠 5 枚囉，快去完成學習任務賺金幣吧！');
           pendingStartCallback = null; return;
         }
         playerState.coins -= PLAY_FEE; updatePlayerHUD();
@@ -611,6 +612,7 @@
       document.getElementById('dirBtnGroup').classList.remove('hidden');
       document.getElementById('rhythmSongSelect').classList.remove('active');
       document.getElementById('gameOverOverlay').classList.remove('active');
+      document.getElementById('nearMissText').classList.add('hidden');
 
       document.getElementById('lobbyView').classList.add('hidden');
       document.getElementById('gameView').classList.add('active');
@@ -678,7 +680,7 @@
       const c = ensureAudio(); if (!c) return;
       const o = c.createOscillator(), g = c.createGain();
       o.type = type; o.frequency.setValueAtTime(freq, c.currentTime);
-      if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, c.currentTime + duration);
+      if (endFreq) o.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), c.currentTime + duration);
       g.gain.setValueAtTime(0.055, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duration);
       o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + duration);
     }
@@ -709,12 +711,21 @@
       document.getElementById('waveVal').textContent = wave;
       document.getElementById('livesVal').textContent = lives;
     }
-    function showGameOver(gameId) {
+    function showGameOver(gameId, nearMissMsg = '') {
       stopActiveGame();
       saveBestScore(gameId, score);
       if (score > highScore) highScore = score;
       updateGameHUD();
       document.getElementById('finalScoreText').textContent = `本次得分：${score} 分`;
+
+      const nmEl = document.getElementById('nearMissText');
+      if (nearMissMsg) {
+        nmEl.textContent = nearMissMsg;
+        nmEl.classList.remove('hidden');
+      } else {
+        nmEl.classList.add('hidden');
+      }
+
       document.getElementById('gameOverOverlay').classList.add('active');
       playTone(220, 0.28, 'sawtooth', 80);
 
@@ -840,21 +851,12 @@
       paddle.x = Math.max(8, Math.min(W - paddle.w - 8, paddle.x));
       ball.x += ball.dx; ball.y += ball.dy;
       if (ball.x - ball.r < 0) {
-        ball.x = ball.r;
-        ball.dx = Math.abs(ball.dx);
-        enforceMinVerticalSpeed();
-        playTone(480, 0.04, 'square');
+        ball.x = ball.r; ball.dx = Math.abs(ball.dx); enforceMinVerticalSpeed(); playTone(480, 0.04, 'square');
       } else if (ball.x + ball.r > W) {
-        ball.x = W - ball.r;
-        ball.dx = -Math.abs(ball.dx);
-        enforceMinVerticalSpeed();
-        playTone(480, 0.04, 'square');
+        ball.x = W - ball.r; ball.dx = -Math.abs(ball.dx); enforceMinVerticalSpeed(); playTone(480, 0.04, 'square');
       }
       if (ball.y - ball.r < 0) {
-        ball.y = ball.r;
-        ball.dy = Math.abs(ball.dy);
-        enforceMinVerticalSpeed();
-        playTone(520, 0.04, 'square');
+        ball.y = ball.r; ball.dy = Math.abs(ball.dy); enforceMinVerticalSpeed(); playTone(520, 0.04, 'square');
       }
       if (ball.dy > 0 && ball.y + ball.r >= paddle.y && ball.y - ball.r <= paddle.y + paddle.h && ball.x >= paddle.x - 4 && ball.x <= paddle.x + paddle.w + 4) {
         const hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2), ang = hit * (Math.PI / 3);
@@ -1136,21 +1138,42 @@
     }
 
     /* =====================================================================
-       10. NO.05【地下城掃雷 RPG（Dungeon Mines）】— 8x8 網格 + DDA 動態平衡
+       10. NO.05【地下城掃雷 RPG（Dungeon Mines）】— Dungeon Limbus 完整版
        ===================================================================== */
     const MINE_SIZE = 8;
     const MINE_CELL = 52;
     const MINE_OX = Math.floor((W - MINE_SIZE * MINE_CELL) / 2); // 32
     const MINE_OY = 128;
-    const MINE_NUM_COLORS = { 1: '#1d4ed8', 2: '#15803d', 3: '#b91c1c', 4: '#581c87', 5: '#9a3412', 6: '#0f766e', 7: '#1e1b4b', 8: '#7f1d1d' };
+    const MINE_NUM_COLORS = {
+      1: '#1d4ed8', // 深藍
+      2: '#15803d', // 森林綠
+      3: '#b91c1c', // 赤紅
+      4: '#581c87', // 深紫
+      5: '#9a3412', // 鐵鏽褐
+      6: '#0f766e', // 深青
+      7: '#1e1b4b', // 靛黑
+      8: '#7f1d1d', // 暗栗紅
+    };
 
     let mineMode = 'explore';
     let mineGrid = [];
     let mineFirstClick = true;
     let mineFloorBonus = false;
     let minePlayer = null;
+    let mineHover = { r: -1, c: -1 };
+    let mineStairsPos = { r: -1, c: -1 };
+    let mineLastDeath = { r: -1, c: -1 };
     let mineFloats = [];
     let mineParticles = [];
+    let mineShakeTime = 0;
+    let mineShakeIntensity = 0;
+    let mineHintText = '點擊任意格子開始';
+    let mineLastFrame = performance.now();
+
+    function mineSeed(r, c, salt) {
+      const x = Math.sin(r * 12.9898 + c * 78.233 + salt * 37.719) * 43758.5453;
+      return x - Math.floor(x);
+    }
 
     function setMineMode(nextMode) {
       mineMode = nextMode;
@@ -1170,19 +1193,62 @@
       return res;
     }
 
+    function drawMineRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function spawnMineBurst(r, c, color, count = 12) {
+      const cx = MINE_OX + (c + 0.5) * MINE_CELL;
+      const cy = MINE_OY + (r + 0.5) * MINE_CELL;
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const sp = 1.4 + Math.random() * 3.8;
+        mineParticles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * sp,
+          vy: Math.sin(ang) * sp,
+          size: 2.5 + Math.random() * 3,
+          color,
+          life: 24 + Math.random() * 14,
+          maxLife: 38,
+        });
+      }
+    }
+
+    function addMineFloat(r, c, text, color, scale = 1) {
+      mineFloats.push({
+        x: MINE_OX + (c + 0.5) * MINE_CELL,
+        y: MINE_OY + (r + 0.4) * MINE_CELL,
+        text, color, scale,
+        life: 48, maxLife: 48,
+      });
+    }
+
     function initMineFloor() {
       mineFirstClick = true;
       mineFloorBonus = false;
+      mineStairsPos = { r: -1, c: -1 };
       mineGrid = [];
       mineFloats = [];
       mineParticles = [];
       for (let r = 0; r < MINE_SIZE; r++) {
         const row = [];
         for (let c = 0; c < MINE_SIZE; c++) {
-          row.push({ r, c, type: 'empty', monsterLv: 0, number: 0, revealed: false, flagged: false });
+          row.push({ r, c, type: 'empty', monsterLv: 0, number: 0, revealed: false, flagged: false, revealAnim: 0, revealDelay: 0 });
         }
         mineGrid.push(row);
       }
+      mineHintText = `第 ${wave}F：點擊任意格子開始`;
       updateGameHUD();
     }
 
@@ -1193,31 +1259,34 @@
       for (let r = 0; r < MINE_SIZE; r++) for (let c = 0; c < MINE_SIZE; c++) if (!safeSet.has(`${r},${c}`)) cands.push(mineGrid[r][c]);
       for (let i = cands.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cands[i], cands[j]] = [cands[j], cands[i]]; }
 
-      const totalMonsters = Math.min(20, 12 + wave * 2);
+      // DDA：怪物等級錨定玩家（50% 雜魚 / 35% 精英 / 15% 威脅怪）
+      const totalMonsters = Math.min(24, 14 + Math.floor(wave * 0.8));
       let idx = 0;
       for (let i = 0; i < totalMonsters && idx < cands.length; i++) {
         const cell = cands[idx++];
         cell.type = 'monster';
         const roll = Math.random();
-        if (roll < 0.5) cell.monsterLv = Math.random() < 0.5 ? Math.max(1, minePlayer.level - 1) : minePlayer.level;
+        if (roll < 0.50) cell.monsterLv = Math.random() < 0.5 ? Math.max(1, minePlayer.level - 1) : minePlayer.level;
         else if (roll < 0.85) cell.monsterLv = minePlayer.level + 1;
-        else cell.monsterLv = minePlayer.level + 2;
+        else cell.monsterLv = minePlayer.level + 2 + (wave >= 6 && Math.random() < 0.25 ? 1 : 0);
       }
-      if (idx < cands.length) cands[idx++].type = 'stairs';
+      if (idx < cands.length) {
+        const stCell = cands[idx++];
+        stCell.type = 'stairs';
+        mineStairsPos = { r: stCell.r, c: stCell.c };
+      }
 
+      // 血量感知藥水調控
       const hpRatio = minePlayer.hp / minePlayer.maxHp;
-      const potionCount = hpRatio > 0.8 ? 1 : (hpRatio < 0.35 ? 3 : 2);
+      const potionCount = hpRatio > 0.80 ? 1 : (hpRatio < 0.35 ? (Math.random() < 0.5 ? 3 : 4) : 2);
       for (let i = 0; i < potionCount && idx < cands.length; i++) cands[idx++].type = 'potion';
 
+      // 經典掃雷邏輯：計算周圍 8 格毒蟲數量
       for (let r = 0; r < MINE_SIZE; r++) for (let c = 0; c < MINE_SIZE; c++) {
         let cnt = 0;
         mineNeighbors(r, c).forEach((n) => { if (n.type === 'monster') cnt++; });
         mineGrid[r][c].number = cnt;
       }
-    }
-
-    function addMineFloat(r, c, text, color) {
-      mineFloats.push({ x: MINE_OX + (c + 0.5) * MINE_CELL, y: MINE_OY + (r + 0.4) * MINE_CELL, text, color, life: 42 });
     }
 
     function countRemainingMineMonsters() {
@@ -1226,32 +1295,61 @@
       return cnt;
     }
 
+    function mineRevealSingle(cell, delay = 0) {
+      if (cell.revealed) return;
+      cell.revealed = true;
+      cell.flagged = false;
+      cell.revealAnim = 0;
+      cell.revealDelay = delay;
+    }
+
+    function mineFloodReveal(sr, sc) {
+      const q = [{ r: sr, c: sc, dist: 0 }], vis = new Set([`${sr},${sc}`]);
+      while (q.length > 0) {
+        const { r, c, dist } = q.shift(), cell = mineGrid[r][c];
+        if (cell.type === 'monster' || cell.flagged) continue;
+        mineRevealSingle(cell, dist * 0.035);
+        if (cell.type === 'empty' && cell.number === 0) {
+          mineNeighbors(r, c).forEach((n) => {
+            const k = `${n.r},${n.c}`;
+            if (!vis.has(k) && !n.revealed && n.type !== 'monster') {
+              vis.add(k);
+              q.push({ r: n.r, c: n.c, dist: dist + 1 });
+            }
+          });
+        }
+      }
+    }
+
     function mineGainExp(amt, r, c) {
       minePlayer.exp += amt;
       score += amt * 5;
-      addMineFloat(r, c - 0.15, `+${amt} EXP`, '#38bdf8');
+      addMineFloat(r, c - 0.15, `+${amt} EXP`, '#38bdf8', 0.95);
       while (minePlayer.exp >= minePlayer.maxExp) {
         minePlayer.exp -= minePlayer.maxExp;
         minePlayer.level++;
         minePlayer.maxHp += 2;
         minePlayer.hp = Math.min(minePlayer.maxHp, minePlayer.hp + 2);
         minePlayer.maxExp = Math.round(minePlayer.maxExp * 1.45);
-        playTone(523, 0.1, 'triangle', 1046);
-        showToast(`🎉 升級！目前 Lv.${minePlayer.level}`);
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.14, 'triangle'), i * 80));
+        addMineFloat(3.5, 3.2, `LEVEL UP! Lv.${minePlayer.level}`, '#facc15', 1.25);
+        spawnMineBurst(r, c, '#facc15', 20);
+        mineHintText = `升級了！現在可無傷秒殺 Lv.${minePlayer.level - 1} 毒蛇`;
       }
     }
 
-    function mineFloodReveal(sr, sc) {
-      const q = [{ r: sr, c: sc }], vis = new Set([`${sr},${sc}`]);
-      while (q.length > 0) {
-        const { r, c } = q.shift(), cell = mineGrid[r][c];
-        if (cell.type === 'monster' || cell.flagged) continue;
-        cell.revealed = true; cell.flagged = false;
-        if (cell.type === 'empty' && cell.number === 0) {
-          mineNeighbors(r, c).forEach((n) => {
-            const k = `${n.r},${n.c}`;
-            if (!vis.has(k) && !n.revealed && n.type !== 'monster') { vis.add(k); q.push({ r: n.r, c: n.c }); }
-          });
+    function handleMineHover(clientX, clientY) {
+      if (!gameRunning || currentGameId !== 'dungeon_mines') return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = ((clientX - rect.left) / rect.width) * W;
+      const my = ((clientY - rect.top) / rect.height) * H;
+      const c = Math.floor((mx - MINE_OX) / MINE_CELL);
+      const r = Math.floor((my - MINE_OY) / MINE_CELL);
+      mineHover = { r, c };
+      if (r >= 0 && r < MINE_SIZE && c >= 0 && c < MINE_SIZE) {
+        const cell = mineGrid[r][c];
+        if (cell.revealed && cell.type === 'empty' && cell.number > 0) {
+          mineHintText = `周圍毒蟲數量：${cell.number}`;
         }
       }
     }
@@ -1272,19 +1370,22 @@
         if (cell.revealed) return;
         cell.flagged = !cell.flagged;
         playTone(440, 0.06, 'square', 550);
+        spawnMineBurst(r, c, cell.flagged ? '#f43f5e' : '#94a3b8', 5);
         return;
       }
 
       if (cell.revealed && cell.type === 'stairs') {
         playTone(330, 0.14, 'triangle', 880);
         if (wave >= 3) {
-          checkWaveReward(3, `太厲害了！你成功突破地下城掃雷 RPG 全部 3 層，最終等級 Lv.${minePlayer.level}，得分 ${score} 分！芝芝把 5 枚金幣退給你喔！`);
+          checkWaveReward(3, `太厲害了！你成功突破地下城掃雷 RPG 全部 3 層，最終等級 Lv.${minePlayer.level}，擊敗 ${minePlayer.kills} 隻毒蟲，得分 ${score} 分！芝芝把 5 枚金幣退給你喔！`);
           return;
         }
         wave++;
-        minePlayer.hp = Math.min(minePlayer.maxHp, minePlayer.hp + 2);
+        const heal = Math.min(2, minePlayer.maxHp - minePlayer.hp);
+        minePlayer.hp += heal;
+        lives = minePlayer.hp;
         initMineFloor();
-        showToast(`🪜 進入第 ${wave} 層地下城！(+2 HP)`);
+        addMineFloat(3.5, 3.5, `進入 ${wave}F！${heal > 0 ? '+' + heal + ' HP' : ''}`, '#facc15', 1.2);
         return;
       }
 
@@ -1292,32 +1393,40 @@
       if (mineFirstClick) { mineFirstClick = false; generateMineEntities(r, c); }
 
       if (cell.type === 'empty') {
-        if (cell.number === 0) mineFloodReveal(r, c);
-        else cell.revealed = true;
+        if (cell.number === 0) { mineFloodReveal(r, c); playTone(520, 0.06, 'triangle', 680); }
+        else { mineRevealSingle(cell, 0); playTone(360, 0.05, 'sine', 480); }
         score += 10;
-        playTone(380, 0.05, 'sine', 520);
       } else if (cell.type === 'stairs') {
-        cell.revealed = true;
+        mineRevealSingle(cell, 0);
         playTone(440, 0.12, 'triangle', 880);
-        addMineFloat(r, c, '發現樓梯！', '#c084fc');
-        showToast('🪜 發現樓梯！再點一次前往下一層');
+        addMineFloat(r, c, '發現樓梯！', '#c084fc', 1.05);
+        spawnMineBurst(r, c, '#c084fc', 16);
+        mineHintText = '點擊發光的樓梯前往下一層';
       } else if (cell.type === 'potion') {
-        cell.revealed = true;
-        const heal = Math.min(3, minePlayer.maxHp - minePlayer.hp);
-        minePlayer.hp += heal;
-        playTone(523, 0.1, 'sine', 784);
-        addMineFloat(r, c, heal > 0 ? `+${heal} HP` : '血量已滿', '#34d399');
+        mineRevealSingle(cell, 0);
+        const healAmt = 2 + Math.floor(Math.random() * 2);
+        const actual = Math.min(healAmt, minePlayer.maxHp - minePlayer.hp);
+        minePlayer.hp += actual;
+        playTone(523.25, 0.1, 'sine', 783.99);
+        addMineFloat(r, c, actual > 0 ? `+${actual} HP` : '血量已滿', '#34d399', 1.1);
+        spawnMineBurst(r, c, '#34d399', 14);
       } else if (cell.type === 'monster') {
-        cell.revealed = true;
+        mineRevealSingle(cell, 0);
+        mineLastDeath = { r: cell.r, c: cell.c };
         const diff = cell.monsterLv - minePlayer.level;
         const dmg = diff < 0 ? 0 : (diff === 0 ? 1 : diff * 2 + 1);
         if (dmg > 0) {
           minePlayer.hp = Math.max(0, minePlayer.hp - dmg);
+          mineShakeTime = 0.32;
+          mineShakeIntensity = 5 + Math.min(9, dmg * 2);
           playTone(150, 0.16, 'sawtooth', 65);
-          addMineFloat(r, c, `-${dmg} HP`, '#fb7185');
+          addMineFloat(r, c, `-${dmg} HP`, '#fb7185', dmg >= 3 ? 1.3 : 1.1);
+          spawnMineBurst(r, c, '#f43f5e', dmg >= 3 ? 20 : 12);
         } else {
           playTone(420, 0.09, 'triangle', 660);
+          spawnMineBurst(r, c, '#facc15', 12);
         }
+        minePlayer.kills++;
         mineGainExp(Math.max(5, cell.monsterLv * 6), r, c);
       }
 
@@ -1325,7 +1434,17 @@
       updateGameHUD();
 
       if (minePlayer.hp <= 0) {
-        showGameOver('dungeon_mines');
+        const expLeft = Math.max(0, minePlayer.maxExp - minePlayer.exp);
+        let stairsInfo = '';
+        if (mineStairsPos.r >= 0) {
+          const sCell = mineGrid[mineStairsPos.r][mineStairsPos.c];
+          if (sCell.revealed) stairsInfo = '而且樓梯已經開啟，就差一步能逃生了！';
+          else {
+            const dist = Math.abs(mineStairsPos.r - mineLastDeath.r) + Math.abs(mineStairsPos.c - mineLastDeath.c);
+            stairsInfo = `隱藏樓梯距離你只有 ${dist} 格！`;
+          }
+        }
+        showGameOver('dungeon_mines', `你在 ${wave}F 倒下了，距離下一級只差 ${expLeft} EXP！${stairsInfo}`);
         return;
       }
 
@@ -1333,8 +1452,11 @@
         mineFloorBonus = true;
         minePlayer.maxHp += 4;
         minePlayer.hp = Math.min(minePlayer.maxHp, minePlayer.hp + 4);
+        lives = minePlayer.hp;
         mineGainExp(45, 3.5, 3.5);
-        showToast('🎉 本層全清！+4 最大HP 與大量經驗值');
+        addMineFloat(3.5, 4.0, '全清獎勵！+4 最大HP', '#34d399', 1.2);
+        mineHintText = '🎉 本層全清！已獲 +4 最大HP，點擊樓梯下樓';
+        updateGameHUD();
       }
     }
 
@@ -1342,8 +1464,10 @@
       stopActiveGame();
       highScore = Number(localStorage.getItem(getBestKey('dungeon_mines')) || 0);
       score = 0; wave = 1; stageRewardClaimed = false;
-      minePlayer = { level: 1, hp: 10, maxHp: 10, exp: 0, maxExp: 60 };
+      minePlayer = { level: 1, hp: 10, maxHp: 10, exp: 0, maxExp: 60, kills: 0 };
       lives = minePlayer.hp;
+      mineHover = { r: -1, c: -1 };
+      mineLastFrame = performance.now();
       setMineMode('explore');
       initMineFloor();
       updateGameHUD();
@@ -1353,113 +1477,225 @@
 
     function dungeonMinesLoop() {
       if (!gameRunning || currentGameId !== 'dungeon_mines') return;
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - mineLastFrame) / 1000));
+      mineLastFrame = now;
+      const pulse = (Math.sin(now * 0.005) + 1) * 0.5;
 
+      ctx.save();
       ctx.fillStyle = '#1b140d';
       ctx.fillRect(0, 0, W, H);
 
-      // 頂部狀態面板
+      if (mineShakeTime > 0) {
+        mineShakeTime = Math.max(0, mineShakeTime - dt);
+        ctx.translate((Math.random() - 0.5) * 2 * mineShakeIntensity, (Math.random() - 0.5) * 2 * mineShakeIntensity);
+      }
+
+      // 頂部石質 HUD 面板
       const hpRatio = minePlayer.hp / minePlayer.maxHp;
       const ddaLabel = hpRatio > 0.8 ? '勢如破竹' : (hpRatio < 0.35 ? '絕境求生' : '動態平衡');
-      ctx.fillStyle = '#291f16';
-      ctx.fillRect(24, 16, W - 48, 92);
-      ctx.strokeStyle = '#6b4e31';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(24, 16, W - 48, 92);
+      const ddaColor = hpRatio > 0.8 ? '#34d399' : (hpRatio < 0.35 ? (Math.floor(now / 260) % 2 === 0 ? '#fb7185' : '#fecdd3') : '#fcd34d');
 
-      ctx.fillStyle = '#fde68a';
+      drawMineRoundedRect(24, 14, W - 48, 98, 12);
+      ctx.fillStyle = '#291f16';
+      ctx.fill();
+      ctx.strokeStyle = '#6b4e31';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fef3c7';
       ctx.font = 'bold 17px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`第 ${wave}F / 3F Lv.${minePlayer.level} HP ${minePlayer.hp}/${minePlayer.maxHp}`, 38, 42);
+      ctx.fillText(`第 ${wave}F / 3F　Lv.${minePlayer.level}　HP ${minePlayer.hp}/${minePlayer.maxHp}`, 38, 38);
 
-      ctx.fillStyle = hpRatio < 0.35 ? '#fb7185' : '#52d1a0';
+      ctx.fillStyle = ddaColor;
       ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
-      ctx.fillText(`剩餘毒蟲: ${mineFirstClick ? '?' : countRemainingMineMonsters()} [${ddaLabel}]`, 38, 66);
+      ctx.fillText(`剩餘毒蟲: ${mineFirstClick ? '?' : countRemainingMineMonsters()}　[${ddaLabel}]`, 38, 63);
 
-      // HP 血條 & EXP 條
+      // HP 血條
       ctx.fillStyle = '#120d08';
-      ctx.fillRect(38, 80, W - 76, 10);
+      ctx.fillRect(38, 79, W - 76, 11);
       ctx.fillStyle = '#e11d48';
-      ctx.fillRect(38, 80, (W - 76) * Math.max(0, hpRatio), 10);
+      ctx.fillRect(38, 79, (W - 76) * Math.max(0, hpRatio), 11);
 
+      // EXP 條
       ctx.fillStyle = '#120d08';
-      ctx.fillRect(38, 94, W - 76, 6);
+      ctx.fillRect(38, 94, W - 76, 7);
       ctx.fillStyle = '#a3e635';
-      ctx.fillRect(38, 94, (W - 76) * Math.max(0, minePlayer.exp / minePlayer.maxExp), 6);
+      ctx.fillRect(38, 94, (W - 76) * Math.max(0, minePlayer.exp / minePlayer.maxExp), 7);
 
-      // 8x8 棋盤
+      // 8x8 棋盤外框
+      drawMineRoundedRect(MINE_OX - 6, MINE_OY - 6, MINE_SIZE * MINE_CELL + 12, MINE_SIZE * MINE_CELL + 12, 12);
+      ctx.fillStyle = '#2b1f14';
+      ctx.fill();
+      ctx.strokeStyle = '#4d3722';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      const hoveringNum =
+        mineHover.r >= 0 && mineHover.r < MINE_SIZE &&
+        mineHover.c >= 0 && mineHover.c < MINE_SIZE &&
+        mineGrid[mineHover.r][mineHover.c].revealed &&
+        mineGrid[mineHover.r][mineHover.c].type === 'empty' &&
+        mineGrid[mineHover.r][mineHover.c].number > 0;
+
       for (let r = 0; r < MINE_SIZE; r++) for (let c = 0; c < MINE_SIZE; c++) {
         const cell = mineGrid[r][c];
-        const x = MINE_OX + c * MINE_CELL + 2;
-        const y = MINE_OY + r * MINE_CELL + 2;
-        const sz = MINE_CELL - 4;
+        const x = MINE_OX + c * MINE_CELL + 2.5;
+        const y = MINE_OY + r * MINE_CELL + 2.5;
+        const sz = MINE_CELL - 5;
         const cx = x + sz / 2, cy = y + sz / 2;
 
-        if (!cell.revealed) {
-          ctx.fillStyle = (r + c) % 2 === 0 ? '#526e2a' : '#4a6426';
-          ctx.fillRect(x, y, sz, sz);
-          ctx.strokeStyle = 'rgba(28,25,23,0.7)';
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(x, y, sz, sz);
+        if (cell.revealed && cell.revealAnim < 1) {
+          if (cell.revealDelay > 0) cell.revealDelay -= dt;
+          else cell.revealAnim = Math.min(1, cell.revealAnim + dt * 6.5);
+        }
+
+        const isHover = mineHover.r === r && mineHover.c === c;
+        const isNeighbor = hoveringNum && Math.abs(r - mineHover.r) <= 1 && Math.abs(c - mineHover.c) <= 1 && !isHover;
+
+        if (!cell.revealed || cell.revealDelay > 0) {
+          // 未挖掘格：苔蘚綠與草叢、小碎石斑點的覆土層
+          const grad = ctx.createLinearGradient(x, y, x, y + sz);
+          if (isHover) { grad.addColorStop(0, '#6a8e36'); grad.addColorStop(1, '#4c6824'); }
+          else if (isNeighbor) { grad.addColorStop(0, '#5f7e32'); grad.addColorStop(1, '#41591f'); }
+          else { grad.addColorStop(0, (r + c) % 2 === 0 ? '#526e2a' : '#4a6426'); grad.addColorStop(1, '#394d1d'); }
+
+          drawMineRoundedRect(x, y, sz, sz, 6);
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          if (mineSeed(r, c, 1) > 0.35) {
+            ctx.fillStyle = 'rgba(163, 230, 53, 0.24)';
+            ctx.fillRect(x + sz * 0.22, y + sz * 0.28, 3, 2);
+            ctx.fillRect(x + sz * 0.65, y + sz * 0.68, 3, 2);
+          }
+          if (mineSeed(r, c, 2) > 0.65) {
+            ctx.fillStyle = 'rgba(120, 113, 108, 0.48)';
+            ctx.fillRect(x + sz * 0.7, y + sz * 0.24, 4, 3);
+          }
+
+          ctx.strokeStyle = isHover ? '#fde047' : (isNeighbor ? '#a3e635' : 'rgba(28, 25, 23, 0.65)');
+          ctx.lineWidth = (isHover || isNeighbor) ? 2.2 : 1.2;
+          ctx.stroke();
+
           if (cell.flagged) {
             ctx.font = '24px sans-serif';
             ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
             ctx.fillText('🚩', cx, cy + 1);
           }
         } else {
-          if (cell.type === 'stairs') ctx.fillStyle = '#3b2d1f';
-          else if (cell.type === 'monster') {
-            const diff = cell.monsterLv - minePlayer.level;
-            ctx.fillStyle = diff >= 2 ? '#9a4c3b' : diff === 1 ? '#c28b4f' : '#b59d5e';
-          } else ctx.fillStyle = (r + c) % 2 === 0 ? '#dfc07a' : '#d6b46d';
+          // 已挖掘格：暖黃沙土地城地板 + 像素沙礫與石塊紋理
+          const s = 0.7 + 0.3 * Math.sin((cell.revealAnim * Math.PI) / 2);
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(s, s);
+          ctx.translate(-cx, -cy);
 
-          ctx.fillRect(x, y, sz, sz);
-          ctx.strokeStyle = cell.type === 'stairs' ? '#facc15' : '#6e522e';
-          ctx.lineWidth = cell.type === 'stairs' ? 2.5 : 1.2;
-          ctx.strokeRect(x, y, sz, sz);
+          drawMineRoundedRect(x, y, sz, sz, 6);
+          if (cell.type === 'stairs') {
+            ctx.fillStyle = '#3b2d1f';
+            ctx.fill();
+            ctx.strokeStyle = `rgba(250, 204, 21, ${0.55 + pulse * 0.45})`;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+          } else if (cell.type === 'monster') {
+            const diff = cell.monsterLv - minePlayer.level;
+            ctx.fillStyle = diff >= 2 ? '#9a4c3b' : diff >= 0 ? '#c28b4f' : '#b59d5e';
+            ctx.fill();
+            ctx.strokeStyle = isNeighbor ? '#fde047' : '#4a3520';
+            ctx.lineWidth = isNeighbor ? 1.8 : 1.2;
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#dfc07a' : '#d6b46d';
+            ctx.fill();
+            ctx.strokeStyle = isNeighbor ? '#b45309' : '#6e522e';
+            ctx.lineWidth = isNeighbor ? 1.8 : 1.2;
+            ctx.stroke();
+
+            if (mineSeed(r, c, 3) > 0.45) {
+              ctx.fillStyle = 'rgba(110, 82, 46, 0.42)';
+              ctx.fillRect(x + sz * 0.16, y + sz * 0.72, 4, 3);
+              ctx.fillRect(x + sz * 0.28, y + sz * 0.78, 2, 2);
+            }
+            if (mineSeed(r, c, 4) > 0.72) {
+              ctx.fillStyle = 'rgba(146, 118, 84, 0.5)';
+              ctx.fillRect(x + sz * 0.74, y + sz * 0.2, 4, 3);
+            }
+          }
 
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           if (cell.type === 'empty' && cell.number > 0) {
             ctx.fillStyle = MINE_NUM_COLORS[cell.number] || '#1e1b4b';
-            ctx.font = '900 24px sans-serif';
+            ctx.font = '900 24px "Noto Sans TC", sans-serif';
             ctx.fillText(String(cell.number), cx, cy + 1);
           } else if (cell.type === 'monster') {
             const diff = cell.monsterLv - minePlayer.level;
             ctx.font = '22px sans-serif';
-            ctx.fillText(diff >= 2 ? '🦂' : diff >= 0 ? '🐛' : '🐍', cx, cy - 6);
+            ctx.fillText(diff >= 2 ? '🦂' : diff >= 0 ? '🐛' : '🐍', cx, cy - 5);
             ctx.fillStyle = '#fffbeb';
-            ctx.font = 'bold 11px sans-serif';
-            ctx.fillText(`Lv.${cell.monsterLv}`, cx, cy + 15);
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = 'rgba(28, 25, 23, 0.85)';
+            ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+            ctx.strokeText(`Lv.${cell.monsterLv}`, cx, cy + 14);
+            ctx.fillText(`Lv.${cell.monsterLv}`, cx, cy + 14);
           } else if (cell.type === 'potion') {
             ctx.font = '24px sans-serif';
             ctx.fillText('🧪', cx, cy + 1);
           } else if (cell.type === 'stairs') {
-            ctx.font = '24px sans-serif';
-            ctx.fillText('🪜', cx, cy + 1);
+            // 復古木石向下地城階梯
+            ctx.fillStyle = '#1f160e';
+            ctx.fillRect(x + sz * 0.18, y + sz * 0.18, sz * 0.64, sz * 0.64);
+            for (let step = 0; step < 3; step++) {
+              ctx.fillStyle = step === 0 ? '#785a3c' : step === 1 ? '#5c432a' : '#3d2b1a';
+              ctx.fillRect(x + sz * (0.22 + step * 0.1), y + sz * (0.24 + step * 0.17), sz * (0.56 - step * 0.1), sz * 0.14);
+            }
           }
+          ctx.restore();
         }
       }
 
-      // 底部圖例提示
-      ctx.fillStyle = '#fde68a';
-      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('🐍<你:無傷 🐛=你:-1HP 🦂>你:重傷 | 進入 3F 樓梯過關', W / 2, H - 40);
+      // 爆裂粒子
+      for (let i = mineParticles.length - 1; i >= 0; i--) {
+        const p = mineParticles[i];
+        p.life--; p.x += p.vx; p.y += p.vy; p.vx *= 0.94; p.vy *= 0.94;
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+        if (p.life <= 0) mineParticles.splice(i, 1);
+      }
+      ctx.globalAlpha = 1;
 
       // 浮動文字
       for (let i = mineFloats.length - 1; i >= 0; i--) {
         const ft = mineFloats[i];
         ft.y -= 0.7; ft.life--;
-        ctx.fillStyle = ft.color;
-        ctx.globalAlpha = Math.max(0, ft.life / 42);
-        ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.font = `900 ${Math.floor(14 * ft.scale)}px "Noto Sans TC", sans-serif`;
         ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(20, 14, 9, 0.92)';
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
         ctx.fillText(ft.text, ft.x, ft.y);
         if (ft.life <= 0) mineFloats.splice(i, 1);
       }
       ctx.globalAlpha = 1;
 
+      // 底部提示與圖例
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(mineHintText, W / 2, H - 58);
+
+      ctx.fillStyle = 'rgba(254, 243, 199, 0.75)';
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillText('🐍<你:無傷　🐛=你:-1HP　🦂>你:重傷　|　進入 3F 樓梯過關', W / 2, H - 32);
+
+      ctx.restore();
       animId = requestAnimationFrame(dungeonMinesLoop);
     }
 
@@ -1471,14 +1707,15 @@
       const rect = canvas.getBoundingClientRect();
       paddle.x = Math.max(8, Math.min(W - paddle.w - 8, ((cx - rect.left) / rect.width) * W - paddle.w / 2));
     }
-    canvas.addEventListener('pointermove', (e) => { if (e.buttons > 0 || e.pointerType === 'touch') movePaddleByPointer(e.clientX); });
+    canvas.addEventListener('pointermove', (e) => {
+      if (currentGameId === 'dungeon_mines' && gameRunning) handleMineHover(e.clientX, e.clientY);
+      else if (e.buttons > 0 || e.pointerType === 'touch') movePaddleByPointer(e.clientX);
+    });
+    canvas.addEventListener('pointerleave', () => { mineHover = { r: -1, c: -1 }; });
     canvas.addEventListener('contextmenu', (e) => { if (currentGameId === 'dungeon_mines') e.preventDefault(); });
     canvas.addEventListener('pointerdown', (e) => {
-      if (currentGameId === 'dungeon_mines' && gameRunning) {
-        handleMineClick(e.clientX, e.clientY, e.button === 2);
-      } else {
-        movePaddleByPointer(e.clientX);
-      }
+      if (currentGameId === 'dungeon_mines' && gameRunning) handleMineClick(e.clientX, e.clientY, e.button === 2);
+      else movePaddleByPointer(e.clientX);
     });
 
     window.addEventListener('keydown', (e) => {
