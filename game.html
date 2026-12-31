@@ -194,54 +194,24 @@
     }
     #gameCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
 
-    /* 輕便車節奏衝刺：3 首曲目選擇面板（緊湊不換行） */
+    /* 輕便車節奏衝刺：3 首曲目選擇面板 */
     .rhythm-song-select {
-      position: absolute;
-      inset: 0;
-      background: rgba(13, 25, 22, 0.96);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 12px 14px;
-      gap: 10px;
-      z-index: 10;
+      position: absolute; inset: 0; background: rgba(13, 25, 22, 0.96); display: none;
+      flex-direction: column; align-items: center; justify-content: center; padding: 12px 14px; gap: 10px; z-index: 10;
     }
     .rhythm-song-select.active { display: flex; }
-
-    .song-select-title {
-      font-size: 1.28rem;
-      font-weight: 900;
-      color: var(--accent-amber);
-      text-align: center;
-      letter-spacing: 0.04em;
-      margin-bottom: 2px;
-    }
-
+    .song-select-title { font-size: 1.28rem; font-weight: 900; color: var(--accent-amber); text-align: center; letter-spacing: 0.04em; margin-bottom: 2px; }
     .song-card {
-      width: 100%;
-      max-width: 340px;
-      background: var(--bg-card);
-      border: 2px solid var(--accent-mint);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      cursor: pointer;
-      color: var(--text-main);
-      font-family: var(--sans-font);
-      text-align: left;
-      transition: transform 0.12s, border-color 0.12s;
+      width: 100%; max-width: 340px; background: var(--bg-card); border: 2px solid var(--accent-mint); border-radius: 12px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; color: var(--text-main); font-family: var(--sans-font); text-align: left;
     }
     .song-card:hover { transform: translateY(-2px); border-color: var(--accent-amber); }
     .song-card-name { font-size: 1.04rem; font-weight: 900; color: var(--accent-amber); line-height: 1.2; white-space: nowrap; }
     .song-card-meta { font-size: 0.76rem; color: var(--text-sub); margin-top: 3px; white-space: nowrap; }
     .song-card-badge {
       font-size: 0.74rem; font-weight: 900; padding: 4px 10px; border-radius: 999px;
-      background: rgba(245, 185, 66, 0.18); color: var(--accent-amber); border: 1px solid var(--accent-amber);
-      white-space: nowrap; flex-shrink: 0;
+      background: rgba(245, 185, 66, 0.18); color: var(--accent-amber); border: 1px solid var(--accent-amber); white-space: nowrap; flex-shrink: 0;
     }
 
     .game-overlay { position: absolute; inset: 0; background: rgba(12, 22, 19, 0.9); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; gap: 12px; z-index: 12; }
@@ -259,51 +229,42 @@
     .touch-btn { width: 62px; height: 50px; border-radius: 12px; background: rgba(82, 209, 160, 0.16); border: 2px solid var(--accent-mint); color: var(--accent-mint); font-size: 1.2rem; font-weight: 900; display: grid; place-items: center; touch-action: none; }
     .touch-btn.fire { width: 116px; background: rgba(239, 111, 108, 0.22); border-color: var(--accent-coral); color: #ffd4d2; font-size: 0.9rem; }
 
-    /* 4 顆大尺寸方向鍵（節奏衝刺 & 小精靈共用排版結構） */
-    .four-dir-controls {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+    /* NO.03 節奏衝刺：橫排 4 鍵 */
+    .four-dir-controls { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .rhythm-btn {
+      height: 68px; border-radius: 14px; background: rgba(12, 20, 44, 0.92); border: 3px solid #ffffff; color: #fff;
+      font-size: 1.5rem; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; touch-action: none; cursor: pointer;
     }
+    .rhythm-btn span { font-size: 0.66rem; font-weight: 700; }
+    .rhythm-btn.lane-0 { border-color: #00f0ff; color: #00f0ff; }
+    .rhythm-btn.lane-1 { border-color: #ff2e93; color: #ff2e93; }
+    .rhythm-btn.lane-2 { border-color: #ffe600; color: #ffe600; }
+    .rhythm-btn.lane-3 { border-color: #00ff9c; color: #00ff9c; }
+    .rhythm-btn.pressed { transform: scale(0.93); filter: brightness(1.4); background: rgba(255, 255, 255, 0.16); }
 
-    .rhythm-btn, /* NO.04 小精靈專屬：土字型（倒 T 型）方向鍵排版 */
+    /* NO.04 小精靈專屬：土字型（倒 T 型）方向鍵排版 */
     .pac-dpad {
-      width: 100%;
-      max-width: 280px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(2, 54px);
-      gap: 8px;
+      width: 100%; max-width: 280px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 54px); gap: 8px;
     }
-
     .pac-dir-btn {
-      height: 54px;
-      border-color: var(--accent-amber);
-      color: var(--accent-amber);
-      background: rgba(245, 185, 66, 0.14);
-      font-size: 1.65rem;
+      height: 54px; border-radius: 14px; border: 3px solid var(--accent-amber); color: var(--accent-amber);
+      background: rgba(245, 185, 66, 0.14); font-size: 1.65rem; font-weight: 900; display: grid; place-items: center; touch-action: none; cursor: pointer;
     }
-
+    .pac-dir-btn:active { transform: scale(0.93); filter: brightness(1.3); }
     #btnPacUp    { grid-column: 2; grid-row: 1; }
     #btnPacLeft  { grid-column: 1; grid-row: 2; }
     #btnPacDown  { grid-column: 2; grid-row: 2; }
     #btnPacRight { grid-column: 3; grid-row: 2; }
 
-    .rhythm-btn span { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em; }
-    .rhythm-btn.lane-0 { border-color: #00f0ff; color: #00f0ff; }
-    .rhythm-btn.lane-1 { border-color: #ff2e93; color: #ff2e93; }
-    .rhythm-btn.lane-2 { border-color: #ffe600; color: #ffe600; }
-    .rhythm-btn.lane-3 { border-color: #00ff9c; color: #00ff9c; }
-    .rhythm-btn.pressed, .pac-dir-btn:active { transform: scale(0.93); filter: brightness(1.4); background: rgba(255, 255, 255, 0.16); }
-
-    .pac-dir-btn {
-      border-color: var(--accent-amber);
-      color: var(--accent-amber);
-      background: rgba(245, 185, 66, 0.14);
-      font-size: 1.7rem;
+    /* NO.05 地下城掃雷 RPG：雙模式切換按鈕 */
+    .mine-controls { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mine-btn {
+      height: 54px; border-radius: 12px; font-family: var(--sans-font); font-size: 0.92rem; font-weight: 900;
+      border: 2px solid var(--border-wood); background: #2c2015; color: #fde68a; cursor: pointer; touch-action: none;
     }
+    .mine-btn.active-explore { background: #d97706; border-color: #fcd34d; color: #fff; }
+    .mine-btn.active-flag { background: #be123c; border-color: #fda4af; color: #fff; }
 
     .touch-hint { font-size: 0.78rem; color: var(--text-sub); }
 
@@ -428,12 +389,18 @@
           <button class="rhythm-btn lane-3" id="btnRhythm3" type="button" aria-label="礦石軌">→<span>礦石</span></button>
         </div>
 
-        <!-- NO.04 經典小精靈 4 方向鍵（← ↓ ↑ →） -->
+        <!-- NO.04 經典小精靈 4 方向鍵（土字型） -->
         <div class="pac-dpad hidden" id="pacmanBtnGroup">
           <button class="pac-dir-btn" id="btnPacLeft" type="button" aria-label="向左">←</button>
           <button class="pac-dir-btn" id="btnPacDown" type="button" aria-label="向下">↓</button>
           <button class="pac-dir-btn" id="btnPacUp" type="button" aria-label="向上">↑</button>
           <button class="pac-dir-btn" id="btnPacRight" type="button" aria-label="向右">→</button>
+        </div>
+
+        <!-- NO.05 地下城掃雷 RPG 切換按鈕 -->
+        <div class="mine-controls hidden" id="mineBtnGroup">
+          <button class="mine-btn active-explore" id="btnMineExplore" type="button">⛏️ 挖掘 / 攻擊</button>
+          <button class="mine-btn" id="btnMineFlag" type="button">🚩 標記旗子</button>
         </div>
 
         <button class="touch-btn fire" id="btnFire" type="button" aria-label="發射子彈">🔥 射擊</button>
@@ -467,7 +434,7 @@
       { id: 'breakout', cabinetNo: '02', title: '打磚塊', icon: '🧱', desc: '控球反彈擊碎所有方塊！', status: 'open' },
       { id: 'rhythm_cart', cabinetNo: '03', title: '輕便車節奏衝刺', icon: '🚂', desc: '3首電音曲目・4軌節奏挑戰', status: 'open' },
       { id: 'pacman', cabinetNo: '04', title: '經典小精靈', icon: '🟡', desc: '吃豆閃幽靈！吃橘子🍊反擊', status: 'open' },
-      { id: 'slot_05', cabinetNo: '05', title: '九九乘法衝刺', icon: '✖️', desc: '數學極短局建置中，敬請期待。', status: 'locked' },
+      { id: 'dungeon_mines', cabinetNo: '05', title: '地下城掃雷 RPG', icon: '🦂', desc: '數字找毒蟲・升級打爆 3 層！', status: 'open' },
       { id: 'slot_06', cabinetNo: '06', title: '南崁溪生態守衛', icon: '🐟', desc: '自然極短局建置中，敬請期待。', status: 'locked' },
       { id: 'slot_07', cabinetNo: '07', title: '龜山茶葉焙香', icon: '🍵', desc: '在地文史建置中，敬請期待。', status: 'locked' },
       { id: 'slot_08', cabinetNo: '08', title: '英文單字快閃', icon: '🔤', desc: '英語極短局建置中，敬請期待。', status: 'locked' },
@@ -487,12 +454,7 @@
     };
 
     const isInIframe = window.parent && window.parent !== window;
-    let pendingStartCallback = null;
-    let feeRequestTimer = null;
-    let currentGameId = null;
-    let stageRewardClaimed = false;
-    let retryUnlockTimer = null;
-
+    let pendingStartCallback = null, feeRequestTimer = null, currentGameId = null, stageRewardClaimed = false, retryUnlockTimer = null;
     const classRecords = {};
 
     function getBestKey(gameId) {
@@ -501,10 +463,7 @@
     }
 
     function getLocalRecord(gameId) {
-      try {
-        const raw = localStorage.getItem(`gs301_class_rec_${gameId}`);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
+      try { const raw = localStorage.getItem(`gs301_class_rec_${gameId}`); if (raw) return JSON.parse(raw); } catch (e) {}
       const personal = Number(localStorage.getItem(getBestKey(gameId)) || 0);
       return personal > 0 ? { seat: playerState.seat || '本機', name: playerState.name, score: personal } : null;
     }
@@ -648,7 +607,7 @@
       const meta = GAME_CATALOG.find((g) => g.id === id);
       document.getElementById('currentGameTitle').textContent = meta ? meta.title : '';
 
-      ['btnFire', 'breakoutHint', 'rhythmBtnGroup', 'pacmanBtnGroup'].forEach((k) => document.getElementById(k).classList.add('hidden'));
+      ['btnFire', 'breakoutHint', 'rhythmBtnGroup', 'pacmanBtnGroup', 'mineBtnGroup'].forEach((k) => document.getElementById(k).classList.add('hidden'));
       document.getElementById('dirBtnGroup').classList.remove('hidden');
       document.getElementById('rhythmSongSelect').classList.remove('active');
       document.getElementById('gameOverOverlay').classList.remove('active');
@@ -675,13 +634,18 @@
           document.getElementById('pacmanBtnGroup').classList.remove('hidden');
           startPacmanGame();
           break;
+        case 'dungeon_mines':
+          document.getElementById('dirBtnGroup').classList.add('hidden');
+          document.getElementById('mineBtnGroup').classList.remove('hidden');
+          startDungeonMinesGame();
+          break;
       }
     }
 
     function backToLobby() {
       stopActiveGame();
       clearTimeout(retryUnlockTimer);
-      ['rhythmBtnGroup', 'pacmanBtnGroup'].forEach((k) => document.getElementById(k).classList.add('hidden'));
+      ['rhythmBtnGroup', 'pacmanBtnGroup', 'mineBtnGroup'].forEach((k) => document.getElementById(k).classList.add('hidden'));
       document.getElementById('rhythmSongSelect').classList.remove('active');
       document.getElementById('gameOverOverlay').classList.remove('active');
       document.getElementById('gameView').classList.remove('active');
@@ -844,7 +808,7 @@
     }
 
     /* =====================================================================
-       7. NO.02【打磚塊（Breakout）】
+       7. NO.02【打磚塊（Breakout）】— 已修正貼牆抖動 Bug
        ===================================================================== */
     let paddle, ball, bricks;
     function enforceMinVerticalSpeed() {
@@ -876,17 +840,22 @@
       paddle.x = Math.max(8, Math.min(W - paddle.w - 8, paddle.x));
       ball.x += ball.dx; ball.y += ball.dy;
       if (ball.x - ball.r < 0) {
-        ball.x = ball.r;             // 強制推回左牆內側
-        ball.dx = Math.abs(ball.dx); // 確保一定是向右彈
+        ball.x = ball.r;
+        ball.dx = Math.abs(ball.dx);
         enforceMinVerticalSpeed();
         playTone(480, 0.04, 'square');
       } else if (ball.x + ball.r > W) {
-        ball.x = W - ball.r;         // 強制推回右牆內側
-        ball.dx = -Math.abs(ball.dx);// 確保一定是向左彈
+        ball.x = W - ball.r;
+        ball.dx = -Math.abs(ball.dx);
         enforceMinVerticalSpeed();
         playTone(480, 0.04, 'square');
       }
-      if (ball.y - ball.r < 0) { ball.dy = Math.abs(ball.dy); enforceMinVerticalSpeed(); playTone(520, 0.04, 'square'); }
+      if (ball.y - ball.r < 0) {
+        ball.y = ball.r;
+        ball.dy = Math.abs(ball.dy);
+        enforceMinVerticalSpeed();
+        playTone(520, 0.04, 'square');
+      }
       if (ball.dy > 0 && ball.y + ball.r >= paddle.y && ball.y - ball.r <= paddle.y + paddle.h && ball.x >= paddle.x - 4 && ball.x <= paddle.x + paddle.w + 4) {
         const hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2), ang = hit * (Math.PI / 3);
         ball.dx = ball.speed * Math.sin(ang); ball.dy = -ball.speed * Math.cos(ang); enforceMinVerticalSpeed(); ball.y = paddle.y - ball.r; playTone(620, 0.06, 'triangle');
@@ -923,7 +892,7 @@
     ];
     const RHYTHM_WAVE_CFG = { 1: { name: '簡單', speed: 250, beats: 32, maxHp: 12 }, 2: { name: '普通', speed: 330, beats: 40, maxHp: 12 }, 3: { name: '困難', speed: 415, beats: 48, maxHp: 12 } };
     let rhythmAudioEl = null, rhythmUseFallback = false, rhythmFallbackStart = 0, rhythmNotes = [], rhythmParticles = [], rhythmFloatText = [];
-    let rhythmCombo = 0, rhythmMaxCombo = 0, rhythmLaneFlash = [0, 0, 0, 0], rhythmLastBeatIdx = -1, rhythmWaveEndTime = 18, rhythmHp = 12, rhythmMaxHp = 12, rhythmSmoke = [], rhythmCartX = 0;
+    let rhythmCombo = 0, rhythmMaxCombo = 0, rhythmLaneFlash = [0, 0, 0, 0], rhythmLastBeatIdx = -1, rhythmWaveEndTime = 18, rhythmHp = 12, rhythmMaxHp = 12, rhythmCartX = 0;
 
     function buildRhythmChart(waveNum) {
       const song = activeRhythmSong || RHYTHM_SONGS[0];
@@ -987,7 +956,7 @@
     function startRhythmWave(wn) {
       wave = wn; const cfg = RHYTHM_WAVE_CFG[wn] || RHYTHM_WAVE_CFG[1];
       rhythmHp = cfg.maxHp; rhythmMaxHp = cfg.maxHp; lives = rhythmHp;
-      rhythmNotes = buildRhythmChart(wn); rhythmParticles = []; rhythmFloatText = []; rhythmSmoke = [];
+      rhythmNotes = buildRhythmChart(wn); rhythmParticles = []; rhythmFloatText = [];
       updateGameHUD(); startRhythmAudio();
     }
     function startRhythmGame() {
@@ -1079,280 +1048,423 @@
     }
 
     /* =====================================================================
-       9. NO.04【經典小精靈（Pac-Man）】— 能量大豆子改成橘子🍊
+       9. NO.04【經典小精靈（Pac-Man）】— 橘子🍊能量 + 土字型方向鍵
        ===================================================================== */
     const PAC_TEMPLATE = [
-      '###############',
-      '#O.....#.....O#',
-      '#.##.#.#.#.##.#',
-      '#.............#',
-      '#.##.#.###.#.##',
-      '#....#..#..#..#',
-      '####.##.#.##.##',
-      '   #.#     #.# ',
-      '####.# # # #.###',
-      '       #G#      ',
-      '####.# ### #.###',
-      '   #.#     #.# ',
-      '####.#.###.#.##',
-      '#.............#',
-      '#.##.###.###.##',
-      '#O.#...P...#.O#',
-      '##.#.#.###.#.##',
-      '#....#..#..#..#',
-      '###############',
+      '###############', '#O.....#.....O#', '#.##.#.#.#.##.#', '#.............#', '#.##.#.###.#.##',
+      '#....#..#..#..#', '####.##.#.##.##', '   #.#     #.# ', '####.# # # #.###', '       #G#      ',
+      '####.# ### #.###', '   #.#     #.# ', '####.#.###.#.##', '#.............#', '#.##.###.###.##',
+      '#O.#...P...#.O#', '##.#.#.###.#.##', '#....#..#..#..#', '###############',
     ];
-    const PAC_ROWS = PAC_TEMPLATE.length;
-    const PAC_COLS = 15;
-    const PAC_TILE = 30;
-    const PAC_OX = Math.floor((W - PAC_COLS * PAC_TILE) / 2);
-    const PAC_OY = Math.floor((H - PAC_ROWS * PAC_TILE) / 2);
-
-    let pacMap = [];
-    let pacPlayer = null;
-    let pacGhosts = [];
-    let pacFrightTimer = 0;
-    let pacTick = 0;
-    let pacRemainingDots = 0;
+    const PAC_ROWS = PAC_TEMPLATE.length, PAC_COLS = 15, PAC_TILE = 30;
+    const PAC_OX = Math.floor((W - PAC_COLS * PAC_TILE) / 2), PAC_OY = Math.floor((H - PAC_ROWS * PAC_TILE) / 2);
+    let pacMap = [], pacPlayer = null, pacGhosts = [], pacFrightTimer = 0, pacTick = 0, pacRemainingDots = 0;
 
     function buildPacMap() {
-      pacMap = [];
-      pacRemainingDots = 0;
+      pacMap = []; pacRemainingDots = 0;
       for (let r = 0; r < PAC_ROWS; r++) {
         const row = [];
-        for (let c = 0; c < PAC_COLS; c++) {
-          const ch = (PAC_TEMPLATE[r][c] || '#');
-          if (ch === '.' || ch === 'O') pacRemainingDots++;
-          row.push(ch);
-        }
+        for (let c = 0; c < PAC_COLS; c++) { const ch = (PAC_TEMPLATE[r][c] || '#'); if (ch === '.' || ch === 'O') pacRemainingDots++; row.push(ch); }
         pacMap.push(row);
       }
     }
-
     function spawnPacEntities() {
       pacPlayer = { r: 15, c: 7, dr: 0, dc: 1, nextDr: 0, nextDc: 1, moveCd: 0 };
-      const ghostColors = ['#ff595e', '#ff92c2', '#00e5ff', '#ffa62b'];
-      const ghostCount = wave === 1 ? 2 : wave === 2 ? 3 : 4;
+      const ghostColors = ['#ff595e', '#ff92c2', '#00e5ff', '#ffa62b'], starts = [{ r: 9, c: 7 }, { r: 7, c: 6 }, { r: 7, c: 8 }, { r: 3, c: 7 }];
       pacGhosts = [];
-      const starts = [
-        { r: 9, c: 7 }, { r: 7, c: 6 }, { r: 7, c: 8 }, { r: 3, c: 7 }
-      ];
-      for (let i = 0; i < ghostCount; i++) {
-        pacGhosts.push({
-          r: starts[i].r,
-          c: starts[i].c,
-          dr: 0,
-          dc: i % 2 === 0 ? 1 : -1,
-          color: ghostColors[i % ghostColors.length],
-          moveCd: 0,
-        });
+      for (let i = 0; i < (wave === 1 ? 2 : wave === 2 ? 3 : 4); i++) {
+        pacGhosts.push({ r: starts[i].r, c: starts[i].c, dr: 0, dc: i % 2 === 0 ? 1 : -1, color: ghostColors[i], moveCd: 0 });
       }
       pacFrightTimer = 0;
     }
-
     function startPacmanGame() {
-      stopActiveGame();
-      highScore = Number(localStorage.getItem(getBestKey('pacman')) || 0);
-      score = 0;
-      wave = 1;
-      lives = 3;
-      stageRewardClaimed = false;
-      buildPacMap();
-      spawnPacEntities();
-      updateGameHUD();
-      gameRunning = true;
-      pacmanLoop();
+      stopActiveGame(); highScore = Number(localStorage.getItem(getBestKey('pacman')) || 0);
+      score = 0; wave = 1; lives = 3; stageRewardClaimed = false;
+      buildPacMap(); spawnPacEntities(); updateGameHUD(); gameRunning = true; pacmanLoop();
     }
-
-    function setPacDirection(dr, dc) {
-      if (!gameRunning || currentGameId !== 'pacman' || !pacPlayer) return;
-      pacPlayer.nextDr = dr;
-      pacPlayer.nextDc = dc;
-    }
-
-    function isPacWall(r, c) {
-      if (r < 0 || r >= PAC_ROWS) return true;
-      const wc = (c + PAC_COLS) % PAC_COLS;
-      return pacMap[r][wc] === '#';
-    }
-
+    function setPacDirection(dr, dc) { if (gameRunning && currentGameId === 'pacman' && pacPlayer) { pacPlayer.nextDr = dr; pacPlayer.nextDc = dc; } }
+    function isPacWall(r, c) { return (r < 0 || r >= PAC_ROWS) ? true : pacMap[r][(c + PAC_COLS) % PAC_COLS] === '#'; }
     function pacmanLoop() {
       if (!gameRunning || currentGameId !== 'pacman') return;
       pacTick++;
-
-      // 玩家移動（每 8 幀一格，手感穩健）
       if (pacPlayer.moveCd > 0) pacPlayer.moveCd--;
       else {
-        if (!isPacWall(pacPlayer.r + pacPlayer.nextDr, pacPlayer.c + pacPlayer.nextDc)) {
-          pacPlayer.dr = pacPlayer.nextDr;
-          pacPlayer.dc = pacPlayer.nextDc;
-        }
-        if (!isPacWall(pacPlayer.r + pacPlayer.dr, pacPlayer.c + pacPlayer.dc)) {
-          pacPlayer.r += pacPlayer.dr;
-          pacPlayer.c = (pacPlayer.c + pacPlayer.dc + PAC_COLS) % PAC_COLS;
-        }
+        if (!isPacWall(pacPlayer.r + pacPlayer.nextDr, pacPlayer.c + pacPlayer.nextDc)) { pacPlayer.dr = pacPlayer.nextDr; pacPlayer.dc = pacPlayer.nextDc; }
+        if (!isPacWall(pacPlayer.r + pacPlayer.dr, pacPlayer.c + pacPlayer.dc)) { pacPlayer.r += pacPlayer.dr; pacPlayer.c = (pacPlayer.c + pacPlayer.dc + PAC_COLS) % PAC_COLS; }
         pacPlayer.moveCd = 8;
-
         const cell = pacMap[pacPlayer.r][pacPlayer.c];
-        if (cell === '.') {
-          pacMap[pacPlayer.r][pacPlayer.c] = ' ';
-          pacRemainingDots--;
-          score += 10;
-          playTone(540, 0.035, 'square', 680);
-          updateGameHUD();
-        } else if (cell === 'O') {
-          // 吃到橘子🍊（能量大豆子）
-          pacMap[pacPlayer.r][pacPlayer.c] = ' ';
-          pacRemainingDots--;
-          score += 50;
-          pacFrightTimer = 360; // 約 6 秒反擊時間
-          playTone(720, 0.1, 'triangle', 1080);
-          showToast('🍊 吃到橘子！快反過來抓藍色幽靈！');
-          updateGameHUD();
-        }
+        if (cell === '.') { pacMap[pacPlayer.r][pacPlayer.c] = ' '; pacRemainingDots--; score += 10; playTone(540, 0.035, 'square', 680); updateGameHUD(); }
+        else if (cell === 'O') { pacMap[pacPlayer.r][pacPlayer.c] = ' '; pacRemainingDots--; score += 50; pacFrightTimer = 360; playTone(720, 0.1, 'triangle', 1080); showToast('🍊 吃到橘子！快反過來抓藍色幽靈！'); updateGameHUD(); }
       }
-
       if (pacFrightTimer > 0) pacFrightTimer--;
-
-      // 幽靈移動（速度隨關卡遞增）
-      const ghostDelay = wave === 1 ? 15 : wave === 2 ? 11 : 8;
+      const gd = wave === 1 ? 15 : wave === 2 ? 11 : 8;
       for (const g of pacGhosts) {
         if (g.moveCd > 0) { g.moveCd--; continue; }
-        g.moveCd = pacFrightTimer > 0 ? ghostDelay + 5 : ghostDelay;
-
-        const dirs = [
-          { dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }
-        ].filter((d) => !isPacWall(g.r + d.dr, g.c + d.dc));
-
+        g.moveCd = pacFrightTimer > 0 ? gd + 5 : gd;
+        const dirs = [{ dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }].filter((d) => !isPacWall(g.r + d.dr, g.c + d.dc));
         if (dirs.length > 0) {
-          // 避免頻繁回頭，優先前進或轉彎
-          const nonReverse = dirs.filter((d) => !(d.dr === -g.dr && d.dc === -g.dc));
-          const choices = nonReverse.length > 0 ? nonReverse : dirs;
-          const pick = choices[Math.floor(Math.random() * choices.length)];
-          g.dr = pick.dr;
-          g.dc = pick.dc;
-          g.r += g.dr;
-          g.c = (g.c + g.dc + PAC_COLS) % PAC_COLS;
+          const nonRev = dirs.filter((d) => !(d.dr === -g.dr && d.dc === -g.dc)), pick = (nonRev.length > 0 ? nonRev : dirs)[Math.floor(Math.random() * (nonRev.length > 0 ? nonRev.length : dirs.length))];
+          g.dr = pick.dr; g.dc = pick.dc; g.r += g.dr; g.c = (g.c + g.dc + PAC_COLS) % PAC_COLS;
         }
       }
-
-      // 碰撞判定
       for (const g of pacGhosts) {
         if (g.r === pacPlayer.r && g.c === pacPlayer.c) {
-          if (pacFrightTimer > 0) {
-            score += 200;
-            g.r = 9; g.c = 7;
-            playTone(860, 0.12, 'triangle', 1320);
-            showToast('👻 吃掉幽靈！+200 分');
-            updateGameHUD();
-          } else {
-            lives--;
-            playTone(220, 0.2, 'sawtooth', 75);
-            updateGameHUD();
-            if (lives <= 0) {
-              showGameOver('pacman');
-              return;
-            }
-            spawnPacEntities();
-            break;
-          }
+          if (pacFrightTimer > 0) { score += 200; g.r = 9; g.c = 7; playTone(860, 0.12, 'triangle', 1320); showToast('👻 吃掉幽靈！+200 分'); updateGameHUD(); }
+          else { lives--; playTone(220, 0.2, 'sawtooth', 75); updateGameHUD(); if (lives <= 0) { showGameOver('pacman'); return; } spawnPacEntities(); break; }
         }
       }
+      if (pacRemainingDots <= 0) { if (checkWaveReward(wave)) return; wave++; buildPacMap(); spawnPacEntities(); updateGameHUD(); showToast(`⚡ 進入第 ${wave} 關！幽靈變多也更快囉！`); }
 
-      // 過關檢查
-      if (pacRemainingDots <= 0) {
-        if (checkWaveReward(wave)) return;
-        wave++;
-        buildPacMap();
-        spawnPacEntities();
-        updateGameHUD();
-        showToast(`⚡ 進入第 ${wave} 關！幽靈變多也更快囉！`);
-        playTone(440, 0.12, 'square', 880);
+      ctx.fillStyle = '#091412'; ctx.fillRect(0, 0, W, H);
+      for (let r = 0; r < PAC_ROWS; r++) for (let c = 0; c < PAC_COLS; c++) {
+        const ch = pacMap[r][c], px = PAC_OX + c * PAC_TILE, py = PAC_OY + r * PAC_TILE;
+        if (ch === '#') { ctx.fillStyle = '#204a5a'; ctx.fillRect(px + 2, py + 2, PAC_TILE - 4, PAC_TILE - 4); ctx.strokeStyle = '#52d1a0'; ctx.lineWidth = 1.5; ctx.strokeRect(px + 3, py + 3, PAC_TILE - 6, PAC_TILE - 6); }
+        else if (ch === '.') { ctx.fillStyle = '#f5b942'; ctx.beginPath(); ctx.arc(px + PAC_TILE / 2, py + PAC_TILE / 2, 3.2, 0, Math.PI * 2); ctx.fill(); }
+        else if (ch === 'O') { ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🍊', px + PAC_TILE / 2, py + PAC_TILE / 2 + 1); }
       }
-
-      // 繪製
-      ctx.fillStyle = '#091412';
-      ctx.fillRect(0, 0, W, H);
-
-      for (let r = 0; r < PAC_ROWS; r++) {
-        for (let c = 0; c < PAC_COLS; c++) {
-          const ch = pacMap[r][c];
-          const px = PAC_OX + c * PAC_TILE;
-          const py = PAC_OY + r * PAC_TILE;
-          if (ch === '#') {
-            ctx.fillStyle = '#204a5a';
-            ctx.fillRect(px + 2, py + 2, PAC_TILE - 4, PAC_TILE - 4);
-            ctx.strokeStyle = '#52d1a0';
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(px + 3, py + 3, PAC_TILE - 6, PAC_TILE - 6);
-          } else if (ch === '.') {
-            ctx.fillStyle = '#f5b942';
-            ctx.beginPath();
-            ctx.arc(px + PAC_TILE / 2, py + PAC_TILE / 2, 3.2, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (ch === 'O') {
-            // 能量大豆子 → 橘子 🍊
-            const pulse = 1 + Math.sin(pacTick * 0.14) * 0.12;
-            ctx.save();
-            ctx.translate(px + PAC_TILE / 2, py + PAC_TILE / 2);
-            ctx.scale(pulse, pulse);
-            ctx.font = '20px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('🍊', 0, 1);
-            ctx.restore();
-          }
-        }
-      }
-
-      // 繪製小精靈
-      const pX = PAC_OX + pacPlayer.c * PAC_TILE + PAC_TILE / 2;
-      const pY = PAC_OY + pacPlayer.r * PAC_TILE + PAC_TILE / 2;
-      const mouth = Math.abs(Math.sin(pacTick * 0.28)) * 0.65;
-      let facing = 0;
-      if (pacPlayer.dc === -1) facing = Math.PI;
-      else if (pacPlayer.dr === -1) facing = -Math.PI / 2;
-      else if (pacPlayer.dr === 1) facing = Math.PI / 2;
-
-      ctx.save();
-      ctx.translate(pX, pY);
-      ctx.rotate(facing);
-      ctx.fillStyle = '#ffe600';
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, PAC_TILE * 0.42, mouth, Math.PI * 2 - mouth);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      // 繪製幽靈
+      const pX = PAC_OX + pacPlayer.c * PAC_TILE + PAC_TILE / 2, pY = PAC_OY + pacPlayer.r * PAC_TILE + PAC_TILE / 2, mouth = Math.abs(Math.sin(pacTick * 0.28)) * 0.65;
+      let facing = 0; if (pacPlayer.dc === -1) facing = Math.PI; else if (pacPlayer.dr === -1) facing = -Math.PI / 2; else if (pacPlayer.dr === 1) facing = Math.PI / 2;
+      ctx.save(); ctx.translate(pX, pY); ctx.rotate(facing); ctx.fillStyle = '#ffe600'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, PAC_TILE * 0.42, mouth, Math.PI * 2 - mouth); ctx.closePath(); ctx.fill(); ctx.restore();
       for (const g of pacGhosts) {
-        const gx = PAC_OX + g.c * PAC_TILE + PAC_TILE / 2;
-        const gy = PAC_OY + g.r * PAC_TILE + PAC_TILE / 2;
-        const isFright = pacFrightTimer > 0;
-        const bodyColor = isFright ? (pacFrightTimer < 90 && Math.floor(pacTick / 8) % 2 === 0 ? '#f6f4ee' : '#2563eb') : g.color;
-
-        ctx.save();
-        ctx.translate(gx, gy);
-        ctx.fillStyle = bodyColor;
-        ctx.beginPath();
-        ctx.arc(0, -2, PAC_TILE * 0.36, Math.PI, 0);
-        ctx.lineTo(PAC_TILE * 0.36, PAC_TILE * 0.34);
-        ctx.lineTo(-PAC_TILE * 0.36, PAC_TILE * 0.34);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(-4, -3, 3, 0, Math.PI * 2); ctx.arc(4, -3, 3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#0d1916';
-        ctx.beginPath(); ctx.arc(-4, -3, 1.5, 0, Math.PI * 2); ctx.arc(4, -3, 1.5, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
+        const gx = PAC_OX + g.c * PAC_TILE + PAC_TILE / 2, gy = PAC_OY + g.r * PAC_TILE + PAC_TILE / 2;
+        const bc = pacFrightTimer > 0 ? (pacFrightTimer < 90 && Math.floor(pacTick / 8) % 2 === 0 ? '#f6f4ee' : '#2563eb') : g.color;
+        ctx.save(); ctx.translate(gx, gy); ctx.fillStyle = bc; ctx.beginPath(); ctx.arc(0, -2, PAC_TILE * 0.36, Math.PI, 0); ctx.lineTo(PAC_TILE * 0.36, PAC_TILE * 0.34); ctx.lineTo(-PAC_TILE * 0.36, PAC_TILE * 0.34); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-4, -3, 3, 0, Math.PI * 2); ctx.arc(4, -3, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0d1916'; ctx.beginPath(); ctx.arc(-4, -3, 1.5, 0, Math.PI * 2); ctx.arc(4, -3, 1.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
-
       animId = requestAnimationFrame(pacmanLoop);
     }
 
     /* =====================================================================
-       10. 操作綁定與初始化
+       10. NO.05【地下城掃雷 RPG（Dungeon Mines）】— 8x8 網格 + DDA 動態平衡
+       ===================================================================== */
+    const MINE_SIZE = 8;
+    const MINE_CELL = 52;
+    const MINE_OX = Math.floor((W - MINE_SIZE * MINE_CELL) / 2); // 32
+    const MINE_OY = 128;
+    const MINE_NUM_COLORS = { 1: '#1d4ed8', 2: '#15803d', 3: '#b91c1c', 4: '#581c87', 5: '#9a3412', 6: '#0f766e', 7: '#1e1b4b', 8: '#7f1d1d' };
+
+    let mineMode = 'explore';
+    let mineGrid = [];
+    let mineFirstClick = true;
+    let mineFloorBonus = false;
+    let minePlayer = null;
+    let mineFloats = [];
+    let mineParticles = [];
+
+    function setMineMode(nextMode) {
+      mineMode = nextMode;
+      const eBtn = document.getElementById('btnMineExplore');
+      const fBtn = document.getElementById('btnMineFlag');
+      eBtn.className = `mine-btn ${mineMode === 'explore' ? 'active-explore' : ''}`;
+      fBtn.className = `mine-btn ${mineMode === 'flag' ? 'active-flag' : ''}`;
+    }
+
+    function mineNeighbors(r, c) {
+      const res = [];
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < MINE_SIZE && nc >= 0 && nc < MINE_SIZE) res.push(mineGrid[nr][nc]);
+      }
+      return res;
+    }
+
+    function initMineFloor() {
+      mineFirstClick = true;
+      mineFloorBonus = false;
+      mineGrid = [];
+      mineFloats = [];
+      mineParticles = [];
+      for (let r = 0; r < MINE_SIZE; r++) {
+        const row = [];
+        for (let c = 0; c < MINE_SIZE; c++) {
+          row.push({ r, c, type: 'empty', monsterLv: 0, number: 0, revealed: false, flagged: false });
+        }
+        mineGrid.push(row);
+      }
+      updateGameHUD();
+    }
+
+    function generateMineEntities(safeR, safeC) {
+      const safeSet = new Set([`${safeR},${safeC}`]);
+      mineNeighbors(safeR, safeC).forEach((n) => safeSet.add(`${n.r},${n.c}`));
+      const cands = [];
+      for (let r = 0; r < MINE_SIZE; r++) for (let c = 0; c < MINE_SIZE; c++) if (!safeSet.has(`${r},${c}`)) cands.push(mineGrid[r][c]);
+      for (let i = cands.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cands[i], cands[j]] = [cands[j], cands[i]]; }
+
+      const totalMonsters = Math.min(20, 12 + wave * 2);
+      let idx = 0;
+      for (let i = 0; i < totalMonsters && idx < cands.length; i++) {
+        const cell = cands[idx++];
+        cell.type = 'monster';
+        const roll = Math.random();
+        if (roll < 0.5) cell.monsterLv = Math.random() < 0.5 ? Math.max(1, minePlayer.level - 1) : minePlayer.level;
+        else if (roll < 0.85) cell.monsterLv = minePlayer.level + 1;
+        else cell.monsterLv = minePlayer.level + 2;
+      }
+      if (idx < cands.length) cands[idx++].type = 'stairs';
+
+      const hpRatio = minePlayer.hp / minePlayer.maxHp;
+      const potionCount = hpRatio > 0.8 ? 1 : (hpRatio < 0.35 ? 3 : 2);
+      for (let i = 0; i < potionCount && idx < cands.length; i++) cands[idx++].type = 'potion';
+
+      for (let r = 0; r < MINE_SIZE; r++) for (let c = 0; c < MINE_SIZE; c++) {
+        let cnt = 0;
+        mineNeighbors(r, c).forEach((n) => { if (n.type === 'monster') cnt++; });
+        mineGrid[r][c].number = cnt;
+      }
+    }
+
+    function addMineFloat(r, c, text, color) {
+      mineFloats.push({ x: MINE_OX + (c + 0.5) * MINE_CELL, y: MINE_OY + (r + 0.4) * MINE_CELL, text, color, life: 42 });
+    }
+
+    function countRemainingMineMonsters() {
+      let cnt = 0;
+      for (let r = 0; r < MINE_SIZE; r++) for (let c = 0; c < MINE_SIZE; c++) if (mineGrid[r][c].type === 'monster' && !mineGrid[r][c].revealed) cnt++;
+      return cnt;
+    }
+
+    function mineGainExp(amt, r, c) {
+      minePlayer.exp += amt;
+      score += amt * 5;
+      addMineFloat(r, c - 0.15, `+${amt} EXP`, '#38bdf8');
+      while (minePlayer.exp >= minePlayer.maxExp) {
+        minePlayer.exp -= minePlayer.maxExp;
+        minePlayer.level++;
+        minePlayer.maxHp += 2;
+        minePlayer.hp = Math.min(minePlayer.maxHp, minePlayer.hp + 2);
+        minePlayer.maxExp = Math.round(minePlayer.maxExp * 1.45);
+        playTone(523, 0.1, 'triangle', 1046);
+        showToast(`🎉 升級！目前 Lv.${minePlayer.level}`);
+      }
+    }
+
+    function mineFloodReveal(sr, sc) {
+      const q = [{ r: sr, c: sc }], vis = new Set([`${sr},${sc}`]);
+      while (q.length > 0) {
+        const { r, c } = q.shift(), cell = mineGrid[r][c];
+        if (cell.type === 'monster' || cell.flagged) continue;
+        cell.revealed = true; cell.flagged = false;
+        if (cell.type === 'empty' && cell.number === 0) {
+          mineNeighbors(r, c).forEach((n) => {
+            const k = `${n.r},${n.c}`;
+            if (!vis.has(k) && !n.revealed && n.type !== 'monster') { vis.add(k); q.push({ r: n.r, c: n.c }); }
+          });
+        }
+      }
+    }
+
+    function handleMineClick(clientX, clientY, isRightClick = false) {
+      if (!gameRunning || currentGameId !== 'dungeon_mines') return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = ((clientX - rect.left) / rect.width) * W;
+      const my = ((clientY - rect.top) / rect.height) * H;
+      const c = Math.floor((mx - MINE_OX) / MINE_CELL);
+      const r = Math.floor((my - MINE_OY) / MINE_CELL);
+      if (r < 0 || r >= MINE_SIZE || c < 0 || c >= MINE_SIZE) return;
+
+      const cell = mineGrid[r][c];
+      const useFlag = isRightClick || mineMode === 'flag';
+
+      if (useFlag) {
+        if (cell.revealed) return;
+        cell.flagged = !cell.flagged;
+        playTone(440, 0.06, 'square', 550);
+        return;
+      }
+
+      if (cell.revealed && cell.type === 'stairs') {
+        playTone(330, 0.14, 'triangle', 880);
+        if (wave >= 3) {
+          checkWaveReward(3, `太厲害了！你成功突破地下城掃雷 RPG 全部 3 層，最終等級 Lv.${minePlayer.level}，得分 ${score} 分！芝芝把 5 枚金幣退給你喔！`);
+          return;
+        }
+        wave++;
+        minePlayer.hp = Math.min(minePlayer.maxHp, minePlayer.hp + 2);
+        initMineFloor();
+        showToast(`🪜 進入第 ${wave} 層地下城！(+2 HP)`);
+        return;
+      }
+
+      if (cell.revealed || cell.flagged) return;
+      if (mineFirstClick) { mineFirstClick = false; generateMineEntities(r, c); }
+
+      if (cell.type === 'empty') {
+        if (cell.number === 0) mineFloodReveal(r, c);
+        else cell.revealed = true;
+        score += 10;
+        playTone(380, 0.05, 'sine', 520);
+      } else if (cell.type === 'stairs') {
+        cell.revealed = true;
+        playTone(440, 0.12, 'triangle', 880);
+        addMineFloat(r, c, '發現樓梯！', '#c084fc');
+        showToast('🪜 發現樓梯！再點一次前往下一層');
+      } else if (cell.type === 'potion') {
+        cell.revealed = true;
+        const heal = Math.min(3, minePlayer.maxHp - minePlayer.hp);
+        minePlayer.hp += heal;
+        playTone(523, 0.1, 'sine', 784);
+        addMineFloat(r, c, heal > 0 ? `+${heal} HP` : '血量已滿', '#34d399');
+      } else if (cell.type === 'monster') {
+        cell.revealed = true;
+        const diff = cell.monsterLv - minePlayer.level;
+        const dmg = diff < 0 ? 0 : (diff === 0 ? 1 : diff * 2 + 1);
+        if (dmg > 0) {
+          minePlayer.hp = Math.max(0, minePlayer.hp - dmg);
+          playTone(150, 0.16, 'sawtooth', 65);
+          addMineFloat(r, c, `-${dmg} HP`, '#fb7185');
+        } else {
+          playTone(420, 0.09, 'triangle', 660);
+        }
+        mineGainExp(Math.max(5, cell.monsterLv * 6), r, c);
+      }
+
+      lives = minePlayer.hp;
+      updateGameHUD();
+
+      if (minePlayer.hp <= 0) {
+        showGameOver('dungeon_mines');
+        return;
+      }
+
+      if (!mineFirstClick && !mineFloorBonus && countRemainingMineMonsters() === 0) {
+        mineFloorBonus = true;
+        minePlayer.maxHp += 4;
+        minePlayer.hp = Math.min(minePlayer.maxHp, minePlayer.hp + 4);
+        mineGainExp(45, 3.5, 3.5);
+        showToast('🎉 本層全清！+4 最大HP 與大量經驗值');
+      }
+    }
+
+    function startDungeonMinesGame() {
+      stopActiveGame();
+      highScore = Number(localStorage.getItem(getBestKey('dungeon_mines')) || 0);
+      score = 0; wave = 1; stageRewardClaimed = false;
+      minePlayer = { level: 1, hp: 10, maxHp: 10, exp: 0, maxExp: 60 };
+      lives = minePlayer.hp;
+      setMineMode('explore');
+      initMineFloor();
+      updateGameHUD();
+      gameRunning = true;
+      dungeonMinesLoop();
+    }
+
+    function dungeonMinesLoop() {
+      if (!gameRunning || currentGameId !== 'dungeon_mines') return;
+
+      ctx.fillStyle = '#1b140d';
+      ctx.fillRect(0, 0, W, H);
+
+      // 頂部狀態面板
+      const hpRatio = minePlayer.hp / minePlayer.maxHp;
+      const ddaLabel = hpRatio > 0.8 ? '勢如破竹' : (hpRatio < 0.35 ? '絕境求生' : '動態平衡');
+      ctx.fillStyle = '#291f16';
+      ctx.fillRect(24, 16, W - 48, 92);
+      ctx.strokeStyle = '#6b4e31';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 16, W - 48, 92);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 17px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`第 ${wave}F / 3F Lv.${minePlayer.level} HP ${minePlayer.hp}/${minePlayer.maxHp}`, 38, 42);
+
+      ctx.fillStyle = hpRatio < 0.35 ? '#fb7185' : '#52d1a0';
+      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.fillText(`剩餘毒蟲: ${mineFirstClick ? '?' : countRemainingMineMonsters()} [${ddaLabel}]`, 38, 66);
+
+      // HP 血條 & EXP 條
+      ctx.fillStyle = '#120d08';
+      ctx.fillRect(38, 80, W - 76, 10);
+      ctx.fillStyle = '#e11d48';
+      ctx.fillRect(38, 80, (W - 76) * Math.max(0, hpRatio), 10);
+
+      ctx.fillStyle = '#120d08';
+      ctx.fillRect(38, 94, W - 76, 6);
+      ctx.fillStyle = '#a3e635';
+      ctx.fillRect(38, 94, (W - 76) * Math.max(0, minePlayer.exp / minePlayer.maxExp), 6);
+
+      // 8x8 棋盤
+      for (let r = 0; r < MINE_SIZE; r++) for (let c = 0; c < MINE_SIZE; c++) {
+        const cell = mineGrid[r][c];
+        const x = MINE_OX + c * MINE_CELL + 2;
+        const y = MINE_OY + r * MINE_CELL + 2;
+        const sz = MINE_CELL - 4;
+        const cx = x + sz / 2, cy = y + sz / 2;
+
+        if (!cell.revealed) {
+          ctx.fillStyle = (r + c) % 2 === 0 ? '#526e2a' : '#4a6426';
+          ctx.fillRect(x, y, sz, sz);
+          ctx.strokeStyle = 'rgba(28,25,23,0.7)';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x, y, sz, sz);
+          if (cell.flagged) {
+            ctx.font = '24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🚩', cx, cy + 1);
+          }
+        } else {
+          if (cell.type === 'stairs') ctx.fillStyle = '#3b2d1f';
+          else if (cell.type === 'monster') {
+            const diff = cell.monsterLv - minePlayer.level;
+            ctx.fillStyle = diff >= 2 ? '#9a4c3b' : diff === 1 ? '#c28b4f' : '#b59d5e';
+          } else ctx.fillStyle = (r + c) % 2 === 0 ? '#dfc07a' : '#d6b46d';
+
+          ctx.fillRect(x, y, sz, sz);
+          ctx.strokeStyle = cell.type === 'stairs' ? '#facc15' : '#6e522e';
+          ctx.lineWidth = cell.type === 'stairs' ? 2.5 : 1.2;
+          ctx.strokeRect(x, y, sz, sz);
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          if (cell.type === 'empty' && cell.number > 0) {
+            ctx.fillStyle = MINE_NUM_COLORS[cell.number] || '#1e1b4b';
+            ctx.font = '900 24px sans-serif';
+            ctx.fillText(String(cell.number), cx, cy + 1);
+          } else if (cell.type === 'monster') {
+            const diff = cell.monsterLv - minePlayer.level;
+            ctx.font = '22px sans-serif';
+            ctx.fillText(diff >= 2 ? '🦂' : diff >= 0 ? '🐛' : '🐍', cx, cy - 6);
+            ctx.fillStyle = '#fffbeb';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText(`Lv.${cell.monsterLv}`, cx, cy + 15);
+          } else if (cell.type === 'potion') {
+            ctx.font = '24px sans-serif';
+            ctx.fillText('🧪', cx, cy + 1);
+          } else if (cell.type === 'stairs') {
+            ctx.font = '24px sans-serif';
+            ctx.fillText('🪜', cx, cy + 1);
+          }
+        }
+      }
+
+      // 底部圖例提示
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🐍<你:無傷 🐛=你:-1HP 🦂>你:重傷 | 進入 3F 樓梯過關', W / 2, H - 40);
+
+      // 浮動文字
+      for (let i = mineFloats.length - 1; i >= 0; i--) {
+        const ft = mineFloats[i];
+        ft.y -= 0.7; ft.life--;
+        ctx.fillStyle = ft.color;
+        ctx.globalAlpha = Math.max(0, ft.life / 42);
+        ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, ft.x, ft.y);
+        if (ft.life <= 0) mineFloats.splice(i, 1);
+      }
+      ctx.globalAlpha = 1;
+
+      animId = requestAnimationFrame(dungeonMinesLoop);
+    }
+
+    /* =====================================================================
+       11. 操作綁定與初始化
        ===================================================================== */
     function movePaddleByPointer(cx) {
       if (!gameRunning || currentGameId !== 'breakout' || !paddle) return;
@@ -1360,7 +1472,14 @@
       paddle.x = Math.max(8, Math.min(W - paddle.w - 8, ((cx - rect.left) / rect.width) * W - paddle.w / 2));
     }
     canvas.addEventListener('pointermove', (e) => { if (e.buttons > 0 || e.pointerType === 'touch') movePaddleByPointer(e.clientX); });
-    canvas.addEventListener('pointerdown', (e) => movePaddleByPointer(e.clientX));
+    canvas.addEventListener('contextmenu', (e) => { if (currentGameId === 'dungeon_mines') e.preventDefault(); });
+    canvas.addEventListener('pointerdown', (e) => {
+      if (currentGameId === 'dungeon_mines' && gameRunning) {
+        handleMineClick(e.clientX, e.clientY, e.button === 2);
+      } else {
+        movePaddleByPointer(e.clientX);
+      }
+    });
 
     window.addEventListener('keydown', (e) => {
       if (currentGameId === 'rhythm_cart' && gameRunning) {
@@ -1411,6 +1530,9 @@
     document.getElementById('btnPacDown').addEventListener('pointerdown', (e) => { e.preventDefault(); setPacDirection(1, 0); });
     document.getElementById('btnPacUp').addEventListener('pointerdown', (e) => { e.preventDefault(); setPacDirection(-1, 0); });
     document.getElementById('btnPacRight').addEventListener('pointerdown', (e) => { e.preventDefault(); setPacDirection(0, 1); });
+
+    document.getElementById('btnMineExplore').addEventListener('click', () => setMineMode('explore'));
+    document.getElementById('btnMineFlag').addEventListener('click', () => setMineMode('flag'));
 
     updatePlayerHUD();
     updateGameHUD();
