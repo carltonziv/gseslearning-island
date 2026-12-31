@@ -3936,6 +3936,14 @@ if (isCompleted) {
       return `daily_read_attempts_${userKey}_${getTodayKey()}`;
     }
 
+    function formatFeedbackWithLinks(text) {
+  const safe = escapeHTML(text || "");
+  return safe.replace(/(https?:\/\/[^\s)）<]+)/g, function (url) {
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;font-weight:700;text-decoration:underline;">📖 開啟新視窗查看試讀／介紹</a>`;
+  });
+}
+
+
     async function submitDailyReadingAnswer() {
       if (!checkDailyLimit('reading_daily')) return;
       if (!currentDailyQuestion || !currentDailyQuestion.hasQuestion) {
@@ -3989,8 +3997,8 @@ if (isCompleted) {
           feedbackBox.style.background = '#dcfce7';
           feedbackBox.style.border = '2px solid #22c55e';
           feedbackBox.style.color = '#15803d';
-          const safeMsg = escapeHTML(evalResult.feedback || "回答得非常棒！");
-          feedbackBox.innerHTML = `<strong>🎉 恭喜通過！</strong><br>${safeMsg}`;
+          const safeMsg = formatFeedbackWithLinks(evalResult.feedback);
+          feedbackBox.innerHTML = `<div style="font-weight:900; margin-bottom:4px;">🎉 恭喜通過！</div>${safeMsg}`;
 
           // 最後一個參數 true：通關後保持抽屜開啟，讓學生完整看完推薦書目
           rewardCheckin('reading_daily', '閱讀島', `通過讀報挑戰《${currentDailyQuestion.title}》`, {
