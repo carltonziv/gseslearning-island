@@ -1134,17 +1134,28 @@
     });
     document.getElementById("closeDismissedBtn").addEventListener("click", () => dismissedDialog.close());
 
-    document.addEventListener("change", (e) => {
-      if (e.target.matches('input[type="checkbox"][data-id]')) {
-        const id = e.target.dataset.id;
-        const task = state.tasks.find(t => t.id === id);
-        if (task) {
-          task.done = e.target.checked;
-          task.updatedAt = new Date().toISOString();
-          render();
-          postToSheet({ action: "toggleTask", id, done: task.done, updatedAt: task.updatedAt });
-          showToast(task.done ? "已完成（7天後自動刪除）" : "已恢復待辦並同步");
-        }
+    document.addEventListener("change", async (e) => {
+      const cb = e.target.closest('input[type="checkbox"][data-id]');
+      if (!cb) return;
+      e.stopPropagation();
+
+      const id = cb.dataset.id;
+      const targets = state.tasks.filter(t => t.id === id);
+      if (!targets.length) return;
+
+      const nextDone = cb.checked;
+      const updatedAt = new Date().toISOString();
+      targets.forEach(t => {
+        t.done = nextDone;
+        t.updatedAt = updatedAt;
+      });
+
+      render();
+      const res = await postToSheet({ action: "toggleTask", id, done: nextDone, updatedAt });
+      if (res?.ok) {
+        showToast(nextDone ? "已完成（7天後自動刪除）" : "已恢復待辦並同步");
+      } else {
+        showToast(`狀態已存本機，後台同步失敗：${res?.error || "請檢查 Apps Script"}`);
       }
     });
 
