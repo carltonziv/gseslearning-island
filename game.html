@@ -438,7 +438,7 @@
       { id: 'breakout', cabinetNo: '02', title: '打磚塊', icon: '🧱', desc: '控球反彈擊碎所有方塊！', status: 'open' },
       { id: 'rhythm_cart', cabinetNo: '03', title: '輕便車節奏衝刺', icon: '🚂', desc: '3首電音曲目・4軌節奏挑戰', status: 'open' },
       { id: 'pacman', cabinetNo: '04', title: '經典小精靈', icon: '🟡', desc: '吃豆閃幽靈！吃橘子🍊反擊', status: 'open' },
-      { id: 'dungeon_mines', cabinetNo: '05', title: '地下城掃雷 RPG', icon: '🦂', desc: 'DDA動態平衡・升級打爆3層！', status: 'open' },
+      { id: 'dungeon_mines', cabinetNo: '05', title: '地下城掃雷', icon: '🦂', desc: '5層地城逐關變難・全過拿2倍幣！', status: 'open' },
       { id: 'slot_06', cabinetNo: '06', title: '南崁溪生態守衛', icon: '🐟', desc: '自然極短局建置中，敬請期待。', status: 'locked' },
       { id: 'slot_07', cabinetNo: '07', title: '龜山茶葉焙香', icon: '🍵', desc: '在地文史建置中，敬請期待。', status: 'locked' },
       { id: 'slot_08', cabinetNo: '08', title: '英文單字快閃', icon: '🔤', desc: '英語極短局建置中，敬請期待。', status: 'locked' },
@@ -521,24 +521,24 @@
         if (typeof cb === 'function') cb();
       }
     }
-
-    function checkWaveReward(completedWave, customMsg) {
-      if (completedWave === 3 && !stageRewardClaimed) {
+    function checkWaveReward(completedWave, customMsg, rewardAmount = PLAY_FEE) {
+      const targetWave = currentGameId === 'dungeon_mines' ? 5 : 3;
+      if (completedWave === targetWave && !stageRewardClaimed) {
         stageRewardClaimed = true;
         const meta = GAME_CATALOG.find((g) => g.id === currentGameId);
         const gameTitle = meta ? meta.title : '小遊戲';
         saveBestScore(currentGameId, score);
 
         if (isInIframe) {
-          window.parent.postMessage({ type: 'MINIGAME_REWARD_COINS', gameTitle, amount: PLAY_FEE, reason: `完成【${gameTitle}】退回投幣` }, '*');
-        } else { playerState.coins += PLAY_FEE; updatePlayerHUD(); }
+          window.parent.postMessage({ type: 'MINIGAME_REWARD_COINS', gameTitle, amount: rewardAmount, reason: `完成【${gameTitle}】獎勵` }, '*');
+        } else { playerState.coins += rewardAmount; updatePlayerHUD(); }
 
         stopActiveGame();
         playTone(660, 0.12, 'triangle', 990);
 
         document.getElementById('clearTitle').textContent = `🎉 恭喜通關【${gameTitle}】！`;
-        document.getElementById('clearMsg').textContent = customMsg || `哇～太厲害了！你居然一口氣通過【${gameTitle}】全部 3 關，芝芝把 ${PLAY_FEE} 枚金幣退給你喔！`;
-        document.getElementById('clearReward').textContent = `🪙 已退回 ${PLAY_FEE} 枚金幣`;
+        document.getElementById('clearMsg').textContent = customMsg || `哇～太厲害了！你居然一口氣通過【${gameTitle}】全部 ${targetWave} 關，芝芝把 ${rewardAmount} 枚金幣送給你喔！`;
+        document.getElementById('clearReward').textContent = `🪙 已獲得 ${rewardAmount} 枚金幣`;
         document.getElementById('clearModal').classList.add('active');
         return true;
       }
@@ -1259,16 +1259,22 @@
       for (let r = 0; r < MINE_SIZE; r++) for (let c = 0; c < MINE_SIZE; c++) if (!safeSet.has(`${r},${c}`)) cands.push(mineGrid[r][c]);
       for (let i = cands.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cands[i], cands[j]] = [cands[j], cands[i]]; }
 
-      // DDA：怪物等級錨定玩家（50% 雜魚 / 35% 精英 / 15% 威脅怪）
-      const totalMonsters = Math.min(24, 14 + Math.floor(wave * 0.8));
+      // DDA：怪物等級錨定玩家，且隨樓層（1F～5F）數量增加、高等威脅怪比例提升
+      const totalMonsters = Math.min(28, 11 + wave * 3);
       let idx = 0;
+      const eliteChance = Math.min(0.45, 0.25 + wave * 0.04); // 精英怪機率隨層數上升
+      const bossChance = Math.min(0.35, 0.05 + wave * 0.06);  // 威脅怪（毒蠍）機率隨層數大幅上升
       for (let i = 0; i < totalMonsters && idx < cands.length; i++) {
         const cell = cands[idx++];
         cell.type = 'monster';
         const roll = Math.random();
-        if (roll < 0.50) cell.monsterLv = Math.random() < 0.5 ? Math.max(1, minePlayer.level - 1) : minePlayer.level;
-        else if (roll < 0.85) cell.monsterLv = minePlayer.level + 1;
-        else cell.monsterLv = minePlayer.level + 2 + (wave >= 6 && Math.random() < 0.25 ? 1 : 0);
+        if (roll < 1 - eliteChance - bossChance) {
+          cell.monsterLv = Math.random() < 0.55 ? Math.max(1, minePlayer.level - 1) : minePlayer.level;
+        } else if (roll < 1 - bossChance) {
+          cell.monsterLv = minePlayer.level + 1;
+        } else {
+          cell.monsterLv = minePlayer.level + 2 + (wave >= 4 && Math.random() < 0.4 ? 1 : 0);
+        }
       }
       if (idx < cands.length) {
         const stCell = cands[idx++];
@@ -1376,8 +1382,9 @@
 
       if (cell.revealed && cell.type === 'stairs') {
         playTone(330, 0.14, 'triangle', 880);
-        if (wave >= 3) {
-          checkWaveReward(3, `太厲害了！你成功突破地下城掃雷 RPG 全部 3 層，最終等級 Lv.${minePlayer.level}，擊敗 ${minePlayer.kills} 隻毒蟲，得分 ${score} 分！芝芝把 5 枚金幣退給你喔！`);
+        if (wave >= 5) {
+          const doubleReward = PLAY_FEE * 2;
+          checkWaveReward(5, `太厲害了！你成功突破地下城掃雷全部 5 層，最終等級 Lv.${minePlayer.level}，擊敗 ${minePlayer.kills} 隻毒蟲，得分 ${score} 分！芝芝送給你 2 倍金幣（${doubleReward} 枚）喔！`, doubleReward);
           return;
         }
         wave++;
@@ -1507,7 +1514,7 @@
       ctx.font = 'bold 17px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`第 ${wave}F / 3F　Lv.${minePlayer.level}　HP ${minePlayer.hp}/${minePlayer.maxHp}`, 38, 38);
+      ctx.fillText(`第 ${wave}F / 5F　Lv.${minePlayer.level}　HP ${minePlayer.hp}/${minePlayer.maxHp}`, 38, 38);
 
       ctx.fillStyle = ddaColor;
       ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
@@ -1693,7 +1700,7 @@
 
       ctx.fillStyle = 'rgba(254, 243, 199, 0.75)';
       ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
-      ctx.fillText('🐍<你:無傷　🐛=你:-1HP　🦂>你:重傷　|　進入 3F 樓梯過關', W / 2, H - 32);
+      ctx.fillText('🐍<你:無傷　🐛=你:-1HP　🦂>你:重傷　|　進入 5F 樓梯拿2倍幣', W / 2, H - 32);
 
       ctx.restore();
       animId = requestAnimationFrame(dungeonMinesLoop);
