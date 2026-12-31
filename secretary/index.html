@@ -69,13 +69,27 @@
       border-color: var(--ink-pinfire);
     }
 
+    /* 日曆與聯絡簿並排區 */
+    .top-strip-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .top-strip-grid { grid-template-columns: 1fr; }
+    }
+
     .calendar-strip {
-      max-width: 680px;
-      margin: 14px auto 0;
       background: var(--surface-card);
       border: 1px solid var(--border-timber);
       border-radius: var(--radius);
       padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .cal-track {
@@ -102,6 +116,7 @@
       text-align: center;
       padding: 6px 4px;
       scroll-snap-align: start;
+      cursor: pointer;
     }
 
     .cal-day .cal-month { font-size: 0.7rem; color: var(--ink-muted); line-height: 1.1; }
@@ -110,6 +125,7 @@
     .cal-day .cal-holiday { font-size: 0.68rem; color: var(--accent-clay); font-weight: 600; line-height: 1.15; }
 
     .cal-day.is-holiday { background: #f6ece8; border-color: var(--accent-clay); }
+    .cal-day.is-selected { outline: 2px solid var(--accent-moss); outline-offset: -2px; }
     .cal-day.is-today {
       background: var(--ink-pinfire);
       color: var(--surface-card);
@@ -119,6 +135,57 @@
     .cal-day.is-today .cal-month,
     .cal-day.is-today .cal-weekday { color: var(--surface-subtle); }
     .cal-day.is-today .cal-holiday { color: #f3c6b8; }
+
+    .homework-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-timber);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .homework-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .homework-head h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+
+    .homework-date {
+      min-height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border-timber);
+      background: #fff;
+      color: var(--ink-pinfire);
+      padding: 0 10px;
+      font-size: 0.86rem;
+    }
+
+    textarea.homework-box {
+      width: 100%;
+      min-height: 122px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid var(--border-timber);
+      background: #fff;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: var(--ink-pinfire);
+      line-height: 1.45;
+    }
+
+    .homework-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .homework-foot button { min-height: 36px; padding: 0 12px; font-size: 0.84rem; }
 
     @media (max-width: 520px) {
       .calendar-strip { padding: 8px; }
@@ -428,8 +495,30 @@
       </div>
     </header>
 
-    <section class="calendar-strip" aria-label="月份、星期與國定假日月曆">
-      <div class="cal-track" id="calTrack"></div>
+    <!-- 日曆與聯絡簿並排 -->
+    <section class="top-strip-grid" aria-label="日曆與聯絡簿">
+      <div class="calendar-strip" aria-label="月份、星期與國定假日月曆">
+        <div class="cal-track" id="calTrack"></div>
+      </div>
+
+      <div class="homework-card" aria-label="每日聯絡簿">
+        <div class="homework-head">
+          <h2>301 聯絡簿</h2>
+          <input type="date" id="homeworkDate" class="homework-date" />
+        </div>
+        <textarea
+          id="homeworkInput"
+          class="homework-box"
+          placeholder="填寫今日作業、提醒事項或家長通知（例：&#10;1. 國語習作 P.40–42&#10;2. 數學因材網任務&#10;3. 攜帶水壺與餐具）"
+        ></textarea>
+        <div class="homework-foot">
+          <span class="task-meta" id="homeworkStatus" style="margin-top:0;">尚未儲存</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" id="copyHomeworkBtn">複製文字</button>
+            <button type="button" class="primary" id="saveHomeworkBtn">寫入試算表</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="panel" aria-label="本週須完成事項">
@@ -580,6 +669,7 @@
     let feedRange = "2w";
     let activeDetailTaskId = null;
     let pendingTitleByTaskId = {};
+    let selectedHomeworkDate = "";
 
     const DEFAULT_STATE = {
       lastUpdated: "預設資料（待每日 07:00 同步）",
@@ -587,6 +677,7 @@
       dismissedFeedKeys: [],
       dismissedFeedItems: [],
       existingCalendarEvents: [],
+      homeworkByDate: {},
       tasks: [
         {
           id: "t1", bucket: "urgent", title: "協調 01/15（五）09:00「1月輔導會議」撞期",
@@ -689,7 +780,7 @@
         const year = mm >= 10 ? 2026 : 2027;
         return year * 10000 + mm * 100 + dd;
       }
-      if (/今天/.test(s)) return 20261229;
+      if (/今天/.test(s)) return 20261231;
       if (/本週/.test(s)) return 20270103;
       return Number.MAX_SAFE_INTEGER;
     }
@@ -786,10 +877,27 @@
       return merged;
     }
 
+    function syncHomeworkEditor(dateIso) {
+      const dateInput = document.getElementById("homeworkDate");
+      const textInput = document.getElementById("homeworkInput");
+      const statusEl = document.getElementById("homeworkStatus");
+      if (!selectedHomeworkDate) selectedHomeworkDate = toIsoTaipeiDate(new Date());
+      if (dateIso) selectedHomeworkDate = dateIso;
+
+      dateInput.value = selectedHomeworkDate;
+      const map = state.homeworkByDate || {};
+      const content = map[selectedHomeworkDate] || "";
+      if (document.activeElement !== textInput) {
+        textInput.value = content;
+      }
+      statusEl.textContent = content ? `已載入 ${selectedHomeworkDate} 紀錄` : `${selectedHomeworkDate} 尚未填寫`;
+    }
+
     function renderCalendarStrip() {
       const track = document.getElementById("calTrack");
       const now = new Date();
       const todayKey = toIsoTaipeiDate(now);
+      if (!selectedHomeworkDate) selectedHomeworkDate = todayKey;
       const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
       const cells = [];
@@ -798,9 +906,10 @@
         const iso = toIsoTaipeiDate(d);
         const holiday = NATIONAL_HOLIDAYS[iso] || "";
         const isToday = iso === todayKey;
+        const isSelected = iso === selectedHomeworkDate && !isToday;
 
         cells.push(`
-          <div class="cal-day ${isToday ? "is-today" : ""} ${holiday ? "is-holiday" : ""}">
+          <div class="cal-day ${isToday ? "is-today" : ""} ${isSelected ? "is-selected" : ""} ${holiday ? "is-holiday" : ""}" data-cal-date="${iso}">
             <span class="cal-month">${d.getMonth() + 1}月</span>
             <span class="cal-date">${d.getDate()}日</span>
             <span class="cal-weekday">週${WEEKDAYS[d.getDay()]}</span>
@@ -829,6 +938,9 @@
       }
       if (data.calendarDrafts) state.calendarDrafts = data.calendarDrafts;
       if (Array.isArray(data.existingCalendarEvents)) state.existingCalendarEvents = data.existingCalendarEvents;
+      if (data.homeworkByDate && typeof data.homeworkByDate === "object") {
+        state.homeworkByDate = { ...(state.homeworkByDate || {}), ...data.homeworkByDate };
+      }
       if (Array.isArray(data.dismissedFeedItems)) {
         state.dismissedFeedItems = data.dismissedFeedItems;
         state.dismissedFeedIds = Array.from(new Set(data.dismissedFeedIds || []));
@@ -1081,9 +1193,16 @@
       document.getElementById("headerMeta").textContent = `龜山國小｜（最後更新：${cleanUpdated}）`;
       document.getElementById("lastSyncText").textContent = `最後更新：${cleanUpdated}`;
       renderCalendarStrip();
+      syncHomeworkEditor();
 
+      const seenIds = new Set();
       const activeTasks = state.tasks
-        .filter(t => !t.done)
+        .filter(t => {
+          if (t.done) return false;
+          if (seenIds.has(t.id)) return false;
+          seenIds.add(t.id);
+          return true;
+        })
         .sort((a, b) => {
           const urgentDiff = (a.bucket === "urgent" ? 0 : 1) - (b.bucket === "urgent" ? 0 : 1);
           if (urgentDiff !== 0) return urgentDiff;
@@ -1119,6 +1238,45 @@
     }
 
     function toggleDoneSection() { doneOpen = !doneOpen; render(); }
+
+    document.getElementById("homeworkDate").addEventListener("change", (e) => {
+      syncHomeworkEditor(e.target.value || toIsoTaipeiDate(new Date()));
+      renderCalendarStrip();
+    });
+
+    document.getElementById("saveHomeworkBtn").addEventListener("click", async () => {
+      const dateStr = document.getElementById("homeworkDate").value || selectedHomeworkDate || toIsoTaipeiDate(new Date());
+      const content = document.getElementById("homeworkInput").value;
+      const updatedAt = new Date().toISOString();
+
+      state.homeworkByDate = state.homeworkByDate || {};
+      if (content.trim()) state.homeworkByDate[dateStr] = content;
+      else delete state.homeworkByDate[dateStr];
+      saveState();
+
+      document.getElementById("homeworkStatus").textContent = "同步中…";
+      const res = await postToSheet({ action: "saveHomework", date: dateStr, content, updatedAt });
+      if (res?.ok) {
+        document.getElementById("homeworkStatus").textContent = `已寫入 ${dateStr}`;
+        showToast("聯絡簿已寫入後台試算表");
+      } else {
+        document.getElementById("homeworkStatus").textContent = "已存本機（後台失敗）";
+        showToast(`寫入失敗：${res?.error || "請確認 Apps Script 已重新部署"}`);
+      }
+    });
+
+    document.getElementById("copyHomeworkBtn").addEventListener("click", async () => {
+      const dateStr = document.getElementById("homeworkDate").value || selectedHomeworkDate;
+      const body = document.getElementById("homeworkInput").value.trim();
+      const text = body ? `【301 聯絡簿 ${dateStr}】\n${body}` : "";
+      if (!text) return showToast("目前沒有聯絡簿內容可複製");
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("已複製聯絡簿文字");
+      } catch {
+        showToast("複製失敗，請手動選取複製");
+      }
+    });
 
     document.getElementById("doneHead").addEventListener("click", toggleDoneSection);
     document.getElementById("doneHead").addEventListener("keydown", (e) => {
@@ -1161,6 +1319,13 @@
 
     const detailDialog = document.getElementById("detailDialog");
     document.addEventListener("click", async (e) => {
+      const calCell = e.target.closest("[data-cal-date]");
+      if (calCell) {
+        syncHomeworkEditor(calCell.dataset.calDate);
+        renderCalendarStrip();
+        return;
+      }
+
       const urgentBtn = e.target.closest("[data-toggle-urgent]");
       if (urgentBtn) {
         const task = state.tasks.find(t => t.id === urgentBtn.dataset.toggleUrgent);
@@ -1273,13 +1438,7 @@
         ];
         render();
         postToSheet({ action: "addBatch", tasks: [newTask], drafts: [] });
-        postToSheet({
-          action: "dismissFeed",
-          id: feedItem.id,
-          date: feedItem.date,
-          title: feedItem.title,
-          unit: feedItem.unit || ""
-        });
+        postToSheet({ action: "dismissFeed", id: feedItem.id, date: feedItem.date, title: feedItem.title, unit: feedItem.unit || "" });
         showToast("已納入待完成事項");
         return;
       }
@@ -1529,10 +1688,12 @@
     document.getElementById("resetBtn").addEventListener("click", () => {
       state = structuredClone(DEFAULT_STATE);
       pendingTitleByTaskId = {};
+      selectedHomeworkDate = toIsoTaipeiDate(new Date());
       render();
       showToast("已還原預設資料");
     });
 
+    selectedHomeworkDate = toIsoTaipeiDate(new Date());
     render();
     syncFromSheet();
   </script>
