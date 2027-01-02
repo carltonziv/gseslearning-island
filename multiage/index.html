@@ -360,11 +360,13 @@
       align-items: center;
       gap: var(--space-sm);
       padding: 0 var(--space-sm);
+      flex-wrap: wrap;
+      justify-content: center;
     }
 
     .dot-btn {
-      width: 44px;
-      height: 44px;
+      width: 36px;
+      height: 36px;
       padding: 0;
       border: none;
       border-radius: var(--rounded-full);
@@ -377,8 +379,8 @@
 
     .dot-btn::after {
       content: "";
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: var(--rounded-full);
       background: var(--outline-variant);
       transition: transform var(--dur-short) var(--ease-out),
@@ -395,6 +397,22 @@
        ============================================================ */
     .scene-enter {
       animation: sceneFadeIn var(--dur-long) var(--ease-out) both;
+    }
+
+    /* Right-to-left slide animation for Photo Gallery */
+    .gallery-slide-rtl {
+      animation: slideInFromRight 0.48s var(--ease-out) both;
+    }
+
+    @keyframes slideInFromRight {
+      from {
+        opacity: 0;
+        transform: translateX(72px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
     }
 
     @keyframes sceneFadeIn {
@@ -1169,12 +1187,21 @@
       gap: var(--space-sm);
     }
 
+    .photo-card.is-gallery {
+      max-width: 820px;
+      padding: var(--space-sm);
+    }
+
     .photo-card img {
       width: 100%;
       max-height: 360px;
       object-fit: contain;
       border-radius: calc(var(--rounded-lg) - 4px);
       display: block;
+    }
+
+    .photo-card.is-gallery img {
+      max-height: min(62vh, 460px);
     }
 
     .photo-caption {
@@ -1507,7 +1534,16 @@
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    /* Scene 5.3 & 5.4: Floating Cards */
+    /* Scene 5.3 & 5.4: Feedback Wrappers & Floating Cards */
+    .feedback-wrap {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
     .cards-float-duo {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1551,15 +1587,6 @@
     }
 
     /* Scene 5.5: Teacher Feedback Summary Cards */
-    .feedback-wrap {
-      width: 100%;
-      max-width: 920px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--space-md);
-    }
-
     .feedback-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1681,7 +1708,7 @@
 <body>
   <div class="shell">
     <header class="deck-header">
-      <h1 class="deck-title">龜山國小中年級<em>混齡教學</em>實踐與修正歷程</h1>
+      <h1 class="deck-title">龜山國小中年級<em>混齡教學</em>討論與修正歷程</h1>
       <div class="brass-rule" aria-hidden="true"></div>
       <nav class="stage-tabs" id="stage-tabs" aria-label="階段切換"></nav>
     </header>
@@ -1711,8 +1738,7 @@
 
   <script>
     /* ============================================================
-       TEACHER AVATARS — Japanese Clean-Line Anime Style (image_7c5054.jpg)
-       Slender adult proportions, crisp dark-brown outlines, flat cel shading, NO glasses
+       TEACHER AVATARS
        ============================================================ */
     function svgTeacher(idx, showName) {
       const configs = [
@@ -1819,26 +1845,20 @@
         <svg viewBox="0 0 100 128" aria-hidden="true">
           ${hairBack}
           ${bodySvg}
-          <!-- Neck & gentle shadow -->
           <path d="M44.5 54 L55.5 54 L55.5 68 C53 71, 47 71, 44.5 68 Z"
                 fill="var(--skin-light)" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>
           <path d="M45 55 Q50 61 55 55 Z" fill="var(--skin-shadow)"/>
-          <!-- Ears -->
           <ellipse cx="33" cy="40" rx="3.4" ry="4.4" fill="var(--skin-light)" stroke="${ink}" stroke-width="1.5"/>
           <ellipse cx="67" cy="40" rx="3.4" ry="4.4" fill="var(--skin-light)" stroke="${ink}" stroke-width="1.5"/>
-          <!-- Clean anime oval face -->
           <path d="M33.5 36 C33.5 22, 66.5 22, 66.5 36 C66.5 48, 59 56.5, 50 56.5 C41 56.5, 33.5 48, 33.5 36 Z"
                 fill="var(--skin-light)" stroke="${ink}" stroke-width="1.7" stroke-linejoin="round"/>
           ${hairFront}
-          <!-- Subtle eyebrows & clean expressive eyes -->
           <path d="M39.5 34.5 Q43 32.8 46 34.5" fill="none" stroke="${ink}" stroke-width="1.2" stroke-linecap="round"/>
           <path d="M54 34.5 Q57 32.8 60.5 34.5" fill="none" stroke="${ink}" stroke-width="1.2" stroke-linecap="round"/>
           <ellipse cx="43" cy="39.5" rx="1.9" ry="2.2" fill="${ink}"/>
           <ellipse cx="57" cy="39.5" rx="1.9" ry="2.2" fill="${ink}"/>
-          <!-- Soft blush -->
           <ellipse cx="39" cy="44" rx="2.8" ry="1.4" fill="var(--cheek-blush)" opacity="0.5"/>
           <ellipse cx="61" cy="44" rx="2.8" ry="1.4" fill="var(--cheek-blush)" opacity="0.5"/>
-          <!-- Gentle nose dot & smile -->
           <path d="M49.5 43.5 L50.5 44.5" stroke="${ink}" stroke-width="1" stroke-linecap="round" opacity="0.45"/>
           <path d="M45.5 48.2 Q50 51.5 54.5 48.2" fill="none" stroke="${ink}" stroke-width="1.4" stroke-linecap="round"/>
           ${showName ? `<text x="50" y="116" text-anchor="middle" font-size="9" font-weight="700" fill="var(--on-primary)">${c.name}</text>` : ``}
@@ -1847,8 +1867,7 @@
     }
 
     /* ============================================================
-       STUDENT AVATARS — Cute Chibi Uniform Style (image_7c8fae.jpg)
-       Bold rounded outlines, school cap, white Peter-Pan collar, yellow badge, shorts/pleated skirt
+       STUDENT AVATARS
        ============================================================ */
     function svgStudent(grade, gender, variant) {
       const isG3 = grade === 3;
@@ -1867,71 +1886,48 @@
         : ``;
 
       const lowerBody = isBoy
-        ? `<!-- Shorts -->
-           <path d="M35 88 L65 88 L66 101 L52 101 L50 95 L48 101 L34 101 Z"
+        ? `<path d="M35 88 L65 88 L66 101 L52 101 L50 95 L48 101 L34 101 Z"
                  fill="${uniform}" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
-           <!-- Legs -->
            <rect x="38" y="101" width="6" height="8" fill="${skin}" stroke="${ink}" stroke-width="2"/>
            <rect x="56" y="101" width="6" height="8" fill="${skin}" stroke="${ink}" stroke-width="2"/>`
-        : `<!-- Pleated Skirt -->
-           <path d="M35 88 L65 88 L70 101 L30 101 Z"
+        : `<path d="M35 88 L65 88 L70 101 L30 101 Z"
                  fill="${uniform}" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
            <line x1="43" y1="88" x2="41" y2="101" stroke="${ink}" stroke-width="1.6"/>
            <line x1="50" y1="88" x2="50" y2="101" stroke="${ink}" stroke-width="1.6"/>
            <line x1="57" y1="88" x2="59" y2="101" stroke="${ink}" stroke-width="1.6"/>
-           <!-- Legs -->
            <rect x="39" y="101" width="5.5" height="8" fill="${skin}" stroke="${ink}" stroke-width="2"/>
            <rect x="55.5" y="101" width="5.5" height="8" fill="${skin}" stroke="${ink}" stroke-width="2"/>`;
 
       return `
         <svg viewBox="0 0 100 122" aria-hidden="true" style="transform: scale(${scaleY}); transform-origin: bottom center;">
-          <!-- Soft ground shadow -->
           <ellipse cx="50" cy="113" rx="22" ry="4" fill="${ink}" opacity="0.1"/>
           ${girlBackHair}
-
-          <!-- Shoes -->
           <ellipse cx="41" cy="110" rx="6.5" ry="3.5" fill="${uniform}" stroke="${ink}" stroke-width="2"/>
           <ellipse cx="59" cy="110" rx="6.5" ry="3.5" fill="${uniform}" stroke="${ink}" stroke-width="2"/>
           ${lowerBody}
-
-          <!-- Uniform Jacket -->
           <path d="M31 68 C31 64, 69 64, 69 68 L72 88 L28 88 Z"
                 fill="${uniform}" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
-          <!-- Arms -->
           <path d="M31 69 L24 85 C23 88, 27 90, 29 87 L34 76"
                 fill="${uniform}" stroke="${ink}" stroke-width="2.3" stroke-linejoin="round"/>
           <path d="M69 69 L76 85 C77 88, 73 90, 71 87 L66 76"
                 fill="${uniform}" stroke="${ink}" stroke-width="2.3" stroke-linejoin="round"/>
           <circle cx="26" cy="87" r="3.4" fill="${skin}" stroke="${ink}" stroke-width="2"/>
           <circle cx="74" cy="87" r="3.4" fill="${skin}" stroke="${ink}" stroke-width="2"/>
-
-          <!-- White Peter-Pan Collar -->
           <path d="M38 66 Q43 76 50 70 Q57 76 62 66 Z"
                 fill="var(--surface-paper)" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>
-          <!-- Buttons & Yellow Chest Badge -->
           <circle cx="50" cy="76" r="1.4" fill="${ink}"/>
           <circle cx="50" cy="82" r="1.4" fill="${ink}"/>
           <circle cx="60" cy="76" r="3.6" fill="var(--hp-gold)" stroke="${ink}" stroke-width="1.6"/>
-
-          <!-- Round Chibi Face -->
           <circle cx="26" cy="48" r="4.5" fill="${skin}" stroke="${ink}" stroke-width="2.2"/>
           <circle cx="74" cy="48" r="4.5" fill="${skin}" stroke="${ink}" stroke-width="2.2"/>
           <ellipse cx="50" cy="48" rx="23" ry="20" fill="${skin}" stroke="${ink}" stroke-width="2.4"/>
-
-          <!-- Bangs peeking under cap -->
           <path d="M27 38 L73 38 L71 44 C66 39, 59 38, 55 43 C51 39, 45 39, 41 43 C37 39, 32 39, 29 44 Z"
                 fill="${hair}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>
-
-          <!-- School Uniform Round Cap (matching image_7c8fae.jpg) -->
           <path d="M23 36 C23 13, 77 13, 77 36 Z"
                 fill="${uniform}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
-          <!-- Cap brim -->
           <path d="M20 35 Q50 29 80 35 Q81 40 76 41 Q50 36 24 41 Q19 40 20 35 Z"
                 fill="${uniform}" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
-          <!-- Cap highlight line -->
           <path d="M32 23 Q50 17 68 23" fill="none" stroke="var(--surface-paper)" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
-
-          <!-- Cute Eyes, Blush & Smile -->
           <circle cx="40.5" cy="49.5" r="2.7" fill="${ink}"/>
           <circle cx="59.5" cy="49.5" r="2.7" fill="${ink}"/>
           <circle cx="41.4" cy="48.5" r="0.9" fill="var(--surface-paper)"/>
@@ -1941,6 +1937,31 @@
           <path d="M44.5 56 Q50 61 55.5 56" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>
         </svg>
       `;
+    }
+
+    /* ============================================================
+       GALLERY PHOTOS (8 default photos for [影像歷程])
+       ============================================================ */
+    const GALLERY_PHOTOS = [
+      `images/gallery-01.jpg`,
+      `images/gallery-02.jpg`,
+      `images/gallery-03.jpg`,
+      `images/gallery-04.jpg`,
+      `images/gallery-05.jpg`,
+      `images/gallery-06.jpg`,
+      `images/gallery-07.jpg`,
+      `images/gallery-08.jpg`
+    ];
+
+    function buildGalleryPhotoRenderer(idx) {
+      return function () {
+        const src = GALLERY_PHOTOS[idx];
+        return `
+          <div class="photo-card is-gallery gallery-slide-rtl">
+            <img src="${src}" alt="影像歷程 ${idx + 1}">
+          </div>
+        `;
+      };
     }
 
     /* ============================================================
@@ -2022,6 +2043,12 @@
           renderSummaryRolling,
           renderSummaryPhoto
         ]
+      },
+      {
+        id: `gallery`,
+        label: `影像歷程`,
+        date: `8 張紀實`,
+        scenes: GALLERY_PHOTOS.map((_, idx) => buildGalleryPhotoRenderer(idx))
       }
     ];
 
@@ -2715,55 +2742,63 @@
       `;
     }
 
+    /* UPDATED: Added [教師成員回饋意見彙整] label pill */
     function renderStage5Difficulties() {
       return `
-        <div class="cards-float-duo scene-enter">
-          <div class="float-card d1">
-            <svg width="82" height="82" viewBox="0 0 82 82" aria-hidden="true">
-              <rect x="14" y="48" width="54" height="14" rx="4" fill="var(--secondary)"/>
-              <rect x="18" y="34" width="46" height="14" rx="4" fill="var(--primary)"/>
-              <rect x="22" y="20" width="38" height="14" rx="4" fill="var(--tertiary)"/>
-              <circle cx="64" cy="18" r="7" fill="var(--hp-gold)"/>
-            </svg>
-            <div class="float-card-label">教具與學習單準備繁複</div>
-          </div>
+        <div class="feedback-wrap scene-enter">
+          <div class="context-note">教師成員回饋意見彙整</div>
+          <div class="cards-float-duo">
+            <div class="float-card d1">
+              <svg width="82" height="82" viewBox="0 0 82 82" aria-hidden="true">
+                <rect x="14" y="48" width="54" height="14" rx="4" fill="var(--secondary)"/>
+                <rect x="18" y="34" width="46" height="14" rx="4" fill="var(--primary)"/>
+                <rect x="22" y="20" width="38" height="14" rx="4" fill="var(--tertiary)"/>
+                <circle cx="64" cy="18" r="7" fill="var(--hp-gold)"/>
+              </svg>
+              <div class="float-card-label">教具與學習單準備繁複</div>
+            </div>
 
-          <div class="float-card d2">
-            <svg width="82" height="82" viewBox="0 0 82 82" aria-hidden="true">
-              <line x1="41" y1="16" x2="41" y2="66" stroke="var(--on-surface)" stroke-width="3.2" stroke-linecap="round"/>
-              <line x1="16" y1="30" x2="66" y2="24" stroke="var(--primary)" stroke-width="3.2" stroke-linecap="round"/>
-              <circle cx="16" cy="38" r="9" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
-              <circle cx="66" cy="32" r="9" fill="var(--tertiary-container)" stroke="var(--tertiary)" stroke-width="2"/>
-            </svg>
-            <div class="float-card-label">避免演變成兩頭落空</div>
+            <div class="float-card d2">
+              <svg width="82" height="82" viewBox="0 0 82 82" aria-hidden="true">
+                <line x1="41" y1="16" x2="41" y2="66" stroke="var(--on-surface)" stroke-width="3.2" stroke-linecap="round"/>
+                <line x1="16" y1="30" x2="66" y2="24" stroke="var(--primary)" stroke-width="3.2" stroke-linecap="round"/>
+                <circle cx="16" cy="38" r="9" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+                <circle cx="66" cy="32" r="9" fill="var(--tertiary-container)" stroke="var(--tertiary)" stroke-width="2"/>
+              </svg>
+              <div class="float-card-label">避免演變成兩頭落空</div>
+            </div>
           </div>
         </div>
       `;
     }
 
+    /* UPDATED: Added [教師成員回饋意見彙整] label pill */
     function renderStage5Changes() {
       return `
-        <div class="cards-float-trio scene-enter">
-          <div class="float-card d1">
-            <svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true">
-              <path d="M22 14 H52 L39 36 L52 60 H22 L35 36 Z" fill="var(--primary-container)" stroke="var(--secondary)" stroke-width="2.6" stroke-linejoin="round"/>
-            </svg>
-            <div class="float-card-label">等待</div>
-          </div>
+        <div class="feedback-wrap scene-enter">
+          <div class="context-note">教師成員回饋意見彙整</div>
+          <div class="cards-float-trio">
+            <div class="float-card d1">
+              <svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true">
+                <path d="M22 14 H52 L39 36 L52 60 H22 L35 36 Z" fill="var(--primary-container)" stroke="var(--secondary)" stroke-width="2.6" stroke-linejoin="round"/>
+              </svg>
+              <div class="float-card-label">等待</div>
+            </div>
 
-          <div class="float-card d2">
-            <svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true">
-              <circle cx="37" cy="37" r="24" fill="var(--tertiary-container)" stroke="var(--tertiary)" stroke-width="2.6"/>
-              <path d="M27 37 L34 44 L48 29" fill="none" stroke="var(--tertiary)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <div class="float-card-label">克制</div>
-          </div>
+            <div class="float-card d2">
+              <svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true">
+                <circle cx="37" cy="37" r="24" fill="var(--tertiary-container)" stroke="var(--tertiary)" stroke-width="2.6"/>
+                <path d="M27 37 L34 44 L48 29" fill="none" stroke="var(--tertiary)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="float-card-label">克制</div>
+            </div>
 
-          <div class="float-card d3">
-            <svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true">
-              <polygon points="37,10 44,26 62,28 49,40 52,58 37,49 22,58 25,40 12,28 30,26" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2.6" stroke-linejoin="round"/>
-            </svg>
-            <div class="float-card-label">責任感與自信心</div>
+            <div class="float-card d3">
+              <svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true">
+                <polygon points="37,10 44,26 62,28 49,40 52,58 37,49 22,58 25,40 12,28 30,26" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2.6" stroke-linejoin="round"/>
+              </svg>
+              <div class="float-card-label">責任感與自信心</div>
+            </div>
           </div>
         </div>
       `;
@@ -2925,7 +2960,11 @@
       const stage = STAGES[currentStageIdx];
       if (!stage) return;
       if (metaPill) {
-        metaPill.textContent = `${stage.label}｜${stage.date}`;
+        if (stage.id === `gallery`) {
+          metaPill.textContent = `${stage.label}｜${currentSceneIdx + 1} / ${stage.scenes.length}`;
+        } else {
+          metaPill.textContent = `${stage.label}｜${stage.date}`;
+        }
       }
       const renderer = stage.scenes[currentSceneIdx];
       if (typeof renderer === `function`) {
