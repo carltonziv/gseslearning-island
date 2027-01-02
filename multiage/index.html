@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="narrative">
   <meta name="design-style" content="terracotta">
-  <title>龜山國小中年級混齡教學討論與修正歷程</title>
+  <title>龜山國小中年級混齡教學實踐與修正歷程</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -794,7 +794,7 @@
       35% { transform: scale(1.06); opacity: 1; }
     }
 
-    /* NEW Scene 1.1: C/D Track & Double-layered Objectives */
+    /* Scene 1.1: C/D Track & Double-layered Objectives */
     .cd-track-wrap {
       width: 100%;
       max-width: 900px;
@@ -1164,28 +1164,33 @@
     .phase-arrow.a1 { animation-delay: 0.85s; }
     .phase-arrow.a2 { animation-delay: 1.25s; }
 
-    /* Photo Placeholder Frames */
-    .photo-placeholder {
+    /* Real Photo Frame */
+    .photo-card {
       width: 100%;
-      max-width: 680px;
-      min-height: 360px;
+      max-width: 720px;
       background: var(--surface-container-low);
-      border: 2.5px dashed var(--outline);
+      border: 1.5px solid var(--outline-variant);
       border-radius: var(--rounded-lg);
-      padding: var(--space-xl);
+      padding: var(--space-md);
+      box-shadow: var(--soft-shadow-raised);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: var(--space-md);
-      box-shadow: inset 0 0 0 10px var(--surface-paper), var(--soft-shadow);
-      text-align: center;
+      gap: var(--space-sm);
     }
 
-    .photo-frame-label {
+    .photo-card img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      border-radius: calc(var(--rounded-lg) - 4px);
+      display: block;
+    }
+
+    .photo-caption {
       font-family: var(--font-headline);
       font-weight: 700;
-      font-size: var(--headline-size);
+      font-size: var(--subhead-size);
       color: var(--on-surface-variant);
     }
 
@@ -1557,20 +1562,82 @@
       color: var(--on-surface);
     }
 
-    /* Scene 5.5: Optimization Cycle */
-    .cycle-svg-wrap {
+    /* NEW Scene 5.5: Teacher Feedback Summary Cards */
+    .feedback-wrap {
       width: 100%;
-      max-width: 860px;
-    }
-    .cycle-svg-wrap svg {
-      width: 100%;
-      height: auto;
-      max-height: 410px;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
     }
 
-    .orbit-flow {
-      stroke-dasharray: 10 8;
-      animation: dashFlow 2.2s linear infinite;
+    .feedback-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+      width: 100%;
+    }
+
+    .feedback-card {
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline-variant);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-xl) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-sm);
+      box-shadow: var(--soft-shadow);
+      opacity: 0;
+      animation: popIn 0.6s var(--ease-out) forwards;
+    }
+
+    .feedback-card.f1 {
+      animation-delay: 0.12s;
+      border-color: var(--primary);
+    }
+
+    .feedback-card.f2 {
+      animation-delay: 0.42s;
+      background: var(--primary-container);
+      border-color: var(--arch-border);
+    }
+
+    .feedback-card.f3 {
+      animation-delay: 0.72s;
+      background: var(--tertiary-container);
+      border-color: var(--tertiary);
+    }
+
+    .feedback-badge {
+      font-size: var(--label-size);
+      font-weight: 700;
+      padding: 0.2rem 0.85rem;
+      border-radius: var(--rounded-full);
+      background: var(--surface-paper);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+    }
+
+    .feedback-card.f1 .feedback-badge { color: var(--primary); }
+    .feedback-card.f2 .feedback-badge { color: var(--secondary); }
+    .feedback-card.f3 .feedback-badge { color: var(--tertiary); }
+
+    .feedback-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin-top: var(--space-xs);
+    }
+
+    .feedback-desc {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
     }
 
     /* Scene 6.0: Rolling Revision Summary */
@@ -1616,6 +1683,7 @@
       .stage4-trio,
       .cards-float-duo,
       .cards-float-trio,
+      .feedback-grid,
       .split-halves {
         grid-template-columns: 1fr;
       }
@@ -1839,7 +1907,7 @@
           renderStage5Social2HP,
           renderStage5Difficulties,
           renderStage5Changes,
-          renderStage5FutureCycle,
+          renderStage5FeedbackSummary,
           renderStage5Photo
         ]
       },
@@ -2107,7 +2175,6 @@
       `;
     }
 
-    /* FIXED: G4 5 students cleanly contained inside the right panel box */
     function renderStage1Observe() {
       let g3Svg = ``;
       for (let i = 0; i < 8; i++) {
@@ -2290,6 +2357,16 @@
       `;
     }
 
+    /* --- Photo Card Builder --- */
+    function buildPhotoCard(imgSrc, captionText) {
+      return `
+        <div class="photo-card scene-enter">
+          <img src="${imgSrc}" alt="${captionText}">
+          <div class="photo-caption">${captionText}</div>
+        </div>
+      `;
+    }
+
     /* --- 第三階段 Scenes --- */
     function renderStage3Groups() {
       return `
@@ -2299,21 +2376,8 @@
       `;
     }
 
-    function buildPhotoPlaceholder(titleText) {
-      return `
-        <div class="photo-placeholder scene-enter">
-          <svg width="78" height="78" viewBox="0 0 78 78" aria-hidden="true">
-            <rect x="8" y="16" width="62" height="48" rx="10" fill="var(--surface-paper)" stroke="var(--outline)" stroke-width="2.4"/>
-            <circle cx="26" cy="32" r="6" fill="var(--hp-gold)"/>
-            <path d="M14 56 L32 38 L44 50 L54 41 L64 56 Z" fill="var(--tertiary)" opacity="0.82"/>
-          </svg>
-          <div class="photo-frame-label">${titleText}</div>
-        </div>
-      `;
-    }
-
     function renderStage3Photo() {
-      return buildPhotoPlaceholder(`第 3、4 節課堂照片預留框`);
+      return buildPhotoCard(`images/stage3-class.jpg`, `第 3、4 節課堂實況`);
     }
 
     function renderStage3Compress() {
@@ -2603,44 +2667,53 @@
       `;
     }
 
-    function renderStage5FutureCycle() {
+    /* UPDATED: Teacher Members Feedback Summary (no cycle arrows) */
+    function renderStage5FeedbackSummary() {
       return `
-        <div class="cycle-svg-wrap scene-enter">
-          <svg viewBox="0 0 860 390" aria-hidden="true">
-            <defs>
-              <marker id="arrow-primary" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto">
-                <path d="M 1 1.5 L 10 6 L 1 10.5 L 3 6 Z" fill="var(--primary)"/>
-              </marker>
-              <marker id="arrow-tertiary" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto">
-                <path d="M 1 1.5 L 10 6 L 1 10.5 L 3 6 Z" fill="var(--tertiary)"/>
-              </marker>
-              <marker id="arrow-secondary" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto">
-                <path d="M 1 1.5 L 10 6 L 1 10.5 L 3 6 Z" fill="var(--secondary)"/>
-              </marker>
-            </defs>
+        <div class="feedback-wrap scene-enter">
+          <div class="context-note">教師成員回饋意見彙整</div>
+          <div class="feedback-grid">
+            <div class="feedback-card f1">
+              <span class="feedback-badge">回饋重點 1</span>
+              <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+                <rect x="10" y="10" width="32" height="32" rx="8" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2.2"/>
+                <line x1="17" y1="21" x2="35" y2="21" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round"/>
+                <line x1="17" y1="30" x2="29" y2="30" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round"/>
+              </svg>
+              <div class="feedback-title">共同主題與分層任務</div>
+              <div class="feedback-desc">匯入教材設計，兼顧不同年級學習起點</div>
+            </div>
 
-            <path d="M292 130 C385 68, 475 68, 568 128" fill="none" stroke="var(--primary)" stroke-width="3.2" stroke-linecap="round" class="orbit-flow" marker-end="url(#arrow-primary)"/>
-            <path d="M695 190 C695 270, 665 306, 614 308" fill="none" stroke="var(--tertiary)" stroke-width="3.2" stroke-linecap="round" class="orbit-flow" marker-end="url(#arrow-tertiary)"/>
-            <path d="M250 308 C195 306, 165 270, 165 192" fill="none" stroke="var(--secondary)" stroke-width="3.2" stroke-linecap="round" class="orbit-flow" marker-end="url(#arrow-secondary)"/>
+            <div class="feedback-card f2">
+              <span class="feedback-badge">回饋重點 2</span>
+              <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+                <rect x="8" y="14" width="36" height="28" rx="6" fill="var(--surface-paper)" stroke="var(--secondary)" stroke-width="2.2"/>
+                <path d="M8 21 H44" stroke="var(--secondary)" stroke-width="2.2"/>
+                <rect x="15" y="27" width="10" height="8" rx="2" fill="var(--primary)" opacity="0.8"/>
+                <rect x="28" y="27" width="10" height="8" rx="2" fill="var(--tertiary)" opacity="0.8"/>
+              </svg>
+              <div class="feedback-title">混齡教材資源庫</div>
+              <div class="feedback-desc">共享・累積・共備，降低備課負擔</div>
+            </div>
 
-            <rect x="48" y="88" width="235" height="96" rx="18" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="2"/>
-            <text x="165" y="128" text-anchor="middle" font-family="var(--font-headline)" font-size="19" font-weight="700" fill="var(--on-surface)">共同主題與分層任務</text>
-            <text x="165" y="158" text-anchor="middle" font-size="15" font-weight="600" fill="var(--primary)">匯入教材設計</text>
-
-            <rect x="578" y="88" width="235" height="96" rx="18" fill="var(--primary-container)" stroke="var(--arch-border)" stroke-width="2"/>
-            <text x="695" y="130" text-anchor="middle" font-family="var(--font-headline)" font-size="20" font-weight="700" fill="var(--on-primary-container)">混齡教材資源庫</text>
-            <text x="695" y="158" text-anchor="middle" font-size="14" font-weight="600" fill="var(--secondary)">共享・累積・共備</text>
-
-            <rect x="255" y="256" width="350" height="106" rx="20" fill="var(--tertiary-container)" stroke="var(--tertiary)" stroke-width="2"/>
-            <text x="430" y="294" text-anchor="middle" font-family="var(--font-headline)" font-size="19" font-weight="700" fill="var(--on-tertiary-container)">跨組互評（肯定具體亮點、好奇提問）</text>
-            <text x="430" y="328" text-anchor="middle" font-size="16" font-weight="700" fill="var(--tertiary)">轉化為下一輪練習指導語</text>
-          </svg>
+            <div class="feedback-card f3">
+              <span class="feedback-badge">回饋重點 3</span>
+              <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+                <path d="M10 14 H36 V30 H22 L14 38 V30 H10 Z" fill="var(--surface-paper)" stroke="var(--tertiary)" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="18" cy="22" r="2.2" fill="var(--tertiary)"/>
+                <circle cx="24" cy="22" r="2.2" fill="var(--tertiary)"/>
+                <circle cx="30" cy="22" r="2.2" fill="var(--tertiary)"/>
+              </svg>
+              <div class="feedback-title">跨組互評</div>
+              <div class="feedback-desc">肯定具體亮點、好奇提問<br>轉化為下一輪練習指導語</div>
+            </div>
+          </div>
         </div>
       `;
     }
 
     function renderStage5Photo() {
-      return buildPhotoPlaceholder(`混齡教學實踐照片預留框`);
+      return buildPhotoCard(`images/stage5-practice.jpg`, `混齡教學實踐紀錄`);
     }
 
     /* --- 總結 Scenes --- */
@@ -2705,7 +2778,7 @@
     }
 
     function renderSummaryPhoto() {
-      return buildPhotoPlaceholder(`混齡社群成果合影預留框`);
+      return buildPhotoCard(`images/summary-group.jpg`, `混齡社群成果合影`);
     }
 
     /* ============================================================
